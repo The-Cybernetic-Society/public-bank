@@ -15,6 +15,8 @@ os.environ["PB_BASE_URL"] = "https://commons.example"
 os.environ["PB_WA_PROVIDER"] = "twilio"
 os.environ["PB_WA_NUMBER"] = "+91 12345 67890"
 os.environ["PB_WA_TEMPLATE"] = "pb_notify"
+os.environ["PB_WA_POOL"] = "goa-biz"
+os.environ["PB_WA_TREASURERS"] = "+91 90000 00200"
 os.environ["PB_TW_ACCOUNT_SID"] = "ACtest"
 os.environ["PB_TW_API_KEY_SID"] = "SKtest"
 os.environ["PB_TW_API_KEY_SECRET"] = "key-secret"
@@ -236,6 +238,23 @@ except core.PBError as e:
 intake.withdraw(con, aid, tre["id"])
 assert all(a["id"] != aid for q in intake.digest(con, POOL, named=True) for a in q["answers"])
 
+# --- first contact: a business that registered on the form and never signed in is known by its number ----------
+a = core.apply(con, POOL, business="Late Lane Tailors", applicant="Owner Late", role="owner", phone="919000000005")
+assert whatsapp.member_for("919000000005") is None
+out = say("919000000005", "QUESTIONS")
+assert "pay for every month" in out and "voice note" in said("919000000005")[-2]
+m5 = whatsapp.member_for("919000000005")
+assert m5 and core.is_role(con, a["node_id"], m5["id"], ("coordinator",))
+assert "Tap the join link" in say("919000000099", "hi")                        # a number nobody registered is still a stranger
+assert whatsapp.member_for("919000000099") is None
+# a number listed in PB_WA_TREASURERS is the pool's treasurer from its first message
+T2 = "919000000200"
+assert whatsapp.member_for(T2) is None
+assert "It reached" in say(T2, "ASKALL Should the Commons meet in person in January?")
+assert core.is_role(con, POOL, whatsapp.member_for(T2)["id"], ("treasurer",))
+say("919000000002", "cancel")                                                    # the question just asked is open in this chat: close it
+assert "Only the Commons' treasurer" in say("919000000002", "ASKALL may I?")     # everyone else is still refused
+
 # --- Twilio's signature scheme, against the worked example in its documentation's shape ------------------------
 assert wa_twilio.signature("https://x.example/h", {"b": "2", "a": "1"}, "k") == wa_twilio.signature("https://x.example/h", {"a": "1", "b": "2"}, "k")
 assert not wa_twilio.verify_signature({"a": "1"}, None) and not wa_twilio.verify_signature({"a": "1"}, "nope")
@@ -253,4 +272,4 @@ long = "word " * 700
 assert all(len(c) <= wa_twilio.BODY_MAX for c in wa_twilio._chunks(long)) and len(wa_twilio._chunks(long)) == 3
 
 print("INTAKE OK · twilio webhook: secret (and signature), API key, dedupe, empty TwiML · numbered choices for buttons · interview by text and voice note · REDO, SKIP · "
-      "one-thing → need · ASKALL inside and outside the window · PRESSURE per proposal · named for verified businesses, anonymous and held under three for the public · withdraw")
+      "one-thing → need · ASKALL inside and outside the window · PRESSURE per proposal · named for verified businesses, anonymous and held under three for the public · withdraw · registered numbers and listed treasurers known on first contact")

@@ -10,7 +10,7 @@ CONN=$(gcloud sql instances describe publicbank --project "$PROJECT" --format='v
 #   printf '%s' "$KEY" | gcloud secrets create ANTHROPIC_API_KEY --data-file=- --project cybernetic-society
 EXTRA=""
 # WhatsApp through Twilio and voice-note transcription turn on the same way, each setting a secret of the same name.
-for s in ANTHROPIC_API_KEY PB_WA_TOKEN PB_WA_APP_SECRET PB_WA_PROVIDER PB_WA_NUMBER PB_WA_TEMPLATE PB_TW_ACCOUNT_SID PB_TW_API_KEY_SID PB_TW_API_KEY_SECRET PB_TW_WEBHOOK_SECRET PB_TW_AUTH_TOKEN PB_TW_FROM PB_TW_CONTENT PB_STT_URL PB_STT_KEY PB_STT_MODEL; do
+for s in ANTHROPIC_API_KEY PB_WA_TOKEN PB_WA_APP_SECRET PB_WA_PROVIDER PB_WA_NUMBER PB_WA_TEMPLATE PB_WA_TREASURERS PB_TW_ACCOUNT_SID PB_TW_API_KEY_SID PB_TW_API_KEY_SECRET PB_TW_WEBHOOK_SECRET PB_TW_AUTH_TOKEN PB_TW_FROM PB_TW_CONTENT PB_STT_URL PB_STT_KEY PB_STT_MODEL; do
   if gcloud secrets describe "$s" --project "$PROJECT" >/dev/null 2>&1; then EXTRA="$EXTRA,$s=$s:latest"; fi
 done
 gcloud run deploy publicbank --project "$PROJECT" --source "$HERE" --region="$REGION" --allow-unauthenticated \
