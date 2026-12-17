@@ -22,7 +22,8 @@ os.environ["PB_TW_API_KEY_SID"] = "SKtest"
 os.environ["PB_TW_API_KEY_SECRET"] = "key-secret"
 os.environ["PB_TW_WEBHOOK_SECRET"] = "hook-secret"
 os.environ["PB_TW_FROM"] = "+91 12345 67890"
-os.environ["PB_TW_CONTENT"] = json.dumps({"pb_notify": "HXnotify"})
+os.environ["PB_WA_QUESTION_TEMPLATE"] = "pb_question"
+os.environ["PB_TW_CONTENT"] = json.dumps({"pb_notify": "HXnotify", "pb_question": "HXquestion"})
 for k in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY", "PB_WA_TOKEN", "PB_STT_URL", "PB_TW_AUTH_TOKEN"):   # the account's auth token is never on the service
     os.environ.pop(k, None)
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -171,7 +172,7 @@ with db.tx(con):
 posts.clear()
 say(TRE, "ASKALL Which month is worst for sales?")
 t = [p for p in posts if p["To"] == "whatsapp:+919000000003"]
-assert len(t) == 1 and t[0]["ContentSid"] == "HXnotify" and "\n" not in json.loads(t[0]["ContentVariables"])["1"] and "Reply QUESTIONS" in t[0]["ContentVariables"]
+assert len(t) == 1 and t[0]["ContentSid"] == "HXquestion" and json.loads(t[0]["ContentVariables"]) == {"1": "Anjuna Bakes", "2": "Which month is worst for sales?"}
 assert "pay for every month" in say("919000000003", "QUESTIONS")     # the interview comes first, then what was asked since
 for ans in ("Garbage and the generator diesel", "A week of power cuts", "A generator we can all draw on", "Our oven at night", "Paperwork",
             "Yes if it is cheap", "June"):

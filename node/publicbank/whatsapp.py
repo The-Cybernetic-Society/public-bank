@@ -64,6 +64,7 @@ APP_SECRET = os.environ.get("PB_WA_APP_SECRET", "")     # signs every webhook bo
 POOL = os.environ.get("PB_WA_POOL", "")                  # node id a self-registered business joins under
 TEMPLATE = os.environ.get("PB_WA_TEMPLATE", "")          # approved template name with one {{1}} body parameter
 TREASURERS = {re.sub(r"\D", "", x) for x in os.environ.get("PB_WA_TREASURERS", "").split(",") if re.sub(r"\D", "", x)}   # numbers seated as the pool's treasurer on first contact
+QUESTION_TEMPLATE = os.environ.get("PB_WA_QUESTION_TEMPLATE", "")   # approved template with {{1}} business and {{2}} question, for a question outside the 24h window
 OTP_TEMPLATE = os.environ.get("PB_WA_OTP_TEMPLATE", "")  # approved AUTHENTICATION template (copy-code button) for sign-in codes
 CHARTER = convo.CHARTER
 WINDOW = 24 * 3600
@@ -1059,8 +1060,16 @@ def put_question(pool: dict, q: dict) -> int:
                 if send(ph, f"A question for every business in {pool['name']}:\n\n{q['text']}\n\nReply here, typed or as a voice note. SKIP to pass."):
                     set_state(ph, "iq", {"pool": pool["id"], "node": k["id"], "q": q["id"], "skip": []})
                     reached += 1
-            else:
+            elif inside or not QUESTION_TEMPLATE:
                 reached += send(ph, f"{pool['name']} has a question for {k['name']}: {q['text']} Reply QUESTIONS to answer.")
+            else:
+                # outside the window, a template of its own: a fixed sentence around the business and the question reads
+                # to Meta as what it is, where the catch-all PB_WA_TEMPLATE (one variable for everything) is filed as marketing
+                try:
+                    sender.template(ph, QUESTION_TEMPLATE, [k["name"], q["text"]])
+                    reached += 1
+                except Exception as e:
+                    log.info("wa question template to %s… skipped: %s", ph[:5], type(e).__name__)
     return reached
 
 
