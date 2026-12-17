@@ -213,6 +213,10 @@ def fetch_media(url: str, mime: str, client: httpx.Client | None = None) -> tupl
         return None
     c = client or httpx.Client(timeout=30)
     r = c.get(url, auth=api_auth(), follow_redirects=False)
+    if r.status_code in (401, 403):
+        # a Restricted key with no read permission on Messages: media is readable without credentials unless the account
+        # has turned on HTTP Basic for media, so ask again as nobody
+        r = c.get(url, follow_redirects=False)
     hops = 0
     while r.status_code in (301, 302, 303, 307, 308) and hops < 3:    # Twilio redirects to its CDN; no credentials go along
         nxt = r.headers.get("location") or ""

@@ -48,7 +48,8 @@ class FakeHttp:
         assert url.endswith("/Accounts/ACtest/Messages.json") and auth == ("SKtest", "key-secret")
         posts.append(dict(data)); return FakeResp(body={"sid": "SM1"})
     def get(self, url, auth=None, **kw):
-        assert auth == ("SKtest", "key-secret")
+        if auth is not None:       # the send-only key may not read Messages: the first, authenticated try is refused
+            assert auth == ("SKtest", "key-secret"); return FakeResp(403)
         fetched.append(("GET", url)); return FakeResp(content=b"OggS-voice", headers={"content-type": "audio/ogg"})
     def delete(self, url, auth=None, **kw):
         fetched.append(("DELETE", url)); return FakeResp(204)
