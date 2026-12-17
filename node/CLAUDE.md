@@ -135,7 +135,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   SIDs from `PB_TW_CONTENT` with variables numbered body-first then the link; quick-reply payloads live in the content template, so
   `templates.py`'s per-message payloads do not apply there. Voice notes are fetched only from Twilio hosts (the credentials go with
   the request) and deleted from the account after (`PB_TW_KEEP_MEDIA=1` keeps them). `tests/test_intake.py`.
-  Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
+  First contact (`whatsapp.recognise`, 17 Dec): a number no member holds yet but a business registered with on the form is signed in as
+  that business's coordinator when it first writes (`core.sign_in_by_phone`; WhatsApp delivering the message proves the number, the same
+  proof a sign-in code gives), so an owner who never opened a card can just send QUESTIONS. A number in `PB_WA_TREASURERS` is seated as
+  treasurer of `PB_WA_POOL` (else the home pool) on contact: how the person running the Commons gets ASKALL and PRESSURE on WhatsApp.
+  Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_WA_TREASURERS`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
   `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL` from Secret Manager when a secret of that name exists.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with

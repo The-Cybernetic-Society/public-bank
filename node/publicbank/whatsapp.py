@@ -63,6 +63,7 @@ VERIFY_TOKEN = os.environ.get("PB_WA_VERIFY_TOKEN", "")  # webhook subscription 
 APP_SECRET = os.environ.get("PB_WA_APP_SECRET", "")     # signs every webhook body (X-Hub-Signature-256)
 POOL = os.environ.get("PB_WA_POOL", "")                  # node id a self-registered business joins under
 TEMPLATE = os.environ.get("PB_WA_TEMPLATE", "")          # approved template name with one {{1}} body parameter
+TREASURERS = {re.sub(r"\D", "", x) for x in os.environ.get("PB_WA_TREASURERS", "").split(",") if re.sub(r"\D", "", x)}   # numbers seated as the pool's treasurer on first contact
 OTP_TEMPLATE = os.environ.get("PB_WA_OTP_TEMPLATE", "")  # approved AUTHENTICATION template (copy-code button) for sign-in codes
 CHARTER = convo.CHARTER
 WINDOW = 24 * 3600
@@ -270,8 +271,37 @@ def handle_twilio(form: dict) -> None:
         log.exception("wa twilio message %s", mid)
 
 
+def recognise(phone: str, m: dict | None) -> dict | None:
+    """Who this number is when no member holds it yet. WhatsApp has already proven the sender holds the number, which
+    is all a sign-in code would prove, so a number a business registered with on the form is signed in as that
+    business's coordinator on first contact (`core.sign_in_by_phone`, what the app's code flow ends in). And a number
+    listed in PB_WA_TREASURERS is seated as treasurer of the pool (PB_WA_POOL, else the home pool), so the person who
+    runs the Commons can ask everyone a question from WhatsApp without their number being written anywhere public."""
+    if not m:
+        try:
+            if core.phone_registered(con, phone):
+                m = core.sign_in_by_phone(con, phone)
+        except core.PBError:
+            m = None
+    if phone in TREASURERS:
+        try:
+            pool_id = POOL
+            if not pool_id:
+                from . import web
+                pool_id = web._resolve(web.HOME_POOL)
+            core.get_node(con, pool_id)
+            m = m or core.upsert_member(con, verified_by="whatsapp", wa_phone=phone)
+            if not core.is_role(con, pool_id, m["id"], ("treasurer",)):
+                core.join_node(con, pool_id, m["id"], role="treasurer", auto_active=True)
+        except core.PBError:
+            log.info("wa treasurer number could not be seated: no such pool")
+    return m
+
+
 def handle_message(phone: str, name: str | None, msg: dict) -> None:
     m = member_for(phone)
+    if not m or phone in TREASURERS:
+        m = recognise(phone, m)
     if m:
         touch(m)
     t = msg.get("type")
