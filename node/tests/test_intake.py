@@ -16,10 +16,12 @@ os.environ["PB_WA_PROVIDER"] = "twilio"
 os.environ["PB_WA_NUMBER"] = "+91 12345 67890"
 os.environ["PB_WA_TEMPLATE"] = "pb_notify"
 os.environ["PB_TW_ACCOUNT_SID"] = "ACtest"
-os.environ["PB_TW_AUTH_TOKEN"] = "twilio-token"
+os.environ["PB_TW_API_KEY_SID"] = "SKtest"
+os.environ["PB_TW_API_KEY_SECRET"] = "key-secret"
+os.environ["PB_TW_WEBHOOK_SECRET"] = "hook-secret"
 os.environ["PB_TW_FROM"] = "+91 12345 67890"
 os.environ["PB_TW_CONTENT"] = json.dumps({"pb_notify": "HXnotify"})
-for k in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY", "PB_WA_TOKEN", "PB_STT_URL"):
+for k in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY", "PB_WA_TOKEN", "PB_STT_URL", "PB_TW_AUTH_TOKEN"):   # the account's auth token is never on the service
     os.environ.pop(k, None)
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
@@ -27,7 +29,7 @@ from publicbank import app_api, auth, core, db, intake, main, stt, wa_twilio, we
 from starlette.testclient import TestClient  # noqa: E402
 
 con = whatsapp.con
-assert isinstance(whatsapp.sender, wa_twilio.TwilioSender) and whatsapp.TOKEN == "twilio-token"
+assert isinstance(whatsapp.sender, wa_twilio.TwilioSender) and whatsapp.TOKEN and wa_twilio.api_auth() == ("SKtest", "key-secret")
 
 # --- every outbound call to Twilio is recorded instead of sent -----------------------------------------------
 posts: list[dict] = []          # the form of each Messages.json call
@@ -43,9 +45,10 @@ class FakeResp:
 
 class FakeHttp:
     def post(self, url, auth=None, data=None, **kw):
-        assert url.endswith("/Accounts/ACtest/Messages.json") and auth == ("ACtest", "twilio-token")
+        assert url.endswith("/Accounts/ACtest/Messages.json") and auth == ("SKtest", "key-secret")
         posts.append(dict(data)); return FakeResp(body={"sid": "SM1"})
     def get(self, url, auth=None, **kw):
+        assert auth == ("SKtest", "key-secret")
         fetched.append(("GET", url)); return FakeResp(content=b"OggS-voice", headers={"content-type": "audio/ogg"})
     def delete(self, url, auth=None, **kw):
         fetched.append(("DELETE", url)); return FakeResp(204)
@@ -66,8 +69,7 @@ def hook(phone, body="", name="Asha", media=None, sign=True, sid=None):
             "MessageSid": sid or f"SM{N:04d}", "NumMedia": "1" if media else "0"}
     if media:
         form |= {"MediaUrl0": media, "MediaContentType0": "audio/ogg"}
-    h = {"X-Twilio-Signature": wa_twilio.signature(URL, form) if sign else "bad"}
-    return client.post("/wa/twilio", data=form, headers=h)
+    return client.post("/wa/twilio", data=form, auth=("twilio", "hook-secret" if sign else "wrong"))
 
 
 def said(phone):
@@ -97,6 +99,8 @@ for biz, ph in phones.items():
 
 # --- the webhook: a bad signature is refused; the same message twice is handled once --------------------------
 assert hook("919000000001", "hi", sign=False).status_code == 403 and not posts
+r = client.post("/wa/twilio", data={"WaId": "919000000001", "MessageSid": "SMx", "Body": "hi"})    # Twilio's first try carries no credentials
+assert r.status_code == 401 and r.headers["WWW-Authenticate"].startswith("Basic") and not posts
 menu = say("919000000001", "hi")
 assert "What would you like to do?" in menu and "Reply with the number." in menu and "Questions" not in menu   # no question is open yet
 n_before = len(posts)
@@ -234,8 +238,18 @@ assert all(a["id"] != aid for q in intake.digest(con, POOL, named=True) for a in
 # --- Twilio's signature scheme, against the worked example in its documentation's shape ------------------------
 assert wa_twilio.signature("https://x.example/h", {"b": "2", "a": "1"}, "k") == wa_twilio.signature("https://x.example/h", {"a": "1", "b": "2"}, "k")
 assert not wa_twilio.verify_signature({"a": "1"}, None) and not wa_twilio.verify_signature({"a": "1"}, "nope")
+# with an auth token as well, both the secret and the signature must hold; with neither, everything is refused
+import base64  # noqa: E402
+basic = "Basic " + base64.b64encode(b"twilio:hook-secret").decode()
+wa_twilio.AUTH_TOKEN = "tok"
+good = wa_twilio.signature(wa_twilio.WEBHOOK_URL, {"a": "1"})
+assert wa_twilio.verify_request({"a": "1"}, good, basic) and not wa_twilio.verify_request({"a": "1"}, "bad", basic) and not wa_twilio.verify_request({"a": "1"}, good, None)
+wa_twilio.WEBHOOK_SECRET = ""
+assert wa_twilio.verify_request({"a": "1"}, good, None)
+wa_twilio.AUTH_TOKEN = ""
+assert not wa_twilio.verify_request({"a": "1"}, good, basic)
 long = "word " * 700
 assert all(len(c) <= wa_twilio.BODY_MAX for c in wa_twilio._chunks(long)) and len(wa_twilio._chunks(long)) == 3
 
-print("INTAKE OK · twilio webhook: signature, dedupe, empty TwiML · numbered choices for buttons · interview by text and voice note · REDO, SKIP · "
+print("INTAKE OK · twilio webhook: secret (and signature), API key, dedupe, empty TwiML · numbered choices for buttons · interview by text and voice note · REDO, SKIP · "
       "one-thing → need · ASKALL inside and outside the window · PRESSURE per proposal · named for verified businesses, anonymous and held under three for the public · withdraw")

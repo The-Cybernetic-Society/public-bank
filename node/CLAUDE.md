@@ -124,15 +124,19 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   it, `stt.transcribe` posts it to `PB_STT_URL` (OpenAI transcription shape; `transcriber` is swappable; no service → "please type"),
   the transcript goes through `on_reply(via="voice")`, which skips keyword dispatch and echoes "I heard: …, reply REDO". The audio is
   never stored. `wa_twilio.py`: `PB_WA_PROVIDER=twilio` swaps `whatsapp.sender` for `TwilioSender` (Messages.json; `PB_TW_*`), webhook
-  `POST /wa/twilio` in main.py (form; `X-Twilio-Signature` = base64 HMAC-SHA1 over the exact URL + sorted fields with the auth token,
-  refused when no token is set; answers empty TwiML because any other body is sent to the person). Twilio has no free-form buttons,
+  `POST /wa/twilio` in main.py (form; answers empty TwiML because any other body is sent to the person). The Twilio account is
+  SHARED with other work, so the account's auth token (it opens everything and cannot be scoped) is NOT on this service: the API
+  is called with a Restricted API key (`PB_TW_API_KEY_SID`/`_SECRET`, `wa_twilio.api_auth`), and a request is known to be Twilio's by
+  `PB_TW_WEBHOOK_SECRET`, which Twilio sends as HTTP Basic because its webhook URL is `https://twilio:<secret>@host/wa/twilio` (the
+  first, unauthenticated try is answered 401 + `WWW-Authenticate`). `X-Twilio-Signature` (base64 HMAC-SHA1 over the exact URL + sorted
+  fields) is checked as well only if `PB_TW_AUTH_TOKEN` is ever set; with neither configured every request is refused. Twilio has no free-form buttons,
   so `buttons`/`list` go as numbered text and the ids wait in `wa_choices`; `handle_twilio` turns "2" back into the id (used once;
   any later plain text from us forgets the list, so a number typed as an amount is never read as a choice). Templates are content
   SIDs from `PB_TW_CONTENT` with variables numbered body-first then the link; quick-reply payloads live in the content template, so
   `templates.py`'s per-message payloads do not apply there. Voice notes are fetched only from Twilio hosts (the credentials go with
   the request) and deleted from the account after (`PB_TW_KEEP_MEDIA=1` keeps them). `tests/test_intake.py`.
-  Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_TW_ACCOUNT_SID`, `PB_TW_AUTH_TOKEN`,
-  `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL` from Secret Manager when a secret of that name exists.
+  Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
+  `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL` from Secret Manager when a secret of that name exists.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back

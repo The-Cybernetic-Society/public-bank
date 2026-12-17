@@ -136,7 +136,7 @@ PROVIDER = os.environ.get("PB_WA_PROVIDER", "meta").strip().lower()   # meta (th
 if PROVIDER == "twilio":
     from . import wa_twilio
     sender = wa_twilio.TwilioSender(con)
-    TOKEN = TOKEN or wa_twilio.AUTH_TOKEN    # "is a transport configured" for the code and template senders
+    TOKEN = TOKEN or ("twilio" if wa_twilio.configured() else "")   # "is a transport configured" for the code and template senders
 
 
 def send(phone: str, text: str) -> bool:

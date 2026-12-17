@@ -101,11 +101,16 @@ async def wa_hook(request: Request):
 
 
 async def wa_twilio_hook(request: Request):
-    """Twilio's inbound WhatsApp webhook: a form, signed over the configured URL and its fields. The answer is an
+    """Twilio's inbound WhatsApp webhook: a form, carrying the webhook's secret as HTTP Basic and/or signed over the
+    configured URL and its fields (wa_twilio.verify_request). The answer is an
     empty TwiML document: any other body would be sent to the person as a WhatsApp message."""
     from . import wa_twilio
     form = {k: str(v) for k, v in (await request.form()).items()}
-    if not wa_twilio.verify_signature(form, request.headers.get("X-Twilio-Signature")):
+    authz = request.headers.get("Authorization")
+    if wa_twilio.WEBHOOK_SECRET and not authz:
+        # Twilio first asks without credentials and sends them when challenged
+        return PlainTextResponse("no", status_code=401, headers={"WWW-Authenticate": 'Basic realm="twilio"'})
+    if not wa_twilio.verify_request(form, request.headers.get("X-Twilio-Signature"), authz):
         return PlainTextResponse("no", status_code=403)
     await run_in_threadpool(whatsapp.handle_twilio, form)
     return PlainTextResponse("<Response/>", media_type="text/xml")

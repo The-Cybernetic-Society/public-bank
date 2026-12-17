@@ -5,7 +5,15 @@ Set PB_WA_PROVIDER=twilio and whatsapp.py sends through `TwilioSender` instead o
 messages arrive at POST /wa/twilio (main.py) as a form, are checked against X-Twilio-Signature, and are turned into
 the message shape whatsapp.py already handles (`to_message`), so every keyword, button id and state is shared.
 
-  PB_TW_ACCOUNT_SID, PB_TW_AUTH_TOKEN   the account; the token also signs every webhook
+  PB_TW_ACCOUNT_SID                     the account (it is part of every API address; not a secret)
+  PB_TW_API_KEY_SID, PB_TW_API_KEY_SECRET   an API key to send and to fetch media with. Use a Restricted key that can only
+                                        do messaging when the account carries anything else: the auth token opens the whole
+                                        account and cannot be scoped, so it does not need to be here at all
+  PB_TW_WEBHOOK_SECRET                  a long random string. Give Twilio the webhook as https://twilio:<secret>@host/wa/twilio
+                                        and every inbound request must carry it (HTTP Basic). This is how a request is known
+                                        to come from Twilio when the auth token is not on the server
+  PB_TW_AUTH_TOKEN                      optional. If set it is used for the API when no key is given, and every webhook's
+                                        X-Twilio-Signature is checked with it as well
   PB_TW_FROM                            the WhatsApp sender, digits with country code (or whatsapp:+…)
   PB_TW_MESSAGING_SERVICE               optional Messaging Service SID to send through instead of PB_TW_FROM
   PB_TW_CONTENT                         JSON {"template name": "HX… content SID"} for messages outside the 24h window
@@ -40,6 +48,10 @@ log = logging.getLogger("publicbank.twilio")
 API = os.environ.get("PB_TW_API", "https://api.twilio.com/2010-04-01").rstrip("/")
 ACCOUNT_SID = os.environ.get("PB_TW_ACCOUNT_SID", "")
 AUTH_TOKEN = os.environ.get("PB_TW_AUTH_TOKEN", "")
+API_KEY_SID = os.environ.get("PB_TW_API_KEY_SID", "")
+API_KEY_SECRET = os.environ.get("PB_TW_API_KEY_SECRET", "")
+WEBHOOK_SECRET = os.environ.get("PB_TW_WEBHOOK_SECRET", "")
+WEBHOOK_USER = "twilio"
 FROM = re.sub(r"\D", "", os.environ.get("PB_TW_FROM", ""))
 MESSAGING_SERVICE = os.environ.get("PB_TW_MESSAGING_SERVICE", "")
 WEBHOOK_URL = os.environ.get("PB_TW_WEBHOOK_URL", "") or os.environ.get("PB_BASE_URL", "http://localhost:8000").rstrip("/") + "/wa/twilio"
@@ -53,8 +65,15 @@ CHOICE_TTL = 24 * 3600
 MEDIA_HOSTS = ("api.twilio.com", "media.twiliocdn.com", "mcs.us1.twilio.com")
 
 
+def api_auth() -> tuple[str, str]:
+    """What the REST API is called with: the API key when there is one, else the account's own credentials."""
+    if API_KEY_SID and API_KEY_SECRET:
+        return API_KEY_SID, API_KEY_SECRET
+    return ACCOUNT_SID, AUTH_TOKEN
+
+
 def configured() -> bool:
-    return bool(ACCOUNT_SID and AUTH_TOKEN and (FROM or MESSAGING_SERVICE))
+    return bool(ACCOUNT_SID and all(api_auth()) and (FROM or MESSAGING_SERVICE))
 
 
 def _wa(phone: str) -> str:
@@ -126,7 +145,7 @@ class TwilioSender:
             data["MessagingServiceSid"] = MESSAGING_SERVICE
         else:
             data["From"] = _wa(FROM)
-        r = self.client.post(f"{API}/Accounts/{ACCOUNT_SID}/Messages.json", auth=(ACCOUNT_SID, AUTH_TOKEN), data=data)
+        r = self.client.post(f"{API}/Accounts/{ACCOUNT_SID}/Messages.json", auth=api_auth(), data=data)
         r.raise_for_status()
         return r.json()
 
@@ -180,7 +199,7 @@ class TwilioSender:
         got = fetch_media(url, a.get("mime_type") or "audio/ogg", self.client)
         if got and not KEEP_MEDIA and (httpx.URL(url).host or "") == "api.twilio.com":
             try:
-                self.client.delete(url, auth=(ACCOUNT_SID, AUTH_TOKEN))
+                self.client.delete(url, auth=api_auth())
             except Exception as e:
                 log.info("twilio media delete failed: %s", type(e).__name__)
         return got
@@ -193,7 +212,7 @@ def fetch_media(url: str, mime: str, client: httpx.Client | None = None) -> tupl
     if not url.startswith("https://") or not (host in MEDIA_HOSTS or host.endswith(".twilio.com") or host.endswith(".twiliocdn.com")):
         return None
     c = client or httpx.Client(timeout=30)
-    r = c.get(url, auth=(ACCOUNT_SID, AUTH_TOKEN), follow_redirects=False)
+    r = c.get(url, auth=api_auth(), follow_redirects=False)
     hops = 0
     while r.status_code in (301, 302, 303, 307, 308) and hops < 3:    # Twilio redirects to its CDN; no credentials go along
         nxt = r.headers.get("location") or ""
@@ -217,10 +236,33 @@ def signature(url: str, params: dict[str, str], token: str | None = None) -> str
 
 
 def verify_signature(params: dict[str, str], header: str | None, url: str | None = None) -> bool:
-    """With no auth token configured nothing can be checked, and the webhook is refused."""
+    """X-Twilio-Signature against the auth token. False when there is no token here to check with."""
     if not AUTH_TOKEN or not header:
         return False
     return hmac.compare_digest(signature(url or WEBHOOK_URL, params), header)
+
+
+def verify_secret(authorization: str | None) -> bool:
+    """The webhook's own secret, sent by Twilio as HTTP Basic because the URL it was given carries it."""
+    if not WEBHOOK_SECRET or not authorization or not authorization.lower().startswith("basic "):
+        return False
+    try:
+        user, _, password = base64.b64decode(authorization[6:].strip()).decode().partition(":")
+    except Exception:
+        return False
+    return hmac.compare_digest(user, WEBHOOK_USER) and hmac.compare_digest(password, WEBHOOK_SECRET)
+
+
+def verify_request(params: dict[str, str], signature_header: str | None, authorization: str | None, url: str | None = None) -> bool:
+    """Is this request Twilio's? Every check that is configured must pass, and at least one must be configured:
+    the webhook secret (PB_TW_WEBHOOK_SECRET), the signature (PB_TW_AUTH_TOKEN), or both."""
+    if not WEBHOOK_SECRET and not AUTH_TOKEN:
+        return False
+    if WEBHOOK_SECRET and not verify_secret(authorization):
+        return False
+    if AUTH_TOKEN and not verify_signature(params, signature_header, url):
+        return False
+    return True
 
 
 def to_message(form: dict[str, str]) -> tuple[str, str | None, str, dict] | None:
