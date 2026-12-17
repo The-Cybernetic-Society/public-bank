@@ -1272,7 +1272,7 @@ def privacy():
 <h2>What we collect</h2>
 <p>What you put in the registration form, including your WhatsApp number and the shop's address. If you tap “Use my location”, your phone's position is sent once to this site to find the village or town it falls in, and is not kept; nothing goes to any map company. Then, as you take part: what you propose, back, vote for and approve; what you write or say to the Commons number or write to the group; and what you say to any assistant we run, human or AI.</p>
 <h2>Voice notes</h2>
-<p>You can answer the Commons' questions with a voice note. Software turns it into text and we keep the text, not the recording. To do that the recording passes through the messaging service that connects our number to WhatsApp and through a transcription service; neither is told your name or your business.</p>
+<p>You can answer the Commons' questions with a voice note. Software turns it into text and we keep the text, not the recording. To do that the recording passes through WhatsApp and the messaging service that connects our number to it, which see your number as they do for any message, and through a transcription service, which receives only the recording: not your name, your number or your business.</p>
 <h2>What it is for</h2>
 <p>To run the Commons: to send you your business's join link, to group similar needs into proposals, to count one vote per business, and to call you if we need to confirm a business is real. We do not sell it or use it for advertising.</p>
 <h2>WhatsApp</h2>
