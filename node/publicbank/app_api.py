@@ -28,7 +28,7 @@ from datetime import date as _date, timedelta as _timedelta
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
-from . import auth, businesses, commonsmap, core, db, twin, whatsapp
+from . import auth, businesses, commonsmap, core, db, intake, twin, whatsapp
 from .convo import CHARTER_LINES, RULE_NAMES
 from .twin import tags_for
 from .web import ALIASES, HOME_POOL, LAUNCH, TIMELINE, _budget, _member, _resolve, app, con
@@ -321,6 +321,23 @@ def me_home(request: Request, node: str = ""):
     if not m:
         return _err("sign_in", 401)
     return JSONResponse(_home(m, node or None))
+
+
+@app.get("/me/voices.json")
+def me_voices(request: Request, node: str = ""):
+    """What the businesses told the Commons, under each BUSINESS's name: only for a member of a verified business (or
+    the pool's treasurer or coordinator). `mine` is the caller's own business's answers, whatever its standing."""
+    m = _member(request)
+    if not m:
+        return _err("sign_in", 401)
+    n = _pick_node(m, node or None)
+    if not n:
+        return _err("not_a_member", 403)
+    pool_id = n.get("parent_id") or n["id"]
+    mine = intake.answers_of(con, n["id"]) if n.get("parent_id") else []
+    if not intake.can_see_names(con, pool_id, m["id"]):
+        return JSONResponse({"error": "not_verified", "detail": "Answers show under business names once your business is verified.", "mine": mine}, status_code=403)
+    return JSONResponse({"pool": pool_id, "questions": intake.digest(con, pool_id, named=True), "mine": mine}, headers={"Cache-Control": "no-store"})
 
 
 # ----------------------------------------------------------------------------

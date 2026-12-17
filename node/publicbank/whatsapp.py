@@ -20,7 +20,14 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
   NEXT          coordinator: move a round to its next stage (what the web page's button does)
   PAYOUTS       treasurer: the queue, each item with a "Mark paid" button → reference
   LOGIN         a one-tap sign-in link to the web pages (the same link STATUS ends with)
+  QUESTIONS     the Commons' questions for the business (intake.py): the first interview, then anything asked since;
+                each is answered by typing or with a voice note (transcribed by stt.py, the recording is not kept)
+  ASKALL <text> pool treasurer or coordinator: one question to every business
+  PRESSURE      pool treasurer or coordinator: pick a proposal for every business to pressure-test
   MENU, CANCEL
+
+PB_WA_PROVIDER=twilio sends through Twilio instead (wa_twilio.py; webhook /wa/twilio): same conversations, buttons
+and lists as numbered text.
 
 Sign-in codes for cyberneticsociety.com (`send_otp`) go as the authentication template PB_WA_OTP_TEMPLATE (body
 parameter and copy-code button both carry the code, as Meta's authentication templates require); without one, as
@@ -42,7 +49,7 @@ import urllib.parse
 
 import httpx
 
-from . import convo, core, db, templates, twin
+from . import convo, core, db, intake, stt, templates, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -111,7 +118,25 @@ class GraphSender:
                            {"type": "button", "sub_type": "url", "index": "0", "parameters": [{"type": "text", "text": code}]}]}})
 
 
+    def media(self, msg: dict) -> tuple[bytes, str] | None:
+        """A voice note's bytes: the media id resolves to a short-lived URL, fetched with the same token."""
+        a = msg.get("audio") or {}
+        if not a.get("id"):
+            return None
+        h = {"Authorization": f"Bearer {TOKEN}"}
+        meta = self.client.get(f"{GRAPH}/{a['id']}", headers=h)
+        meta.raise_for_status()
+        r = self.client.get(meta.json()["url"], headers=h)
+        r.raise_for_status()
+        return r.content, (a.get("mime_type") or meta.json().get("mime_type") or "audio/ogg")
+
+
 sender = GraphSender()
+PROVIDER = os.environ.get("PB_WA_PROVIDER", "meta").strip().lower()   # meta (the Cloud API) | twilio
+if PROVIDER == "twilio":
+    from . import wa_twilio
+    sender = wa_twilio.TwilioSender(con)
+    TOKEN = TOKEN or ("twilio" if wa_twilio.configured() else "")   # "is a transport configured" for the code and template senders
 
 
 def send(phone: str, text: str) -> bool:
@@ -225,11 +250,33 @@ def handle_update(payload: dict) -> None:
                     log.exception("wa message %s", mid)
 
 
+def handle_twilio(form: dict) -> None:
+    """One Twilio webhook form (already checked against its signature): the same handling as a Cloud API message.
+    A reply of "2" to a numbered list is turned back into the id a tapped button would have carried."""
+    from . import wa_twilio
+    got = wa_twilio.to_message(form)
+    if not got:
+        return
+    phone, name, mid, msg = got
+    if not _first_time("wa:" + mid):
+        return
+    if msg["type"] == "text":
+        pick = wa_twilio.choice_for(con, phone, msg["text"]["body"])
+        if pick:
+            msg = {"type": "interactive", "interactive": {"button_reply": {"id": pick}}}
+    try:
+        handle_message(phone, name, msg)
+    except Exception:
+        log.exception("wa twilio message %s", mid)
+
+
 def handle_message(phone: str, name: str | None, msg: dict) -> None:
     m = member_for(phone)
     if m:
         touch(m)
     t = msg.get("type")
+    if t in ("audio", "voice"):
+        return on_audio(phone, name, m, msg)
     if t == "text":
         on_text(phone, name, m, ((msg.get("text") or {}).get("body") or "").strip())
     elif t == "interactive":
@@ -304,9 +351,33 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
+VOICE_STATES = ("iq", "n_text", "swap_text", "ask_text", "p_text")   # the questions a voice note may answer
+
+
+def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
+    """A voice note: transcribed and taken as the answer to the question that is open. The recording is fetched,
+    sent for transcription and dropped; only the words are kept, and only if a question was open."""
+    if not m:
+        return menu(phone, m)
+    state, _ = get_state(phone)
+    if state not in VOICE_STATES:
+        sender.text(phone, "I take voice notes as answers to a question. Reply QUESTIONS and I'll ask."); return
+    try:
+        got = sender.media(msg) if hasattr(sender, "media") else None
+    except Exception as e:
+        log.info("wa media fetch failed: %s", type(e).__name__)
+        got = None
+    text = stt.transcribe(*got) if got else None
+    if not text:
+        sender.text(phone, "I couldn't turn that voice note into text. Please type your answer, or try a shorter note."); return
+    on_reply(phone, name, m, text, via="voice")
+
+
 def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     word, _, rest = text.partition(" ")
     w = word.lower().strip()
+    if rest.strip() and w != "join" and get_state(phone)[0] == "iq":
+        return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if w == "join":
         return do_join(phone, name, m, rest.strip())
     if w == "stop":
@@ -336,8 +407,19 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return contribute(phone, m, rest.strip())
     if w == "next":
         return nxt(phone, m)
+    if w in ("questions", "question", "intake", "talk"):
+        return start_intake(phone, m)
+    if w == "askall":
+        return ask_all(phone, m, rest.strip())
+    if w == "pressure":
+        return pressure(phone, m)
     if w in COMMANDS:
         return begin(phone, m, COMMANDS[w])
+    on_reply(phone, name, m, text)
+
+
+def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str = "text") -> None:
+    """Free text (typed, or a voice note's transcript) as the answer to whatever question is open."""
     state, d = get_state(phone)
     if not state:
         return menu(phone, m)
@@ -345,6 +427,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return finish_self_join(phone, name, m, text)
     if not m:
         return menu(phone, m)
+    if state in ("iq", "iq_end"):
+        return intake_reply(phone, m, state, d, text, via)
     if state == "swap_text":
         clear_state(phone)
         core.record_twin_answer(con, m["id"], d.get("node_id"), "swap", d.get("node_id") or "-", text)
@@ -405,6 +489,8 @@ def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
         return cosign_pick(phone, m, val)
     if key == "nx":
         return nxt(phone, m, val)
+    if key == "pt":
+        return pressure_pick(phone, m, val)
     state, d = get_state(phone)
     expects = {"pl": "p_lead", "pc": "p_confirm", "bc": "b_confirm", "rk": "r_pick", "rc": "r_confirm"}
     if not state or expects.get(key) != state:
@@ -455,6 +541,9 @@ def menu(phone: str, m: dict | None) -> None:
     rows = [("cmd:status", "Status", "Where each round is"), ("cmd:propose", "Propose", "Put something on the list"),
             ("cmd:vote", "Vote", "Split 100 points"), ("cmd:rank", "Rank", "Order the plans"), ("cmd:approve", "Approve", "Approve or reject the plan")]
     rows.append(("cmd:need", "Need", "One thing your business needs"))
+    b = intake.business_of(con, m["id"])
+    if b and intake.pending(con, b[1]["id"], b[0]["id"]):
+        rows.append(("cmd:questions", "Questions", "Answer by text or voice note"))
     if db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='coordinator' AND status='active'", (m["id"],)).fetchone()):
         rows.append(("cmd:link", "Team link", "A link to forward to your team"))
         if cosignable(con, m["id"]): rows.append(("cmd:cosign", "Co-sign", "Back a proposal in the pool"))
@@ -856,3 +945,128 @@ def payouts(phone: str, m: dict | None) -> None:
         if pa:
             text += f"\n{core.upi_link(pa, x['amount_paise'], note)}"
         sender.buttons(phone, text, [(f"paid:{x['id']}", "Mark paid")])
+
+
+# ----------------------------------------------------------------------------
+# the Commons' questions (intake.py): the first interview, questions to everyone, pressure tests
+# ----------------------------------------------------------------------------
+def start_intake(phone: str, m: dict | None) -> None:
+    if not m:
+        return menu(phone, m)
+    b = intake.business_of(con, m["id"])
+    if not b:
+        sender.text(phone, "The questions are for businesses in the Commons. Tap your business's join link first."); return
+    node, pool = b
+    intake.ensure_script(con, pool["id"])
+    pend = intake.pending(con, pool["id"], node["id"])
+    if not pend:
+        sender.text(phone, "You've answered everything for now. Thank you. I'll write when there is a new question."); return
+    sender.text(phone, intake.INTRO)
+    put_next(phone, {"pool": pool["id"], "node": node["id"], "skip": []}, pend, "")
+
+
+def put_next(phone: str, d: dict, pend: list[dict], lead: str) -> None:
+    q = pend[0]
+    d["q"] = q["id"]
+    set_state(phone, "iq", d)
+    left = f"({len(pend)} to go) " if len(pend) > 1 else ""
+    sender.text(phone, (lead + "\n\n" if lead else "") + left + q["text"])
+
+
+def intake_reply(phone: str, m: dict, state: str, d: dict, text: str, via: str) -> None:
+    low = text.strip().lower().rstrip(".")
+    if via == "text" and low == "redo" and d.get("last"):
+        q = intake.get_question(con, d["last"])
+        d["q"] = q["id"]; set_state(phone, "iq", d)
+        sender.text(phone, "Again: " + q["text"]); return
+    if state == "iq_end":
+        clear_state(phone)
+        return menu(phone, m)
+    lead = "Passed."
+    if via == "text" and low in ("skip", "pass"):
+        d.setdefault("skip", []).append(d["q"])
+    else:
+        try:
+            a = intake.record(con, d["q"], d["node"], m["id"], text, via)
+        except core.PBError as e:
+            clear_state(phone)
+            sender.text(phone, err_text(e)); return
+        d["last"] = d["q"]
+        lead = f'I heard: "{a["text"][:300]}". Reply REDO if that is wrong.' if via == "voice" else "Noted."
+        if intake.get_question(con, d["q"])["key"] == "one_thing" and not core.has_need(con, d["node"]):
+            try:   # what the business would have the Commons buy is its need, unless it already gave one
+                core.add_need(con, d["node"], m["id"], a["text"][:280])
+                twin.schedule(d["pool"])
+            except core.PBError:
+                pass
+    pend = intake.pending(con, d["pool"], d["node"], skip=d.get("skip") or [])
+    if pend:
+        return put_next(phone, d, pend, lead)
+    set_state(phone, "iq_end", d)
+    sender.text(phone, lead + "\n\nThat's all for now, thank you. I'll write when the Commons has a new question. "
+                              "Reply QUESTIONS any time to answer one you passed.")
+
+
+def _pool_run_by(m: dict) -> dict | None:
+    """The pool this member runs as treasurer or coordinator: a node that has businesses under it."""
+    return db.row(con.execute("""SELECT n.* FROM nodes n JOIN memberships ms ON ms.node_id=n.id
+                                 WHERE ms.member_id=? AND ms.role IN ('treasurer','coordinator') AND ms.status='active'
+                                   AND EXISTS (SELECT 1 FROM nodes k WHERE k.parent_id=n.id) ORDER BY n.id LIMIT 1""", (m["id"],)).fetchone())
+
+
+def put_question(pool: dict, q: dict) -> int:
+    """Send one question to every business's coordinators. Someone inside their 24-hour window with nothing else open
+    can answer by simply replying; anyone else gets one line (a template, outside the window) and replies QUESTIONS."""
+    reached, seen = 0, set()
+    for k in core.children(con, pool["id"]):
+        for c in coordinators(k["id"]):
+            ph = c.get("wa_phone")
+            if not ph or ph in seen:
+                continue
+            seen.add(ph)
+            inside = bool(c.get("wa_last_in_at") and c["wa_last_in_at"] > db.now() - WINDOW)
+            if inside and get_state(ph)[0] in (None, "iq_end"):
+                if send(ph, f"A question for every business in {pool['name']}:\n\n{q['text']}\n\nReply here, typed or as a voice note. SKIP to pass."):
+                    set_state(ph, "iq", {"pool": pool["id"], "node": k["id"], "q": q["id"], "skip": []})
+                    reached += 1
+            else:
+                reached += send(ph, f"{pool['name']} has a question for {k['name']}: {q['text']} Reply QUESTIONS to answer.")
+    return reached
+
+
+def ask_all(phone: str, m: dict | None, text: str) -> None:
+    pool = _pool_run_by(m) if m else None
+    if not pool:
+        sender.text(phone, "Only the Commons' treasurer or coordinator asks everyone a question."); return
+    if not text:
+        sender.text(phone, "Reply ASKALL and the question, e.g. ASKALL Would you use a shared delivery rider on weekends?"); return
+    try:
+        q = intake.ask(con, pool["id"], text, m["id"])
+    except core.PBError as e:
+        sender.text(phone, "A question needs a few words." if e.code == "question_too_short" else err_text(e)); return
+    n = put_question(pool, q)
+    sender.text(phone, f"Asked. It reached {n} business contact{'s' if n != 1 else ''} on WhatsApp. Answers as they come: {BASE_URL}/app/")
+
+
+def pressure(phone: str, m: dict | None) -> None:
+    pool = _pool_run_by(m) if m else None
+    if not pool:
+        sender.text(phone, "Only the Commons' treasurer or coordinator opens a pressure test."); return
+    rnd = core.current_round(con, pool["id"])
+    props = db.rows(con.execute("SELECT * FROM proposals WHERE round_id=? AND status IN ('eligible','draft') ORDER BY created_at", (rnd["id"],)).fetchall()) if rnd else []
+    if not props:
+        sender.text(phone, "There is no proposal on the table to test."); return
+    sender.list(phone, "Which proposal should every business weigh in on? Each is asked what would make it fail for them, and what would fix it.",
+                "Pick", [(f"pt:{p['id']}", p["title"], f"ideal {rupees(p['ideal_paise'])}") for p in props[:10]])
+
+
+def pressure_pick(phone: str, m: dict, pid: str) -> None:
+    pool = _pool_run_by(m)
+    if not pool:
+        return
+    try:
+        q = intake.pressure_test(con, pool["id"], pid, m["id"])
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    n = put_question(pool, q)
+    sender.text(phone, f"Asked. It reached {n} business contact{'s' if n != 1 else ''} on WhatsApp. Answers as they come: {BASE_URL}/app/")
