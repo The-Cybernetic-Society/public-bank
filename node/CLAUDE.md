@@ -131,6 +131,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   SIDs from `PB_TW_CONTENT` with variables numbered body-first then the link; quick-reply payloads live in the content template, so
   `templates.py`'s per-message payloads do not apply there. Voice notes are fetched only from Twilio hosts (the credentials go with
   the request) and deleted from the account after (`PB_TW_KEEP_MEDIA=1` keeps them). `tests/test_intake.py`.
+  Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_TW_ACCOUNT_SID`, `PB_TW_AUTH_TOKEN`,
+  `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL` from Secret Manager when a secret of that name exists.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back
