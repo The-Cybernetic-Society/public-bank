@@ -276,6 +276,35 @@ CREATE TABLE IF NOT EXISTS twin_answers (
   created_at    BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS wa_choices (
+  phone         TEXT PRIMARY KEY,              -- a transport without tappable buttons (Twilio) sent these as a numbered list
+  options       TEXT NOT NULL DEFAULT '[]',    -- JSON list of the button ids, in the order shown ("2" picks the second)
+  updated_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS intake_questions (
+  id            TEXT PRIMARY KEY,
+  pool_id       TEXT NOT NULL REFERENCES nodes(id),
+  kind          TEXT NOT NULL,                 -- intake (the first interview's script) | group (asked of every business) | proposal (a pressure test)
+  key           TEXT NOT NULL,                 -- intake: the script key; otherwise the question's own id
+  text          TEXT NOT NULL,
+  proposal_id   TEXT,                          -- kind=proposal: the proposal being tested
+  position      BIGINT NOT NULL DEFAULT 0,     -- order within the interview
+  status        TEXT NOT NULL DEFAULT 'open',  -- open | closed
+  asked_by      TEXT,                          -- member id; NULL for the script
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS intake_answers (
+  id            TEXT PRIMARY KEY,
+  question_id   TEXT NOT NULL REFERENCES intake_questions(id),
+  node_id       TEXT NOT NULL REFERENCES nodes(id),     -- the business that answered: one answer per business per question
+  member_id     TEXT NOT NULL REFERENCES members(id),   -- who said it; never shown, to members or to the public
+  text          TEXT NOT NULL,                 -- typed, or the transcript of a voice note (the audio is not kept)
+  via           TEXT NOT NULL DEFAULT 'text',  -- text | voice
+  created_at    BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS idempotency (
   key           TEXT PRIMARY KEY,
   response      TEXT NOT NULL,

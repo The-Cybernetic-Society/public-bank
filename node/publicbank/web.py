@@ -1270,13 +1270,17 @@ GROUP = os.environ.get("PB_WA_GROUP", "https://chat.whatsapp.com/Bmvu9ldoM8jIr1Q
 def privacy():
     body = f"""<p>This is what happens to what you type into the registration form.</p>
 <h2>What we collect</h2>
-<p>What you put in the registration form, including your WhatsApp number and the shop's address. If you tap “Use my location”, your phone's position is sent once to this site to find the village or town it falls in, and is not kept; nothing goes to any map company. Then, as you take part: what you propose, back, vote for and approve; what you write to the Commons number or to the group; and what you say to any assistant we run, human or AI.</p>
+<p>What you put in the registration form, including your WhatsApp number and the shop's address. If you tap “Use my location”, your phone's position is sent once to this site to find the village or town it falls in, and is not kept; nothing goes to any map company. Then, as you take part: what you propose, back, vote for and approve; what you write or say to the Commons number or write to the group; and what you say to any assistant we run, human or AI.</p>
+<h2>Voice notes</h2>
+<p>You can answer the Commons' questions with a voice note. Software turns it into text and we keep the text, not the recording. To do that the recording passes through the messaging service that connects our number to WhatsApp and through a transcription service; neither is told your name or your business.</p>
 <h2>What it is for</h2>
 <p>To run the Commons: to send you your business's join link, to group similar needs into proposals, to count one vote per business, and to call you if we need to confirm a business is real. We do not sell it or use it for advertising.</p>
 <h2>WhatsApp</h2>
 <p>The Commons runs on WhatsApp. Everyone in the <a href='{esc(GROUP)}'>group</a> can see everyone else's number, as in any WhatsApp group, and we may use your number to put you in touch with other businesses, for example the businesses backing the same proposal. Nothing more than that: we never hand numbers to anyone outside the Commons.</p>
 <h2>What is public</h2>
 <p>The live board and the export show business names, proposals, votes as totals, and the ledger of what was bought. Once we have verified a business, its name is also marked on the map in the village panchayat or town it sits in. They never show a person's name, a phone number, a street address, or a payment id.</p>
+<h2>Your answers to the Commons' questions</h2>
+<p>When the Commons asks your business a question, businesses we have verified can read your answer under your business's name, signed in. It never carries your own name or number. Everyone else sees the answers with no business attached, with names, numbers and links removed from the words, and only once at least three businesses have answered that question. What you say can still point to you ("my shop by the church"), so if you want an answer changed or taken down, answer again or tell a group admin.</p>
 <h2>Research</h2>
 <p>The Commons is an experiment in public goods, and we study it: the form answers, the votes and decisions, messages in the group and to the Commons number, and conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software. We may publish what we learn about funding shared goods this way. In any research publication we remove names of people and businesses. In a small group someone who knows the businesses may still guess, so if there is something you would rather we did not use at all, tell a group admin and we won't. You may revoke your consent to be included in future research and publications at any time; what is already published stays published.</p>
 <h2>How long we keep it, and how to leave</h2>
@@ -1790,6 +1794,20 @@ def commons_summary(pool_id: str):
                          "approved": b["approved"] // 100, "asked": b["asked"] // 100, "remaining": b["remaining"] // 100,
                          "shops": len(core.children(con, pool_id)), "verified": len(core.verified_businesses(con, pool_id)),
                          "proposals": len(board), "board": board}, headers=_FEED_HEADERS)
+
+
+@app.get("/commons/{pool_id:path}/voices.json")
+def commons_voices(pool_id: str):
+    """What the businesses told the Commons, for anyone: no business attached to an answer, names, numbers and links cut
+    from the words, verified businesses only, and no words at all for a question fewer than three have answered
+    (intake.digest). The named view is /me/voices.json, behind the sign-in."""
+    from . import intake
+    pool_id = _resolve(pool_id)
+    try:
+        core.get_node(con, pool_id)
+    except core.PBError:
+        raise HTTPException(404)
+    return JSONResponse({"as_of": core._ist(core.now()), "questions": intake.digest(con, pool_id, named=False)}, headers=_FEED_HEADERS)
 
 
 @app.get("/commons/{pool_id:path}/map.svg")

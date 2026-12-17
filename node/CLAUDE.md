@@ -105,6 +105,32 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   `cmd:ask` (a question for `twin.ask` with the app's context), `cmd:done|later`; STOP clears `wa_opt_in_at` so `send()` goes
   quiet, START restores it. `tests/test_templates.py`. Not yet built: the schedule that sends them (draft ready, one short, freeze,
   ballot, approve, result, paid, weekly) and the Management API call that registers them; both wait on the Meta number.
+- `publicbank/intake.py` + `publicbank/stt.py` + `publicbank/wa_twilio.py` — the Commons asking and the businesses answering (17 Dec).
+  `intake.py`: three kinds of question in `intake_questions` (`intake` = the first interview, `SCRIPT`, five concrete questions made per
+  pool by `ensure_script`; `group` = `ask`, one question to every business; `proposal` = `pressure_test`, what would make this proposal
+  fail for you), one answer per business per question in `intake_answers` (`record`; a later answer replaces; `withdraw` by the business
+  or the treasurer). `digest(pool, named)` is the visibility rule in one place: `named=True` (a member of a VERIFIED business, or the
+  pool's treasurer/coordinator: `can_see_names`) gives every answer under the BUSINESS name, never a person or a number; `named=False`
+  (anyone) gives verified businesses' answers only, no business attached, in hash order, with business names, people's names, numbers,
+  emails and links cut by `redact`, and NO words for a question with fewer than `PB_INTAKE_PUBLIC_MIN` (3) answers. Redaction is by
+  pattern and cannot catch a self-description; the privacy page says so. Endpoints: `GET /me/voices.json` (named, plus `mine`; 403
+  `not_verified` still answers `mine`) and `GET /commons/<pool>/voices.json` (public feed, any origin). No page shows them yet.
+  WhatsApp (whatsapp.py): `QUESTIONS` runs the interview one question at a time (state `iq`, then `iq_end` so REDO still works; SKIP
+  passes; while `iq` is open a multi-word message is always an answer, even one that opens with "need" or "stop"); the `one_thing`
+  answer becomes the business's need when it has none (→ `twin.schedule`). `ASKALL <text>` and `PRESSURE` (list → `pt:<proposal>`) are
+  for the pool's treasurer or coordinator; `put_question` sends to every business's coordinators: inside the 24h window with nothing
+  open the question itself and state `iq`, otherwise one line with no line breaks (it may travel as a template parameter) saying
+  Reply QUESTIONS. A voice note (`on_audio`) is taken only when a free-text question is open (`VOICE_STATES`): `sender.media` fetches
+  it, `stt.transcribe` posts it to `PB_STT_URL` (OpenAI transcription shape; `transcriber` is swappable; no service → "please type"),
+  the transcript goes through `on_reply(via="voice")`, which skips keyword dispatch and echoes "I heard: …, reply REDO". The audio is
+  never stored. `wa_twilio.py`: `PB_WA_PROVIDER=twilio` swaps `whatsapp.sender` for `TwilioSender` (Messages.json; `PB_TW_*`), webhook
+  `POST /wa/twilio` in main.py (form; `X-Twilio-Signature` = base64 HMAC-SHA1 over the exact URL + sorted fields with the auth token,
+  refused when no token is set; answers empty TwiML because any other body is sent to the person). Twilio has no free-form buttons,
+  so `buttons`/`list` go as numbered text and the ids wait in `wa_choices`; `handle_twilio` turns "2" back into the id (used once;
+  any later plain text from us forgets the list, so a number typed as an amount is never read as a choice). Templates are content
+  SIDs from `PB_TW_CONTENT` with variables numbered body-first then the link; quick-reply payloads live in the content template, so
+  `templates.py`'s per-message payloads do not apply there. Voice notes are fetched only from Twilio hosts (the credentials go with
+  the request) and deleted from the account after (`PB_TW_KEEP_MEDIA=1` keeps them). `tests/test_intake.py`.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back
@@ -234,8 +260,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
 - `publicbank/setup_village.py` — seed: pool + residencies + rounds + treasurer + join links.
 - `manifest.json`, `skills/publicbank/SKILL.md` — mini-app manifest v2 and the agent skill (sha256 pinned
   in the manifest; re-pin if SKILL.md changes).
-- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
-  Run all thirteen before any deploy. They also run against Postgres with `DATABASE_URL` set (`test_db` stubs psycopg
+- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates,intake}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
+  Run all fourteen before any deploy. They also run against Postgres with `DATABASE_URL` set (`test_db` stubs psycopg
   to exercise the shim's reconnect).
 
 ## Hard rules (do not relax)
@@ -266,7 +292,7 @@ it that way and add no AI-attribution trailers. Prior commits use a fixed timest
 
 ## Deploy (GCP, project `cybernetic-society`, region `asia-southeast1`)
 
-Since 21 Nov the normal deploy is a MERGE TO MAIN: `.github/workflows/test.yml` runs the thirteen suites on every push, and a Cloud
+Since 21 Nov the normal deploy is a MERGE TO MAIN: `.github/workflows/test.yml` runs the fourteen suites on every push, and a Cloud
 Build trigger runs `node/cloudbuild.yaml` on main (service `publicbank`) and on `staging` (service `publicbank-staging`, its own
 database `publicbank_staging` through the secret `DATABASE_URL_STAGING`, `PB_OTP_DEV=1`, min instances 0). The build pushes the
 image to Artifact Registry (`asia-southeast1-docker.pkg.dev/cybernetic-society/publicbank/<service>:<sha>`), deploys with the same

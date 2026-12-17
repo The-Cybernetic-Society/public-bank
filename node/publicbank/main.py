@@ -1,7 +1,8 @@
 """
 One process, stateless: the web app at /, the mini-app MCP endpoint at /mcp, the Telegram bot fed by
 webhook at /tg/<secret> (set when TELEGRAM_BOT_TOKEN is present), and the WhatsApp webhook at /wa
-(GET: Meta's subscription handshake against PB_WA_VERIFY_TOKEN; POST: messages, signed with PB_WA_APP_SECRET).
+(GET: Meta's subscription handshake against PB_WA_VERIFY_TOKEN; POST: messages, signed with PB_WA_APP_SECRET), or at
+/wa/twilio when the number is connected through Twilio (POST: a form, signed with the account's auth token).
 
     uvicorn publicbank.main:app --host 0.0.0.0 --port 8000
 
@@ -99,6 +100,17 @@ async def wa_hook(request: Request):
     return PlainTextResponse("ok")
 
 
+async def wa_twilio_hook(request: Request):
+    """Twilio's inbound WhatsApp webhook: a form, signed over the configured URL and its fields. The answer is an
+    empty TwiML document: any other body would be sent to the person as a WhatsApp message."""
+    from . import wa_twilio
+    form = {k: str(v) for k, v in (await request.form()).items()}
+    if not wa_twilio.verify_signature(form, request.headers.get("X-Twilio-Signature")):
+        return PlainTextResponse("no", status_code=403)
+    await run_in_threadpool(whatsapp.handle_twilio, form)
+    return PlainTextResponse("<Response/>", media_type="text/xml")
+
+
 async def _dispatch(scope, receive, send):
     """/mcp (exactly) goes to the MCP app, which answers at that path itself; everything else to the web app."""
     if scope["type"] == "http" and scope["path"].rstrip("/") == "/mcp":
@@ -109,6 +121,7 @@ async def _dispatch(scope, receive, send):
 
 _inner = Starlette(routes=[Route("/tg/{secret}", telegram_hook, methods=["POST"]),
                            Route("/wa", wa_verify, methods=["GET"]), Route("/wa", wa_hook, methods=["POST"]),
+                           Route("/wa/twilio", wa_twilio_hook, methods=["POST"]),
                            Mount("/", app=_dispatch)], lifespan=lifespan)
 
 # Old hostnames (PB_OLD_HOSTS, comma-separated, e.g. bank.cyberneticsutra.com) forward to PB_BASE_URL with the same
