@@ -167,7 +167,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   Subhash Phal Dessai (Social Welfare, Drinking Water, Disabilities, River Navigation): the Goa AI Policy 2026 (22 Oct,
   hackathon with 100 problem statements from 35 departments, IT-owned), the twin as it stands, Sanguem's card, his 66
   schemes in the catalogue, three bounded 90-day pilots, and the ask (one problem, one contact, one dataset). `three-asks`: the same meeting, built around the
-  live North Goa round (₹5 lakh, 7 businesses, 6 proposals, first round 2 Dec) with a gold "For you" line on every slide,
+  live North Goa round (₹5 lakh, 7 businesses, 6 proposals, first round 31 Dec) with a gold "For you" line on every slide,
   the blog post's governments and studies as a table and cards, and the three escalating asks on one closing slide: match ₹5 lakh for South Goa
   (Sanguem), one departmental problem on the twin in 90 days, one per cent of one scheme line voted by its beneficiaries
   under the AI Policy 2026.
@@ -222,7 +222,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   then a Propose your own button to /apply/<pool>?propose=1 (the form opens with a gold note, `PROPOSE_NOTE`: register first, the
   proposal form is on the page after; nothing else is threaded through, the table card after registration already carries
   the propose form on top), How it works, Timeline, blog, record. The Timeline (`LAUNCH`, `TIMELINE`, `_timeline`) counts from launch day, 2 Nov 2026:
-  first round closes at 30 days (2 Dec 2026), second round at 60 days if money remains (1 Jan 2027), final report at six
+  first round closes at 59 days (31 Dec 2026), second round at 90 days if money remains (31 Jan 2027), final report at six
   months (3 May 2027); drawn as one vertical rail with a mark per date (dark once passed, gold with a "next" pill for the next, hollow after), not as boxes. The JS still reads the hash's
   `commons=` lean for an old link, but nothing on the page sets it now.
   `publicbank/commonsmap.py` — the front page's map IS the Commons (2 Nov, replacing the place-twin section there): every
