@@ -256,6 +256,20 @@ assert core.is_role(con, POOL, whatsapp.member_for(T2)["id"], ("treasurer",))
 say("919000000002", "cancel")                                                    # the question just asked is open in this chat: close it
 assert "Only the Commons' treasurer" in say("919000000002", "ASKALL may I?")     # everyone else is still refused
 
+# --- Sarvam speaks its own shape: key in its header, `transcript` back -------------------------------------------
+import httpx  # noqa: E402
+sent = {}
+class _R:
+    def raise_for_status(self): pass
+    def json(self): return {"transcript": " म्हजें दुकान  सोमारा बंद आसता ", "language_code": "kok-IN"}
+def _post(url, headers=None, data=None, files=None, timeout=None):
+    sent.update(url=url, headers=headers, data=data, name=files["file"][0]); return _R()
+real_post, httpx.post = httpx.post, _post
+stt.transcriber, stt.URL, stt.KEY, stt.SARVAM, stt.MODEL, stt.MODE = stt._http, "https://api.sarvam.ai/speech-to-text", "sk", True, "", ""
+assert stt.configured() and stt.transcribe(b"OggS", "audio/ogg; codecs=opus") == "म्हजें दुकान सोमारा बंद आसता"
+assert sent["headers"] == {"api-subscription-key": "sk"} and sent["data"] == {"model": "saaras:v4", "language_code": "unknown"} and sent["name"] == "voice.ogg"
+httpx.post = real_post
+
 # --- Twilio's signature scheme, against the worked example in its documentation's shape ------------------------
 assert wa_twilio.signature("https://x.example/h", {"b": "2", "a": "1"}, "k") == wa_twilio.signature("https://x.example/h", {"a": "1", "b": "2"}, "k")
 assert not wa_twilio.verify_signature({"a": "1"}, None) and not wa_twilio.verify_signature({"a": "1"}, "nope")
