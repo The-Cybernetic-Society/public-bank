@@ -22,7 +22,8 @@ os.environ["PB_TW_API_KEY_SID"] = "SKtest"
 os.environ["PB_TW_API_KEY_SECRET"] = "key-secret"
 os.environ["PB_TW_WEBHOOK_SECRET"] = "hook-secret"
 os.environ["PB_TW_FROM"] = "+91 12345 67890"
-os.environ["PB_TW_CONTENT"] = json.dumps({"pb_notify": "HXnotify"})
+os.environ["PB_WA_QUESTION_TEMPLATE"] = "pb_question"
+os.environ["PB_TW_CONTENT"] = json.dumps({"pb_notify": "HXnotify", "pb_question": "HXquestion"})
 for k in ("TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY", "PB_WA_TOKEN", "PB_STT_URL", "PB_TW_AUTH_TOKEN"):   # the account's auth token is never on the service
     os.environ.pop(k, None)
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -171,7 +172,7 @@ with db.tx(con):
 posts.clear()
 say(TRE, "ASKALL Which month is worst for sales?")
 t = [p for p in posts if p["To"] == "whatsapp:+919000000003"]
-assert len(t) == 1 and t[0]["ContentSid"] == "HXnotify" and "\n" not in json.loads(t[0]["ContentVariables"])["1"] and "Reply QUESTIONS" in t[0]["ContentVariables"]
+assert len(t) == 1 and t[0]["ContentSid"] == "HXquestion" and json.loads(t[0]["ContentVariables"]) == {"1": "Anjuna Bakes", "2": "Which month is worst for sales?"}
 assert "pay for every month" in say("919000000003", "QUESTIONS")     # the interview comes first, then what was asked since
 for ans in ("Garbage and the generator diesel", "A week of power cuts", "A generator we can all draw on", "Our oven at night", "Paperwork",
             "Yes if it is cheap", "June"):
@@ -254,6 +255,20 @@ assert "It reached" in say(T2, "ASKALL Should the Commons meet in person in Janu
 assert core.is_role(con, POOL, whatsapp.member_for(T2)["id"], ("treasurer",))
 say("919000000002", "cancel")                                                    # the question just asked is open in this chat: close it
 assert "Only the Commons' treasurer" in say("919000000002", "ASKALL may I?")     # everyone else is still refused
+
+# --- Sarvam speaks its own shape: key in its header, `transcript` back -------------------------------------------
+import httpx  # noqa: E402
+sent = {}
+class _R:
+    def raise_for_status(self): pass
+    def json(self): return {"transcript": " म्हजें दुकान  सोमारा बंद आसता ", "language_code": "kok-IN"}
+def _post(url, headers=None, data=None, files=None, timeout=None):
+    sent.update(url=url, headers=headers, data=data, name=files["file"][0]); return _R()
+real_post, httpx.post = httpx.post, _post
+stt.transcriber, stt.URL, stt.KEY, stt.SARVAM, stt.MODEL, stt.MODE = stt._http, "https://api.sarvam.ai/speech-to-text", "sk", True, "", ""
+assert stt.configured() and stt.transcribe(b"OggS", "audio/ogg; codecs=opus") == "म्हजें दुकान सोमारा बंद आसता"
+assert sent["headers"] == {"api-subscription-key": "sk"} and sent["data"] == {"model": "saaras:v4", "language_code": "unknown"} and sent["name"] == "voice.ogg"
+httpx.post = real_post
 
 # --- Twilio's signature scheme, against the worked example in its documentation's shape ------------------------
 assert wa_twilio.signature("https://x.example/h", {"b": "2", "a": "1"}, "k") == wa_twilio.signature("https://x.example/h", {"a": "1", "b": "2"}, "k")
