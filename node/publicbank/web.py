@@ -1281,7 +1281,7 @@ def privacy():
 <h2>WhatsApp</h2>
 <p>The Commons runs on WhatsApp. Everyone in the <a href='{esc(GROUP)}'>group</a> can see everyone else's number, as in any WhatsApp group, and we may use your number to put you in touch with other businesses, for example the businesses backing the same proposal. Nothing more than that: we never hand numbers to anyone outside the Commons, beyond the services below that carry the messages.</p>
 <h2>Who else handles it</h2>
-<p>We run the Commons with services from other companies, and each gets only what its job needs. WhatsApp (Meta) and Twilio carry messages to and from the Commons number, so they see your number and what is sent. Sarvam turns voice notes into text. Anthropic runs the AI model. The site and its records are on Google Cloud, in Singapore. If you use the Telegram bot, Telegram carries those messages. So some of this is handled outside India. We have not turned on Meta's options to analyse our chats for its own business tools.</p>
+<p>We use other companies' services to run the Commons: WhatsApp and Twilio for messages, Sarvam to turn voice notes into text, Anthropic for the AI, and Google Cloud to store the records. Each gets only what its job needs. Some of them process data outside India.</p>
 <h2>What is public</h2>
 <p>The live board and the export show business names, proposals, votes as totals, and the ledger of what was bought. Once we have verified a business, its name is also marked on the map in the village panchayat or town it sits in. They never show a person's name, a phone number, a street address, or a payment id.</p>
 <h2>Your answers to the Commons' questions</h2>
