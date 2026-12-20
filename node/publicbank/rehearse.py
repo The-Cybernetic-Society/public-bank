@@ -1,5 +1,5 @@
 """
-Business 16: a rehearsal of the conversation as it is now meant to go, for whoever runs the pool.
+The conversation a business has with the Commons, and its rehearsal as "business 16" for whoever runs the pool.
 
 Three moves, in the order a person would take them:
 
@@ -28,9 +28,8 @@ from __future__ import annotations
 
 import json
 import math
-import re
-
 import os
+import re
 
 from . import core, interview, places
 from .db import j, new_id, now, row, rows, tx
@@ -38,14 +37,6 @@ from .db import j, new_id, now, row, rows, tx
 POSITIONS = ("first", "middle", "last")
 DONE = ("Thank you, that's saved, and it will shape what goes to the vote. Once every business has had its say, you'll all choose "
         "together. Reply TALK any time to add something, or FLAG and a few words if something seems wrong.")
-
-
-def live() -> bool:
-    """True when a real business's TALK is this conversation. PB_TALK_STYLE=tradeoffs brings back the older one, which read
-    an owner against the five trade-offs and showed them the result: owners should not be handed those labels, so it is
-    kept only to compare with."""
-    return os.environ.get("PB_TALK_STYLE", "moves") != "tradeoffs"
-
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What is costing your business the most time or money right now?"
 FIRST_ASK = ("You're the first to answer, so you get to start the list. If the fund could pay for one thing that "
@@ -287,10 +278,13 @@ def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | 
     if not iv:
         return nd, say
     interview._add(con, iv, "owner", " ".join(text.split())[:2000], via)
-    interview._add(con, iv, "ai", say)
     if nd is None:
         interview._set(con, iv, status="confirmed", confirmed=json.dumps(record(d), ensure_ascii=False), reading=None)
+        had, total = interview.progress(con, d["pool"])
+        goal = int(os.environ.get("PB_TALK_GOAL", "0") or 0)
+        say += f"\n\n{had} of {total} businesses have had their conversation." + (f" The vote opens at {goal}." if goal and had < goal else "")
     else:
         nd["last"] = say
         interview._set(con, iv, reading=json.dumps(nd, ensure_ascii=False))
+    interview._add(con, iv, "ai", say)
     return nd, say

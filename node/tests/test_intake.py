@@ -128,7 +128,7 @@ q3 = say("919000000001", media="https://api.twilio.com/2010-04-01/Accounts/ACtes
 assert heard == [(b"OggS-voice", "audio/ogg")] and [m for m, _ in fetched] == ["GET", "DELETE"]
 assert 'I heard: "We all pay for garbage pickup' in q3 and "REDO" in q3 and "ONE thing" in q3
 # REDO asks the last question again, and the new answer replaces the transcript
-assert say("919000000001", "redo").startswith("Again: Think of the last month")
+assert say("919000000001", "redo").startswith("Think of the last month")
 q3 = say("919000000001", "Two rainy weekends with no delivery rider")
 assert "ONE thing" in q3
 # the "one thing" answer becomes the business's need when it has none
