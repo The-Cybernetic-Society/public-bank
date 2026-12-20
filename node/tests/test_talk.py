@@ -279,6 +279,11 @@ assert abs(aicost.spent(con) - (r0["m"] / 1e6 + 6.0)) < 1e-6                    
 out = say("919000000200", "COSTS")
 assert out.startswith("AI cost this month: $") and "of a $25 budget" in out and "- ask: 1 calls, $6.00" in out and "interview_turn" in out
 assert "COSTS is for" in say("919000000003", "costs")
+from decimal import Decimal  # noqa: E402
+assert aicost._usd(Decimal("6000000")) == 6.0 and aicost._usd(None) == 0.0             # Postgres returns a SUM as a Decimal
+class Broken:                                                                           # and a fault in the counting never stops a conversation
+    def execute(self, *a): raise RuntimeError("db")
+assert aicost.over(Broken()) is False
 aicost.BUDGET_USD = 5.0
 assert aicost.over(con) and not interview.enabled(con) and interview.enabled()
 posts.clear(); n = len(calls)

@@ -16,11 +16,13 @@ from __future__ import annotations
 
 import calendar
 import json
+import logging
 import os
 import time
 
 from .db import new_id, now, row, rows, tx
 
+log = logging.getLogger("publicbank.aicost")
 PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
 try:
     PRICES |= {k: (float(v[0]), float(v[1])) for k, v in json.loads(os.environ.get("PB_AI_PRICES", "") or "{}").items()}
@@ -55,14 +57,24 @@ def _month_start(t: float | None = None) -> int:
     return calendar.timegm((g.tm_year, g.tm_mon, 1, 0, 0, 0))
 
 
+def _usd(micros) -> float:
+    """Micro-dollars as dollars. Postgres hands a SUM back as a Decimal and SQLite as an int; both become a float here."""
+    return float(micros or 0) / 1e6
+
+
 def spent(con, since: int | None = None) -> float:
     """Dollars since `since` (default: the first of this month, UTC)."""
     r = row(con.execute("SELECT COALESCE(SUM(micros),0) AS m FROM ai_calls WHERE created_at>=?", (since if since is not None else _month_start(),)).fetchone())
-    return (r["m"] or 0) / 1e6
+    return _usd(r["m"])
 
 
 def over(con) -> bool:
-    return bool(BUDGET_USD) and spent(con) >= BUDGET_USD
+    """Is the month's budget spent? A fault in the counting must never stop a conversation, so on any error: no."""
+    try:
+        return bool(BUDGET_USD) and spent(con) >= BUDGET_USD
+    except Exception:
+        log.exception("aicost: could not read the month's spend")
+        return False
 
 
 def asks_today(con, who: str) -> int:
@@ -72,14 +84,14 @@ def asks_today(con, who: str) -> int:
 def summary(con) -> str:
     since = _month_start()
     by = rows(con.execute("SELECT purpose, COUNT(*) AS n, SUM(tokens_in) AS i, SUM(tokens_out) AS o, SUM(micros) AS m, SUM(estimated) AS e FROM ai_calls WHERE created_at>=? GROUP BY purpose ORDER BY SUM(micros) DESC", (since,)).fetchall())
-    total = sum((b["m"] or 0) for b in by) / 1e6
+    total = sum(_usd(b["m"]) for b in by)
     week = spent(con, now() - 7 * 86400)
     lines = [f"AI cost this month: ${total:.2f}" + (f" of a ${BUDGET_USD:.0f} budget" if BUDGET_USD else " (no budget set)") + f". Last 7 days: ${week:.2f}."]
     for b in by:
-        lines.append(f"- {b['purpose']}: {b['n']} calls, ${(b['m'] or 0) / 1e6:.2f}")
+        lines.append(f"- {b['purpose']}: {b['n']} calls, ${_usd(b['m']):.2f}")
     if not by:
         lines.append("No model calls this month.")
-    if any(b["e"] for b in by):
+    if any(int(b["e"] or 0) for b in by):
         lines.append("Some token counts were estimated from length.")
     lines.append("This is the service's own count at published prices. The provider's console is the bill.")
     return "\n".join(lines)
