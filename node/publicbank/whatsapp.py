@@ -29,6 +29,7 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 only then does it count. Needs ANTHROPIC_API_KEY and PB_TALK=1; without them QUESTIONS runs the fixed script instead
   TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
                 heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
+  COSTS         pool treasurer or coordinator: what the AI has cost this month, by purpose, against the budget (aicost.py)
   NO QUOTES     the business's words are never quoted and its answers not passed on one by one; QUOTES undoes it
   FLAG <words>  something is wrong: recorded and sent straight to whoever audits the Commons and those who run it
   MENU, CANCEL
@@ -52,11 +53,12 @@ import json
 import logging
 import os
 import re
+import time
 import urllib.parse
 
 import httpx
 
-from . import convo, core, db, intake, interview, stt, templates, twin
+from . import aicost, convo, core, db, intake, interview, stt, templates, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -277,6 +279,34 @@ def handle_twilio(form: dict) -> None:
         handle_message(phone, name, msg)
     except Exception:
         log.exception("wa twilio message %s", mid)
+    try:
+        cost_watch()
+    except Exception:
+        log.exception("cost watch")
+
+
+def cost_watch() -> None:
+    """Tell whoever pays (PB_WA_TREASURERS) about the AI's cost without being asked: once at 80% and once at 100% of the
+    month's budget, and one line a week while anything was spent. Checked as messages arrive; each note goes once."""
+    if not TREASURERS:
+        return
+    g = time.gmtime()
+    month, week = time.strftime("%Y-%m", g), time.strftime("%G-W%V", g)
+    spent, note = aicost.spent(con), None
+    if aicost.BUDGET_USD and spent >= aicost.BUDGET_USD and _first_time(f"cost:{month}:100"):
+        note = (f"The AI budget for {month} is spent (${spent:.2f} of ${aicost.BUDGET_USD:.0f}). The model is no longer called: businesses get the "
+                "fixed questions and plain answers until next month, or until PB_AI_BUDGET_USD is raised.")
+    elif aicost.BUDGET_USD and spent >= 0.8 * aicost.BUDGET_USD and _first_time(f"cost:{month}:80"):
+        note = f"The AI has used ${spent:.2f} of this month's ${aicost.BUDGET_USD:.0f} budget. Reply COSTS for the breakdown."
+    elif aicost.spent(con, db.now() - 7 * 86400) > 0 and not con.execute("SELECT 1 FROM idempotency WHERE key=?", (f"cost:week:{week}",)).fetchone():
+        if g.tm_wday >= 4 and _first_time(f"cost:week:{week}"):        # from Friday, once the week has something to report
+            note = aicost.summary(con).split("\n")[0] + " Reply COSTS for the breakdown."
+    if note:
+        if spent >= aicost.BUDGET_USD > 0:
+            _first_time(f"cost:{month}:80")        # the later note covers the earlier one
+        _first_time(f"cost:week:{week}")           # and a week that had a note needs no weekly line
+        for ph in sorted(TREASURERS):
+            send(ph, note)
 
 
 def recognise(phone: str, m: dict | None) -> dict | None:
@@ -464,6 +494,10 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return pressure(phone, m)
     if w == "try":
         return try_out(phone, m, rest.strip().lower())
+    if w in ("costs", "cost"):
+        if not (m and _pool_run_by(m)):
+            sender.text(phone, "COSTS is for the Commons' treasurer or coordinator."); return
+        sender.text(phone, aicost.summary(con)); return
     if w in ("flag", "alarm", "problem"):
         return alarm(phone, m, rest.strip())
     if w in COMMANDS:
@@ -497,7 +531,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         clear_state(phone)
         from . import app_api
         h = app_api._home(m)
-        a = twin.ask(con, text, app_api._ask_context(h))
+        a = twin.ask(con, text, app_api._ask_context(h), who=m["id"])
         sender.text(phone, a["answer"]); return
     if state == "n_text":
         clear_state(phone)
@@ -604,7 +638,7 @@ def menu(phone: str, m: dict | None) -> None:
     b = intake.business_of(con, m["id"])
     if b and _pending(b[1]["id"], b[0]["id"]):
         rows.append(("cmd:questions", "Questions", "Answer by text or voice note"))
-    if b and interview.enabled() and not interview.done(con, b[0]["id"]):
+    if b and interview.enabled(con) and not interview.done(con, b[0]["id"]):
         rows.append(("cmd:talk", "Talk", "Tell the Commons what you want"))
     if db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='coordinator' AND status='active'", (m["id"],)).fetchone()):
         rows.append(("cmd:link", "Team link", "A link to forward to your team"))
@@ -1022,7 +1056,7 @@ def start_intake(phone: str, m: dict | None) -> None:
     intake.ensure_script(con, pool["id"])
     pend = _pending(pool["id"], node["id"])
     if not pend:
-        if interview.enabled() and not interview.done(con, node["id"]):
+        if interview.enabled(con) and not interview.done(con, node["id"]):
             return start_talk(phone, m)      # nothing was asked of everyone: the conversation is the questions
         sender.text(phone, "You've answered everything for now. Thank you. I'll write when there is a new question."); return
     sender.text(phone, intake.INTRO)
@@ -1067,7 +1101,7 @@ def intake_reply(phone: str, m: dict, state: str, d: dict, text: str, via: str) 
     if pend:
         return put_next(phone, d, pend, lead)
     set_state(phone, "iq_end", d)
-    more = " Reply TALK to tell the Commons, in a short conversation, what your business wants from the fund." if interview.enabled() and not interview.done(con, d["node"]) else ""
+    more = " Reply TALK to tell the Commons, in a short conversation, what your business wants from the fund." if interview.enabled(con) and not interview.done(con, d["node"]) else ""
     sender.text(phone, lead + "\n\nThat's all for now, thank you. I'll write when the Commons has a new question. "
                               "Reply QUESTIONS any time to answer one you passed." + more)
 
@@ -1229,7 +1263,7 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
     """Open questions for this business. Where the conversation is available it takes the place of the fixed script, so
     only what was asked of everyone (ASKALL, PRESSURE) is pending."""
     pend = intake.pending(con, pool_id, node_id, skip=skip)
-    return [q for q in pend if q["kind"] != "intake"] if interview.enabled() else pend
+    return [q for q in pend if q["kind"] != "intake"] if interview.enabled(con) else pend
 
 
 TALK_INTRO = ("This is where your business has its say in how the Commons fund is spent. I'll ask a few short questions, one at a "
@@ -1246,7 +1280,7 @@ def start_talk(phone: str, m: dict | None) -> None:
     b = intake.business_of(con, m["id"])
     if not b:
         sender.text(phone, "The conversation is for businesses in the Commons. Tap your business's join link first."); return
-    if not interview.enabled():
+    if not interview.enabled(con):
         return start_intake(phone, m)
     node, pool = b
     try:

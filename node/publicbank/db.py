@@ -324,13 +324,17 @@ CREATE TABLE IF NOT EXISTS alarms (            -- "something is wrong", from any
 
 CREATE TABLE IF NOT EXISTS ai_calls (
   id            TEXT PRIMARY KEY,
-  purpose       TEXT NOT NULL,                 -- interview_turn | interview_read | interview_revise
-  ref           TEXT,                          -- what it was for (an interview id)
+  purpose       TEXT NOT NULL,                 -- interview_turn | interview_read | interview_revise | draft | ask
+  ref           TEXT,                          -- what it was for: an interview id, a pool id (draft), a member id (ask)
   model         TEXT NOT NULL,
   request       TEXT NOT NULL,                 -- JSON {system, messages}: exactly what was sent
   response      TEXT NOT NULL,                 -- exactly what came back, or why nothing did
   ms            BIGINT NOT NULL,
   ok            BIGINT NOT NULL DEFAULT 0,
+  tokens_in     BIGINT NOT NULL DEFAULT 0,
+  tokens_out    BIGINT NOT NULL DEFAULT 0,
+  micros        BIGINT NOT NULL DEFAULT 0,     -- what the call cost, in millionths of a US dollar, at the published price (aicost.py)
+  estimated     BIGINT NOT NULL DEFAULT 0,     -- 1: the provider gave no token counts, so they were estimated from length
   created_at    BIGINT NOT NULL
 );
 

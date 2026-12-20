@@ -19,9 +19,10 @@ import json
 import logging
 import os
 import re
+import time
 from collections import Counter
 
-from . import core, db
+from . import aicost, core, db
 
 log = logging.getLogger("publicbank.twin")
 DEFAULT_IDEAL_RUPEES = int(os.environ.get("PB_TWIN_IDEAL_RUPEES", "10000"))   # per business in the group, before the model refines it
@@ -103,14 +104,26 @@ def _lean(con, node_id: str) -> str:
     return ", ".join(out) or "no strong lean"
 
 
+def _cost(con, purpose: str, ref: str | None, system: str, r, t0: float) -> None:
+    """One model call into the cost log (aicost.py). The prompt is kept short here: these calls carry no study record."""
+    try:
+        u = getattr(r, "usage", None)
+        text = "".join(b.text for b in r.content if b.type == "text")
+        aicost.record(con, purpose, ref, MODEL, {"system": system[:400]}, text[:2000], int((time.time() - t0) * 1000), r.stop_reason != "refusal",
+                      (u.input_tokens, u.output_tokens) if u else None)
+    except Exception:
+        log.exception("twin: could not log the call")
+
+
 def cluster_llm(con, needs: list[dict], drafts: list[dict], min_nodes: int, rnd: dict | None = None) -> dict | None:
     """Ask the model to attach needs to existing drafts or write new ones, with titles and rupee estimates.
     Returns {"attach": [(draft_id, need_id)], "groups": [...]} or None when no key, a refusal, or any failure."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("ANTHROPIC_API_KEY") or aicost.over(con):
         return None
     try:
         import anthropic
         client = anthropic.Anthropic()
+        t0 = time.time()
         items = [{"id": n["id"], "business": n["node_name"], "need": n["text"], "leans_towards": _lean(con, n["node_id"])} for n in needs]
         existing = [{"draft_id": d["id"], "title": d["title"], "text": d["text"][:300]} for d in drafts]
         pot = int(rnd["budget_paise"] // 100) if rnd else 0
@@ -134,6 +147,7 @@ def cluster_llm(con, needs: list[dict], drafts: list[dict], min_nodes: int, rnd:
             model=MODEL, max_tokens=16000, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
             output_config={"effort": "medium"}, system=system,
             messages=[{"role": "user", "content": json.dumps({"needs": items, "existing_drafts": existing}, ensure_ascii=False)}])
+        _cost(con, "draft", rnd["node_id"] if rnd else None, system, r, t0)
         if r.stop_reason == "refusal":
             log.warning("twin: model declined (%s), falling back to plain clustering", getattr(getattr(r, "stop_details", None), "category", None)); return None
         text = "".join(b.text for b in r.content if b.type == "text")
@@ -371,17 +385,18 @@ ASK_SYSTEM = ("You are the digital twin of a small-business commons in Goa, Indi
               "and suggest who would. Do not invent schemes, amounts or businesses.")
 
 
-def ask(con, question: str, context: dict, history: list[dict] | None = None) -> dict:
+def ask(con, question: str, context: dict, history: list[dict] | None = None, who: str | None = None) -> dict:
     """One answer to an owner's question. With ANTHROPIC_API_KEY the model answers from `context` (the pool, the
     round, this business, the proposals); otherwise a plain answer built from the same facts, so the page always
     has something true to show. Returns {answer, source}."""
     question = " ".join(question.split())[:600]
     plain = _plain_answer(question, context)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return {"answer": plain, "source": "plain"}
+    if not os.environ.get("ANTHROPIC_API_KEY") or aicost.over(con) or (who and aicost.ASK_PER_DAY and aicost.asks_today(con, who) >= aicost.ASK_PER_DAY):
+        return {"answer": plain, "source": "plain"}       # no key, the month's budget spent, or this person's questions for the day
     try:
         import anthropic
         client = anthropic.Anthropic()
+        t0 = time.time()
         msgs = []
         for h in (history or [])[-6:]:
             if h.get("role") in ("user", "assistant") and str(h.get("text", "")).strip():
@@ -394,6 +409,7 @@ def ask(con, question: str, context: dict, history: list[dict] | None = None) ->
             output_config={"effort": "low"},
             system=[{"type": "text", "text": ASK_SYSTEM + "\n\nWhat you know today, as JSON:\n" + json.dumps(context, ensure_ascii=False)}],
             messages=msgs)
+        _cost(con, "ask", who, ASK_SYSTEM, r, t0)
         if r.stop_reason == "refusal":
             return {"answer": plain, "source": "plain"}
         text = "".join(b.text for b in r.content if b.type == "text").strip()

@@ -269,5 +269,25 @@ assert "3 of 3 businesses have had their conversation." in out and "open for the
 os.environ["PB_TALK_GOAL"] = "5"
 assert "The proposals open for the vote at 5." in interview._closing(con, interview.of_node(con, biz["Anjuna Bakes"][0]))
 
+# --- what it costs: every call counted, COSTS for whoever runs the pool, and nothing called past the budget ---------
+from publicbank import aicost  # noqa: E402
+assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("some-new-model") == (4.0, 20.0)
+r0 = db.row(con.execute("SELECT COUNT(*) AS c, SUM(micros) AS m, SUM(estimated) AS e, MIN(tokens_in) AS i FROM ai_calls").fetchone())
+assert r0["c"] > 15 and r0["m"] > 0 and r0["e"] == r0["c"] and r0["i"] > 0             # the scripted model reports no tokens, so all are estimated
+aicost.record(con, "ask", "m_x", "claude-opus-5-5", "{}", "ok", 5, True, (1_000_000, 100_000))
+assert abs(aicost.spent(con) - (r0["m"] / 1e6 + 6.0)) < 1e-6                              # 1M in at $4 + 0.1M out at $20
+out = say("919000000200", "COSTS")
+assert out.startswith("AI cost this month: $") and "of a $25 budget" in out and "- ask: 1 calls, $6.00" in out and "interview_turn" in out
+assert "COSTS is for" in say("919000000003", "costs")
+aicost.BUDGET_USD = 5.0
+assert aicost.over(con) and not interview.enabled(con) and interview.enabled()
+posts.clear(); n = len(calls)
+assert "pay for every month" in say("919000000002", "TALK") and len(calls) == n          # past the budget: the fixed questions, and no model call
+told = [p["Body"] for p in posts if p["To"] == "whatsapp:+919000000200"]
+assert any("The AI budget for" in b and "is spent" in b for b in told)
+posts.clear(); say("919000000002", "cancel")
+assert not [p for p in posts if p["To"] == "whatsapp:+919000000200"]                     # told once, not on every message
+aicost.BUDGET_USD = 25.0
+
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model")

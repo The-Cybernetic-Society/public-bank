@@ -149,6 +149,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  What the AI costs (20 Dec; `aicost.py`). Every model call (interview turns and readings, proposal drafting, ASK) is written to
+  `ai_calls` with its tokens and its cost in micro-dollars at the published price. `PB_AI_BUDGET_USD` (default 25 a month): past it the
+  model is not called and everything falls back to what a service with no key does. `PB_ASK_PER_DAY` (default 20) caps one person's
+  free-form questions. WhatsApp `COSTS` (treasurer) shows the month; `whatsapp.cost_watch` tells `PB_WA_TREASURERS` once at 80%, once at
+  100%, and one line a week from Friday while anything was spent. The provider's console is the bill; this is the service's own count.
   The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. The rule
   it is built on: a reading the owner never saw is the AI's opinion of them, so nothing counts until they confirm it. The interviewer (`_turn_system`) asks one concrete question at a time with follow-ups and is forbidden to
   suggest answers or name the trade-offs; it knows the business (`context`: name, what it does, stated need and offer, the fund), never
@@ -173,7 +178,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   {{2}} question; on Twilio a content SID under that name in `PB_TW_CONTENT`), because Meta filed the one-variable catch-all
   `PB_WA_TEMPLATE` as MARKETING. Body as submitted: "The Commons has a question for {{1}}: {{2}} Reply QUESTIONS to answer by text or voice note."
   Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_WA_QUESTION_TEMPLATE`, `PB_WA_TREASURERS`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
-  `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL`, `PB_TALK`, `PB_TALK_MODEL`, `PB_TALK_READ_MODEL`, `PB_TALK_GOAL`, `PB_WA_AUDITORS` from Secret Manager when a secret of that name exists.
+  `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL`, `PB_TALK`, `PB_TALK_MODEL`, `PB_TALK_READ_MODEL`, `PB_TALK_GOAL`, `PB_WA_AUDITORS`, `PB_AI_BUDGET_USD`, `PB_AI_PRICES`, `PB_ASK_PER_DAY` from Secret Manager when a secret of that name exists.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back

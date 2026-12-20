@@ -35,7 +35,7 @@ import os
 import re
 import time
 
-from . import core
+from . import aicost, core
 from .db import j, new_id, now, row, rows, tx
 
 log = logging.getLogger("publicbank.interview")
@@ -64,12 +64,16 @@ def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -
     client = anthropic.Anthropic()
     r = client.beta.messages.create(model=model_name, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                                     output_config={"effort": "low"}, system=system, messages=messages)
+    global last_usage
+    u = getattr(r, "usage", None)
+    last_usage = (getattr(u, "input_tokens", None), getattr(u, "output_tokens", None)) if u else None
     if r.stop_reason == "refusal":
         raise Unavailable("declined")
     return "".join(b.text for b in r.content if b.type == "text")
 
 
 model = _call
+last_usage: tuple | None = None      # the token counts of the call just made, for the cost log
 
 
 def available() -> bool:
@@ -77,15 +81,18 @@ def available() -> bool:
     return model is not _call or bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
-def enabled() -> bool:
+def enabled(con=None) -> bool:
     """Is the conversation open to businesses? Only once PB_TALK=1 says so, after it has been rehearsed; until then
-    they get the fixed questions."""
-    return available() and os.environ.get("PB_TALK", "") == "1"
+    they get the fixed questions. They get them again once the month's AI budget is spent (aicost.over)."""
+    return available() and os.environ.get("PB_TALK", "") == "1" and not (con is not None and aicost.over(con))
 
 
 def _ask(con, purpose: str, ref: str, model_name: str, system: str, messages: list[dict], max_tokens: int) -> dict:
     """One model call that must answer a JSON object, logged whole whether it worked or not."""
-    t0, out, ok = time.time(), "", 0
+    global last_usage
+    t0, out, ok, last_usage = time.time(), "", 0, None
+    if aicost.over(con):
+        raise Unavailable("budget")
     try:
         out = model(model_name, system, messages, max_tokens)
         m = re.search(r"\{.*\}", out, re.S)
@@ -103,10 +110,7 @@ def _ask(con, purpose: str, ref: str, model_name: str, system: str, messages: li
         raise Unavailable(type(e).__name__) from e
     finally:
         try:
-            with tx(con):
-                con.execute("INSERT INTO ai_calls (id,purpose,ref,model,request,response,ms,ok,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                            (new_id("ai_"), purpose, ref, model_name, json.dumps({"system": system, "messages": messages}, ensure_ascii=False),
-                             out, int((time.time() - t0) * 1000), ok, now()))
+            aicost.record(con, purpose, ref, model_name, {"system": system, "messages": messages}, out, int((time.time() - t0) * 1000), bool(ok), last_usage)
         except Exception:
             log.exception("interview: could not log the call")
 
