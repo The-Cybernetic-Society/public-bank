@@ -162,6 +162,13 @@ assert [n["text"][:8] for n in core.needs_of(con, "pool2")] == ["A bigger"]   # 
 # one need is enough by default: the lone fridge becomes a draft written as the lane's shared version
 made2 = twin.draft_from_needs(con, "pool2")
 assert len(made2) == 1 and made2[0]["source"] == "twin" and "Z said it needs" in made2[0]["text"] and core.needs_of(con, "pool2") == []
+# a draft that names a business since removed from the pool loses the name; one naming a business still there keeps it
+assert twin.scrub_stale_sources(con) == 0 and "Z said it needs" in core.get_proposal(con, made2[0]["id"])["text"]
+with db.tx(con):
+    con.execute("UPDATE proposals SET text=REPLACE(text, 'Z said it needs', 'Gone Trading Co said it needs') WHERE id=?", (made2[0]["id"],))
+assert twin.scrub_stale_sources(con) == 1 and twin.scrub_stale_sources(con) == 0
+t2 = core.get_proposal(con, made2[0]["id"])["text"]
+assert "Gone Trading Co" not in t2 and "Suggested from what a business said it needs" in t2
 assert twin.draft_from_needs(con, "pool2") == []   # nothing left
 # a later business with a similar need is attached to the existing scooter draft, not given a second one
 core.create_node(con, "pool2/q", "Q", parent_id="pool2"); qm = person("q0"); core.join_node(con, "pool2/q", qm["id"], role="coordinator", auto_active=True)

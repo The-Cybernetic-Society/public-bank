@@ -85,11 +85,29 @@ def title_plain(group: list[dict]) -> str:
 def describe(group: list[dict]) -> str:
     biz = sorted({n["node_name"] for n in group})
     if len(biz) == 1:
-        lines = [f"Suggested from what {biz[0]} said it needs, as something the lane could share. Nobody owns it yet: lead it if you'll organise it, back it if your business wants it too."]
+        lines = [f"Suggested from what {biz[0]} said it needs, as something businesses could share. Nobody owns it yet: lead it if you'll organise it, back it if your business wants it too."]
     else:
         lines = [f"Suggested from {len(group)} needs across {len(biz)} businesses. Nobody owns it yet: lead it if you'll organise it, co-sign it if your business wants it."]
     lines += [f"- {n['node_name']}: {n['text']}" for n in group]
     return "\n".join(lines)[:2000]
+
+
+SOURCE_LINE = re.compile(r"Suggested from what (.+?) said it needs")
+
+
+def scrub_stale_sources(con) -> int:
+    """A twin draft's text names the business whose need it was written from. When that business is no longer in the pool
+    (a test registration since removed), the name is a leftover: it becomes "a business". Run at start-up; returns how
+    many drafts were mended. Drafts naming a business still in the pool are left alone."""
+    mended = 0
+    for p in db.rows(con.execute("SELECT p.id, p.text, r.node_id AS pool FROM proposals p JOIN rounds r ON r.id=p.round_id WHERE p.source='twin' AND p.text LIKE '%Suggested from what %'").fetchall()):
+        names = {k["name"] for k in core.children(con, p["pool"])}
+        new = SOURCE_LINE.sub(lambda m: m.group(0) if m.group(1) in names else "Suggested from what a business said it needs", p["text"])
+        if new != p["text"]:
+            with db.tx(con):
+                con.execute("UPDATE proposals SET text=? WHERE id=?", (new, p["id"]))
+            mended += 1
+    return mended
 
 
 def _lean(con, node_id: str) -> str:
