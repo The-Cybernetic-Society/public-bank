@@ -54,6 +54,14 @@ async def lifespan(app):
             log.info("telegram bot: webhook %s", url)
     else:
         log.info("TELEGRAM_BOT_TOKEN unset; bot not started")
+    try:      # a draft still naming a business that has since left the pool (a removed test registration)
+        from . import twin
+        from .web import con as _con
+        n = twin.scrub_stale_sources(_con)
+        if n:
+            log.info("twin: %s draft(s) no longer name a business that left the pool", n)
+    except Exception:
+        log.exception("twin: could not check drafts for stale names")
     if os.environ.get("PB_TWIN_WARM", "1") != "0":
         # the digital twin's counts for every place, before the first visitor: a few seconds here, none later
         from . import places
