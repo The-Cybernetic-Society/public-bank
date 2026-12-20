@@ -120,13 +120,13 @@ interview.model = fake
 assert interview.enabled()
 posts.clear()
 q1 = say("919000000001", "QUESTIONS")
-assert q1.startswith("I'd like to understand") and "I am an AI" in q1 and "nothing counts until you say it is right" in q1 and q1.endswith(QUESTIONS[0])
+assert q1.startswith("This is where your business has its say") and "I am an AI" in q1 and "nothing counts until you say it is right" in q1 and q1.endswith(QUESTIONS[0])
 _, system, messages = calls[-1]
 assert "Cafe Bodega" in system and "a quieter generator" in system and "market lane" in system
 assert "Asha" not in system and "9190000" not in system                       # no person, no number
 assert '"earn": 2' not in system and "sliders" not in system.lower()            # and not what the owner set themselves
 assert "Never suggest an answer" in system and messages[0]["role"] == "user" and "roughly how much and how often" in system
-assert "Question 1 of about 6\n\n" in q1 and "NO STUDY" in q1 and "not a condition of the fund" in q1
+assert "Question 1 of about 6\n\n" in q1 and "NO QUOTES" in q1 and "The fund is also a study" in q1 and "never under your name" in q1
 # an answer that opens with a command word is an answer; a voice note is echoed, then the next question
 assert say("919000000001", "Need to fix the electricity bill, 9000 a month, it eats everything") == "Question 2 of about 6\n\n" + QUESTIONS[1]
 stt.transcriber = lambda audio, mime: "We asked the board twice. The tailor has the same meter problem."
@@ -232,15 +232,16 @@ assert db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors").fetchone())
 assert db.row(con.execute("SELECT COUNT(*) AS c FROM interviews WHERE rehearsal=1").fetchone())["c"] == 1 and len(interview.dataset(con, POOL)) == 2
 assert "TRY is for" in say("919000000003", "TRY TALK")
 
-# --- the study is not a condition of the fund: NO STUDY leaves the business in everything but the research ---------
-assert len(interview.dataset(con, POOL)) == 2
-out = say("919000000001", "No study.")
-assert "left out of the study" in out and "Nothing else changes" in out and len(interview.dataset(con, POOL)) == 1
-assert core.values_now(con, biz["Cafe Bodega"][0]) == MINE and interview.done(con, biz["Cafe Bodega"][0])          # the fund's side is untouched
-assert "back in the study" in say("919000000001", "STUDY") and len(interview.dataset(con, POOL)) == 2
+# --- the fund is the study: everyone is in its results; NO QUOTES only stops a business's words being quoted or passed on
+assert len(interview.dataset(con, POOL)) == 2 and all(r["quotable"] for r in interview.dataset(con, POOL))
+out = say("919000000001", "No quotes.")
+assert "Nothing Cafe Bodega says will be quoted" in out and "It still counts in the results" in out
+d = {r["node"]: r for r in interview.dataset(con, POOL)}
+assert len(d) == 2 and d[biz["Cafe Bodega"][0]]["quotable"] is False and d[biz["Mapusa Print"][0]]["quotable"] is True
+assert "may be quoted again" in say("919000000001", "QUOTES") and all(r["quotable"] for r in interview.dataset(con, POOL))
 say("919000000003", "TALK")                                   # mid-conversation it is still a command, and the conversation stays open
-assert "left out of the study" in say("919000000003", "no study") and whatsapp.get_state("919000000003")[0] == "tk"
-say("919000000003", "study"); say("919000000003", "cancel")
+assert "will be quoted" in say("919000000003", "no quotes") and whatsapp.get_state("919000000003")[0] == "tk"
+say("919000000003", "quotes"); say("919000000003", "cancel")
 
 # --- the alarm line: any business, straight to whoever checks the Commons ------------------------------------------
 whatsapp.AUDITORS[:] = ["919000000300"]
@@ -269,4 +270,4 @@ os.environ["PB_TALK_GOAL"] = "5"
 assert "The proposals open for the vote at 5." in interview._closing(con, interview.of_node(con, biz["Anjuna Bakes"][0]))
 
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO STUDY · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log")

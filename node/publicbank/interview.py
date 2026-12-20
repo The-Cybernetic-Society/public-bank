@@ -477,16 +477,14 @@ def _closing(con, iv: dict) -> str:
 # for the study
 # ----------------------------------------------------------------------------
 def dataset(con, pool_id: str) -> list[dict]:
-    """One row per real conversation in the pool, by node id (no names), leaving out any business that asked to be left
-    out of the study (NO STUDY): the sliders as they stood, the reading as first
+    """One row per real conversation in the pool, by node id (no names). The fund is the study, so every business is
+    in it; `quotable` is False for one that said NO QUOTES, whose words must not be quoted or its row passed on: the sliders as they stood, the reading as first
     made and as confirmed, how it ended, how many corrections, and the turns. For analysis, not for a page."""
     out = []
-    left = {r["node_id"] for r in rows(con.execute("SELECT node_id FROM study_optouts").fetchall())}
+    quiet = {r["node_id"] for r in rows(con.execute("SELECT node_id FROM no_quotes").fetchall())}
     for iv in rows(con.execute("SELECT * FROM interviews WHERE pool_id=? AND rehearsal=0 ORDER BY created_at", (pool_id,)).fetchall()):
-        if iv["node_id"] in left:
-            continue                       # the business asked to be left out of the study
         ts = turns(con, iv["id"])
-        out.append({"interview": iv["id"], "node": iv["node_id"], "status": iv["status"], "revisions": iv["revisions"], "turn_model": iv["model"],
+        out.append({"interview": iv["id"], "node": iv["node_id"], "quotable": iv["node_id"] not in quiet, "status": iv["status"], "revisions": iv["revisions"], "turn_model": iv["model"],
                     "read_model": iv["read_model"], "sliders_before": j(iv["sliders_before"], None), "reading_first": j(iv["reading_first"], None),
                     "confirmed": j(iv["confirmed"], None), "salience": iv["salience"], "owner_turns": _owner_turns(ts), "voice_turns": sum(1 for t in ts if t["role"] == "owner" and t["via"] == "voice"),
                     "started": iv["created_at"], "ended": iv["updated_at"], "turns": [{"n": t["n"], "role": t["role"], "via": t["via"], "text": t["text"]} for t in ts]})

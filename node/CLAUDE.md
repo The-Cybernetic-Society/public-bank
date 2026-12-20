@@ -145,8 +145,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   confirmed sentences: which matters most (`interviews.salience` = a trade-off key or `none`; status `salience` counts as done). Every
   question shows its place ("Question 2 of about 6", added at send time, never stored or sent to the model) and the closing line gives
   the three steps and `interview.progress` (N of M businesses, counts only; `PB_TALK_GOAL` adds when the vote opens). No points, streaks,
-  leaderboards or "did you know" lines: they bend the answers being measured. `NO STUDY` / `STUDY` (table `study_optouts`): the business
-  stays in the fund and `interview.dataset` leaves it out. `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
+  leaderboards or "did you know" lines: they bend the answers being measured. The fund is the study, so every business is in `interview.dataset`; `NO QUOTES` / `QUOTES` (table `no_quotes`) marks one whose
+  words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
   The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. The rule

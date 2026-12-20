@@ -29,7 +29,7 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 only then does it count. Needs ANTHROPIC_API_KEY and PB_TALK=1; without them QUESTIONS runs the fixed script instead
   TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
                 heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
-  NO STUDY      the business stays in the fund and its answers are left out of the research; STUDY puts it back
+  NO QUOTES     the business's words are never quoted and its answers not passed on one by one; QUOTES undoes it
   FLAG <words>  something is wrong: recorded and sent straight to whoever audits the Commons and those who run it
   MENU, CANCEL
 
@@ -421,8 +421,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     word, _, rest = text.partition(" ")
     w = word.lower().strip()
     plain = " ".join(text.lower().split()).strip(" .!")
-    if plain in ("no study", "nostudy", "study"):
-        return study(phone, m, plain == "study")     # works mid-conversation too, and leaves the conversation where it was
+    if plain in ("no quotes", "no quote", "noquotes", "quotes"):
+        return quotes(phone, m, plain == "quotes")     # works mid-conversation too, and leaves the conversation where it was
     if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "tk", "al_text"):
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if w == "join":
@@ -1179,25 +1179,25 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
 
 
 # ----------------------------------------------------------------------------
-# the study, and the alarm line
+# quoting, and the alarm line
 # ----------------------------------------------------------------------------
 AUDITORS = [p.strip().lstrip("+") for p in os.environ.get("PB_WA_AUDITORS", "").split(",") if p.strip()]
 
 
-def study(phone: str, m: dict | None, back_in: bool) -> None:
-    """NO STUDY: the business stays in the fund and its answers are left out of the research (interview.dataset).
-    STUDY puts it back. Nothing else changes either way."""
+def quotes(phone: str, m: dict | None, allow: bool) -> None:
+    """NO QUOTES: the business's words are never quoted, with or without a name, and its own answers are not passed to
+    outside researchers. It still counts in the study's results, because the fund is the study. QUOTES undoes it."""
     b = intake.business_of(con, m["id"]) if m else None
     if not b:
         sender.text(phone, "That is for businesses in the Commons. Tap your business's join link first."); return
     node, _ = b
     with db.tx(con):
-        con.execute("DELETE FROM study_optouts WHERE node_id=?", (node["id"],))
-        if not back_in:
-            con.execute("INSERT INTO study_optouts (node_id,member_id,created_at) VALUES (?,?,?)", (node["id"], m["id"], db.now()))
-    sender.text(phone, f"{node['name']} is back in the study. Reply NO STUDY to leave it again." if back_in else
-                f"Done. {node['name']}'s answers are left out of the study. Nothing else changes: the fund, the conversation and your "
-                "vote are as before. Reply STUDY to rejoin.")
+        con.execute("DELETE FROM no_quotes WHERE node_id=?", (node["id"],))
+        if not allow:
+            con.execute("INSERT INTO no_quotes (node_id,member_id,created_at) VALUES (?,?,?)", (node["id"], m["id"], db.now()))
+    sender.text(phone, f"Noted. {node['name']}'s words may be quoted again, never with a name. Reply NO QUOTES to stop that." if allow else
+                f"Done. Nothing {node['name']} says will be quoted, and its answers will not be passed on one by one. It still counts in "
+                "the results. Reply QUOTES to change this back.")
 
 
 def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
@@ -1232,12 +1232,12 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
     return [q for q in pend if q["kind"] != "intake"] if interview.enabled() else pend
 
 
-TALK_INTRO = ("I'd like to understand what your business wants from the Commons fund. I'll ask a few short questions, one at a "
+TALK_INTRO = ("This is where your business has its say in how the Commons fund is spent. I'll ask a few short questions, one at a "
               "time. Answer by typing or with a voice note, in any language. At the end I'll tell you how I understood you, and you "
-              "can correct me: nothing counts until you say it is right. I am an AI; your words go to an AI model to do this, "
-              "without your name or number. CANCEL stops at any time.\n\n"
-              "This is also a study of whether an AI can do this fairly. What you say may be quoted without your name or your "
-              "business's. The study is not a condition of the fund: reply NO STUDY at any time to keep your answers out of it.")
+              "can correct me: nothing counts until you say it is right.\n\n"
+              "I am an AI. Your words go to an AI model to do this, without your name or number. The fund is also a study of "
+              "whether a group can decide this way, so what you say is counted in its results, never under your name. Reply "
+              "NO QUOTES at any time if you would rather your words are never quoted. CANCEL stops at any time.")
 
 
 def start_talk(phone: str, m: dict | None) -> None:

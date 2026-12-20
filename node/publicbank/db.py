@@ -305,7 +305,7 @@ CREATE TABLE IF NOT EXISTS interview_turns (
   created_at    BIGINT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS study_optouts (     -- a business that takes part in the fund and not in the research
+CREATE TABLE IF NOT EXISTS no_quotes (         -- a business whose words are never quoted and whose answers are not passed on one by one
   node_id       TEXT PRIMARY KEY,
   member_id     TEXT NOT NULL REFERENCES members(id),
   created_at    BIGINT NOT NULL
