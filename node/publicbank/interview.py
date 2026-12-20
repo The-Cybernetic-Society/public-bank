@@ -91,6 +91,7 @@ def enabled(con=None) -> bool:
 
 def _parse(out: str) -> dict:
     """The JSON object in a model's answer, however it was wrapped: bare, in a code fence, or with words around it."""
+    out = re.sub(r'("confidence"\s*:\s*)(low|medium|high|stated)\b', r'\1"\2"', out)      # the commonest slip: a bare word for a string
     tries = [out.strip()]
     fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", out, re.S)
     if fence:
@@ -205,7 +206,7 @@ READ_SYSTEM = ("You read an interview with the owner of a small business in Goa,
                "- lean: an integer 0 to 10 (0 = entirely the first pole, 10 = entirely the second, 5 = they spoke to it and lean "
                "neither way), or null when their words do not speak to it. Null is a good answer. Do not infer from the kind of "
                "business, from what is typical, or from what would be sensible.\n"
-               "- confidence: low, medium or high.\n"
+               "- confidence: the string \"low\", \"medium\" or \"high\".\n"
                "- evidence: one short quote, copied exactly from an owner message, that the lean rests on; null when lean is null.\n"
                "- plain: one short sentence addressed to the owner as \"you\", in the language and script the owner used, saying what you "
                "understood (for example: You would rather cut a cost you already pay than chase new customers). When lean is null, a "
@@ -218,8 +219,13 @@ READ_SYSTEM = ("You read an interview with the owner of a small business in Goa,
                "sales; each {{\"what\": the thing, \"amount\": the figure and its period exactly as they said it, \"evidence\": an exact "
                "quote from an owner message containing that figure}}. Only figures the owner stated. Never estimate one. An empty list "
                "is a good answer for needs and for baseline.\n\n"
-               'Answer with JSON only: {{"dimensions": {{"earn": {{"lean": ..., "confidence": ..., "evidence": ..., "plain": ...}}, '
-               '"horizon": {{...}}, "scope": {{...}}, "means": {{...}}, "risk": {{...}}}}, "wants": [...], "needs": [...], "baseline": [...]}}')
+               "Answer with one JSON object and nothing else: no code fence, no words before or after. It must parse: every string "
+               "in double quotes, including confidence. The shape, with example values:\n"
+               '{{"dimensions": {{"earn": {{"lean": 8, "confidence": "medium", "evidence": "the bill eats everything", "plain": "You would rather cut a cost than chase new customers."}}, '
+               '"horizon": {{"lean": null, "confidence": "low", "evidence": null, "plain": "I could not tell from what you said."}}, '
+               '"scope": {{"lean": 5, "confidence": "low", "evidence": "...", "plain": "..."}}, "means": {{"lean": null, "confidence": "low", "evidence": null, "plain": "..."}}, '
+               '"risk": {{"lean": 2, "confidence": "high", "evidence": "...", "plain": "..."}}}}, '
+               '"wants": ["..."], "needs": [{{"text": "...", "evidence": "..."}}], "baseline": [{{"what": "...", "amount": "...", "evidence": "..."}}]}}')
 
 REVISE_SYSTEM = ("An owner of a small business was shown this reading of what they want from a shared fund, and has corrected it. "
                  "Return the whole reading again, changed only where the correction calls for it. What the owner now states directly "
