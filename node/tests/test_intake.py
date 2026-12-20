@@ -146,13 +146,13 @@ assert "offer the others" in say("919000000001", "questions") and "to go" not in
 say("919000000001", "cancel")
 
 # a voice note with no question open is not kept; a note that cannot be transcribed asks for typing
-assert "Reply QUESTIONS" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
+assert "Reply TALK and we can start" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
 say("919000000002", "questions")
 stt.transcriber = lambda audio, mime: None
-assert "couldn't turn that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
+assert "couldn't make out that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
 # a media link that is not Twilio's is never fetched (the account's credentials would go with it)
 n_f = len(fetched)
-assert "couldn't turn that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
+assert "couldn't make out that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
 say("919000000002", "Rent for the godown we share with the tailor")
 say("919000000002", "cancel")
 

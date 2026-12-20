@@ -121,13 +121,13 @@ interview.model = fake
 assert interview.enabled()
 posts.clear()
 q1 = say("919000000001", "QUESTIONS")
-assert q1.startswith("This is where your business has its say") and "I am an AI" in q1 and "you can correct me" in q1 and q1.endswith(QUESTIONS[0])
+assert q1.startswith("This is where your business has its say") and "I'm the Commons' AI assistant" in q1 and "you can correct me" in q1 and q1.endswith(QUESTIONS[0])
 _, system, messages = calls[-1]
 assert "Cafe Bodega" in system and "a quieter generator" in system and "market lane" in system
 assert "Asha" not in system and "9190000" not in system                       # no person, no number
 assert '"earn": 2' not in system and "sliders" not in system.lower()            # and not what the owner set themselves
 assert "Never suggest an answer" in system and messages[0]["role"] == "user" and "roughly how much and how often" in system
-assert "Question 1 of about 6\n\n" in q1 and "NO QUOTES" in q1 and "The fund is also a study" in q1 and "never under your name" in q1
+assert "Question 1 of about 6\n\n" in q1 and "NO QUOTES" in q1 and "study of how this fund works" in q1 and "never under your name" in q1
 # an answer that opens with a command word is an answer; a voice note is echoed, then the next question
 assert say("919000000001", "Need to fix the electricity bill, 9000 a month, it eats everything") == "Question 2 of about 6\n\n" + QUESTIONS[1]
 stt.transcriber = lambda audio, mime: "We asked the board twice. The tailor has the same meter problem."
@@ -389,7 +389,7 @@ assert "Now 2 proposals other businesses have put forward" in out and "₹16,667
 assert "Proposal 1 of 2" in out and "*Shared content creator*" in out and "2 businesses back it so far" in out and "your share" not in out
 assert "Would your business use this? Reply YES or NO, and say why if you can." in out and "prints for marketing" not in out            # the model chose which; the words are the fixed form
 out = say("919000000200", "maybe, depends who runs it")
-assert "Is that a YES or a NO?" in out
+assert "Would you say yes or no for now?" in out
 out = say("919000000200", "Yes, if someone local runs it")
 assert "Proposal 2 of 2" in out and "*Delivery scooter*" in out and "No business backs it yet" in out
 out = say("919000000200", "No, we walk our orders over")
@@ -397,7 +397,7 @@ assert "Here is what I have for Kokum Press" in out and "- Cutting by hand takes
 assert f"Your share of the fund is {rehearse._rupees(share)}. If it went where you said yes:" in out
 assert '- Shared content creator: yes, about ₹16,667 of your share. With you it has 3 backers, who between them could cover its ₹50,000. You said: "maybe, depends who runs it / Yes, if someone local runs it"' in out
 assert '- Delivery scooter: no. You said: "No, we walk our orders over"' in out
-assert f"{rehearse._rupees(share - 16667)} is not yet spoken for." in out and "None of this is a vote" in out
+assert f"{rehearse._rupees(share - 16667)} is not yet spoken for." in out and "This isn't the vote yet" in out
 assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and whatsapp.get_state("919000000200")[0] is None
 # first to answer: nothing to react to, so it is asked what it would propose
 say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
@@ -419,7 +419,7 @@ vecs = lambda: db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors WHERE
 vecs_before = vecs()
 whatsapp.clear_state(owner["wa_phone"])
 out = say(owner["wa_phone"], "TALK")
-assert "I am an AI" in out and "here is what we have for your business from when you registered" in out and f"Name: {biz['name']}" in out
+assert "I'm the Commons' AI assistant" in out and "here is what we have for your business from when you registered" in out and f"Name: {biz['name']}" in out
 assert "Earn more" not in out
 assert say(owner["wa_phone"], "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
 whatsapp.clear_state(owner["wa_phone"])                                   # they wander off; TALK picks up at the same question, with no second intro

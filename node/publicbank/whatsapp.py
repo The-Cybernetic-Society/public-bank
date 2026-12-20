@@ -429,7 +429,7 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
         return menu(phone, m)
     state, _ = get_state(phone)
     if state not in VOICE_STATES:
-        sender.text(phone, "I take voice notes as answers to a question. Reply QUESTIONS and I'll ask."); return
+        sender.text(phone, "I can listen to voice notes when I've asked you something. Reply TALK and we can start."); return
     try:
         got = sender.media(msg) if hasattr(sender, "media") else None
     except Exception as e:
@@ -443,7 +443,7 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
             sender.text(phone, f"Test: the voice note downloaded ({len(got[0]) // 1024 or 1} KB, {got[1]}), but {stt.last_error or 'no text came back'}."); return
         sender.text(phone, f'Test: I heard: "{text[:900]}"\n\nNothing was saved. Send another, or CANCEL to stop.'); return
     if not text:
-        sender.text(phone, "I couldn't turn that voice note into text. Please type your answer, or try a shorter note."); return
+        sender.text(phone, "Sorry, I couldn't make out that voice note. Could you send it again, or type it?"); return
     on_reply(phone, name, m, text, via="voice")
 
 
@@ -465,7 +465,7 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     if w == "start" and m and not m.get("wa_opt_in_at"):
         touch(m); sender.text(phone, "Welcome back. I'll write when something of yours moves."); return
     if w == "cancel":
-        clear_state(phone); sender.text(phone, "Dropped. Nothing was saved."); return
+        clear_state(phone); sender.text(phone, "Okay, stopped. Nothing was saved. Reply TALK whenever you like."); return
     if w in ("menu", "help", "hi", "hello", "start", "?"):
         return menu(phone, m)
     if w == "status":
@@ -527,7 +527,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
             nd, say = rehearse.reply(con, m["id"], d, text, via)
         except interview.Unavailable as e:
             log.warning("rehearse: %s", e)
-            sender.text(phone, heard + "I couldn't think just now. Say that again in a moment and I'll carry on from here."); return
+            sender.text(phone, heard + "Sorry, I lost that. Could you send it once more?"); return
         clear_state(phone) if nd is None else set_state(phone, "p16", nd)
         sender.text(phone, heard + say); return
     if state == "try":
@@ -846,7 +846,7 @@ def propose_button(phone: str, m: dict, key: str, ans: str, d: dict) -> None:
     elif key == "pc":
         clear_state(phone)
         if ans != "y":
-            sender.text(phone, "Dropped. Nothing was saved."); return
+            sender.text(phone, "Okay, stopped. Nothing was saved."); return
         if d.get("upi"):
             with db.tx(con): con.execute("UPDATE members SET upi_id=? WHERE id=?", (d["upi"], m["id"]))
         try:
@@ -877,7 +877,7 @@ def ballot_text(phone: str, m: dict, d: dict, text: str) -> None:
 def ballot_button(phone: str, m: dict, ans: str, d: dict) -> None:
     clear_state(phone)
     if ans != "y":
-        sender.text(phone, "Dropped. Nothing was saved."); return
+        sender.text(phone, "Okay, stopped. Nothing was saved."); return
     try:
         b = core.submit_ballot(con, d["round_id"], m["id"], d["points"])
     except core.PBError as e:
@@ -1274,7 +1274,7 @@ def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
     told = sum(1 for ph in sorted(to) if send(ph, f"Flag from {node['name']} in {pool['name']}: {text}"))
     heard = f'I heard: "{text[:300]}"\n\n' if via == "voice" else ""
     sender.text(phone, heard + (f"Recorded, and sent to {told} {'person' if told == 1 else 'people'} who check {pool['name']}."
-                                if told else f"Recorded. Nobody who checks {pool['name']} could be reached on WhatsApp just now; they will see it in the record."))
+                                if told else f"Recorded, thank you. I couldn't reach the person who checks {pool['name']} on WhatsApp just now. They will see it in the record and get back to you."))
 
 
 # ----------------------------------------------------------------------------
@@ -1290,9 +1290,8 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 TALK_INTRO = ("This is where your business has its say in how the Commons fund is spent. I'll check what we have about your business, ask two "
               "short questions, then ask what you think of a few proposals. Answer by typing or with a voice note, in any language. "
               "At the end I'll show you what I took down, and you can correct me.\n\n"
-              "I am an AI. Your words go to an AI model to do this, without your name or number. The fund is also a study of "
-              "whether a group can decide this way, so what you say is counted in its results, never under your name. Reply "
-              "NO QUOTES at any time if you would rather your words are never quoted. CANCEL stops at any time.")
+              "I'm the Commons' AI assistant. What you say goes to an AI model without your name or number, and is counted in our "
+              "study of how this fund works, never under your name. Reply NO QUOTES if you'd rather not be quoted, or CANCEL to stop.")
 
 
 def start_talk(phone: str, m: dict | None) -> None:

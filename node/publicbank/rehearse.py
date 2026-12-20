@@ -36,8 +36,8 @@ from . import core, interview, places
 from .db import j, new_id, now, row, rows, tx
 
 POSITIONS = ("first", "middle", "last")
-DONE = ("Thank you, that is saved. When every business has had its say, the proposals go to a vote. Reply TALK at any time to add "
-        "something, or FLAG and a few words if something is wrong.")
+DONE = ("Thank you, that's saved, and it will shape what goes to the vote. Once every business has had its say, you'll all choose "
+        "together. Reply TALK any time to add something, or FLAG and a few words if something seems wrong.")
 
 
 def live() -> bool:
@@ -48,7 +48,7 @@ def live() -> bool:
 
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What is costing your business the most time or money right now?"
-FIRST_ASK = ("You are the first business to answer, so there is nothing yet to react to. If the fund could pay for one thing that "
+FIRST_ASK = ("You're the first to answer, so you get to start the list. If the fund could pay for one thing that "
              "you and other businesses would share, what would it be?")
 
 PROFILE_SYSTEM = ("Someone describes a small business in Goa, India, in their own words. Pull out only what they said. "
@@ -173,7 +173,7 @@ def _recap(d: dict, b: dict) -> str:
         left = b["share"] - spent
         lines.append(f"Your share of the fund is {_rupees(b['share'])}. If it went where you said yes:\n" + "\n".join(rows_) + "\n"
                      + (f"{_rupees(left)} is not yet spoken for." if left >= 0 else f"That is {_rupees(-left)} more than your share, so something would have to give."))
-    lines.append("None of this is a vote. It shapes what goes on the ballot.\n\nIs this right? Reply YES, or tell me what to change.")
+    lines.append("This isn't the vote yet. It decides what you'll be voting on.\n\nIs this right? Reply YES, or tell me what to change.")
     return "\n\n".join(lines)
 
 
@@ -218,7 +218,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         kind = _answer(text)
         if kind == "unclear" and not pr.get("asked_twice"):
             pr["asked_twice"], pr["first"] = 1, text
-            return d, "Is that a YES or a NO? If you are not sure, say what would decide it."
+            return d, "Would you say yes or no for now? Not sure is fine too. What would it depend on?"
         pr["answer"], pr["note"] = kind, (pr.get("first", "") + " / " + text if pr.get("first") else text)
         d["i"] += 1
         if d["i"] < len(d["probes"]):
@@ -230,7 +230,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         if not ok:
             d.setdefault("changes", []).append(text)
         if d.get("iv"):
-            return None, ("" if ok else "Noted, in your own words, alongside the rest.\n\n") + DONE
+            return None, ("" if ok else "Thank you, I've added that as you said it.\n\n") + DONE
         if ok:
             return None, "Rehearsal done. Nothing was saved to any business."
         return None, "Noted. In the real conversation that correction would be applied and shown back to you. Rehearsal done; nothing was saved."
