@@ -24,6 +24,8 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 each is answered by typing or with a voice note (transcribed by stt.py, the recording is not kept)
   ASKALL <text> pool treasurer or coordinator: one question to every business
   PRESSURE      pool treasurer or coordinator: pick a proposal for every business to pressure-test
+  TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
+                heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
   MENU, CANCEL
 
 PB_WA_PROVIDER=twilio sends through Twilio instead (wa_twilio.py; webhook /wa/twilio): same conversations, buttons
@@ -382,7 +384,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "n_text", "swap_text", "ask_text", "p_text")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -399,6 +401,12 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
         log.info("wa media fetch failed: %s", type(e).__name__)
         got = None
     text = stt.transcribe(*got) if got else None
+    if state == "try":      # the rehearsal says exactly which step gave out
+        if not got:
+            sender.text(phone, "Test: I could not download that voice note from the messaging service. Nothing reached the transcription step."); return
+        if not text:
+            sender.text(phone, f"Test: the voice note downloaded ({len(got[0]) // 1024 or 1} KB, {got[1]}), but {stt.last_error or 'no text came back'}."); return
+        sender.text(phone, f'Test: I heard: "{text[:900]}"\n\nNothing was saved. Send another, or CANCEL to stop.'); return
     if not text:
         sender.text(phone, "I couldn't turn that voice note into text. Please type your answer, or try a shorter note."); return
     on_reply(phone, name, m, text, via="voice")
@@ -444,6 +452,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return ask_all(phone, m, rest.strip())
     if w == "pressure":
         return pressure(phone, m)
+    if w == "try":
+        return try_out(phone, m, rest.strip().lower())
     if w in COMMANDS:
         return begin(phone, m, COMMANDS[w])
     on_reply(phone, name, m, text)
@@ -460,6 +470,8 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         return menu(phone, m)
     if state in ("iq", "iq_end"):
         return intake_reply(phone, m, state, d, text, via)
+    if state == "try":
+        sender.text(phone, "Test mode: send a voice note and I'll show what I heard. TRY TEMPLATE tests the templates. CANCEL to stop."); return
     if state == "swap_text":
         clear_state(phone)
         core.record_twin_answer(con, m["id"], d.get("node_id"), "swap", d.get("node_id") or "-", text)
@@ -1109,3 +1121,27 @@ def pressure_pick(phone: str, m: dict, pid: str) -> None:
         sender.text(phone, err_text(e)); return
     n = put_question(pool, q)
     sender.text(phone, f"Asked. It reached {n} business contact{'s' if n != 1 else ''} on WhatsApp. Answers as they come: {BASE_URL}/app/")
+
+
+def try_out(phone: str, m: dict | None, what: str) -> None:
+    """A rehearsal for whoever runs the pool, on their own number, that touches nobody else and saves nothing: the
+    voice path (download, transcription) and the two templates, each reported in plain words."""
+    if not (m and _pool_run_by(m)):
+        sender.text(phone, "TRY is for the Commons' treasurer or coordinator."); return
+    if what.startswith("template"):
+        lines = []
+        for label, name, params in (("question", QUESTION_TEMPLATE, ["Test Business", "This is a test of the question template. No answer is needed."]),
+                                    ("notice", TEMPLATE, ["This is a test of the notice template. No answer is needed."])):
+            if not name:
+                lines.append(f"{label}: no template is set"); continue
+            try:
+                sender.template(phone, name, params)
+                lines.append(f"{label} ({name}): sent. It should arrive as its own message")
+            except httpx.HTTPStatusError as e:
+                lines.append(f"{label} ({name}): refused, {e.response.status_code} {e.response.text[:160]}")
+            except Exception as e:
+                lines.append(f"{label} ({name}): failed, {type(e).__name__}: {str(e)[:120]}")
+        sender.text(phone, "Template test.\n" + "\n".join(lines)); return
+    set_state(phone, "try", {})
+    sender.text(phone, "Test mode. Send a voice note (under 30 seconds) and I'll show what I heard. Nothing is saved and no business is "
+                       "messaged. Reply TRY TEMPLATE to have both templates sent to this number, CANCEL to stop.")

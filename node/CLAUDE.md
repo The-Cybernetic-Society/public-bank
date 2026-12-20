@@ -139,6 +139,9 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   that business's coordinator when it first writes (`core.sign_in_by_phone`; WhatsApp delivering the message proves the number, the same
   proof a sign-in code gives), so an owner who never opened a card can just send QUESTIONS. A number in `PB_WA_TREASURERS` is seated as
   treasurer of `PB_WA_POOL` (else the home pool) on contact: how the person running the Commons gets ASKALL and PRESSURE on WhatsApp.
+  `TRY` (20 Dec; `whatsapp.try_out`): the pool's treasurer or coordinator rehearses on their own number. State `try`: a voice note is
+  downloaded and transcribed and the reply says what was heard, or which step gave out (`stt.last_error`); nothing is stored.
+  `TRY TEMPLATE` sends `PB_WA_QUESTION_TEMPLATE` and `PB_WA_TEMPLATE` to that number and reports each (the provider's refusal text included).
   Sarvam for voice notes (19 Dec): with `PB_STT_URL=https://api.sarvam.ai/speech-to-text`, `stt._sarvam` sends the `api-subscription-key`
   header, `model` (default `saaras:v4`), `language_code` (default `unknown` = detect) and optional `mode` (`PB_STT_MODE`), and reads
   `transcript`. Chosen because it lists Konkani and code-mixed speech; its REST endpoint is for notes of about thirty seconds.
