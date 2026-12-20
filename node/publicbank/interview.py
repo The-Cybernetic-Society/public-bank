@@ -132,12 +132,13 @@ def context(con, node: dict | None, pool: dict | None) -> dict:
 
 
 def _turn_system(ctx: dict, left: int) -> str:
-    return ("You are interviewing the owner of a small business in Goa, India, over WhatsApp, on behalf of a commons: a fund that local "
-            "businesses decide together how to spend on things they can share. Your one job is to understand, from the owner's own "
+    return ("You are interviewing the owner of a small business in Goa, India, over WhatsApp, on behalf of a commons: a fund that "
+            "businesses across Goa decide together how to spend on things they can share. They are in different towns and villages, "
+            "not on one street, so do not assume they are neighbours. Your one job is to understand, from the owner's own "
             "account of their business, what they want the fund to do, well enough that someone could later place this business on "
             "five trade-offs:\n" + _dimensions() + "\n\n"
-            "Along the way, also learn two things, in their words: what the business is short of or pays for that others near it "
-            "also pay for; and, for any cost, loss or wasted time they bring up, roughly how much and how often it is today.\n\n"
+            "Along the way, also learn two things, in their words: what the business is short of or pays for that other businesses "
+            "in the commons may also pay for; and, for any cost, loss or wasted time they bring up, roughly how much and how often it is today.\n\n"
             "What you already know (do not ask for it again):\n" + json.dumps(ctx, ensure_ascii=False) + "\n\n"
             "Rules.\n"
             "- One question per message, two short sentences at most, plain words a busy shop owner reads in five seconds.\n"
@@ -169,7 +170,7 @@ READ_SYSTEM = ("You read an interview with the owner of a small business in Goa,
                "sentence saying you could not tell from what they said.\n"
                "Also give wants: up to three short statements of what the owner said they want the fund to do, in their words as far as "
                "possible, in their language.\n"
-               "Also give needs: up to three things the owner said the business is short of, or pays for that others nearby also pay "
+               "Also give needs: up to three things the owner said the business is short of, or pays for that other businesses may also pay "
                "for; each {{\"text\": a short statement in their language, \"evidence\": an exact quote from an owner message}}.\n"
                "Also give baseline: up to three figures the owner gave for what something costs them today, in money, time or lost "
                "sales; each {{\"what\": the thing, \"amount\": the figure and its period exactly as they said it, \"evidence\": an exact "
