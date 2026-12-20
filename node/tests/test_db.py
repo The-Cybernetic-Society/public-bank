@@ -86,3 +86,7 @@ assert not db._connection_lost(OperationalError("FATAL: password authentication 
 assert not db._connection_lost(ProgrammingError("syntax error"))
 
 print("DB OK · reconnect once on a dropped connection · no retry mid-transaction · SQL errors untouched")
+
+# the Postgres wrapper doubles a literal % so the driver does not read a LIKE pattern as a placeholder
+assert db._PgConn._q("SELECT 1 FROM t WHERE a LIKE '%x%' AND b=?") == "SELECT 1 FROM t WHERE a LIKE '%%x%%' AND b=%s"
+print("DB OK · literal percent survives the Postgres wrapper")
