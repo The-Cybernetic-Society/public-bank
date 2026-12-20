@@ -294,5 +294,43 @@ posts.clear(); say("919000000002", "cancel")
 assert not [p for p in posts if p["To"] == "whatsapp:+919000000200"]                     # told once, not on every message
 aicost.BUDGET_USD = 25.0
 
+# --- the reading fails after the last question: picking up goes to the reading, never back to a question ----------
+interview.MAX_TURNS = 6
+BAD = {"n": 0}
+real = fake
+def flaky(model_name, system, messages, max_tokens):
+    if system.startswith("You read an interview") and BAD["n"] > 0:
+        BAD["n"] -= 1
+        calls.append((model_name, system, messages))
+        return "Here is my reading. I could not format it."
+    return real(model_name, system, messages, max_tokens)
+interview.model = flaky
+with db.tx(con):
+    con.execute("UPDATE interviews SET updated_at=0 WHERE rehearsal=1")           # the earlier rehearsal is long finished
+out = say("919000000200", "TRY TALK")
+assert out.startswith("Rehearsal: answer as") and "Question 1 of about 6" in out
+say("919000000200", "Rent"); say("919000000200", "The landlord")
+BAD["n"] = 1                                                                       # one unusable answer: asked again, and the owner never sees it
+out = say("919000000200", "Nothing more")
+assert "Here is how I understand Test Business" in out
+with db.tx(con):
+    con.execute("UPDATE interviews SET updated_at=0 WHERE rehearsal=1")
+say("919000000200", "cancel"); say("919000000200", "TRY TALK")
+say("919000000200", "Rent"); say("919000000200", "The landlord")
+BAD["n"] = 2                                                                       # unusable twice: it gives up politely and says how to carry on
+out = say("919000000200", "Nothing more")
+assert "I kept what you said. Reply TRY TALK" in out and whatsapp.get_state("919000000200")[0] is None
+iv = db.row(con.execute("SELECT * FROM interviews WHERE rehearsal=1 ORDER BY updated_at DESC LIMIT 1").fetchone())
+assert iv["status"] == "closing"
+n_iv = db.row(con.execute("SELECT COUNT(*) AS c FROM interviews").fetchone())["c"]
+out = say("919000000200", "TALK")                                                  # whoever runs the pool: TALK is their rehearsal, and it resumes
+assert out.startswith("Rehearsal, picked up where it stopped.") and "Here is how I understand Test Business" in out and "Question" not in out
+assert db.row(con.execute("SELECT COUNT(*) AS c FROM interviews").fetchone())["c"] == n_iv
+say("919000000200", "yes"); assert "rehearsal: nothing was saved" in say("919000000200", "none")
+interview.model = fake
+# an answer wrapped in a code fence, or with words and a second object after it, is still read
+assert interview._parse('Sure.\n```json\n{"say": "Hi", "done": false}\n```\nHope that helps {x}') == {"say": "Hi", "done": False}
+assert interview._parse('{"a": 1} and then {"b": 2}') == {"a": 1}
+
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed")

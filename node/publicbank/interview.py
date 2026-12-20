@@ -89,18 +89,53 @@ def enabled(con=None) -> bool:
     return available() and os.environ.get("PB_TALK", "") == "1" and not (con is not None and aicost.over(con))
 
 
+def _parse(out: str) -> dict:
+    """The JSON object in a model's answer, however it was wrapped: bare, in a code fence, or with words around it."""
+    tries = [out.strip()]
+    fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", out, re.S)
+    if fence:
+        tries.append(fence.group(1))
+    wide = re.search(r"\{.*\}", out, re.S)
+    if wide:
+        tries.append(wide.group(0))
+    for t in tries:
+        try:
+            obj = json.loads(t)
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+    i = out.find("{")
+    while i != -1:                       # the first object that parses, ignoring whatever follows it
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(out[i:])
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+        i = out.find("{", i + 1)
+    raise ValueError("no JSON object in the answer")
+
+
 def _ask(con, purpose: str, ref: str, model_name: str, system: str, messages: list[dict], max_tokens: int) -> dict:
-    """One model call that must answer a JSON object, logged whole whether it worked or not."""
+    """One model call that must answer a JSON object, logged whole whether it worked or not. An answer that cannot be
+    read is asked for once more before giving up: the owner is waiting, and a second try usually comes back clean."""
+    try:
+        return _ask_once(con, purpose, ref, model_name, system, messages, max_tokens)
+    except Unavailable as e:
+        if str(e) not in ("ValueError", "JSONDecodeError"):
+            raise
+    return _ask_once(con, purpose, ref, model_name, system, messages, max_tokens)
+
+
+def _ask_once(con, purpose: str, ref: str, model_name: str, system: str, messages: list[dict], max_tokens: int) -> dict:
     global last_usage
     t0, out, ok, last_usage = time.time(), "", 0, None
     if aicost.over(con):
         raise Unavailable("budget")
     try:
         out = model(model_name, system, messages, max_tokens)
-        m = re.search(r"\{.*\}", out, re.S)
-        obj = json.loads(m.group(0) if m else out)
-        if not isinstance(obj, dict):
-            raise ValueError("not an object")
+        obj = _parse(out)
         ok = 1
         return obj
     except Unavailable:
@@ -147,7 +182,8 @@ def _turn_system(ctx: dict, left: int) -> str:
             "in the commons may also pay for; and, for any cost, loss or wasted time they bring up, roughly how much and how often it is today.\n\n"
             "What you already know (do not ask for it again):\n" + json.dumps(ctx, ensure_ascii=False) + "\n\n"
             "Rules.\n"
-            "- One question per message, two short sentences at most, plain words a busy shop owner reads in five seconds.\n"
+            "- One question per message, about one thing: never join two questions with \"and\". Two short sentences at most, plain "
+            "words a busy shop owner reads in five seconds.\n"
             "- Ask about concrete things in their own business: what happened, when, what it cost, how often, what they tried. "
             "Follow up on what they just said before moving to something new.\n"
             "- Never suggest an answer, never offer options to choose between, never name the trade-offs, never say where you think "
@@ -224,7 +260,7 @@ def _set(con, iv_id: str, **cols) -> None:
 
 def of_node(con, node_id: str) -> dict | None:
     """The business's latest conversation that is not a rehearsal."""
-    return row(con.execute("SELECT * FROM interviews WHERE node_id=? AND rehearsal=0 ORDER BY created_at DESC LIMIT 1", (node_id,)).fetchone())
+    return row(con.execute("SELECT * FROM interviews WHERE node_id=? AND rehearsal=0 ORDER BY created_at DESC, updated_at DESC LIMIT 1", (node_id,)).fetchone())
 
 
 def done(con, node_id: str) -> bool:
@@ -267,7 +303,13 @@ def _owner_turns(ts: list[dict]) -> int:
 def start(con, member_id: str, node: dict | None, pool: dict | None, rehearsal: bool = False) -> tuple[dict, str]:
     """Open (or pick up) a conversation and return it with the next thing to say. A business has one at a time; a
     confirmed or set-aside one is followed by a fresh one only when asked for again."""
-    iv = None if rehearsal or not node else of_node(con, node["id"])
+    if rehearsal:      # pick up a rehearsal left unfinished in the last few hours (a model failure, a CANCEL) before starting another
+        iv = row(con.execute("SELECT * FROM interviews WHERE member_id=? AND rehearsal=1 AND status IN ('open','closing','reading','salience') AND updated_at>? ORDER BY updated_at DESC, created_at DESC LIMIT 1",
+                             (member_id, now() - 6 * 3600)).fetchone())
+    else:
+        iv = of_node(con, node["id"]) if node else None
+    if iv and iv["status"] == "closing":
+        return iv, _read(con, iv)          # the reading failed last time; make it now
     if iv and iv["status"] == "reading":
         return iv, show(con, iv)
     if iv and iv["status"] == "salience":
@@ -290,6 +332,7 @@ def _next(con, iv: dict) -> str:
         return _numbered(_owner_turns(ts) + 1, ts[-1]["text"])     # picked up again before answering: the same question stands
     left = MAX_TURNS - _owner_turns(ts)
     if left <= 0:
+        _set(con, iv["id"], status="closing")
         return _read(con, iv)
     node = core.get_node(con, iv["node_id"]) if iv["node_id"] else None
     pool = core.get_node(con, iv["pool_id"]) if iv["pool_id"] else None
@@ -298,6 +341,7 @@ def _next(con, iv: dict) -> str:
     if out.get("done") and _owner_turns(ts) >= 2:
         if say:
             _add(con, iv["id"], "ai", say)
+        _set(con, iv["id"], status="closing")      # if the reading fails now, picking up goes to the reading, not back to a question
         return (say + "\n\n" if say else "") + _read(con, iv)
     if not say:
         raise Unavailable("empty")
@@ -316,7 +360,9 @@ def reply(con, iv_id: str, text: str, via: str = "text") -> dict:
         if not (ts and ts[-1]["role"] == "owner" and ts[-1]["text"] == text):     # a retry after a failed model call does not double the answer
             _add(con, iv_id, "owner", text, via)
         say = _next(con, iv)
-        return {"say": say, "stage": get(con, iv_id)["status"] == "reading" and "reading" or "talk"}
+        return {"say": say, "stage": "reading" if get(con, iv_id)["status"] == "reading" else "talk"}
+    if iv["status"] == "closing":
+        return {"say": _read(con, iv), "stage": "reading"}
     if iv["status"] == "reading":
         low = text.lower().strip(" .!")
         if low in YES:
@@ -412,7 +458,7 @@ def _read(con, iv: dict) -> str:
             said[-1]["owner"] = ((said[-1]["owner"] + " ") if said[-1]["owner"] else "") + t["text"]
     transcript = [s for s in said if s["asked"] or s["owner"]]
     reading = _ask(con, "interview_read", iv["id"], _read_model(), READ_SYSTEM.format(dims=_dimensions()),
-                   [{"role": "user", "content": json.dumps({"interview": transcript}, ensure_ascii=False)}], 2500)
+                   [{"role": "user", "content": json.dumps({"interview": transcript}, ensure_ascii=False)}], 4000)
     reading = _clean(reading, ts)
     _set(con, iv["id"], status="reading", reading=json.dumps(reading, ensure_ascii=False), reading_first=json.dumps(reading, ensure_ascii=False), read_model=_read_model())
     return show(con, get(con, iv["id"]))
