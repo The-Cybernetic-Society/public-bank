@@ -1192,7 +1192,9 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         except interview.Unavailable as e:
             sender.text(phone, f"Test: the AI model could not be asked ({e}). Nothing was started."); return
         set_state(phone, "tk", {"iv": iv["id"], "try": 1})
-        sender.text(phone, "Rehearsal: answer as a business owner would, by text or voice note. Nothing reaches any business and no vector is saved. CANCEL to stop.\n\n" + say); return
+        fresh = iv["status"] == "open" and len(interview.turns(con, iv["id"])) <= 1
+        sender.text(phone, ("Rehearsal: answer as a business owner would, by text or voice note. Nothing reaches any business and no vector is saved. CANCEL to stop."
+                            if fresh else "Rehearsal, picked up where it stopped.") + "\n\n" + say); return
     if what.startswith("template"):
         lines = []
         for label, name, params in (("question", QUESTION_TEMPLATE, ["Test Business", "This is a test of the question template. No answer is needed."]),
@@ -1278,6 +1280,8 @@ def start_talk(phone: str, m: dict | None) -> None:
     if not m:
         return menu(phone, m)
     b = intake.business_of(con, m["id"])
+    if not b and _pool_run_by(m):
+        return try_out(phone, m, "talk")       # whoever runs the pool has no business of their own: TALK is their rehearsal
     if not b:
         sender.text(phone, "The conversation is for businesses in the Commons. Tap your business's join link first."); return
     if not interview.enabled(con):
@@ -1298,7 +1302,7 @@ def talk_reply(phone: str, m: dict, d: dict, text: str, via: str) -> None:
         out = interview.reply(con, d["iv"], text, via)
     except interview.Unavailable:
         clear_state(phone)     # the answer is kept; TALK picks up exactly here
-        sender.text(phone, heard + "I couldn't think just now, but I kept what you said. Reply TALK in a little while to carry on."); return
+        sender.text(phone, heard + f"I couldn't think just now, but I kept what you said. Reply {'TRY TALK' if d.get('try') else 'TALK'} in a little while to carry on."); return
     except core.PBError as e:
         clear_state(phone)
         sender.text(phone, err_text(e)); return
