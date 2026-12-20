@@ -49,9 +49,11 @@ class Unavailable(Exception):
     """The model could not be asked, or declined, or answered something unusable. The conversation stays where it was."""
 
 
+TURN_MODEL = "claude-sonnet-5-5"      # the questions: each one is a reply someone is waiting for on WhatsApp, so the quicker model
+
+
 def _turn_model() -> str:
-    from . import twin
-    return os.environ.get("PB_TALK_MODEL") or twin.MODEL
+    return os.environ.get("PB_TALK_MODEL") or TURN_MODEL
 
 
 def _read_model() -> str:
