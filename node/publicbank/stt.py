@@ -64,18 +64,31 @@ def _http(audio: bytes, mime: str) -> str | None:
 
 
 transcriber = _http
+last_error = ""     # why the last transcribe() answered None, in a few plain words (the treasurer's TRY shows it)
 
 
 def transcribe(audio: bytes, mime: str = "audio/ogg") -> str | None:
     """The words of one voice note, or None when there is no service, the note is empty or too large, or the
     service failed. Nothing about the speaker goes with it: only the audio and the model's name."""
+    global last_error
+    last_error = ""
     if not audio or len(audio) > MAX_BYTES:
+        last_error = "the recording was empty or over 16 MB"
         return None
     if transcriber is _http and not configured():
+        last_error = "no transcription service is configured (PB_STT_URL)"
         return None
     try:
         text = transcriber(audio, mime)
+    except httpx.HTTPStatusError as e:
+        last_error = f"the transcription service answered {e.response.status_code}: {e.response.text[:200]}"
+        log.info("transcription failed: %s", e.response.status_code)
+        return None
     except Exception as e:
+        last_error = f"the transcription service could not be reached ({type(e).__name__})"
         log.info("transcription failed: %s", type(e).__name__)
         return None
-    return " ".join((text or "").split()) or None
+    out = " ".join((text or "").split()) or None
+    if not out:
+        last_error = "the transcription service heard no words"
+    return out

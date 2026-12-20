@@ -256,6 +256,23 @@ assert core.is_role(con, POOL, whatsapp.member_for(T2)["id"], ("treasurer",))
 say("919000000002", "cancel")                                                    # the question just asked is open in this chat: close it
 assert "Only the Commons' treasurer" in say("919000000002", "ASKALL may I?")     # everyone else is still refused
 
+# --- TRY: the treasurer rehearses on their own number; nothing is saved, nobody else is messaged -----------------
+assert "TRY is for" in say("919000000002", "TRY")
+n_ans = con.execute("SELECT COUNT(*) AS c FROM intake_answers").fetchone()["c"]
+assert "Test mode" in say(T2, "TRY")
+stt.transcriber = lambda audio, mime: "testing one two three"
+assert 'Test: I heard: "testing one two three"' in say(T2, media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM9/Media/ME9")
+stt.transcriber = lambda audio, mime: None
+assert "downloaded (1 KB, audio/ogg), but the transcription service heard no words" in say(T2, media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM9/Media/ME10")
+assert "could not download" in say(T2, media="https://evil.example/x.ogg")
+assert "send a voice note" in say(T2, "typed words instead")
+posts.clear()
+out = say(T2, "TRY TEMPLATE")
+assert "question (pb_question): sent" in out and "notice (pb_notify): sent" in out
+assert [p["ContentSid"] for p in posts if "ContentSid" in p] == ["HXquestion", "HXnotify"] and all(p["To"] == f"whatsapp:+{T2}" for p in posts)
+say(T2, "cancel")
+assert con.execute("SELECT COUNT(*) AS c FROM intake_answers").fetchone()["c"] == n_ans
+
 # --- Sarvam speaks its own shape: key in its header, `transcript` back -------------------------------------------
 import httpx  # noqa: E402
 sent = {}
