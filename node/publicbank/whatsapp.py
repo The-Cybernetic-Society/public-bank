@@ -58,7 +58,7 @@ import urllib.parse
 
 import httpx
 
-from . import aicost, convo, core, db, intake, interview, stt, templates, twin
+from . import aicost, convo, core, db, intake, interview, rehearse, stt, templates, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -419,7 +419,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "tk", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "tk", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -453,7 +453,7 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     plain = " ".join(text.lower().split()).strip(" .!")
     if plain in ("no quotes", "no quote", "noquotes", "quotes"):
         return quotes(phone, m, plain == "quotes")     # works mid-conversation too, and leaves the conversation where it was
-    if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "tk", "al_text"):
+    if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "tk", "al_text", "p16"):
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if w == "join":
         return do_join(phone, name, m, rest.strip())
@@ -521,6 +521,15 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     if state == "al_text":
         clear_state(phone)
         return alarm(phone, m, text, via)
+    if state == "p16":
+        heard = f'I heard: "{text[:900]}"\n\n' if via == "voice" else ""
+        try:
+            nd, say = rehearse.reply(con, m["id"], d, text)
+        except interview.Unavailable as e:
+            log.warning("rehearse: %s", e)
+            sender.text(phone, heard + "I couldn't think just now. Say that again in a moment and I'll carry on from here."); return
+        clear_state(phone) if nd is None else set_state(phone, "p16", nd)
+        sender.text(phone, heard + say); return
     if state == "try":
         sender.text(phone, "Test mode: send a voice note and I'll show what I heard. TRY TEMPLATE tests the templates, TRY TALK the conversation. CANCEL to stop."); return
     if state == "swap_text":
@@ -1184,6 +1193,13 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
     voice path (download, transcription) and the two templates, each reported in plain words."""
     if not (m and _pool_run_by(m)):
         sender.text(phone, "TRY is for the Commons' treasurer or coordinator."); return
+    if what.startswith("16"):
+        if not interview.available():
+            sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return
+        pos = next((p for p in rehearse.POSITIONS if p in what), "last")
+        d, say = rehearse.start(con, _pool_run_by(m)["id"], pos)
+        set_state(phone, "p16", d)
+        sender.text(phone, say); return
     if what.startswith("talk"):
         if not interview.available():
             sender.text(phone, "The conversation needs the AI model's key on the service (ANTHROPIC_API_KEY). It is not set, so businesses get the fixed questions instead."); return
@@ -1211,7 +1227,8 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         sender.text(phone, "Template test.\n" + "\n".join(lines)); return
     set_state(phone, "try", {})
     sender.text(phone, "Test mode. Send a voice note (under 30 seconds) and I'll show what I heard. Nothing is saved and no business is "
-                       "messaged. Reply TRY TEMPLATE to have both templates sent to this number, TRY TALK to rehearse the conversation, CANCEL to stop.")
+                       "messaged. Reply TRY TEMPLATE to have both templates sent to this number, TRY TALK to rehearse the conversation, "
+                       "TRY 16 to rehearse as a sixteenth business (add FIRST, MIDDLE or LAST), CANCEL to stop.")
 
 
 # ----------------------------------------------------------------------------
