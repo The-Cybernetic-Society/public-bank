@@ -276,6 +276,46 @@ CREATE TABLE IF NOT EXISTS twin_answers (
   created_at    BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS interviews (
+  id            TEXT PRIMARY KEY,
+  pool_id       TEXT,
+  node_id       TEXT,                          -- the business; NULL for a rehearsal by whoever runs the pool
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  status        TEXT NOT NULL DEFAULT 'open',  -- open (talking) | reading (shown, awaiting the owner) | confirmed | set_aside
+  rehearsal     BIGINT NOT NULL DEFAULT 0,     -- 1: TRY TALK, kept out of the study and of every vector
+  model         TEXT,                          -- the model that asked the questions
+  read_model    TEXT,                          -- the model that made the reading
+  sliders_before TEXT,                         -- JSON: the owner's own slider values when the conversation began (never shown to either model)
+  reading_first TEXT,                          -- JSON: the reading as first made, before any correction
+  reading       TEXT,                          -- JSON: the reading as it now stands
+  confirmed     TEXT,                          -- JSON: the reading the owner said yes to
+  revisions     BIGINT NOT NULL DEFAULT 0,     -- how many times the owner corrected it
+  created_at    BIGINT NOT NULL,
+  updated_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS interview_turns (
+  id            TEXT PRIMARY KEY,
+  interview_id  TEXT NOT NULL REFERENCES interviews(id),
+  n             BIGINT NOT NULL,
+  role          TEXT NOT NULL,                 -- ai | owner
+  text          TEXT NOT NULL,                 -- typed, or a voice note's transcript
+  via           TEXT NOT NULL DEFAULT 'text',  -- text | voice
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ai_calls (
+  id            TEXT PRIMARY KEY,
+  purpose       TEXT NOT NULL,                 -- interview_turn | interview_read | interview_revise
+  ref           TEXT,                          -- what it was for (an interview id)
+  model         TEXT NOT NULL,
+  request       TEXT NOT NULL,                 -- JSON {system, messages}: exactly what was sent
+  response      TEXT NOT NULL,                 -- exactly what came back, or why nothing did
+  ms            BIGINT NOT NULL,
+  ok            BIGINT NOT NULL DEFAULT 0,
+  created_at    BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS wa_choices (
   phone         TEXT PRIMARY KEY,              -- a transport without tappable buttons (Twilio) sent these as a numbered list
   options       TEXT NOT NULL DEFAULT '[]',    -- JSON list of the button ids, in the order shown ("2" picks the second)

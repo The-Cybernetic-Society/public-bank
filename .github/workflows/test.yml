@@ -1,5 +1,5 @@
 name: tests
-# Every pull request runs the node's fourteen suites, and so does main itself after a merge. The deploy (a Cloud Build trigger
+# Every pull request runs the node's fifteen suites, and so does main itself after a merge. The deploy (a Cloud Build trigger
 # on main, node/cloudbuild.yaml) does not wait for this: the gate is the ruleset on main, which requires the `tests` check to
 # pass on the pull request before a merge.
 on:
@@ -24,7 +24,7 @@ jobs:
         env:
           PB_TWIN_WARM: "0"
         run: |
-          for t in db round web bot webhook whatsapp pool apply twin summary contact app templates intake; do
+          for t in db round web bot webhook whatsapp pool apply twin summary contact app templates intake talk; do
             echo "== $t"; python tests/test_$t.py
           done
       - name: the WhatsApp templates still pass Meta's rules of form

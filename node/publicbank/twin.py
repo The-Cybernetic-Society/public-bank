@@ -299,8 +299,7 @@ def position(v: int | float) -> float:
 
 
 def business_vector(con, node_id: str) -> dict[str, int]:
-    vv = core.values_of(con, node_id, include_children=False)
-    return vv[-1]["vector"] if vv else {k: 5 for k, *_ in core.VALUE_DIMENSIONS}
+    return core.values_now(con, node_id) or {k: 5 for k, *_ in core.VALUE_DIMENSIONS}
 
 
 def rank_for(con, node_id: str, proposals: list[dict], limit: int = 10) -> list[dict]:
