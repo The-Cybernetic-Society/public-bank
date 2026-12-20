@@ -11,7 +11,9 @@ Money is integer paise (₹ × 100). Amount fields never hold floats.
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 import sqlite3
 import time
 import uuid
@@ -552,6 +554,79 @@ class _LockedConn:
         return getattr(self._con, name)
 
 
+log = logging.getLogger("publicbank.db")
+
+
+# ----------------------------------------------------------------------------
+# the working views: everything the optimizer, the twin, audit and analysis read, with no person in it
+# ----------------------------------------------------------------------------
+# Three layers. The tables hold everything, including an owner's name, number and address. These views hold what a
+# business said and did, in full (the transcripts too: the possibilities nobody listed are in the asides), under the
+# business's name, and nothing that identifies a person: no member id, name, phone, address, pin, payment id or token.
+# What is published goes one step further (codes for business names, no quotes from a NO QUOTES business) and is made
+# from these. A column is added here only if it would be safe on the public board or is the business's own words.
+# On Postgres a login named PB_READER (default pb_reader), if it exists, is granted SELECT on the views and nothing else.
+VIEWS = {
+    "work_businesses": """
+        SELECT n.id AS business, n.name, n.parent_id AS pool, n.place_id, a.about, a.challenge, a.team_size, a.need, a.share,
+               a.contribute, a.registrations, a.age_band, a.consent AS research_consent, a.status AS registration, n.created_at
+        FROM nodes n LEFT JOIN applications a ON a.node_id = n.id WHERE n.parent_id IS NOT NULL""",
+    "work_needs": "SELECT id, node_id AS business, text, status, created_at FROM needs",
+    "work_proposals": """
+        SELECT p.id, p.round_id, r.node_id AS pool, p.title, p.text, p.min_paise, p.ideal_paise, p.source, p.cosign_nodes AS backers,
+               p.scheme_json, p.status, p.created_at
+        FROM proposals p JOIN rounds r ON r.id = p.round_id""",
+    "work_turns": """
+        SELECT t.id, i.pool_id AS pool, i.node_id AS business, t.interview_id, t.n, t.role, t.text, t.via, t.created_at
+        FROM interview_turns t JOIN interviews i ON i.id = t.interview_id WHERE i.rehearsal = 0""",
+    "work_readings": """
+        SELECT id AS interview_id, pool_id AS pool, node_id AS business, status, sliders_before, reading_first, reading, confirmed,
+               salience, revisions, created_at, updated_at
+        FROM interviews WHERE rehearsal = 0""",
+    "work_answers": """
+        SELECT a.id, q.pool_id AS pool, a.node_id AS business, q.key, q.kind, q.text AS question, q.proposal_id, a.text, a.via, a.created_at
+        FROM intake_answers a JOIN intake_questions q ON q.id = a.question_id""",
+    "work_values": "SELECT node_id AS business, phase, vector, created_at FROM value_vectors",
+    "work_alarms": "SELECT id, pool_id AS pool, node_id AS business, text, via, status, created_at FROM alarms",
+    "work_no_quotes": "SELECT node_id AS business, created_at FROM no_quotes",
+}
+READER = os.environ.get("PB_READER", "pb_reader")
+
+
+def make_views(con) -> None:
+    """Create the working views, and on Postgres let the read-only login see them. Never raises: the service must start
+    even if a view cannot be made."""
+    pg = isinstance(con, _PgConn)
+    for name, sql in VIEWS.items():
+        try:
+            if pg:
+                con.execute(f"CREATE OR REPLACE VIEW {name} AS {sql}")      # keeps the grants a DROP would lose
+            else:
+                con.execute(f"DROP VIEW IF EXISTS {name}")
+                con.execute(f"CREATE VIEW {name} AS {sql}")
+        except Exception:
+            log.exception("db: could not make the view %s", name)
+    if pg and re.fullmatch(r"[a-z_][a-z0-9_]*", READER):
+        try:
+            if con.execute("SELECT 1 FROM pg_roles WHERE rolname=?", (READER,)).fetchone():
+                for name in VIEWS:
+                    con.execute(f"GRANT SELECT ON {name} TO {READER}")
+        except Exception:
+            log.exception("db: could not grant the views to %s", READER)
+
+
+def work_export(con, pool_id: str) -> dict:
+    """The working views for one pool, as rows: what whoever runs it may download and hand to an analyst."""
+    biz = [b["business"] for b in rows(con.execute("SELECT business FROM work_businesses WHERE pool=?", (pool_id,)).fetchall())]
+    out = {}
+    for name in VIEWS:
+        if " AS pool" in VIEWS[name]:
+            out[name] = rows(con.execute(f"SELECT * FROM {name} WHERE pool=?", (pool_id,)).fetchall())
+        else:
+            out[name] = [r for r in rows(con.execute(f"SELECT * FROM {name}").fetchall()) if r.get("business") in biz]
+    return out
+
+
 def connect(path: str | None = None):
     """SQLite file (default, tests, local dev) or Postgres when DATABASE_URL is set (production)."""
     url = os.environ.get("DATABASE_URL")
@@ -559,12 +634,14 @@ def connect(path: str | None = None):
         con = _PgConn(url)
         con.executescript(SCHEMA)
         migrate(con)
+        make_views(con)
         return con
     raw = sqlite3.connect(path or DB_PATH, isolation_level=None, check_same_thread=False)
     raw.row_factory = sqlite3.Row
     con = _LockedConn(raw)
     con.executescript(SCHEMA)
     migrate(con)
+    make_views(con)
     return con
 
 

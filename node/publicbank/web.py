@@ -684,6 +684,15 @@ def applications_csv(node_id: str, request: Request):
     return Response(buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f"attachment; filename={node_id.replace('/', '-')}-registrations.csv"})
 
 
+@app.get("/c/{node_id:path}/work.json")
+def work_json(node_id: str, request: Request):
+    """The pool's working views, for whoever runs it: what its businesses said and did, in full, with no person in it
+    (no names of people, numbers, addresses, payment ids). Signed in only; it is not the public export."""
+    m = _require(request)
+    if not core.is_role(con, node_id, m["id"], ("coordinator", "treasurer")): raise HTTPException(403)
+    return JSONResponse(db.work_export(con, node_id), headers={"Content-Disposition": f"attachment; filename={node_id.replace('/', '-')}-work.json"})
+
+
 def _runs(node_id: str, member_id: str) -> bool:
     """Coordinators and treasurers of the node, and the treasurer of its pool."""
     if core.is_role(con, node_id, member_id, ("coordinator", "treasurer")):
@@ -725,7 +734,7 @@ def coordinate(node_id: str, request: Request):
                  f"<form method=post action='/c/{esc(node_id)}/twin'><button class=small>Draft proposals from needs</button></form>")
         apps = core.applications_of(con, node_id)
         body += f"<h2>Registered businesses</h2><p class=muted>From <a href='/apply/{esc(node_id)}'>{esc(base)}/apply/{esc(node_id)}</a>. "
-        body += f"A business registers and runs itself at once; “Verify” is your note that you've checked it is real. “Send card” is for owners who registered but never continued. <a href='/c/{esc(node_id)}/applications.csv'>Download CSV</a>.</p>"
+        body += f"A business registers and runs itself at once; “Verify” is your note that you've checked it is real. “Send card” is for owners who registered but never continued. <a href='/c/{esc(node_id)}/applications.csv'>Download CSV</a> (with phone numbers; keep it to yourself). <a href='/c/{esc(node_id)}/work.json'>Download the working data</a> (no people, numbers or addresses; safe to hand to an analyst).</p>"
         if apps:
             body += "<table><tr><th>Business</th><th>Who</th><th>Team</th><th>Need</th><th></th></tr>"
             for a in apps:
