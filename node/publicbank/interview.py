@@ -1,10 +1,8 @@
 """
 The conversation: an AI asks a business what it wants from the fund, then reads the owner back to themselves.
 
-Why it is built this way. A reading of someone that an AI inferred and never showed them is the AI's opinion of them.
-Field results with personal agents (Edge Agent Village V2, Dec 2026) found exactly that failure: agents predicted
-their own person's votes no better than a stranger's agent did, and flattened a group's range of views to a seventh of
-its real width, because the model's defaults outweighed what it knew of the person. So here:
+Why it is built this way. A reading of someone that an AI inferred and never showed them is the AI's opinion of them,
+and a model left to itself tends to give everyone much the same answer. So here:
 
   1. The interviewer asks concrete questions about the business's own month, one at a time, and follows up. It is told
      not to suggest answers, offer options, or name the trade-offs.

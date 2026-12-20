@@ -139,9 +139,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   that business's coordinator when it first writes (`core.sign_in_by_phone`; WhatsApp delivering the message proves the number, the same
   proof a sign-in code gives), so an owner who never opened a card can just send QUESTIONS. A number in `PB_WA_TREASURERS` is seated as
   treasurer of `PB_WA_POOL` (else the home pool) on contact: how the person running the Commons gets ASKALL and PRESSURE on WhatsApp.
-  The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. Built
-  against the failure Edge Agent Village V2 measured (agents no better than a stranger's at their own person's votes, and a seventh of
-  the group's real spread). The interviewer (`_turn_system`) asks one concrete question at a time with follow-ups and is forbidden to
+  The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. The rule
+  it is built on: a reading the owner never saw is the AI's opinion of them, so nothing counts until they confirm it. The interviewer (`_turn_system`) asks one concrete question at a time with follow-ups and is forbidden to
   suggest answers or name the trade-offs; it knows the business (`context`: name, what it does, stated need and offer, the fund), never
   a person's name, a number, or the SLIDERS. The reader (`READ_SYSTEM`) is blind to the sliders too and places the business on each of
   `core.VALUE_DIMENSIONS` only where the owner's words support it (lean 0..10 or null, confidence, an exact quote); `_clean` drops a
