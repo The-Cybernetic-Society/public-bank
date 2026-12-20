@@ -100,7 +100,9 @@ def scrub_stale_sources(con) -> int:
     (a test registration since removed), the name is a leftover: it becomes "a business". Run at start-up; returns how
     many drafts were mended. Drafts naming a business still in the pool are left alone."""
     mended = 0
-    for p in db.rows(con.execute("SELECT p.id, p.text, r.node_id AS pool FROM proposals p JOIN rounds r ON r.id=p.round_id WHERE p.source='twin' AND p.text LIKE '%Suggested from what %'").fetchall()):
+    for p in db.rows(con.execute("SELECT p.id, p.text, r.node_id AS pool FROM proposals p JOIN rounds r ON r.id=p.round_id WHERE p.source='twin'").fetchall()):
+        if "Suggested from what " not in (p["text"] or ""):
+            continue
         names = {k["name"] for k in core.children(con, p["pool"])}
         new = SOURCE_LINE.sub(lambda m: m.group(0) if m.group(1) in names else "Suggested from what a business said it needs", p["text"])
         if new != p["text"]:

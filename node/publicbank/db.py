@@ -475,7 +475,8 @@ class _PgConn:
 
     @staticmethod
     def _q(sql: str) -> str:
-        return sql.replace("?", "%s").replace("INSERT OR IGNORE INTO", "INSERT INTO")
+        # a literal % (a LIKE pattern) must be doubled, or the driver reads it as a placeholder and refuses the query
+        return sql.replace("%", "%%").replace("?", "%s").replace("INSERT OR IGNORE INTO", "INSERT INTO")
 
     def execute(self, sql: str, params: tuple = ()):
         cur = self._pg.cursor()
