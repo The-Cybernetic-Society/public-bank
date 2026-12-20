@@ -29,6 +29,8 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 only then does it count. Needs ANTHROPIC_API_KEY and PB_TALK=1; without them QUESTIONS runs the fixed script instead
   TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
                 heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
+  NO STUDY      the business stays in the fund and its answers are left out of the research; STUDY puts it back
+  FLAG <words>  something is wrong: recorded and sent straight to whoever audits the Commons and those who run it
   MENU, CANCEL
 
 PB_WA_PROVIDER=twilio sends through Twilio instead (wa_twilio.py; webhook /wa/twilio): same conversations, buttons
@@ -387,7 +389,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "tk", "try", "n_text", "swap_text", "ask_text", "p_text")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "tk", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -418,7 +420,10 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
 def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     word, _, rest = text.partition(" ")
     w = word.lower().strip()
-    if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "tk"):
+    plain = " ".join(text.lower().split()).strip(" .!")
+    if plain in ("no study", "nostudy", "study"):
+        return study(phone, m, plain == "study")     # works mid-conversation too, and leaves the conversation where it was
+    if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "tk", "al_text"):
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if w == "join":
         return do_join(phone, name, m, rest.strip())
@@ -459,6 +464,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return pressure(phone, m)
     if w == "try":
         return try_out(phone, m, rest.strip().lower())
+    if w in ("flag", "alarm", "problem"):
+        return alarm(phone, m, rest.strip())
     if w in COMMANDS:
         return begin(phone, m, COMMANDS[w])
     on_reply(phone, name, m, text)
@@ -477,6 +484,9 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         return intake_reply(phone, m, state, d, text, via)
     if state == "tk":
         return talk_reply(phone, m, d, text, via)
+    if state == "al_text":
+        clear_state(phone)
+        return alarm(phone, m, text, via)
     if state == "try":
         sender.text(phone, "Test mode: send a voice note and I'll show what I heard. TRY TEMPLATE tests the templates, TRY TALK the conversation. CANCEL to stop."); return
     if state == "swap_text":
@@ -1169,6 +1179,50 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
 
 
 # ----------------------------------------------------------------------------
+# the study, and the alarm line
+# ----------------------------------------------------------------------------
+AUDITORS = [p.strip().lstrip("+") for p in os.environ.get("PB_WA_AUDITORS", "").split(",") if p.strip()]
+
+
+def study(phone: str, m: dict | None, back_in: bool) -> None:
+    """NO STUDY: the business stays in the fund and its answers are left out of the research (interview.dataset).
+    STUDY puts it back. Nothing else changes either way."""
+    b = intake.business_of(con, m["id"]) if m else None
+    if not b:
+        sender.text(phone, "That is for businesses in the Commons. Tap your business's join link first."); return
+    node, _ = b
+    with db.tx(con):
+        con.execute("DELETE FROM study_optouts WHERE node_id=?", (node["id"],))
+        if not back_in:
+            con.execute("INSERT INTO study_optouts (node_id,member_id,created_at) VALUES (?,?,?)", (node["id"], m["id"], db.now()))
+    sender.text(phone, f"{node['name']} is back in the study. Reply NO STUDY to leave it again." if back_in else
+                f"Done. {node['name']}'s answers are left out of the study. Nothing else changes: the fund, the conversation and your "
+                "vote are as before. Reply STUDY to rejoin.")
+
+
+def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
+    """FLAG: any business says something is wrong. It is recorded and goes straight to whoever audits the Commons
+    (PB_WA_AUDITORS) and the people who run it, not through whoever is delivering a project."""
+    b = intake.business_of(con, m["id"]) if m else None
+    if not b:
+        sender.text(phone, "That is for businesses in the Commons. Tap your business's join link first."); return
+    node, pool = b
+    text = " ".join(text.split())[:1500]
+    if len(text) < 4:
+        set_state(phone, "al_text", {})
+        sender.text(phone, "Tell me what is wrong, typed or as a voice note. It goes straight to the people who check the Commons. CANCEL to stop."); return
+    with db.tx(con):
+        con.execute("INSERT INTO alarms (id,pool_id,node_id,member_id,text,via,status,created_at) VALUES (?,?,?,?,?,?,?,?)",
+                    (db.new_id("al_"), pool["id"], node["id"], m["id"], text, via, "open", db.now()))
+    to = {ph for ph in AUDITORS} | {c["wa_phone"] for c in coordinators(pool["id"]) if c.get("wa_phone")}
+    to.discard(phone)
+    told = sum(1 for ph in sorted(to) if send(ph, f"Flag from {node['name']} in {pool['name']}: {text}"))
+    heard = f'I heard: "{text[:300]}"\n\n' if via == "voice" else ""
+    sender.text(phone, heard + (f"Recorded, and sent to {told} {'person' if told == 1 else 'people'} who check {pool['name']}."
+                                if told else f"Recorded. Nobody who checks {pool['name']} could be reached on WhatsApp just now; they will see it in the record."))
+
+
+# ----------------------------------------------------------------------------
 # the conversation (interview.py)
 # ----------------------------------------------------------------------------
 def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
@@ -1181,7 +1235,9 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 TALK_INTRO = ("I'd like to understand what your business wants from the Commons fund. I'll ask a few short questions, one at a "
               "time. Answer by typing or with a voice note, in any language. At the end I'll tell you how I understood you, and you "
               "can correct me: nothing counts until you say it is right. I am an AI; your words go to an AI model to do this, "
-              "without your name or number. CANCEL stops at any time.")
+              "without your name or number. CANCEL stops at any time.\n\n"
+              "This is also a study of whether an AI can do this fairly. What you say may be quoted without your name or your "
+              "business's. The study is not a condition of the fund: reply NO STUDY at any time to keep your answers out of it.")
 
 
 def start_talk(phone: str, m: dict | None) -> None:
@@ -1214,8 +1270,8 @@ def talk_reply(phone: str, m: dict, d: dict, text: str, via: str) -> None:
         sender.text(phone, err_text(e)); return
     if out["stage"] in ("confirmed", "set_aside"):
         clear_state(phone)
-        if out["stage"] == "confirmed" and not d.get("try"):
-            iv = interview.get(con, d["iv"])
-            if iv.get("pool_id"):
-                twin.schedule(iv["pool_id"])
+    if out["stage"] == "salience" and not d.get("try"):      # the vector is saved at YES; the last question only adds to it
+        iv = interview.get(con, d["iv"])
+        if iv.get("pool_id"):
+            twin.schedule(iv["pool_id"])
     sender.text(phone, heard + (out["say"] or "Tell me in your own words, or reply CANCEL to stop."))

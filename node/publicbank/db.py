@@ -281,7 +281,7 @@ CREATE TABLE IF NOT EXISTS interviews (
   pool_id       TEXT,
   node_id       TEXT,                          -- the business; NULL for a rehearsal by whoever runs the pool
   member_id     TEXT NOT NULL REFERENCES members(id),
-  status        TEXT NOT NULL DEFAULT 'open',  -- open (talking) | reading (shown, awaiting the owner) | confirmed | set_aside
+  status        TEXT NOT NULL DEFAULT 'open',  -- open (talking) | reading (shown, awaiting the owner) | salience (confirmed and saved; one question left) | confirmed | set_aside
   rehearsal     BIGINT NOT NULL DEFAULT 0,     -- 1: TRY TALK, kept out of the study and of every vector
   model         TEXT,                          -- the model that asked the questions
   read_model    TEXT,                          -- the model that made the reading
@@ -289,6 +289,7 @@ CREATE TABLE IF NOT EXISTS interviews (
   reading_first TEXT,                          -- JSON: the reading as first made, before any correction
   reading       TEXT,                          -- JSON: the reading as it now stands
   confirmed     TEXT,                          -- JSON: the reading the owner said yes to
+  salience      TEXT,                          -- the trade-off the owner said matters most, 'none', or NULL if never asked
   revisions     BIGINT NOT NULL DEFAULT 0,     -- how many times the owner corrected it
   created_at    BIGINT NOT NULL,
   updated_at    BIGINT NOT NULL
@@ -301,6 +302,23 @@ CREATE TABLE IF NOT EXISTS interview_turns (
   role          TEXT NOT NULL,                 -- ai | owner
   text          TEXT NOT NULL,                 -- typed, or a voice note's transcript
   via           TEXT NOT NULL DEFAULT 'text',  -- text | voice
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS study_optouts (     -- a business that takes part in the fund and not in the research
+  node_id       TEXT PRIMARY KEY,
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS alarms (            -- "something is wrong", from any business, straight to whoever audits
+  id            TEXT PRIMARY KEY,
+  pool_id       TEXT,
+  node_id       TEXT,
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  text          TEXT NOT NULL,
+  via           TEXT NOT NULL DEFAULT 'text',
+  status        TEXT NOT NULL DEFAULT 'open',  -- open | heard
   created_at    BIGINT NOT NULL
 );
 

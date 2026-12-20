@@ -70,7 +70,10 @@ READING = {"dimensions": {
     "scope": {"lean": 8, "confidence": "medium", "evidence": "we always share everything with the whole street", "plain": "You want things the whole lane can use."},
     "means": {"lean": None, "confidence": "low", "evidence": None, "plain": "I could not tell from what you said."},
     "risk": {"lean": 2, "confidence": "medium", "evidence": "the tailor has the same meter problem", "plain": "You prefer what has already worked nearby."}},
-    "wants": ["A cheaper power connection for the lane"]}
+    "wants": ["A cheaper power connection for the lane"],
+    "needs": [{"text": "A power connection that does not trip", "evidence": "the tailor has the same meter problem"}, "Somewhere to store stock"],
+    "baseline": [{"what": "Electricity", "amount": "9000 a month", "evidence": "electricity bill, 9000 a month"},
+                 {"what": "Lost evening sales", "amount": "about 20000 a month", "evidence": "we lose twenty thousand every month"}]}
 
 
 def fake(model_name, system, messages, max_tokens):
@@ -122,15 +125,17 @@ _, system, messages = calls[-1]
 assert "Cafe Bodega" in system and "a quieter generator" in system and "market lane" in system
 assert "Asha" not in system and "9190000" not in system                       # no person, no number
 assert '"earn": 2' not in system and "sliders" not in system.lower()            # and not what the owner set themselves
-assert "Never suggest an answer" in system and messages[0]["role"] == "user"
+assert "Never suggest an answer" in system and messages[0]["role"] == "user" and "roughly how much and how often" in system
+assert "Question 1 of about 6\n\n" in q1 and "NO STUDY" in q1 and "not a condition of the fund" in q1
 # an answer that opens with a command word is an answer; a voice note is echoed, then the next question
-assert say("919000000001", "Need to fix the electricity bill, 9000 a month, it eats everything") == QUESTIONS[1]
+assert say("919000000001", "Need to fix the electricity bill, 9000 a month, it eats everything") == "Question 2 of about 6\n\n" + QUESTIONS[1]
 stt.transcriber = lambda audio, mime: "We asked the board twice. The tailor has the same meter problem."
 out = say("919000000001", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM1/Media/ME1")
 assert out.startswith('I heard: "We asked the board twice.') and out.endswith(QUESTIONS[2])
 # CANCEL keeps the conversation; TALK picks it up at the same question without the introduction again
 say("919000000001", "cancel")
-assert say("919000000001", "TALK") == QUESTIONS[2]
+assert say("919000000001", "TALK") == "Question 3 of about 6\n\n" + QUESTIONS[2]
+assert "Question" not in json.dumps([t["text"] for t in interview.turns(con, interview.of_node(con, biz["Cafe Bodega"][0])["id"])])   # the count is shown, not stored or sent to the model
 
 # --- the reading: plain words, "could not tell" where the words did not speak, an unsaid quote dropped ----------
 out = say("919000000001", "Half the lane. If it were fixed we would open evenings")
@@ -144,12 +149,28 @@ assert r["scope"]["lean"] == 8 and r["scope"]["evidence"] is None and not r["sco
 read_call = [c for c in calls if c[1].startswith("You read an interview")][-1]
 assert '"earn": 2' not in json.dumps(read_call) and "Asha" not in json.dumps(read_call)                 # the reader is blind to the sliders too
 assert not core.values_of(con, biz["Cafe Bodega"][0], phase="talk", include_children=False)             # nothing counts yet
+# what the business is short of, and what it costs today: a figure stays only with words the owner really said
+assert "What you are short of:\n- A power connection that does not trip\n- Somewhere to store stock" in out
+assert "What it costs you today:\n- Electricity: 9000 a month" in out and "20000" not in out
+full = json.loads(iv["reading"])
+assert [b["what"] for b in full["baseline"]] == ["Electricity"] and full["needs"][1] == {"text": "Somewhere to store stock", "evidence": None}
 
 # --- the owner corrects it, then says yes ----------------------------------------------------------------------
 out = say("919000000001", "2 is wrong, we think long term")
 assert out.startswith("Changed. Here is how I understand") and "2. This season or the long run: You are building for the long run." in out
 out = say("919000000001", "YES")
-assert "That is now how the Commons understands your business" in out and whatsapp.get_state("919000000001")[0] is None
+# YES saves the vector at once; one question is left, in the owner's own confirmed sentences, with no model call
+n_calls = len(calls)
+assert out.startswith("Saved. One last question") and "1. You would rather cut a cost" in out and "2. You are building for the long run." in out and "4. You prefer what has already worked" in out
+assert "could not tell" not in out and interview.of_node(con, biz["Cafe Bodega"][0])["status"] == "salience" and interview.done(con, biz["Cafe Bodega"][0])
+assert core.values_of(con, biz["Cafe Bodega"][0], phase="talk", include_children=False)
+assert "Reply with a number from 1 to 4" in say("919000000001", "the bill")
+say("919000000001", "cancel")
+assert say("919000000001", "TALK").startswith("Saved. One last question")                 # picked up at the last question
+out = say("919000000001", "3")
+assert "That is now how the Commons understands your business" in out and whatsapp.get_state("919000000001")[0] is None and len(calls) == n_calls
+assert "Step 1 of 3 is done" in out and "1 of 3 businesses have had their conversation." in out and "reply FLAG" in out and "open for the vote" not in out
+assert interview.of_node(con, biz["Cafe Bodega"][0])["salience"] == "scope"
 talk = core.values_of(con, biz["Cafe Bodega"][0], phase="talk", include_children=False)[-1]["vector"]
 assert talk == {"earn": 9, "horizon": 9, "scope": 8, "means": 4, "risk": 2}          # the confirmed leans, and the owner's own 4 where the reading could not tell
 assert core.values_of(con, biz["Cafe Bodega"][0], include_children=False)[-1]["vector"] == MINE         # what they set themselves is untouched
@@ -161,7 +182,7 @@ assert interview.done(con, biz["Cafe Bodega"][0]) and "Talk" not in say("9190000
 
 # --- the record for the study -----------------------------------------------------------------------------------
 d = interview.dataset(con, POOL)
-assert len(d) == 1 and d[0]["status"] == "confirmed" and d[0]["revisions"] == 1 and d[0]["sliders_before"] == MINE and d[0]["voice_turns"] == 1
+assert len(d) == 1 and d[0]["status"] == "confirmed" and d[0]["salience"] == "scope" and d[0]["revisions"] == 1 and d[0]["sliders_before"] == MINE and d[0]["voice_turns"] == 1
 assert d[0]["reading_first"]["dimensions"]["horizon"]["lean"] is None and d[0]["confirmed"]["dimensions"]["horizon"] == {"lean": 9, "confidence": "stated", "evidence": "we think long term", "quote_found": True, "plain": "You are building for the long run."}
 assert "name" not in json.dumps(d[0].keys().__repr__()) and [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"]
 logged = db.rows(con.execute("SELECT purpose, ok, ms, request, response FROM ai_calls ORDER BY created_at, id").fetchall())
@@ -177,7 +198,7 @@ assert say("919000000002", "TALK").endswith(QUESTIONS[0])
 FAIL["on"] = True
 assert "I kept what you said" in say("919000000002", "Rent for the godown we share with the tailor") and whatsapp.get_state("919000000002")[0] is None
 FAIL["on"] = False
-assert say("919000000002", "TALK") == QUESTIONS[1]                                        # the answer was kept, and is not asked for again
+assert say("919000000002", "TALK").endswith(QUESTIONS[1]) and "Question 2 of" in say("919000000002", "TALK")   # the answer was kept, and is not asked for again
 assert [t["text"] for t in interview.turns(con, interview.of_node(con, biz["Mapusa Print"][0])["id"]) if t["role"] == "owner"] == ["Rent for the godown we share with the tailor"]
 assert db.row(con.execute("SELECT COUNT(*) AS c FROM ai_calls WHERE ok=0").fetchone())["c"] == 2     # the failures are in the log too
 # a cap on questions: the reading comes even if the interviewer would go on; SKIP sets it aside and nothing is used
@@ -205,10 +226,47 @@ assert "Test Business" in calls[-1][1]
 for ans in ("Power cuts", "A generator", "Everyone on the lane"):
     out = say("919000000200", ans)
 assert "Here is how I understand Test Business" in out
-assert "rehearsal: nothing was saved" in say("919000000200", "yes")
+assert say("919000000200", "yes").startswith("Saved. One last question")
+assert "rehearsal: nothing was saved" in say("919000000200", "none")
 assert db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors").fetchone())["c"] == before
 assert db.row(con.execute("SELECT COUNT(*) AS c FROM interviews WHERE rehearsal=1").fetchone())["c"] == 1 and len(interview.dataset(con, POOL)) == 2
 assert "TRY is for" in say("919000000003", "TRY TALK")
 
+# --- the study is not a condition of the fund: NO STUDY leaves the business in everything but the research ---------
+assert len(interview.dataset(con, POOL)) == 2
+out = say("919000000001", "No study.")
+assert "left out of the study" in out and "Nothing else changes" in out and len(interview.dataset(con, POOL)) == 1
+assert core.values_now(con, biz["Cafe Bodega"][0]) == MINE and interview.done(con, biz["Cafe Bodega"][0])          # the fund's side is untouched
+assert "back in the study" in say("919000000001", "STUDY") and len(interview.dataset(con, POOL)) == 2
+say("919000000003", "TALK")                                   # mid-conversation it is still a command, and the conversation stays open
+assert "left out of the study" in say("919000000003", "no study") and whatsapp.get_state("919000000003")[0] == "tk"
+say("919000000003", "study"); say("919000000003", "cancel")
+
+# --- the alarm line: any business, straight to whoever checks the Commons ------------------------------------------
+whatsapp.AUDITORS[:] = ["919000000300"]
+posts.clear()
+out = say("919000000002", "FLAG The scooter has been at one shop all week")
+assert "Recorded, and sent to 2 people who check Goa Business Commons" in out
+sent = {p["To"]: p["Body"] for p in posts if "Flag from" in p.get("Body", "")}
+assert set(sent) == {"whatsapp:+919000000300", "whatsapp:+919000000200"} and "Flag from Mapusa Print in Goa Business Commons: The scooter has been at one shop all week" in sent["whatsapp:+919000000300"]
+assert "Tell me what is wrong" in say("919000000002", "flag")
+stt.transcriber = lambda audio, mime: "Nobody told us the vendor changed"
+out = say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
+assert out.startswith('I heard: "Nobody told us the vendor changed"') and "Recorded" in out and whatsapp.get_state("919000000002")[0] is None
+al = db.rows(con.execute("SELECT * FROM alarms ORDER BY created_at, id").fetchall())
+assert sorted(a["via"] for a in al) == ["text", "voice"] and all(a["status"] == "open" and a["node_id"] == biz["Mapusa Print"][0] for a in al)
+assert "for businesses in the Commons" in say("919000000999", "FLAG something")
+
+# --- a goal for the group, when one is set: counts only -------------------------------------------------------------
+os.environ["PB_TALK_GOAL"] = "3"
+assert interview.progress(con, POOL) == (2, 3)
+say("919000000003", "TALK")
+for ans in ("Flour prices", "We buy in bulk with the cafe", "The whole lane"):
+    out = say("919000000003", ans)
+out = say("919000000003", "yes"); out = say("919000000003", "1")
+assert "3 of 3 businesses have had their conversation." in out and "open for the vote" not in out
+os.environ["PB_TALK_GOAL"] = "5"
+assert "The proposals open for the vote at 5." in interview._closing(con, interview.of_node(con, biz["Anjuna Bakes"][0]))
+
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "correction then YES → vector (phase talk) over the owner's own · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO STUDY · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log")

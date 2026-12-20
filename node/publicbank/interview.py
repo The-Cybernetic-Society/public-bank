@@ -14,6 +14,12 @@ and a model left to itself tends to give everyone much the same answer. So here:
   5. Only a confirmed reading reaches `value_vectors` (phase `talk`): the confirmed leans over the owner's own slider
      values for whatever the reading could not tell. `core.values_now` then prefers whichever the owner did last.
 
+Beside the five trade-offs the reading carries what the owner said they are short of (`needs`) and any figure they
+gave for what something costs them today (`baseline`, kept only with a quote the owner really said: a figure is never
+inferred). After YES one more question, asked without the model, records which confirmed point matters most
+(`salience`). Each question carries its place ("2 of about 6") and the closing line says where the business and the
+Commons stand, so the owner knows how much is left.
+
 Everything is kept for the study: every turn (`interview_turns`), the reading as first made and as confirmed, the
 sliders as they stood at the start, how many corrections it took, and every model call with its prompt, output, model
 name and duration (`ai_calls`). A rehearsal (the treasurer's TRY TALK) is marked and writes no vector.
@@ -130,6 +136,8 @@ def _turn_system(ctx: dict, left: int) -> str:
             "businesses decide together how to spend on things they can share. Your one job is to understand, from the owner's own "
             "account of their business, what they want the fund to do, well enough that someone could later place this business on "
             "five trade-offs:\n" + _dimensions() + "\n\n"
+            "Along the way, also learn two things, in their words: what the business is short of or pays for that others near it "
+            "also pay for; and, for any cost, loss or wasted time they bring up, roughly how much and how often it is today.\n\n"
             "What you already know (do not ask for it again):\n" + json.dumps(ctx, ensure_ascii=False) + "\n\n"
             "Rules.\n"
             "- One question per message, two short sentences at most, plain words a busy shop owner reads in five seconds.\n"
@@ -160,15 +168,22 @@ READ_SYSTEM = ("You read an interview with the owner of a small business in Goa,
                "understood (for example: You would rather cut a cost you already pay than chase new customers). When lean is null, a "
                "sentence saying you could not tell from what they said.\n"
                "Also give wants: up to three short statements of what the owner said they want the fund to do, in their words as far as "
-               "possible, in their language.\n\n"
+               "possible, in their language.\n"
+               "Also give needs: up to three things the owner said the business is short of, or pays for that others nearby also pay "
+               "for; each {{\"text\": a short statement in their language, \"evidence\": an exact quote from an owner message}}.\n"
+               "Also give baseline: up to three figures the owner gave for what something costs them today, in money, time or lost "
+               "sales; each {{\"what\": the thing, \"amount\": the figure and its period exactly as they said it, \"evidence\": an exact "
+               "quote from an owner message containing that figure}}. Only figures the owner stated. Never estimate one. An empty list "
+               "is a good answer for needs and for baseline.\n\n"
                'Answer with JSON only: {{"dimensions": {{"earn": {{"lean": ..., "confidence": ..., "evidence": ..., "plain": ...}}, '
-               '"horizon": {{...}}, "scope": {{...}}, "means": {{...}}, "risk": {{...}}}}, "wants": [...]}}')
+               '"horizon": {{...}}, "scope": {{...}}, "means": {{...}}, "risk": {{...}}}}, "wants": [...], "needs": [...], "baseline": [...]}}')
 
 REVISE_SYSTEM = ("An owner of a small business was shown this reading of what they want from a shared fund, and has corrected it. "
                  "Return the whole reading again, changed only where the correction calls for it. What the owner now states directly "
                  "about a trade-off replaces what was inferred: set that lean from their words (0 to 10 as before, or null if they say "
                  "it does not matter to them), confidence \"stated\", evidence = their words of correction, and rewrite plain to match, "
-                 "in their language. If the correction is about wants, change wants. Leave everything else exactly as it was.\n\n"
+                 "in their language. If the correction is about wants, needs or a baseline figure, change that, with their words of "
+                 "correction as its evidence. Leave everything else exactly as it was.\n\n"
                  "The trade-offs:\n{dims}\n\nAnswer with JSON only, the same shape as the reading.")
 
 
@@ -207,7 +222,19 @@ def of_node(con, node_id: str) -> dict | None:
 
 def done(con, node_id: str) -> bool:
     iv = of_node(con, node_id)
-    return bool(iv and iv["status"] in ("confirmed", "set_aside"))
+    return bool(iv and iv["status"] in ("confirmed", "set_aside", "salience"))     # at "salience" the vector is already saved
+
+
+def progress(con, pool_id: str) -> tuple[int, int]:
+    """How many of the pool's businesses have had their conversation, and how many there are. Counts only, never names."""
+    kids = [k["id"] for k in core.children(con, pool_id)]
+    had = sum(1 for k in kids if done(con, k))
+    return had, len(kids)
+
+
+def _numbered(n: int, say: str) -> str:
+    """A question with its place, so the owner knows how much is left. The count is not stored with the turn."""
+    return f"Question {n} of about {MAX_TURNS}\n\n{say}"
 
 
 def _messages(ts: list[dict]) -> list[dict]:
@@ -236,6 +263,8 @@ def start(con, member_id: str, node: dict | None, pool: dict | None, rehearsal: 
     iv = None if rehearsal or not node else of_node(con, node["id"])
     if iv and iv["status"] == "reading":
         return iv, show(con, iv)
+    if iv and iv["status"] == "salience":
+        return iv, _salience_question(iv)
     if not iv or iv["status"] != "open":
         iv_id = new_id("iv_")
         before = (core.values_of(con, node["id"], include_children=False) or [{"vector": None}])[-1]["vector"] if node else None
@@ -251,7 +280,7 @@ def _next(con, iv: dict) -> str:
     """Ask the interviewer for its next message; when it says it is finished, go to the reading."""
     ts = turns(con, iv["id"])
     if ts and ts[-1]["role"] == "ai":
-        return ts[-1]["text"]               # picked up again before answering: the same question stands
+        return _numbered(_owner_turns(ts) + 1, ts[-1]["text"])     # picked up again before answering: the same question stands
     left = MAX_TURNS - _owner_turns(ts)
     if left <= 0:
         return _read(con, iv)
@@ -266,7 +295,7 @@ def _next(con, iv: dict) -> str:
     if not say:
         raise Unavailable("empty")
     _add(con, iv["id"], "ai", say)
-    return say
+    return _numbered(_owner_turns(ts) + 1, say)
 
 
 def reply(con, iv_id: str, text: str, via: str = "text") -> dict:
@@ -284,7 +313,13 @@ def reply(con, iv_id: str, text: str, via: str = "text") -> dict:
     if iv["status"] == "reading":
         low = text.lower().strip(" .!")
         if low in YES:
-            return {"say": _confirm(con, iv), "stage": "confirmed"}
+            _confirm(con, iv)
+            iv = get(con, iv_id)
+            if len(_salience_options(iv)) >= 2:
+                _set(con, iv_id, status="salience")
+                return {"say": _salience_question(iv), "stage": "salience"}
+            _set(con, iv_id, status="confirmed")
+            return {"say": _closing(con, iv), "stage": "confirmed"}
         if low in SET_ASIDE:
             _set(con, iv_id, status="set_aside")
             return {"say": "Left as it was. What you set yourself stands, and nothing from this reading is used.", "stage": "set_aside"}
@@ -297,6 +332,18 @@ def reply(con, iv_id: str, text: str, via: str = "text") -> dict:
         new = _clean(new, turns(con, iv_id), stated_ok=True)
         _set(con, iv_id, reading=json.dumps(new, ensure_ascii=False), revisions=iv["revisions"] + 1)
         return {"say": show(con, get(con, iv_id), again=True), "stage": "reading"}
+    if iv["status"] == "salience":
+        opts = _salience_options(iv)
+        low = text.lower().strip(" .!")
+        digits = re.fullmatch(r"\D*(\d{1,2})\D*", low)
+        if digits and 1 <= int(digits.group(1)) <= len(opts):
+            pick = opts[int(digits.group(1)) - 1][0]
+        elif low in ("none", "skip", "no", "all", "all of them", "pass"):
+            pick = "none"
+        else:
+            return {"say": f"Reply with a number from 1 to {len(opts)}, or NONE if no one of them stands out.", "stage": "salience"}
+        _set(con, iv_id, salience=pick, status="confirmed")
+        return {"say": _closing(con, iv), "stage": "confirmed"}
     return {"say": "", "stage": iv["status"]}
 
 
@@ -312,6 +359,23 @@ def _clean(reading: dict, ts: list[dict], stated_ok: bool = False) -> dict:
     said = " \n ".join(_norm(t["text"]) for t in ts if t["role"] == "owner")
     dims = reading.get("dimensions") if isinstance(reading.get("dimensions"), dict) else {}
     out = {"dimensions": {}, "wants": [" ".join(str(w).split())[:200] for w in (reading.get("wants") or []) if str(w).strip()][:3]}
+    def quoted(q) -> str | None:
+        q = " ".join(str(q or "").split())[:240]
+        return q if q and _norm(q) and _norm(q) in said else None
+
+    out["needs"] = []
+    for n in (reading.get("needs") or [])[:3]:
+        n = n if isinstance(n, dict) else {"text": n}
+        t = " ".join(str(n.get("text") or "").split())[:200]
+        if t:
+            out["needs"].append({"text": t, "evidence": quoted(n.get("evidence"))})
+    out["baseline"] = []
+    for b in (reading.get("baseline") or [])[:3]:
+        if not isinstance(b, dict):
+            continue
+        what, amount, ev = " ".join(str(b.get("what") or "").split())[:120], " ".join(str(b.get("amount") or "").split())[:80], quoted(b.get("evidence"))
+        if what and amount and ev:          # a figure stands only on words the owner really said
+            out["baseline"].append({"what": what, "amount": amount, "evidence": ev})
     for k, *_ in core.VALUE_DIMENSIONS:
         d = dims.get(k) if isinstance(dims.get(k), dict) else {}
         lean = d.get("lean")
@@ -358,34 +422,72 @@ def show(con, iv: dict, again: bool = False) -> str:
         lines.append(f"{n}. {left} or {right.lower()}: {plain}")
     if r.get("wants"):
         lines.append("What you want from the fund:\n" + "\n".join("- " + w for w in r["wants"]))
+    if r.get("needs"):
+        lines.append("What you are short of:\n" + "\n".join("- " + n["text"] for n in r["needs"]))
+    if r.get("baseline"):
+        lines.append("What it costs you today:\n" + "\n".join(f"- {b['what']}: {b['amount']}" for b in r["baseline"]))
     lines.append("Reply YES if this is right. Or tell me what to change, in your own words. Reply SKIP to set this aside and keep what you set yourself.")
     return "\n\n".join(lines)
 
 
-def _confirm(con, iv: dict) -> str:
+def _confirm(con, iv: dict) -> None:
     """The owner has said the reading is right. Its leans go over their own slider values; what it could not tell stays
     as they set it (5, "either", where they never set anything)."""
     r = j(iv["reading"], {})
-    _set(con, iv["id"], status="confirmed", confirmed=json.dumps(r, ensure_ascii=False))
+    _set(con, iv["id"], confirmed=json.dumps(r, ensure_ascii=False))
     if iv["rehearsal"] or not iv["node_id"]:
-        return "Confirmed (rehearsal: nothing was saved to any business)."
+        return
     base = (core.values_of(con, iv["node_id"], include_children=False) or [{"vector": {}}])[-1]["vector"] or {}
     vec = {k: (r["dimensions"][k]["lean"] if r["dimensions"][k]["lean"] is not None else base.get(k, 5)) for k, *_ in core.VALUE_DIMENSIONS}
     core.set_values(con, iv["node_id"], iv["member_id"], vec, phase="talk")
-    return "Thank you. That is now how the Commons understands your business, and it will shape which proposals you are shown first. You can change it any time: reply TALK, or move the sliders in the app."
+
+
+def _salience_options(iv: dict) -> list[tuple[str, str]]:
+    """The confirmed points the owner can choose between: (trade-off, the plain sentence they said yes to)."""
+    r = j(iv["confirmed"], None) or j(iv["reading"], {})
+    return [(k, d["plain"]) for k, *_ in core.VALUE_DIMENSIONS
+            for d in [r.get("dimensions", {}).get(k, {})] if d.get("lean") is not None and d.get("plain")]
+
+
+def _salience_question(iv: dict) -> str:
+    opts = _salience_options(iv)
+    return ("Saved. One last question, and it is quick. When the fund is spent, which of these matters most to you?\n\n"
+            + "\n".join(f"{n}. {plain}" for n, (_, plain) in enumerate(opts, 1))
+            + "\n\nReply with a number, or NONE if no one of them stands out.")
+
+
+def _closing(con, iv: dict) -> str:
+    if iv["rehearsal"] or not iv["node_id"]:
+        return "Confirmed (rehearsal: nothing was saved to any business)."
+    lines = ["Thank you. That is now how the Commons understands your business, and it will shape which proposals you are shown first. "
+             "You can change it any time: reply TALK, or move the sliders in the app.",
+             "Step 1 of 3 is done: the conversation. Step 2 is the vote. Step 3 is a few short check-ins once the money is spent."]
+    if iv["pool_id"]:
+        had, total = progress(con, iv["pool_id"])
+        goal = int(os.environ.get("PB_TALK_GOAL", "0") or 0)
+        line = f"{had} of {total} businesses have had their conversation."
+        if goal and had < goal:
+            line += f" The proposals open for the vote at {goal}."
+        lines.append(line)
+    lines.append("If something goes wrong at any point, reply FLAG and say what.")
+    return "\n\n".join(lines)
 
 
 # ----------------------------------------------------------------------------
 # for the study
 # ----------------------------------------------------------------------------
 def dataset(con, pool_id: str) -> list[dict]:
-    """One row per real conversation in the pool, by node id (no names): the sliders as they stood, the reading as first
+    """One row per real conversation in the pool, by node id (no names), leaving out any business that asked to be left
+    out of the study (NO STUDY): the sliders as they stood, the reading as first
     made and as confirmed, how it ended, how many corrections, and the turns. For analysis, not for a page."""
     out = []
+    left = {r["node_id"] for r in rows(con.execute("SELECT node_id FROM study_optouts").fetchall())}
     for iv in rows(con.execute("SELECT * FROM interviews WHERE pool_id=? AND rehearsal=0 ORDER BY created_at", (pool_id,)).fetchall()):
+        if iv["node_id"] in left:
+            continue                       # the business asked to be left out of the study
         ts = turns(con, iv["id"])
         out.append({"interview": iv["id"], "node": iv["node_id"], "status": iv["status"], "revisions": iv["revisions"], "turn_model": iv["model"],
                     "read_model": iv["read_model"], "sliders_before": j(iv["sliders_before"], None), "reading_first": j(iv["reading_first"], None),
-                    "confirmed": j(iv["confirmed"], None), "owner_turns": _owner_turns(ts), "voice_turns": sum(1 for t in ts if t["role"] == "owner" and t["via"] == "voice"),
+                    "confirmed": j(iv["confirmed"], None), "salience": iv["salience"], "owner_turns": _owner_turns(ts), "voice_turns": sum(1 for t in ts if t["role"] == "owner" and t["via"] == "voice"),
                     "started": iv["created_at"], "ended": iv["updated_at"], "turns": [{"n": t["n"], "role": t["role"], "via": t["via"], "text": t["text"]} for t in ts]})
     return out
