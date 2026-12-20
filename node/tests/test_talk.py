@@ -122,12 +122,12 @@ assert say("919000000001", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
 # --- picked up where it stopped, with no second introduction; a command mid-conversation leaves it open ---------
 whatsapp.clear_state("919000000001")
 assert say("919000000001", "TALK") == "Question 1 of 2\n\n" + rehearse.OPEN_1
-assert "will be quoted" in say("919000000001", "no quotes") and whatsapp.get_state("919000000001")[0] == "p16"
+assert "We will not quote anything" in say("919000000001", "no quotes") and whatsapp.get_state("919000000001")[0] == "p16"
 say("919000000001", "quotes")
 
 # --- the model fails: the owner is asked once more, nothing is lost or kept twice ------------------------------
 FAIL["on"] = True
-assert say("919000000001", "The power trips every evening") == "Sorry, I lost that. Could you send it once more?"
+assert say("919000000001", "The power trips every evening") == "Sorry, I did not get that. Please send it again."
 FAIL["on"] = False
 iv = interview.of_node(con, CAFE)
 assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 1 and whatsapp.get_state("919000000001")[0] == "p16"
@@ -172,13 +172,13 @@ intake.ask(con, POOL, "Would you use a shared delivery rider on weekends?", tre[
 out = say("919000000003", "QUESTIONS")
 assert "shared delivery rider" in out and "pay for every month" not in out
 out = say("919000000003", "Yes, Saturdays")
-assert "That's all for now" in out and "Reply TALK" in out
+assert "That is all for now" in out and "reply TALK" in out
 
 # --- NO QUOTES: the business still counts, its words are not quoted or passed on ---------------------------------
 out = say("919000000001", "No quotes.")
-assert "Nothing Cafe Bodega says will be quoted" in out and "It still counts in the results" in out
+assert "We will not quote anything Cafe Bodega says" in out and "Its answers still count in the results" in out
 assert interview.dataset(con, POOL)[0]["quotable"] is False
-assert "may be quoted again" in say("919000000001", "QUOTES") and interview.dataset(con, POOL)[0]["quotable"]
+assert "We may quote Cafe Bodega's words again" in say("919000000001", "QUOTES") and interview.dataset(con, POOL)[0]["quotable"]
 
 # --- the alarm line: any business, straight to whoever checks the Commons ------------------------------------------
 whatsapp.AUDITORS[:] = ["919000000300"]
@@ -187,7 +187,7 @@ out = say("919000000002", "FLAG The scooter has been at one shop all week")
 assert "Recorded, and sent to 2 people who check Goa Business Commons" in out
 sent = {p["To"]: p["Body"] for p in posts if "Flag from" in p.get("Body", "")}
 assert set(sent) == {"whatsapp:+919000000300", "whatsapp:+919000000200"} and "Flag from Mapusa Print in Goa Business Commons: The scooter has been at one shop all week" in sent["whatsapp:+919000000300"]
-assert "Tell me what is wrong" in say("919000000002", "flag")
+assert "Please tell me what is wrong" in say("919000000002", "flag")
 stt.transcriber = lambda audio, mime: "Nobody told us the vendor changed"
 out = say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
 assert out.startswith('I heard: "Nobody told us the vendor changed"') and "Recorded" in out and whatsapp.get_state("919000000002")[0] is None
@@ -223,6 +223,17 @@ out = say("919000000200", "One paper order for everyone")
 assert "Your idea:\n- One paper order for everyone" in out and "Your share" not in out
 say("919000000200", "yes")
 assert real() == rows_before and len(interview.dataset(con, POOL)) == 1
+
+# --- TRY AS a real business: its owner's first message and its own proposals, and still nothing saved ------------
+out = say("919000000200", "TRY AS")
+assert "Reply TRY AS and one of these names" in out and "- Anjuna Bakes" in out and "- Mapusa Print" in out
+out = say("919000000200", "TRY AS mapusa")
+assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
+assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+say("919000000200", "Paper prices"); out = say("919000000200", "Every week")
+assert "Idea 1 of 2" in out                                               # Mapusa Print backs neither, so both the model chose are asked
+say("919000000200", "cancel")
+assert real() == rows_before and not interview.of_node(con, biz["Mapusa Print"][0])
 
 # --- what it costs: every call counted, COSTS for whoever runs the pool, and nothing called past the budget ---------
 assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("some-new-model") == (4.0, 20.0)

@@ -178,12 +178,12 @@ def send_otp(phone: str, code: str) -> str:
         m = member_for(phone)
         inside = bool(m and m.get("wa_last_in_at") and m["wa_last_in_at"] > db.now() - WINDOW)
         if inside:
-            sender.text(phone, f"Your sign-in code for the Commons is {code}. It works for ten minutes. If you didn't ask for it, ignore this.")
+            sender.text(phone, f"Your sign-in code for the Commons is {code}. It works for 10 minutes. If you did not ask for it, you can ignore this message.")
             return "text"
         if TEMPLATE:
-            sender.template(phone, TEMPLATE, [f"Your sign-in code for the Commons is {code}. It works for ten minutes."])
+            sender.template(phone, TEMPLATE, [f"Your sign-in code for the Commons is {code}. It works for 10 minutes."])
             return "template"
-        sender.text(phone, f"Your sign-in code for the Commons is {code}. It works for ten minutes.")   # may be refused outside the window
+        sender.text(phone, f"Your sign-in code for the Commons is {code}. It works for 10 minutes.")   # may be refused outside the window
         return "text"
     except Exception as e:
         log.info("wa otp to …%s failed: %s", phone[-4:], type(e).__name__)
@@ -429,7 +429,7 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
         return menu(phone, m)
     state, _ = get_state(phone)
     if state not in VOICE_STATES:
-        sender.text(phone, "I can listen to voice notes when I've asked you something. Reply TALK and we can start."); return
+        sender.text(phone, "I can listen to a voice note after I ask you a question. Reply TALK to start."); return
     try:
         got = sender.media(msg) if hasattr(sender, "media") else None
     except Exception as e:
@@ -443,7 +443,7 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
             sender.text(phone, f"Test: the voice note downloaded ({len(got[0]) // 1024 or 1} KB, {got[1]}), but {stt.last_error or 'no text came back'}."); return
         sender.text(phone, f'Test: I heard: "{text[:900]}"\n\nNothing was saved. Send another, or CANCEL to stop.'); return
     if not text:
-        sender.text(phone, "Sorry, I couldn't make out that voice note. Could you send it again, or type it?"); return
+        sender.text(phone, "Sorry, I could not understand that voice note. Please send it again, or type your answer."); return
     on_reply(phone, name, m, text, via="voice")
 
 
@@ -463,9 +463,9 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
             with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
         sender.text(phone, templates.REPLIES["stop"]); return
     if w == "start" and m and not m.get("wa_opt_in_at"):
-        touch(m); sender.text(phone, "Welcome back. I'll write when something of yours moves."); return
+        touch(m); sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
-        clear_state(phone); sender.text(phone, "Okay, stopped. Nothing was saved. Reply TALK whenever you like."); return
+        clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
     if w in ("menu", "help", "hi", "hello", "start", "?"):
         return menu(phone, m)
     if w == "status":
@@ -525,7 +525,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
             nd, say = rehearse.reply(con, m["id"], d, text, via)
         except interview.Unavailable as e:
             log.warning("rehearse: %s", e)
-            sender.text(phone, heard + "Sorry, I lost that. Could you send it once more?"); return
+            sender.text(phone, heard + "Sorry, I did not get that. Please send it again."); return
         clear_state(phone) if nd is None else set_state(phone, "p16", nd)
         sender.text(phone, heard + say); return
     if state == "try":
@@ -543,7 +543,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     if state == "n_text":
         clear_state(phone)
         if text.lower() == "skip":
-            sender.text(phone, "No problem. Reply NEED and a line any time."); return
+            sender.text(phone, "No problem. To tell me later, reply NEED and what your business needs."); return
         return need(phone, m, text, d.get("node_id"))
     if state == "t_ref":
         clear_state(phone)
@@ -595,7 +595,7 @@ def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
     state, d = get_state(phone)
     expects = {"pl": "p_lead", "pc": "p_confirm", "bc": "b_confirm", "rk": "r_pick", "rc": "r_confirm"}
     if not state or expects.get(key) != state:
-        sender.text(phone, "That question has expired. Start again: reply PROPOSE, VOTE, RANK or APPROVE."); return
+        sender.text(phone, "That question is too old. Please start again: reply PROPOSE, VOTE, RANK or APPROVE."); return
     if key in ("pl", "pc"): propose_button(phone, m, key, val, d)
     elif key == "bc": ballot_button(phone, m, val, d)
     else: rank_button(phone, m, key, val, d)
@@ -631,13 +631,13 @@ def template_cmd(phone: str, m: dict | None, cmd: str) -> None:
         sender.text(phone, templates.REPLIES["swap_ask"].format(business=node["name"] if node else "your business")); return
     if cmd == "ask":
         set_state(phone, "ask_text", {})
-        sender.text(phone, "Ask away. What would you like to know?"); return
+        sender.text(phone, "What would you like to know?"); return
     sender.text(phone, templates.REPLIES[cmd])
 
 
 def menu(phone: str, m: dict | None) -> None:
     if not m:
-        sender.text(phone, "Hi. Tap the join link your coordinator shared, or scan your business's card."
+        sender.text(phone, "Hello. To join, tap the link we sent you, or scan the card for your business."
                     + (" To register a new business, reply JOIN." if POOL else "")); return
     rows = [("cmd:status", "Status", "Where each round is"), ("cmd:propose", "Propose", "Put something on the list"),
             ("cmd:vote", "Vote", "Split 100 points"), ("cmd:rank", "Rank", "Order the plans"), ("cmd:approve", "Approve", "Approve or reject the plan")]
@@ -668,7 +668,7 @@ def do_join(phone: str, name: str | None, m: dict | None, code: str) -> None:
             except core.PBError:
                 pass
         if not tok:
-            sender.text(phone, "That link has expired. Ask your coordinator for a fresh one."); return
+            sender.text(phone, "That link is too old. Please ask us for a new one."); return
         m = ensure_member(phone, name, m)
         node = core.get_node(con, tok["node_id"])
         if tok["kind"] == "join_coord":
@@ -683,13 +683,13 @@ def do_join(phone: str, name: str | None, m: dict | None, code: str) -> None:
         if core.is_role(con, node["id"], m["id"], ("coordinator", "treasurer")):
             send_staff_link(phone, node); return   # the owner tapped their own team link: don't demote them
         core.join_node(con, node["id"], m["id"], auto_active=True)   # active at once: the owner shared the link
-        sender.text(phone, f"You're in: {node['name']}. I'll message you here when there's something to do. Reply STATUS any time.")
+        sender.text(phone, f"You have joined {node['name']}. I will message you here when there is something to do.")
         for c in coordinators(node["id"]):
             if c.get("wa_phone") and c["wa_phone"] != phone:
                 send(c["wa_phone"], f"{name or 'Someone'} joined {node['name']}.")
         return
     if not POOL:
-        sender.text(phone, "Ask your coordinator for a join link, or scan the poster."); return
+        sender.text(phone, "To join, please ask us for a link."); return
     try:
         core.get_node(con, POOL)
     except core.PBError:
@@ -733,7 +733,7 @@ def charter_answer(phone: str, m: dict, node_id: str, ans: str) -> None:
     if core.has_need(con, node_id):   # the form already asked
         return
     set_state(phone, "n_text", {"node_id": node_id})
-    sender.text(phone, "One more thing: what's one thing your business needs right now? One line. Similar needs across businesses become shared proposals. (Reply SKIP to pass.)")
+    sender.text(phone, "One more question. What is one thing your business needs right now? A short answer is fine. Reply SKIP if you do not want to answer.")
 
 
 def send_staff_link(phone: str, node: dict) -> None:
@@ -844,7 +844,7 @@ def propose_button(phone: str, m: dict, key: str, ans: str, d: dict) -> None:
     elif key == "pc":
         clear_state(phone)
         if ans != "y":
-            sender.text(phone, "Okay, stopped. Nothing was saved."); return
+            sender.text(phone, "Okay, I stopped. Nothing was saved."); return
         if d.get("upi"):
             with db.tx(con): con.execute("UPDATE members SET upi_id=? WHERE id=?", (d["upi"], m["id"]))
         try:
@@ -875,7 +875,7 @@ def ballot_text(phone: str, m: dict, d: dict, text: str) -> None:
 def ballot_button(phone: str, m: dict, ans: str, d: dict) -> None:
     clear_state(phone)
     if ans != "y":
-        sender.text(phone, "Okay, stopped. Nothing was saved."); return
+        sender.text(phone, "Okay, I stopped. Nothing was saved."); return
     try:
         b = core.submit_ballot(con, d["round_id"], m["id"], d["points"])
     except core.PBError as e:
@@ -955,7 +955,7 @@ def need(phone: str, m: dict | None, text: str, node_id: str | None = None) -> N
         if not mine:
             return menu(phone, m)
         set_state(phone, "n_text", {"node_id": mine[0]["node_id"]})
-        sender.text(phone, "What's one thing your business needs? One line."); return
+        sender.text(phone, "What is one thing your business needs? A short answer is fine."); return
     if not node_id:
         r = db.row(con.execute("SELECT node_id FROM memberships WHERE member_id=? AND status='active' ORDER BY node_id LIMIT 1", (m["id"],)).fetchone())
         if not r:
@@ -965,7 +965,7 @@ def need(phone: str, m: dict | None, text: str, node_id: str | None = None) -> N
         core.add_need(con, node_id, m["id"], text)
     except core.PBError as e:
         sender.text(phone, err_text(e)); return
-    sender.text(phone, "Noted. When the round opens, similar needs across businesses show up as draft proposals you can lead or back.")
+    sender.text(phone, "Thank you, saved. If other businesses need the same thing, it can become a shared idea for the fund.")
     parent = core.get_node(con, node_id).get("parent_id")
     if parent:
         twin.schedule(parent)
@@ -1058,14 +1058,14 @@ def start_intake(phone: str, m: dict | None) -> None:
         return menu(phone, m)
     b = intake.business_of(con, m["id"])
     if not b:
-        sender.text(phone, "The questions are for businesses in the Commons. Tap your business's join link first."); return
+        sender.text(phone, "This is for businesses in the Commons. To join, tap the link we sent you."); return
     node, pool = b
     intake.ensure_script(con, pool["id"])
     pend = _pending(pool["id"], node["id"])
     if not pend:
         if interview.enabled(con) and not interview.done(con, node["id"]):
             return start_talk(phone, m)      # nothing was asked of everyone: the conversation is the questions
-        sender.text(phone, "You've answered everything for now. Thank you. I'll write when there is a new question."); return
+        sender.text(phone, "You have answered all the questions. Thank you. I will message you when there is a new one."); return
     sender.text(phone, intake.INTRO)
     put_next(phone, {"pool": pool["id"], "node": node["id"], "skip": []}, pend, "")
 
@@ -1108,9 +1108,9 @@ def intake_reply(phone: str, m: dict, state: str, d: dict, text: str, via: str) 
     if pend:
         return put_next(phone, d, pend, lead)
     set_state(phone, "iq_end", d)
-    more = " Reply TALK to tell the Commons, in a short conversation, what your business wants from the fund." if interview.enabled(con) and not interview.done(con, d["node"]) else ""
-    sender.text(phone, lead + "\n\nThat's all for now, thank you. I'll write when the Commons has a new question. "
-                              "Reply QUESTIONS any time to answer one you passed." + more)
+    more = " To tell us what your business wants from the fund, reply TALK." if interview.enabled(con) and not interview.done(con, d["node"]) else ""
+    sender.text(phone, lead + "\n\nThat is all for now. Thank you. I will message you when there is a new question. "
+                              "To answer a question you skipped, reply QUESTIONS." + more)
 
 
 def _pool_run_by(m: dict) -> dict | None:
@@ -1193,6 +1193,19 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         sender.text(phone, "TRY is for the Commons' treasurer or coordinator."); return
     if what.startswith("talk"):
         what = "16 last"                              # the conversation a business would get, as the last to answer
+    if what.startswith("as"):                         # TRY AS <business>: what that business's owner would see
+        if not interview.available():
+            sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return
+        pool = _pool_run_by(m)
+        want = " ".join(what[2:].split())
+        kids = sorted(core.children(con, pool["id"]), key=lambda k: k["name"].lower())
+        hits = [k for k in kids if want and k["name"].lower() == want] or [k for k in kids if want and want in k["name"].lower()]
+        if len(hits) != 1:
+            sender.text(phone, ("More than one business matches. " if len(hits) > 1 else "") + "Reply TRY AS and one of these names:\n"
+                        + "\n".join(f"- {k['name']}" for k in (hits or kids))); return
+        d, say = rehearse.start_as(con, pool["id"], hits[0], TALK_INTRO)
+        set_state(phone, "p16", d)
+        sender.text(phone, say); return
     if what.startswith("16"):
         if not interview.available():
             sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return
@@ -1217,7 +1230,7 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
     set_state(phone, "try", {})
     sender.text(phone, "Test mode. Send a voice note (under 30 seconds) and I'll show what I heard. Nothing is saved and no business is "
                        "messaged. Reply TRY TEMPLATE to have both templates sent to this number, TRY TALK to rehearse the conversation, "
-                       "TRY 16 to rehearse as a sixteenth business (add FIRST, MIDDLE or LAST), CANCEL to stop.")
+                       "TRY 16 to rehearse as a sixteenth business (add FIRST, MIDDLE or LAST), TRY AS and a business's name to see what its owner would see, CANCEL to stop.")
 
 
 # ----------------------------------------------------------------------------
@@ -1231,15 +1244,15 @@ def quotes(phone: str, m: dict | None, allow: bool) -> None:
     outside researchers. It still counts in the study's results, because the fund is the study. QUOTES undoes it."""
     b = intake.business_of(con, m["id"]) if m else None
     if not b:
-        sender.text(phone, "That is for businesses in the Commons. Tap your business's join link first."); return
+        sender.text(phone, "This is for businesses in the Commons. To join, tap the link we sent you."); return
     node, _ = b
     with db.tx(con):
         con.execute("DELETE FROM no_quotes WHERE node_id=?", (node["id"],))
         if not allow:
             con.execute("INSERT INTO no_quotes (node_id,member_id,created_at) VALUES (?,?,?)", (node["id"], m["id"], db.now()))
-    sender.text(phone, f"Noted. {node['name']}'s words may be quoted again, never with a name. Reply NO QUOTES to stop that." if allow else
-                f"Done. Nothing {node['name']} says will be quoted, and its answers will not be passed on one by one. It still counts in "
-                "the results. Reply QUOTES to change this back.")
+    sender.text(phone, f"Done. We may quote {node['name']}'s words again, but never with a name. To stop this, reply NO QUOTES." if allow else
+                f"Done. We will not quote anything {node['name']} says, and we will not share its answers one by one. Its answers still count in "
+                "the results. To change this back, reply QUOTES.")
 
 
 def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
@@ -1247,12 +1260,12 @@ def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
     (PB_WA_AUDITORS) and the people who run it, not through whoever is delivering a project."""
     b = intake.business_of(con, m["id"]) if m else None
     if not b:
-        sender.text(phone, "That is for businesses in the Commons. Tap your business's join link first."); return
+        sender.text(phone, "This is for businesses in the Commons. To join, tap the link we sent you."); return
     node, pool = b
     text = " ".join(text.split())[:1500]
     if len(text) < 4:
         set_state(phone, "al_text", {})
-        sender.text(phone, "Tell me what is wrong, typed or as a voice note. It goes straight to the people who check the Commons. CANCEL to stop."); return
+        sender.text(phone, "Please tell me what is wrong. You can type or send a voice note. Your message goes to the people who check the Commons. Reply CANCEL to stop."); return
     with db.tx(con):
         con.execute("INSERT INTO alarms (id,pool_id,node_id,member_id,text,via,status,created_at) VALUES (?,?,?,?,?,?,?,?)",
                     (db.new_id("al_"), pool["id"], node["id"], m["id"], text, via, "open", db.now()))
@@ -1261,7 +1274,7 @@ def alarm(phone: str, m: dict | None, text: str, via: str = "text") -> None:
     told = sum(1 for ph in sorted(to) if send(ph, f"Flag from {node['name']} in {pool['name']}: {text}"))
     heard = f'I heard: "{text[:300]}"\n\n' if via == "voice" else ""
     sender.text(phone, heard + (f"Recorded, and sent to {told} {'person' if told == 1 else 'people'} who check {pool['name']}."
-                                if told else f"Recorded, thank you. I couldn't reach the person who checks {pool['name']} on WhatsApp just now. They will see it in the record and get back to you."))
+                                if told else f"Saved, thank you. I could not reach the person who checks {pool['name']} right now. They will see your message and reply to you."))
 
 
 # ----------------------------------------------------------------------------
@@ -1289,7 +1302,7 @@ def start_talk(phone: str, m: dict | None) -> None:
     if not b and _pool_run_by(m):
         return try_out(phone, m, "talk")       # whoever runs the pool has no business of their own: TALK is their rehearsal
     if not b:
-        sender.text(phone, "The conversation is for businesses in the Commons. Tap your business's join link first."); return
+        sender.text(phone, "This is for businesses in the Commons. To join, tap the link we sent you."); return
     if not interview.enabled(con):
         return start_intake(phone, m)
     node, pool = b

@@ -144,6 +144,13 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  HOW WE SPEAK TO BUSINESSES (20 Dec; a rule for every message a business can receive, fixed or written by a model). Many owners
+  do not have English as a first language, and they owe us nothing. So: short sentences, one idea each. Common words; no idioms
+  ("has its say", "spoken for", "back it"), no contractions, no internal words (node, round, pool, vector, twin, ballot where "vote"
+  will do; "idea" not "proposal"). Digits for numbers. Say what to do next in plain words ("Reply TALK to start"). When something
+  fails it is our fault: say sorry, never count their mistakes or tell them their message was too long. Do not repeat the privacy
+  policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Any prompt that has a model
+  write to an owner must carry the same instruction. `TRY AS <business name>` (treasurer) shows exactly what that owner would see.
   The conversation (20 Dec; `rehearse.py`, WhatsApp `TALK`, on for businesses only with `PB_TALK=1`). Three moves: the business's
   profile from its registration form shown back and corrected, two open questions, then yes or no with a reason on up to three
   proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your

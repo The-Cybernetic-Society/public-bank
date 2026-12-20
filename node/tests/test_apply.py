@@ -85,7 +85,7 @@ r = R.get("/start/commons/mandrem-tailors/finished"); assert r.status_code == 20
 assert client().get("/start/commons/mandrem-tailors/finished").status_code == 401
 import re  # noqa: E402
 team = re.search(r"/j/([A-Za-z0-9_-]+)", r.text).group(1)
-S = client(); r = S.get(f"/j/{team}"); assert r.status_code == 200 and "You're in" in r.text
+S = client(); r = S.get(f"/j/{team}"); assert r.status_code == 200 and "You have joined" in r.text
 assert len(core.active_members(con, a["node_id"])) == 2   # owner, staff
 assert client(tre["id"]).get(f"/c/{a['node_id']}").status_code == 200   # the pool's treasurer can still open each business's page
 # the same phone again: already registered, the new need is kept, no second business

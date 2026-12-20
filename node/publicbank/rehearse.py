@@ -261,6 +261,16 @@ def open_real(con, member_id: str, node: dict, pool: dict) -> tuple[dict, str]:
     return d, d["last"]
 
 
+def start_as(con, pool_id: str, node: dict, intro: str) -> tuple[dict, str]:
+    """Rehearse as one of the pool's real businesses: exactly what its owner would see, from its own profile and the
+    proposals it does not already back. Nothing is saved (no `iv`) and nobody is messaged."""
+    prof = profile_of(con, node)
+    d = {"pos": "last", "step": "confirm", "pool": pool_id, "node": node["id"], "profile": prof, "described": _profile_text(prof), "open": [], "probes": [], "i": 0}
+    return d, (f"Rehearsal as {node['name']}. This is what its owner would see. Nothing is saved and nobody is messaged. CANCEL to stop.\n\n— — —\n\n"
+               + intro + "\n\nFirst, this is what you told us when you registered:\n\n" + _profile_text(prof)
+               + "\n\nIs this correct? Reply OK, or tell me what to change.")
+
+
 def record(d: dict) -> dict:
     """What a finished conversation leaves behind: the profile as corrected, what was said unprompted, and a yes or no with
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
