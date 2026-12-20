@@ -331,6 +331,11 @@ interview.model = fake
 # an answer wrapped in a code fence, or with words and a second object after it, is still read
 assert interview._parse('Sure.\n```json\n{"say": "Hi", "done": false}\n```\nHope that helps {x}') == {"say": "Hi", "done": False}
 assert interview._parse('{"a": 1} and then {"b": 2}') == {"a": 1}
+# what the first live reading did: a bare word where a quoted string belongs, at character 50
+bare = '{"dimensions": {"earn": {"lean": 7, "confidence": medium, "evidence": null, "plain": "x"}}}'
+assert bare[50:56] == "medium" and interview._parse(bare)["dimensions"]["earn"]["confidence"] == "medium"
+shape = interview.READ_SYSTEM.format(dims="-")
+assert json.loads(shape[shape.index('{"dimensions"'):])["dimensions"]["horizon"]["lean"] is None          # the shape shown to the model is itself valid JSON
 
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
       "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed")
