@@ -139,6 +139,35 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   that business's coordinator when it first writes (`core.sign_in_by_phone`; WhatsApp delivering the message proves the number, the same
   proof a sign-in code gives), so an owner who never opened a card can just send QUESTIONS. A number in `PB_WA_TREASURERS` is seated as
   treasurer of `PB_WA_POOL` (else the home pool) on contact: how the person running the Commons gets ASKALL and PRESSURE on WhatsApp.
+  Completing the conversation (20 Dec, same module). The reading also carries `needs` (what the owner said the business is short of) and
+  `baseline` (a figure the owner gave for what something costs today; `_clean` keeps one only with a quote the owner really said, so a
+  figure is never inferred). After YES the vector is saved and one question is left, asked WITHOUT the model, in the owner's own
+  confirmed sentences: which matters most (`interviews.salience` = a trade-off key or `none`; status `salience` counts as done). Every
+  question shows its place ("Question 2 of about 6", added at send time, never stored or sent to the model) and the closing line gives
+  the three steps and `interview.progress` (N of M businesses, counts only; `PB_TALK_GOAL` adds when the vote opens). No points, streaks,
+  leaderboards or "did you know" lines: they bend the answers being measured. The fund is the study, so every business is in `interview.dataset`; `NO QUOTES` / `QUOTES` (table `no_quotes`) marks one whose
+  words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
+  something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
+  five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  What the AI costs (20 Dec; `aicost.py`). Every model call (interview turns and readings, proposal drafting, ASK) is written to
+  `ai_calls` with its tokens and its cost in micro-dollars at the published price. `PB_AI_BUDGET_USD` (default 25 a month): past it the
+  model is not called and everything falls back to what a service with no key does. `PB_ASK_PER_DAY` (default 20) caps one person's
+  free-form questions. WhatsApp `COSTS` (treasurer) shows the month; `whatsapp.cost_watch` tells `PB_WA_TREASURERS` once at 80%, once at
+  100%, and one line a week from Friday while anything was spent. The provider's console is the bill; this is the service's own count.
+  The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. The rule
+  it is built on: a reading the owner never saw is the AI's opinion of them, so nothing counts until they confirm it. The interviewer (`_turn_system`) asks one concrete question at a time with follow-ups and is forbidden to
+  suggest answers or name the trade-offs; it knows the business (`context`: name, what it does, stated need and offer, the fund), never
+  a person's name, a number, or the SLIDERS. The reader (`READ_SYSTEM`) is blind to the sliders too and places the business on each of
+  `core.VALUE_DIMENSIONS` only where the owner's words support it (lean 0..10 or null, confidence, an exact quote); `_clean` drops a
+  quote that is not in the transcript (`quote_found`). The owner sees it in plain words (`show`), corrects it in their own words
+  (`REVISE_SYSTEM`, at most three times), says YES, or SKIPs. Only YES writes `value_vectors` phase `talk`: confirmed leans over the
+  owner's own slider values where the reading could not tell. `core.values_now` = whichever the owner did last (`before` or `talk`), and
+  `twin.business_vector` (ranking, drafting) reads that. Kept for the study: `interviews` (sliders_before, reading_first, reading,
+  confirmed, revisions, both model names), `interview_turns`, and `ai_calls` (every prompt and output, ms, ok); `interview.dataset(pool)`
+  is one row per real conversation by node id. Gates: `interview.available()` (a key, or a test model) is enough for the treasurer's
+  `TRY TALK` rehearsal (rows marked `rehearsal=1`, no vector); businesses get it only with `PB_TALK=1` (`enabled()`), and then
+  `QUESTIONS` skips the fixed script (`whatsapp._pending`): what was asked of everyone comes first, then the conversation. State `tk`;
+  a failed model call keeps the answer and TALK picks up at the same place. `tests/test_talk.py`.
   `TRY` (20 Dec; `whatsapp.try_out`): the pool's treasurer or coordinator rehearses on their own number. State `try`: a voice note is
   downloaded and transcribed and the reply says what was heard, or which step gave out (`stt.last_error`); nothing is stored.
   `TRY TEMPLATE` sends `PB_WA_QUESTION_TEMPLATE` and `PB_WA_TEMPLATE` to that number and reports each (the provider's refusal text included).
@@ -149,7 +178,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   {{2}} question; on Twilio a content SID under that name in `PB_TW_CONTENT`), because Meta filed the one-variable catch-all
   `PB_WA_TEMPLATE` as MARKETING. Body as submitted: "The Commons has a question for {{1}}: {{2}} Reply QUESTIONS to answer by text or voice note."
   Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_WA_QUESTION_TEMPLATE`, `PB_WA_TREASURERS`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
-  `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL` from Secret Manager when a secret of that name exists.
+  `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL`, `PB_TALK`, `PB_TALK_MODEL`, `PB_TALK_READ_MODEL`, `PB_TALK_GOAL`, `PB_WA_AUDITORS`, `PB_AI_BUDGET_USD`, `PB_AI_PRICES`, `PB_ASK_PER_DAY` from Secret Manager when a secret of that name exists.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back
@@ -279,8 +308,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
 - `publicbank/setup_village.py` — seed: pool + residencies + rounds + treasurer + join links.
 - `manifest.json`, `skills/publicbank/SKILL.md` — mini-app manifest v2 and the agent skill (sha256 pinned
   in the manifest; re-pin if SKILL.md changes).
-- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates,intake}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
-  Run all fourteen before any deploy. They also run against Postgres with `DATABASE_URL` set (`test_db` stubs psycopg
+- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates,intake,talk}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
+  Run all fifteen before any deploy. They also run against Postgres with `DATABASE_URL` set (`test_db` stubs psycopg
   to exercise the shim's reconnect).
 
 ## Hard rules (do not relax)
@@ -311,7 +340,7 @@ it that way and add no AI-attribution trailers. Prior commits use a fixed timest
 
 ## Deploy (GCP, project `cybernetic-society`, region `asia-southeast1`)
 
-Since 21 Nov the normal deploy is a MERGE TO MAIN: `.github/workflows/test.yml` runs the fourteen suites on every push, and a Cloud
+Since 21 Nov the normal deploy is a MERGE TO MAIN: `.github/workflows/test.yml` runs the fifteen suites on every push, and a Cloud
 Build trigger runs `node/cloudbuild.yaml` on main (service `publicbank`) and on `staging` (service `publicbank-staging`, its own
 database `publicbank_staging` through the secret `DATABASE_URL_STAGING`, `PB_OTP_DEV=1`, min instances 0). The build pushes the
 image to Artifact Registry (`asia-southeast1-docker.pkg.dev/cybernetic-society/publicbank/<service>:<sha>`), deploys with the same

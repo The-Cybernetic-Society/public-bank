@@ -1019,6 +1019,14 @@ def set_values(con, node_id: str, member_id: str, vector: dict, phase: str = "be
     return v
 
 
+def values_now(con, node_id: str) -> dict | None:
+    """Where the business stands today: whichever its owner did last, set the sliders themselves (`before`) or say yes
+    to a reading of a conversation (`talk`, interview.py). None when they have done neither."""
+    r = row(con.execute("""SELECT vector FROM value_vectors WHERE node_id=? AND phase IN ('before','talk')
+                           ORDER BY created_at DESC, CASE phase WHEN 'talk' THEN 0 ELSE 1 END LIMIT 1""", (node_id,)).fetchone())
+    return j(r["vector"], {}) if r else None
+
+
 def values_of(con, node_id: str, phase: str = "before", include_children: bool = True) -> list[dict]:
     ids = [node_id] + ([k["id"] for k in children(con, node_id)] if include_children else [])
     q = f"SELECT vv.*, n.name AS node_name FROM value_vectors vv JOIN nodes n ON n.id=vv.node_id WHERE vv.node_id IN ({','.join('?' * len(ids))}) AND vv.phase=? ORDER BY vv.created_at"

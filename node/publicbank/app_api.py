@@ -537,7 +537,7 @@ async def me_twin_ask(request: Request):
         return _err("bad_text")
     h = _home(m, d.get("node") or None)
     hist = d.get("history") if isinstance(d.get("history"), list) else []
-    return JSONResponse(twin.ask(con, q, _ask_context(h), hist))
+    return JSONResponse(twin.ask(con, q, _ask_context(h), hist, who=m["id"]))
 
 
 def _ask_context(h: dict) -> dict:
