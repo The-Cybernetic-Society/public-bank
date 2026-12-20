@@ -7,11 +7,15 @@ Three moves, in the order a person would take them:
                     from its form; here the rehearser describes the business they are playing, in one message.)
   2. What you need. Two open questions, before anything is suggested, so what is said unprompted is on record.
   3. What you think of these. Up to three proposals from the pool's real board, chosen for this business by the model,
-                    each put in the same neutral form and in rupees of the business's own share: "it would use about
-                    ₹N of your ₹S share. Would you put that in?" The model chooses WHICH to ask about and never how it
-                    is worded. Nothing said here is a vote: it shapes what would go on the ballot.
+                    each put in the same neutral form: what it is, what it costs, who backs it, "Would your business
+                    use this? YES or NO, and why." The model chooses WHICH to ask about and never how it is worded.
+                    Nothing said here is a vote: it shapes what would go on the ballot.
 
-Then a recap of what is new, and where the share went.
+Then a recap: the profile, the owner's own words, and a receipt in rupees of the business's share for what it said yes
+to. The rupees come after the answers, never in the question.
+
+For a real business (TALK, when the conversation is switched on) it is the same three moves with the profile taken from
+the registration form, and everything said is kept in full. See open_real and reply.
 
 The position says how much of the group is already known when this business answers: FIRST (nobody yet, so there is
 nothing to react to and the business is asked what it would propose), MIDDLE (half the board, half the backers) or
@@ -26,10 +30,22 @@ import json
 import math
 import re
 
-from . import core, interview
-from .db import j, rows
+import os
+
+from . import core, interview, places
+from .db import j, new_id, now, row, rows, tx
 
 POSITIONS = ("first", "middle", "last")
+DONE = ("Thank you, that is saved. When every business has had its say, the proposals go to a vote. Reply TALK at any time to add "
+        "something, or FLAG and a few words if something is wrong.")
+
+
+def live() -> bool:
+    """True when a real business's TALK is this conversation. PB_TALK_STYLE=tradeoffs brings back the older one, which read
+    an owner against the five trade-offs and showed them the result: owners should not be handed those labels, so it is
+    kept only to compare with."""
+    return os.environ.get("PB_TALK_STYLE", "moves") != "tradeoffs"
+
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What is costing your business the most time or money right now?"
 FIRST_ASK = ("You are the first business to answer, so there is nothing yet to react to. If the fund could pay for one thing that "
@@ -62,14 +78,16 @@ def _rupees(n: float) -> str:
     return ("-" if n < 0 else "") + "₹" + s
 
 
-def board(con, pool_id: str, position: str) -> dict:
+def board(con, pool_id: str, position: str, me: str | None = None) -> dict:
     """The pool as this business would find it: its share of the fund, and the proposals it could be asked about."""
     rnd = core.current_round(con, pool_id)
-    n = len(core.children(con, pool_id)) + 1                                   # the fifteen, and this one
+    n = len(core.children(con, pool_id)) + (0 if me else 1)                    # the fifteen, and in a rehearsal this one
     pot = int((rnd or {}).get("budget_paise") or 0) // 100
     props = []
     if rnd and position != "first":
         for p in rows(con.execute("SELECT id, title, text, ideal_paise, cosign_nodes, source FROM proposals WHERE round_id=? AND status IN ('draft','eligible') ORDER BY created_at, id", (rnd["id"],)).fetchall()):
+            if me and me in (j(p["cosign_nodes"], []) or []):
+                continue                             # one it already backs: nothing to learn by asking
             props.append({"id": p["id"], "title": p["title"], "text": p["text"] or "", "cost": int(p["ideal_paise"] or 0) // 100,
                           "backers": len(j(p["cosign_nodes"], []) or []), "source": p["source"]})
         if position == "middle":                     # half the board, half the backing: a group partway through
@@ -96,8 +114,8 @@ def _probe_text(d: dict, b: dict) -> str:
     pr = d["probes"][d["i"]]
     first = re.split(r"(?<=[.!?])\s+|\n", pr["text"].strip())[0][:260]
     back = {0: "No business backs it yet", 1: "1 business backs it so far"}.get(pr["backers"], f"{pr['backers']} businesses back it so far")
-    return (f"Proposal {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n{first}\n\nCost: {_rupees(pr['cost'])}. {back}. If you joined, it would use about "
-            f"{_rupees(pr['ask'])} of your {_rupees(b['share'])} share.\n\nWould you put that in? Reply YES, NO, or an amount.")
+    return (f"Proposal {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n{first}\n\nCost: {_rupees(pr['cost'])}. {back}.\n\n"
+            "Would your business use this? Reply YES or NO, and say why if you can.")
 
 
 def _choose(con, who: str, d: dict, b: dict) -> list[dict]:
@@ -120,17 +138,14 @@ def _choose(con, who: str, d: dict, b: dict) -> list[dict]:
     return [dict(by[i], ask=min(b["share"], math.ceil(by[i]["cost"] / (by[i]["backers"] + 1))), answer=None, amount=None) for i in picked]
 
 
-def _amount(text: str, ask: int) -> tuple[str, int | None]:
+def _answer(text: str) -> str:
+    """yes, no or unclear, from how the reply begins. Whatever else was said is kept as the reason, in their words."""
     low = text.lower().strip(" .!")
-    if low in interview.YES or low.startswith("yes"):
-        return "yes", ask
-    if low in ("no", "n", "nope", "nahi", "na", "not now", "0") or low.startswith("no "):
-        return "no", 0
-    m = re.search(r"(\d[\d,]*)\s*(k|thousand|lakh)?", low)
-    if m:
-        v = int(m.group(1).replace(",", "")) * {"k": 1000, "thousand": 1000, "lakh": 100000}.get(m.group(2) or "", 1)
-        return ("no", 0) if v == 0 else ("amount", v)
-    return "unclear", None
+    if low in interview.YES or re.match(r"(yes|yeah|yep|ya|sure|haan|han|ha|hoi|ho)\b", low):
+        return "yes"
+    if re.match(r"(no|nope|nahi|nahin|na|nako|not now)\b", low):
+        return "no"
+    return "unclear"
 
 
 def _recap(d: dict, b: dict) -> str:
@@ -143,30 +158,31 @@ def _recap(d: dict, b: dict) -> str:
     if d["probes"]:
         spent, rows_ = 0, []
         for pr in d["probes"]:
-            amt = pr["amount"] or 0
-            spent += amt
-            if pr["answer"] == "unclear":
-                rows_.append(f"- {pr['title']}: you were not sure (\"{(pr.get('note') or '')[:80]}\")")
-            elif amt:
+            why = (pr.get("note") or "").strip()
+            said = f' You said: "{why[:140]}"' if len(why.split()) > 1 else ""
+            if pr["answer"] == "yes":
+                spent += pr["ask"]
                 backers = pr["backers"] + 1
                 covered = backers * b["share"] >= pr["cost"]
-                rows_.append(f"- {pr['title']}: {_rupees(amt)}. With you it has {backers} backer{'s' if backers != 1 else ''}, who between them "
-                             + (f"could cover its {_rupees(pr['cost'])}." if covered else f"could not yet cover its {_rupees(pr['cost'])}."))
+                rows_.append(f"- {pr['title']}: yes, about {_rupees(pr['ask'])} of your share. With you it has {backers} backer{'s' if backers != 1 else ''}, who between them "
+                             + (f"could cover its {_rupees(pr['cost'])}." if covered else f"could not yet cover its {_rupees(pr['cost'])}.") + said)
+            elif pr["answer"] == "no":
+                rows_.append(f"- {pr['title']}: no." + said)
             else:
-                rows_.append(f"- {pr['title']}: nothing")
+                rows_.append(f"- {pr['title']}: not sure." + said)
         left = b["share"] - spent
-        lines.append(f"Your {_rupees(b['share'])} share:\n" + "\n".join(rows_) + "\n"
+        lines.append(f"Your share of the fund is {_rupees(b['share'])}. If it went where you said yes:\n" + "\n".join(rows_) + "\n"
                      + (f"{_rupees(left)} is not yet spoken for." if left >= 0 else f"That is {_rupees(-left)} more than your share, so something would have to give."))
     lines.append("None of this is a vote. It shapes what goes on the ballot.\n\nIs this right? Reply YES, or tell me what to change.")
     return "\n\n".join(lines)
 
 
-def reply(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
+def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     """Take what was said and return (the state to keep, or None when the rehearsal is over; what to say). Raises
     interview.Unavailable when the model was needed and could not be asked; the state is unchanged, so saying it again
     carries on."""
     text = " ".join(text.split())[:2000]
-    b = board(con, d["pool"], d["pos"])
+    b = board(con, d["pool"], d["pos"], d.get("node"))
     step = d["step"]
     if step in ("describe", "confirm"):
         if step == "confirm" and text.lower().strip(" .!") in interview.YES | {"ok", "okay"}:
@@ -193,26 +209,88 @@ def reply(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
             d["step"] = "recap"
             return d, _recap(d, b)
         d["step"] = "probe"
-        return d, (f"Thank you. Now {len(d['probes'])} proposal{'s' if len(d['probes']) != 1 else ''} other businesses have put forward. Your share of the "
-                   f"fund is {_rupees(b['share'])}: {_rupees(b['pot'])} between {b['businesses']} businesses.\n\n") + _probe_text(d, b)
+        return d, f"Thank you. Now {len(d['probes'])} proposal{'s' if len(d['probes']) != 1 else ''} other businesses have put forward.\n\n" + _probe_text(d, b)
     if step == "idea":
         d["idea"], d["step"] = text, "recap"
         return d, _recap(d, b)
     if step == "probe":
         pr = d["probes"][d["i"]]
-        kind, amt = _amount(text, pr["ask"])
+        kind = _answer(text)
         if kind == "unclear" and not pr.get("asked_twice"):
-            pr["asked_twice"] = 1
-            return d, "Was that a YES, a NO, or an amount? If you are not sure, say what would decide it."
-        pr["answer"], pr["amount"], pr["note"] = kind, amt, text
+            pr["asked_twice"], pr["first"] = 1, text
+            return d, "Is that a YES or a NO? If you are not sure, say what would decide it."
+        pr["answer"], pr["note"] = kind, (pr.get("first", "") + " / " + text if pr.get("first") else text)
         d["i"] += 1
         if d["i"] < len(d["probes"]):
             return d, _probe_text(d, b)
         d["step"] = "recap"
         return d, _recap(d, b)
     if step == "recap":
-        if text.lower().strip(" .!") in interview.YES:
+        ok = text.lower().strip(" .!") in interview.YES
+        if not ok:
+            d.setdefault("changes", []).append(text)
+        if d.get("iv"):
+            return None, ("" if ok else "Noted, in your own words, alongside the rest.\n\n") + DONE
+        if ok:
             return None, "Rehearsal done. Nothing was saved to any business."
-        d.setdefault("changes", []).append(text)
         return None, "Noted. In the real conversation that correction would be applied and shown back to you. Rehearsal done; nothing was saved."
     return None, "Rehearsal done."
+
+
+# --- the same conversation for a real business: the profile comes from its form, and everything is kept ---------------
+
+def profile_of(con, node: dict) -> dict:
+    """What the business already told the Commons, in the six lines of the profile. Never the applicant, phone or address."""
+    a = row(con.execute("SELECT * FROM applications WHERE node_id=? ORDER BY created_at DESC LIMIT 1", (node["id"],)).fetchone()) or {}
+    pid = node.get("place_id") or a.get("place_id")
+    needs = [n["text"] for n in core.needs_of(con, node["id"], include_children=False, status=None)]
+    need = "; ".join(dict.fromkeys(x for x in [a.get("challenge"), a.get("need"), *needs] if x))
+    return {"name": node["name"], "place": (places.get(pid) or {}).get("name") if pid else None, "about": a.get("about") or None,
+            "team": str(a["team_size"]) if a.get("team_size") else None, "need": need[:300] or None, "offer": a.get("share") or None}
+
+
+def open_real(con, member_id: str, node: dict, pool: dict) -> tuple[dict, str]:
+    """Open a business's conversation, or pick it up where it stopped. Returns the state to keep and what to say."""
+    iv = interview.of_node(con, node["id"])
+    d = j(iv["reading"], None) if iv and iv["status"] == "open" else None
+    if isinstance(d, dict) and d.get("step") and d.get("last"):
+        return d, d["last"]
+    iv_id = new_id("iv_")
+    before = (core.values_of(con, node["id"], include_children=False) or [{"vector": None}])[-1]["vector"]
+    prof = profile_of(con, node)
+    d = {"pos": "last", "step": "confirm", "pool": pool["id"], "node": node["id"], "iv": iv_id, "profile": prof, "described": _profile_text(prof),
+         "open": [], "probes": [], "i": 0}
+    d["last"] = ("First, here is what we have for your business from when you registered:\n\n" + _profile_text(prof)
+                 + "\n\nAnything wrong or missing? Reply OK, or tell me what to change or add.")
+    with tx(con):
+        con.execute("INSERT INTO interviews (id,pool_id,node_id,member_id,status,rehearsal,model,sliders_before,reading,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (iv_id, pool["id"], node["id"], member_id, "open", 0, interview._turn_model(), json.dumps(before) if before else None,
+                     json.dumps(d, ensure_ascii=False), now(), now()))
+    interview._add(con, iv_id, "ai", d["last"])
+    return d, d["last"]
+
+
+def record(d: dict) -> dict:
+    """What a finished conversation leaves behind: the profile as corrected, what was said unprompted, and a yes or no with
+    the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
+    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "changes": d.get("changes", []),
+            "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
+                        "backers_then": p["backers"], "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
+
+
+def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | None, str]:
+    """One step. In a rehearsal nothing is kept. For a real business both sides of every turn are kept in full, the state
+    after each step (so TALK picks up where it stopped), and at the end the record. Raises interview.Unavailable with
+    nothing changed when the model could not be asked."""
+    iv = d.get("iv")
+    nd, say = _step(con, who, d, text)
+    if not iv:
+        return nd, say
+    interview._add(con, iv, "owner", " ".join(text.split())[:2000], via)
+    interview._add(con, iv, "ai", say)
+    if nd is None:
+        interview._set(con, iv, status="confirmed", confirmed=json.dumps(record(d), ensure_ascii=False), reading=None)
+    else:
+        nd["last"] = say
+        interview._set(con, iv, reading=json.dumps(nd, ensure_ascii=False))
+    return nd, say
