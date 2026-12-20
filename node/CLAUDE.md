@@ -149,6 +149,18 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  The working views (20 Dec; `db.VIEWS`, `db.make_views`, `db.work_export`). Three layers: the tables (everything, with owners' names,
+  numbers and addresses); the `work_*` views (what each business said and did IN FULL, transcripts included, under the business's name,
+  with no member id, person's name, phone, address, pin, payment id or token); and what is published (codes for names, no quotes from a
+  NO QUOTES business), made from the views. The optimizer, twin, audit and any analysis should read the views, not the tables. Rehearsals
+  are left out. `GET /c/<pool>/work.json` (coordinator or treasurer) downloads one pool's views. Views are made at every start; on
+  Postgres with CREATE OR REPLACE so grants survive, and a login named `PB_READER` (default `pb_reader`), if it exists, is granted SELECT
+  on them and nothing else. Not yet run on Postgres when written: `make_views` never raises, so check the log after the first deploy.
+  To make the read-only login (once, from a machine signed in to the project): find the instance with `gcloud sql instances list`,
+  connect as the service's own database user, and run `CREATE ROLE pb_reader LOGIN PASSWORD '...' NOSUPERUSER NOCREATEDB NOCREATEROLE;`.
+  Do NOT use `gcloud sql users create`: on Cloud SQL that makes a superuser. Restart the service so it grants the views, then check as
+  pb_reader that `SELECT count(*) FROM work_businesses` works and `SELECT * FROM applications` is refused. Connect through the Cloud SQL
+  Auth Proxy; the password stays on that machine.
   What the AI costs (20 Dec; `aicost.py`). Every model call (interview turns and readings, proposal drafting, ASK) is written to
   `ai_calls` with its tokens and its cost in micro-dollars at the published price. `PB_AI_BUDGET_USD` (default 25 a month): past it the
   model is not called and everything falls back to what a service with no key does. `PB_ASK_PER_DAY` (default 20) caps one person's

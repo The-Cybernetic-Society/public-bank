@@ -337,5 +337,19 @@ assert bare[50:56] == "medium" and interview._parse(bare)["dimensions"]["earn"][
 shape = interview.READ_SYSTEM.format(dims="-")
 assert json.loads(shape[shape.index('{"dimensions"'):])["dimensions"]["horizon"]["lean"] is None          # the shape shown to the model is itself valid JSON
 
+# --- the working views: what businesses said and did, in full, with nobody's name, number or address ------------------
+FORBIDDEN = {"member_id", "applicant", "phone", "wa_phone", "address", "pin", "token", "display", "upi_id", "payee_upi", "payee_name", "created_by", "lead_id", "asked_by"}
+for v in db.VIEWS:
+    cols = set(db.rows(con.execute(f"SELECT * FROM {v} LIMIT 1").fetchall())[0].keys()) if con.execute(f"SELECT COUNT(*) AS c FROM {v}").fetchone()["c"] else set()
+    assert not (cols & FORBIDDEN), (v, cols & FORBIDDEN)
+w = db.work_export(con, POOL)
+assert set(w) == set(db.VIEWS) and {b["name"] for b in w["work_businesses"]} == set(biz)
+real_turns = db.row(con.execute("SELECT COUNT(*) AS c FROM interview_turns t JOIN interviews i ON i.id=t.interview_id WHERE i.rehearsal=0").fetchone())["c"]
+assert len(w["work_turns"]) == real_turns > 0 and any("9000 a month" in t["text"] for t in w["work_turns"])            # the transcript, whole
+assert not any("Test Business" in json.dumps(r) for r in w["work_turns"] + w["work_readings"])                          # rehearsals stay out
+blob = json.dumps(w)
+assert "919000000001" not in blob and "9000000001" not in blob and all(r["business"] in {b["business"] for b in w["work_businesses"]} for r in w["work_values"])
+assert db.work_export(con, "no-such-pool") == {v: [] for v in db.VIEWS}
+
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
       "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed")
