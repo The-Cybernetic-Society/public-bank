@@ -149,6 +149,15 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  Business 16 (20 Dec; `rehearse.py`, WhatsApp `TRY 16 [FIRST|MIDDLE|LAST]`, treasurer only). A rehearsal of the conversation as now
+  designed, in three moves: the profile shown back and corrected; two open questions before anything is suggested; then up to three
+  proposals from the pool's real board, chosen for this business by the model and put in ONE fixed form, in rupees of the business's own
+  share ("it would use about ₹N of your ₹S share. Would you put that in? YES, NO, or an amount"). The model chooses which to ask about and
+  never how it is worded; nothing said is a vote. The recap shows where the share went and whether each backed proposal's backers could
+  cover it between them (the Method of Equal Shares, said in rupees). FIRST has nothing to react to and asks what the business would
+  propose; MIDDLE simulates half the board. Saves nothing; state lives in `wa_state` (`p16`). The design it rehearses (profile first, a
+  grid of business x proposal in rupees, sliders recorded but not used for scoring, conversation and optimizer as one part checked by the
+  ballot) is not yet the live conversation: `interview.py` still runs the five-trade-off reading for real businesses.
   The working views (20 Dec; `db.VIEWS`, `db.make_views`, `db.work_export`). Three layers: the tables (everything, with owners' names,
   numbers and addresses); the `work_*` views (what each business said and did IN FULL, transcripts included, under the business's name,
   with no member id, person's name, phone, address, pin, payment id or token); and what is published (codes for names, no quotes from a

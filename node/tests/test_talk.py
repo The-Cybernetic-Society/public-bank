@@ -351,5 +351,60 @@ blob = json.dumps(w)
 assert "919000000001" not in blob and "9000000001" not in blob and all(r["business"] in {b["business"] for b in w["work_businesses"]} for r in w["work_values"])
 assert db.work_export(con, "no-such-pool") == {v: [] for v in db.VIEWS}
 
+# --- business 16: who you are, what you need, what you think of these (in rupees of your share), and a recap ---------
+from publicbank import rehearse  # noqa: E402
+rnd16 = core.open_round(con, POOL, budget_paise=500000 * 100) if not core.current_round(con, POOL) else core.current_round(con, POOL)
+with db.tx(con):
+    con.execute("UPDATE proposals SET status='withdrawn' WHERE round_id=?", (rnd16["id"],))      # only the four below are on the table
+    for k, (title, cost, backers) in enumerate([("Shared licence liaison", 48000, 4), ("Shared content creator", 50000, 2), ("Delivery scooter", 60000, 0), ("Billing system", 50000, 1)]):
+        con.execute("INSERT INTO proposals (id,round_id,title,text,min_paise,ideal_paise,source,cosign_nodes,status,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (f"p16_{k}", rnd16["id"], title, f"{title} for businesses to share. More detail follows here.", 0, cost * 100, "twin",
+                     json.dumps([f"x{i}" for i in range(backers)]), "draft", db.rows(con.execute("SELECT id FROM members LIMIT 1").fetchall())[0]["id"], db.now() + k))
+assert rehearse._rupees(125000) == "₹1,25,000" and rehearse._rupees(31250) == "₹31,250" and rehearse._rupees(900) == "₹900"
+b16 = rehearse.board(con, POOL, "last")
+assert b16["businesses"] == 4 and b16["share"] == b16["pot"] // 4 and len(b16["proposals"]) == 4 and rehearse.board(con, POOL, "first")["proposals"] == []
+assert [p["backers"] for p in rehearse.board(con, POOL, "middle")["proposals"]] == [2, 1]
+def fake16(model_name, system, messages, max_tokens):
+    calls.append((model_name, system, messages))
+    if system.startswith("Someone describes"):
+        return json.dumps({"name": "Kokum Press", "place": "Aldona", "about": "prints menus and labels", "team": "3", "need": "a cutter" if "cutter" in messages[0]["content"] else None, "offer": "a spare room"})
+    if system.startswith("You are talking with the owner"):
+        return json.dumps({"say": "How many orders a week does that cost you?"})
+    if system.startswith("You help a fund"):
+        return json.dumps({"probes": [{"id": "p16_1", "why": "prints for marketing"}, {"id": "nope", "why": "x"}, {"id": "p16_2", "why": "delivers orders"}]})
+    return fake(model_name, system, messages, max_tokens)
+interview.model = fake16
+out = say("919000000200", "TRY 16 LAST")
+assert "Rehearsal as business 4: all 3 others have answered" in out and "describe the business you are playing" in out
+out = say("919000000200", "Kokum Press in Aldona, we print menus and labels, three of us, we have a spare room")
+assert "Name: Kokum Press" in out and "Needs: not said" in out and "Could share: a spare room" in out and "Reply OK" in out
+out = say("919000000200", "we need a cutter")
+assert "Needs: a cutter" in out
+assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 2\n\nHow many orders a week does that cost you?"
+out = say("919000000200", "About ten orders")
+share = b16["share"]
+assert "Now 2 proposals other businesses have put forward" in out and f"Your share of the fund is {rehearse._rupees(share)}" in out
+assert "Proposal 1 of 2" in out and "*Shared content creator*" in out and "2 businesses back it so far" in out and "it would use about ₹16,667 of your" in out
+assert "Reply YES, NO, or an amount" in out and "prints for marketing" not in out            # the model chose which; the words are the fixed form
+out = say("919000000200", "maybe, depends who runs it")
+assert "Was that a YES, a NO, or an amount?" in out
+out = say("919000000200", "5000")
+assert "Proposal 2 of 2" in out and "*Delivery scooter*" in out and "No business backs it yet" in out
+out = say("919000000200", "no")
+assert "Here is what I have for Kokum Press" in out and "- Cutting by hand takes all day" in out and "- About ten orders" in out
+assert "- Shared content creator: ₹5,000. With you it has 3 backers, who between them could cover its ₹50,000." in out and "- Delivery scooter: nothing" in out
+assert f"{rehearse._rupees(share - 5000)} is not yet spoken for." in out and "None of this is a vote" in out
+assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and whatsapp.get_state("919000000200")[0] is None
+# first to answer: nothing to react to, so it is asked what it would propose
+say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
+say("919000000200", "Paper prices"); out = say("919000000200", "Every week")
+assert out == rehearse.FIRST_ASK
+out = say("919000000200", "One paper order for everyone")
+assert "What you would propose:\n- One paper order for everyone" in out and "Your ₹" not in out
+say("919000000200", "yes")
+assert not db.row(con.execute("SELECT COUNT(*) AS c FROM interviews WHERE member_id=(SELECT id FROM members WHERE wa_phone='919000000200') AND rehearsal=0").fetchone())["c"]
+interview.model = fake
+
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed · business 16 in rupees of its share")
