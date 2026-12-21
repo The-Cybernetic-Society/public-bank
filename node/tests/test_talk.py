@@ -114,8 +114,8 @@ assert b["businesses"] == 3 and b["share"] == b["pot"] // 3 and [p["id"] for p i
 vecs = lambda: db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors").fetchone())["c"]      # noqa: E731
 vecs_before, n = vecs(), len(calls)
 out = say("919000000001", "TALK")
-assert out.startswith("This is where your business has its say") and "I'm the Commons' AI assistant" in out and "NO QUOTES" not in out and "study" not in out
-assert "here is what we have for your business from when you registered" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
+assert out.startswith("Hello. I am the Commons' AI assistant.") and "I will ask you 2 short questions" in out and "NO QUOTES" not in out and "study" not in out
+assert "this is what you told us when you registered" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
 assert "Owner Asha Naik" not in out and "919000000001" not in out and len(calls) == n
 assert say("919000000001", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
 
@@ -141,20 +141,20 @@ assert "Cafe Bodega" in sent and "Owner Asha Naik" not in sent and "919000000001
 
 # --- move 3: what you think of these. Yes or no and why, in a fixed form, with no rupees of the share in the question
 out = say("919000000001", "About ten")
-assert "Now 1 proposal other businesses have put forward" in out and "Proposal 1 of 1" in out and "*Delivery scooter*" in out and "No business backs it yet" in out
-assert "Would your business use this? Reply YES or NO, and say why if you can." in out and "your share" not in out and "delivers orders" not in out
-assert "Would you say yes or no for now?" in say("919000000001", "depends who runs it")
+assert "Now here is 1 idea from other businesses" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "No business has said yes yet" in out
+assert "Would your business use this? Reply YES or NO. If you can, tell me why." in out and "your share" not in out and "delivers orders" not in out
+assert "Is that a yes or a no for now?" in say("919000000001", "depends who runs it")
 out = say("919000000001", "Yes, if someone local runs it")
 share = b["share"]
-assert "Here is what I have for Cafe Bodega" in out and "- The power trips every evening" in out and "- About ten" in out and "Earn more" not in out
-assert f"Your share of the fund is {rehearse._rupees(share)}. If it went where you said yes:" in out
-assert f'- Delivery scooter: yes, about {rehearse._rupees(60000)} of your share.' in out and 'You said: "depends who runs it / Yes, if someone local runs it"' in out
-assert "This isn't the vote yet" in out
+assert "Here is what I wrote for Cafe Bodega" in out and "- The power trips every evening" in out and "- About ten" in out and "Earn more" not in out
+assert f"Your share of the fund is {rehearse._rupees(share)}. Here is how your answers would use it:" in out
+assert f'- Delivery scooter: yes. This uses about {rehearse._rupees(60000)} of your share.' in out and 'Your reason: "depends who runs it / Yes, if someone local runs it"' in out
+assert "This is not the vote." in out
 
 # --- a correction at the end is taken in the owner's words; the record is kept whole and no vector is written ----
 os.environ["PB_TALK_GOAL"] = "3"
 out = say("919000000001", "We are five people now, not three")
-assert out.startswith("Thank you, I've added that as you said it.") and rehearse.DONE in out and out.endswith("1 of 3 businesses have had their conversation. The vote opens at 3.")
+assert out.startswith("Thank you. I added that in your words.") and rehearse.DONE in out and out.endswith("1 of 3 businesses have had their conversation. The vote opens at 3.")
 assert whatsapp.get_state("919000000001")[0] is None and vecs() == vecs_before and interview.done(con, CAFE) and interview.progress(con, POOL) == (1, 3)
 d = interview.dataset(con, POOL)
 assert len(d) == 1 and d[0]["node"] == CAFE and d[0]["status"] == "confirmed" and d[0]["sliders_before"] == MINE and d[0]["voice_turns"] == 1 and d[0]["quotable"]
@@ -207,20 +207,20 @@ assert "Needs: a cutter" in say("919000000200", "we need a cutter")
 assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
 assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 2\n\nHow many orders a week does that cost you?"
 out = say("919000000200", "About ten orders")
-assert "Now 2 proposals other businesses have put forward" in out and "Proposal 1 of 2" in out and "*Shared content creator*" in out and "2 businesses back it so far" in out
+assert "Now here are 2 ideas from other businesses" in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "2 businesses have said yes" in out
 out = say("919000000200", "yes")
-assert "Proposal 2 of 2" in out and "*Delivery scooter*" in out
+assert "Idea 2 of 2" in out and "*Delivery scooter*" in out
 out = say("919000000200", "No, we walk our orders over")
 s16 = rehearse.board(con, POOL, "last")["share"]
-assert "- Shared content creator: yes, about ₹16,667 of your share. With you it has 3 backers, who between them could cover its ₹50,000." in out
-assert '- Delivery scooter: no. You said: "No, we walk our orders over"' in out and f"{rehearse._rupees(s16 - 16667)} is not yet spoken for." in out
+assert "- Shared content creator: yes. This uses about ₹16,667 of your share. With you, 3 businesses said yes. Together that is enough to pay the ₹50,000." in out
+assert '- Delivery scooter: no. Your reason: "No, we walk our orders over"' in out and f"{rehearse._rupees(s16 - 16667)} of your share is not used yet." in out
 assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and whatsapp.get_state("919000000200")[0] is None
 assert [p["backers"] for p in rehearse.board(con, POOL, "middle")["proposals"]] == [2, 1] and rehearse.board(con, POOL, "first")["proposals"] == []
 say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
 say("919000000200", "Paper prices")
 assert say("919000000200", "Every week") == rehearse.FIRST_ASK
 out = say("919000000200", "One paper order for everyone")
-assert "What you would propose:\n- One paper order for everyone" in out and "Your share" not in out
+assert "Your idea:\n- One paper order for everyone" in out and "Your share" not in out
 say("919000000200", "yes")
 assert real() == rows_before and len(interview.dataset(con, POOL)) == 1
 
