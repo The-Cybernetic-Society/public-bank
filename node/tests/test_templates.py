@@ -85,7 +85,7 @@ assert r[1] == "text" and "Backed" in r[2] and "1 behind it" in r[2], r
 assert POOL + "/mandrem-tailors" in db.j(core.get_proposal(con, d["id"])["cosign_nodes"], [])
 assert core.twin_answers_of(con, rekha["id"])[f"use:{d['id']}"] == "yes"
 r = tap("919876500000", f"use:{d['id']}:n", "wamid.2")
-assert "Noted" in r[2] and core.twin_answers_of(con, joao["id"])[f"use:{d['id']}"] == "no"
+assert "I will not show you this idea again" in r[2] and core.twin_answers_of(con, joao["id"])[f"use:{d['id']}"] == "no"
 assert len(db.j(core.get_proposal(con, d["id"])["cosign_nodes"], [])) == 1
 # Joao changes his mind through the one-short template's Back it button (the cs: payload)
 r = tap("919876500000", f"cs:{d['id']}", "wamid.3")
@@ -93,17 +93,17 @@ assert "Co-signed" in r[2] and len(db.j(core.get_proposal(con, d["id"])["cosign_
 
 # the swap ask opens a free reply, which is kept as an answer
 r = tap("919876543210", "cmd:swap", "wamid.4")
-assert "what would Mandrem Tailors share" in r[2]
+assert "What could Mandrem Tailors share" in r[2]
 whatsapp.handle_update({"entry": [{"changes": [{"value": {"contacts": [], "messages": [{"from": "919876543210", "id": "wamid.5", "type": "text",
                         "text": {"body": "Our sewing machine in the evenings; we'd use a van on Tuesdays"}}]}}]}]})
 assert "match" in sent[-1][2].lower()
 assert "sewing machine" in core.twin_answers_of(con, rekha["id"])["swap:" + POOL + "/mandrem-tailors"]
 # a question template's yes/no, and the generic done/later replies
 assert "Noted" in tap("919876543210", "q:leftover:y", "wamid.6")[2] and core.twin_answers_of(con, rekha["id"])["q:leftover"] == "yes"
-assert "freezes" in tap("919876543210", "cmd:later", "wamid.7")[2]
+assert "before the list closes" in tap("919876543210", "cmd:later", "wamid.7")[2]
 # STOP ends messages: the member loses the opt-in, so send() goes quiet; START brings it back
 whatsapp.handle_update({"entry": [{"changes": [{"value": {"contacts": [], "messages": [{"from": "919876543210", "id": "wamid.8", "type": "text", "text": {"body": "STOP"}}]}}]}]})
-assert "No more messages" in sent[-1][2] and whatsapp.member_for("919876543210")["wa_opt_in_at"] is None
+assert "I will not send more messages" in sent[-1][2] and whatsapp.member_for("919876543210")["wa_opt_in_at"] is None
 whatsapp.handle_update({"entry": [{"changes": [{"value": {"contacts": [], "messages": [{"from": "919876543210", "id": "wamid.9", "type": "text", "text": {"body": "start"}}]}}]}]})
 assert whatsapp.member_for("919876543210")["wa_opt_in_at"]
 

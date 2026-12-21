@@ -38,17 +38,15 @@ MAX_TEXT = 2000
 # The first interview. Each question is concrete, about the business's own month, and answerable in a thirty-second
 # voice note. Keys are stable: an answer is filed under its key, so a reworded question keeps its answers.
 SCRIPT: list[tuple[str, str]] = [
-    ("shared_cost", "What do you pay for every month that the businesses around you also pay for? Name the one that hurts most."),
-    ("lost_sales", "Think of the last month. What cost you customers or sales that a bit of money could have fixed?"),
-    ("one_thing", "If the Commons bought ONE thing that several businesses could share, what should it be?"),
-    ("can_offer", "What could your business offer the others: a space, a skill, equipment, a contact?"),
-    ("deal_breaker", "What would make you say no to a proposal, even a good one?"),
+    ("shared_cost", "What do you pay for every month that other businesses also pay for? Tell me the one that costs you the most."),
+    ("lost_sales", "Think of the last month. Did you lose customers or sales because of a problem that money could fix? What was it?"),
+    ("one_thing", "If the Commons could buy ONE thing for several businesses to share, what should it be?"),
+    ("can_offer", "What could your business share with the others? For example: a space, a skill, equipment, or a contact."),
+    ("deal_breaker", "What would make you say no to an idea, even a good one?"),
 ]
-PRESSURE = 'About the proposal "{title}": what would make it fail, or not work for your business? And what would fix that?'
-INTRO = ("A few short questions from the Commons, to find what is worth spending the fund on. Answer by typing or with a "
-         "voice note, in any language. A voice note is turned into text by software and the recording is not kept. "
-         "Verified Commons businesses see answers under the business's name; the public sees them with no names. "
-         "Reply SKIP to pass a question, CANCEL to stop.")
+PRESSURE = 'About the idea "{title}": what could make it fail, or not work for your business? What would fix that?'
+INTRO = ("Here are a few short questions from the Commons. They help us find the best way to spend the fund. You can type or "
+         "send a voice note, in any language. Reply SKIP to skip a question. Reply CANCEL to stop.")
 
 
 # ----------------------------------------------------------------------------
