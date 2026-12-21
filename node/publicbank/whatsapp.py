@@ -1193,6 +1193,10 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         sender.text(phone, "TRY is for the Commons' treasurer or coordinator."); return
     if what.startswith("talk"):
         what = "16 last"                              # the conversation a business would get, as the last to answer
+    if what and not what.startswith(("as ", "16", "template")) and what != "as":
+        named = [k for k in core.children(con, _pool_run_by(m)["id"]) if what in k["name"].lower()]
+        if len(named) == 1:
+            what = "as " + what                       # TRY gramiyo is TRY AS gramiyo
     if what.startswith("as"):                         # TRY AS <business>: what that business's owner would see
         if not interview.available():
             sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return

@@ -227,6 +227,8 @@ assert real() == rows_before and len(interview.dataset(con, POOL)) == 1
 # --- TRY AS a real business: its owner's first message and its own proposals, and still nothing saved ------------
 out = say("919000000200", "TRY AS")
 assert "Reply TRY AS and one of these names" in out and "- Anjuna Bakes" in out and "- Mapusa Print" in out
+assert say("919000000200", "TRY anjuna").startswith("Rehearsal as Anjuna Bakes.")          # the name alone is enough
+say("919000000200", "cancel")
 out = say("919000000200", "TRY AS mapusa")
 assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
 assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
