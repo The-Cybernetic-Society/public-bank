@@ -37,7 +37,7 @@ ERRORS = {
     "no_ballots": "No ballots are in yet, so the plans can't be computed.",
     "no_valid_plan": "No plan can spend the pot validly. Check the minimums against the budget.",
     "too_many_proposals": "Too many proposals are eligible for one ballot. Withdraw or merge some before freezing.",
-    "no_parent": "This node isn't in a pool.",
+    "no_parent": "This business isn't in a Commons yet.",
     "bad_amounts": "That amount doesn't work.",
 }
 STAGES = {"propose": ("proposals", "propose"), "ballot": ("ballots", "vote on"), "rank": ("plans", "rank"), "approve": ("ratifying", "approve")}
@@ -58,7 +58,7 @@ def rupees(p: int) -> str:
 
 
 def err_text(e: core.PBError) -> str:
-    return ERRORS.get(e.code, f"That didn't work ({e.code}{': ' + e.detail if e.detail else ''}).")
+    return ERRORS.get(e.code, "Sorry, that didn't work. Reply FLAG and tell me what you were trying to do.")
 
 
 def parse_rupees(s: str) -> int | None:

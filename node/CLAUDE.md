@@ -139,24 +139,21 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   that business's coordinator when it first writes (`core.sign_in_by_phone`; WhatsApp delivering the message proves the number, the same
   proof a sign-in code gives), so an owner who never opened a card can just send QUESTIONS. A number in `PB_WA_TREASURERS` is seated as
   treasurer of `PB_WA_POOL` (else the home pool) on contact: how the person running the Commons gets ASKALL and PRESSURE on WhatsApp.
-  Completing the conversation (20 Dec, same module). The reading also carries `needs` (what the owner said the business is short of) and
-  `baseline` (a figure the owner gave for what something costs today; `_clean` keeps one only with a quote the owner really said, so a
-  figure is never inferred). After YES the vector is saved and one question is left, asked WITHOUT the model, in the owner's own
-  confirmed sentences: which matters most (`interviews.salience` = a trade-off key or `none`; status `salience` counts as done). Every
-  question shows its place ("Question 2 of about 6", added at send time, never stored or sent to the model) and the closing line gives
-  the three steps and `interview.progress` (N of M businesses, counts only; `PB_TALK_GOAL` adds when the vote opens). No points, streaks,
-  leaderboards or "did you know" lines: they bend the answers being measured. The fund is the study, so every business is in `interview.dataset`; `NO QUOTES` / `QUOTES` (table `no_quotes`) marks one whose
+  Around the conversation (20 Dec). The closing line gives `interview.progress` (N of M businesses, counts only; `PB_TALK_GOAL` adds
+  when the vote opens). No points, streaks, leaderboards or "did you know" lines: they bend the answers being measured. The fund is the study, so every business is in `interview.dataset`; `NO QUOTES` / `QUOTES` (table `no_quotes`) marks one whose
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
-  Three moves for real businesses (20 Dec; `rehearse.open_real`, `rehearse.reply`). With `PB_TALK=1`, a business's `TALK` is now the
-  same conversation as `TRY 16`: its profile from the registration form shown back and corrected, two open questions, then yes or no
-  with a reason on up to three proposals it does not already back, then a recap whose only rupee figures are a receipt of its share.
-  Probes ask "Would your business use this? YES or NO, and why"; rupees are never in the question. Every turn is kept in full in
-  `interview_turns`; the running state is in `interviews.reading` so `TALK` picks up where it stopped; the finished record (JSON,
-  `kind: three_moves`) is in `interviews.confirmed`. No vector is written: the five sliders stay as the owner set them and are
-  background for analysis and for drafting proposals, never shown back as five labels. The older conversation that read an owner
-  against the five trade-offs is kept behind `PB_TALK_STYLE=tradeoffs` only to compare with; `TRY TALK` follows the same switch.
+  The conversation (20 Dec; `rehearse.py`, WhatsApp `TALK`, on for businesses only with `PB_TALK=1`). Three moves: the business's
+  profile from its registration form shown back and corrected, two open questions, then yes or no with a reason on up to three
+  proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your
+  business use this? YES or NO, and why"; rupees are never in the question. Every turn is kept in full in `interview_turns`; the
+  running state is in `interviews.reading` so `TALK` picks up where it stopped; the finished record (JSON, `kind: three_moves`) is
+  in `interviews.confirmed`; `interview.dataset` is the study's view. No vector is written: the five sliders stay as the owner set
+  them, as background for analysis and for drafting proposals, and are never shown back as labels. `interview.py` now holds only
+  the model call (`_ask`, logged and costed) and the record. The earlier conversation that read an owner against the five
+  trade-offs was deleted on 20 Dec; do not bring it back. The first message does not repeat the privacy policy (study, AI, quoting):
+  every business agreed to it when registering. `TRY TALK` is `TRY 16 LAST`.
   Business 16 (20 Dec; `rehearse.py`, WhatsApp `TRY 16 [FIRST|MIDDLE|LAST]`, treasurer only). A rehearsal of the conversation as now
   designed, in three moves: the profile shown back and corrected; two open questions before anything is suggested; then up to three
   proposals from the pool's real board, chosen for this business by the model and put in ONE fixed form, in rupees of the business's own
@@ -165,7 +162,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   cover it between them (the Method of Equal Shares, said in rupees). FIRST has nothing to react to and asks what the business would
   propose; MIDDLE simulates half the board. Saves nothing; state lives in `wa_state` (`p16`). The design it rehearses (profile first, a
   grid of business x proposal in rupees, sliders recorded but not used for scoring, conversation and optimizer as one part checked by the
-  ballot) is not yet the live conversation: `interview.py` still runs the five-trade-off reading for real businesses.
+  ballot) is the live conversation too: see "The conversation" above.
   The working views (20 Dec; `db.VIEWS`, `db.make_views`, `db.work_export`). Three layers: the tables (everything, with owners' names,
   numbers and addresses); the `work_*` views (what each business said and did IN FULL, transcripts included, under the business's name,
   with no member id, person's name, phone, address, pin, payment id or token); and what is published (codes for names, no quotes from a
@@ -183,23 +180,6 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   model is not called and everything falls back to what a service with no key does. `PB_ASK_PER_DAY` (default 20) caps one person's
   free-form questions. WhatsApp `COSTS` (treasurer) shows the month; `whatsapp.cost_watch` tells `PB_WA_TREASURERS` once at 80%, once at
   100%, and one line a week from Friday while anything was spent. The provider's console is the bill; this is the service's own count.
-  The conversation (20 Dec; `interview.py`, WhatsApp `TALK`): an AI interviews a business and reads the owner back to themselves. The rule
-  it is built on: a reading the owner never saw is the AI's opinion of them, so nothing counts until they confirm it. The interviewer (`_turn_system`) asks one concrete question at a time with follow-ups and is forbidden to
-  suggest answers or name the trade-offs; it knows the business (`context`: name, what it does, stated need and offer, the fund), never
-  a person's name, a number, or the SLIDERS. The reader (`READ_SYSTEM`) is blind to the sliders too and places the business on each of
-  `core.VALUE_DIMENSIONS` only where the owner's words support it (lean 0..10 or null, confidence, an exact quote); `_clean` drops a
-  quote that is not in the transcript (`quote_found`). The owner sees it in plain words (`show`), corrects it in their own words
-  (`REVISE_SYSTEM`, at most three times), says YES, or SKIPs. Only YES writes `value_vectors` phase `talk`: confirmed leans over the
-  owner's own slider values where the reading could not tell. `core.values_now` = whichever the owner did last (`before` or `talk`), and
-  `twin.business_vector` (ranking, drafting) reads that. Kept for the study: `interviews` (sliders_before, reading_first, reading,
-  confirmed, revisions, both model names), `interview_turns`, and `ai_calls` (every prompt and output, ms, ok); `interview.dataset(pool)`
-  is one row per real conversation by node id. Gates: `interview.available()` (a key, or a test model) is enough for the treasurer's
-  `TRY TALK` rehearsal (rows marked `rehearsal=1`, no vector); businesses get it only with `PB_TALK=1` (`enabled()`), and then
-  `QUESTIONS` skips the fixed script (`whatsapp._pending`): what was asked of everyone comes first, then the conversation. State `tk`;
-  a failed model call keeps the answer and TALK picks up at the same place. `tests/test_talk.py`.
-  `TRY` (20 Dec; `whatsapp.try_out`): the pool's treasurer or coordinator rehearses on their own number. State `try`: a voice note is
-  downloaded and transcribed and the reply says what was heard, or which step gave out (`stt.last_error`); nothing is stored.
-  `TRY TEMPLATE` sends `PB_WA_QUESTION_TEMPLATE` and `PB_WA_TEMPLATE` to that number and reports each (the provider's refusal text included).
   Sarvam for voice notes (19 Dec): with `PB_STT_URL=https://api.sarvam.ai/speech-to-text`, `stt._sarvam` sends the `api-subscription-key`
   header, `model` (default `saaras:v4`), `language_code` (default `unknown` = detect) and optional `mode` (`PB_STT_MODE`), and reads
   `transcript`. Chosen because it lists Konkani and code-mixed speech; its REST endpoint is for notes of about thirty seconds.

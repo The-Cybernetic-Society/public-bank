@@ -101,7 +101,7 @@ TEMPLATES: list[dict] = [
      "example": ["Two ideas built from what Mandrem Tailors said are one backer short.", "Nine of thirteen businesses have backed something; the list freezes on 24 November."]},
 
     {"name": "commons_swap", "category": "UTILITY", "when": "The one more ask before the vote: what each business would share and would use.",
-     "body": ("Before the vote, one more thing. What's one thing {{1}} could share with the businesses near it: a machine in the evenings, "
+     "body": ("Before the vote, one more thing. What's one thing {{1}} could share with other businesses: a machine in the evenings, "
               "a van on Tuesdays, a skill, a corner of a shop? And one thing it would borrow or use from them? "
               "Reply here in your own words, or hold the mic and say it."),
      "buttons": [quick("Tell the twin", "cmd:swap"), quick("Not now", "cmd:later")],
@@ -110,7 +110,7 @@ TEMPLATES: list[dict] = [
     {"name": "commons_question", "category": "UTILITY", "when": "Any other small question the twin has for this shop; a tap is enough.",
      "body": "The twin has a question for {{1}}. {{2}} A tap is enough.",
      "buttons": [quick("Yes", "q:{key}:y"), quick("No", "q:{key}:n"), url("Open my Commons")],
-     "example": ["Mandrem Tailors", "If money is left after this round, should the next one go to the same lane again?"]},
+     "example": ["Mandrem Tailors", "If money is left after this round, should the next round fund the same kind of thing again?"]},
 
     {"name": "commons_link", "category": "UTILITY", "when": "A shop replies LOGIN outside its window, or asks for its page.",
      "body": "Here is your one-tap way into the Commons, {{1}}. It works once, on this phone, for the next three days.",

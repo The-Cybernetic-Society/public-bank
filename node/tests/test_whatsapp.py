@@ -235,7 +235,7 @@ assert "cmd:cosign" in ids(r[3]) and "cmd:next" not in ids(r[3]), r
 r = say(OWNER, "cosign")
 assert r[1] == "list" and ids(r[3]) == [f"cs:{drafts[0]['id']}"] and "no lead yet" in r[3][0][2], r
 r = tap(OWNER, f"cs:{drafts[0]['id']}")
-assert "backed by 1 node of the 2 it needs" in r[2] and "still needs a lead" in r[2], r
+assert "backed by 1 business of the 2 it needs" in r[2] and "still needs a lead" in r[2], r
 assert "Nothing to co-sign" in say(OWNER, "cosign")[2]   # already signed the only draft
 # the cafe's coordinator leads it, which adds the cafe's signature → eligible
 core.lead_proposal(con, drafts[0]["id"], whatsapp.member_for(CAFE)["id"])
