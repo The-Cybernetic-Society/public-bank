@@ -524,7 +524,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     if state == "p16":
         heard = f'I heard: "{text[:900]}"\n\n' if via == "voice" else ""
         try:
-            nd, say = rehearse.reply(con, m["id"], d, text)
+            nd, say = rehearse.reply(con, m["id"], d, text, via)
         except interview.Unavailable as e:
             log.warning("rehearse: %s", e)
             sender.text(phone, heard + "I couldn't think just now. Say that again in a moment and I'll carry on from here."); return
@@ -1193,6 +1193,8 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
     voice path (download, transcription) and the two templates, each reported in plain words."""
     if not (m and _pool_run_by(m)):
         sender.text(phone, "TRY is for the Commons' treasurer or coordinator."); return
+    if what.startswith("talk") and rehearse.live():
+        what = "16 last"                              # the conversation a business would get is the three moves
     if what.startswith("16"):
         if not interview.available():
             sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return
@@ -1285,9 +1287,9 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
     return [q for q in pend if q["kind"] != "intake"] if interview.enabled(con) else pend
 
 
-TALK_INTRO = ("This is where your business has its say in how the Commons fund is spent. I'll ask a few short questions, one at a "
-              "time. Answer by typing or with a voice note, in any language. At the end I'll tell you how I understood you, and you "
-              "can correct me: nothing counts until you say it is right.\n\n"
+TALK_INTRO = ("This is where your business has its say in how the Commons fund is spent. I'll check what we have about your business, ask two "
+              "short questions, then ask what you think of a few proposals. Answer by typing or with a voice note, in any language. "
+              "At the end I'll show you what I took down, and you can correct me.\n\n"
               "I am an AI. Your words go to an AI model to do this, without your name or number. The fund is also a study of "
               "whether a group can decide this way, so what you say is counted in its results, never under your name. Reply "
               "NO QUOTES at any time if you would rather your words are never quoted. CANCEL stops at any time.")
@@ -1304,6 +1306,12 @@ def start_talk(phone: str, m: dict | None) -> None:
     if not interview.enabled(con):
         return start_intake(phone, m)
     node, pool = b
+    if rehearse.live():
+        prior = interview.of_node(con, node["id"])
+        d, say = rehearse.open_real(con, m["id"], node, pool)
+        set_state(phone, "p16", d)
+        fresh = not (prior and prior["status"] == "open")
+        sender.text(phone, (TALK_INTRO + "\n\n" if fresh else "") + say); return
     try:
         iv, say = interview.start(con, m["id"], node, pool)
     except interview.Unavailable:

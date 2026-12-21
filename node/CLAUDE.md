@@ -149,6 +149,14 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   words are never quoted and whose row is not passed on (`quotable: False`). `FLAG <words>` (table `alarms`; state `al_text`, voice too): any business says
   something is wrong, and it goes to `PB_WA_AUDITORS` and the pool's coordinators directly. This is the audit part's alarm line; the
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
+  Three moves for real businesses (20 Dec; `rehearse.open_real`, `rehearse.reply`). With `PB_TALK=1`, a business's `TALK` is now the
+  same conversation as `TRY 16`: its profile from the registration form shown back and corrected, two open questions, then yes or no
+  with a reason on up to three proposals it does not already back, then a recap whose only rupee figures are a receipt of its share.
+  Probes ask "Would your business use this? YES or NO, and why"; rupees are never in the question. Every turn is kept in full in
+  `interview_turns`; the running state is in `interviews.reading` so `TALK` picks up where it stopped; the finished record (JSON,
+  `kind: three_moves`) is in `interviews.confirmed`. No vector is written: the five sliders stay as the owner set them and are
+  background for analysis and for drafting proposals, never shown back as five labels. The older conversation that read an owner
+  against the five trade-offs is kept behind `PB_TALK_STYLE=tradeoffs` only to compare with; `TRY TALK` follows the same switch.
   Business 16 (20 Dec; `rehearse.py`, WhatsApp `TRY 16 [FIRST|MIDDLE|LAST]`, treasurer only). A rehearsal of the conversation as now
   designed, in three moves: the profile shown back and corrected; two open questions before anything is suggested; then up to three
   proposals from the pool's real board, chosen for this business by the model and put in ONE fixed form, in rupees of the business's own

@@ -9,6 +9,7 @@ import tempfile
 os.environ["PB_DB"] = os.path.join(tempfile.mkdtemp(), "t.sqlite")
 os.environ["PB_SECRET"] = "test"
 os.environ["PB_TWIN_INLINE"] = "1"
+os.environ["PB_TALK_STYLE"] = "tradeoffs"      # the older conversation, kept to compare with; the three moves are tested at the end
 os.environ["PB_TWIN_WARM"] = "0"
 os.environ["PB_BASE_URL"] = "https://commons.example"
 os.environ["PB_WA_PROVIDER"] = "twilio"
@@ -120,7 +121,7 @@ interview.model = fake
 assert interview.enabled()
 posts.clear()
 q1 = say("919000000001", "QUESTIONS")
-assert q1.startswith("This is where your business has its say") and "I am an AI" in q1 and "nothing counts until you say it is right" in q1 and q1.endswith(QUESTIONS[0])
+assert q1.startswith("This is where your business has its say") and "I am an AI" in q1 and "you can correct me" in q1 and q1.endswith(QUESTIONS[0])
 _, system, messages = calls[-1]
 assert "Cafe Bodega" in system and "a quieter generator" in system and "market lane" in system
 assert "Asha" not in system and "9190000" not in system                       # no person, no number
@@ -384,17 +385,19 @@ assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
 assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 2\n\nHow many orders a week does that cost you?"
 out = say("919000000200", "About ten orders")
 share = b16["share"]
-assert "Now 2 proposals other businesses have put forward" in out and f"Your share of the fund is {rehearse._rupees(share)}" in out
-assert "Proposal 1 of 2" in out and "*Shared content creator*" in out and "2 businesses back it so far" in out and "it would use about ₹16,667 of your" in out
-assert "Reply YES, NO, or an amount" in out and "prints for marketing" not in out            # the model chose which; the words are the fixed form
+assert "Now 2 proposals other businesses have put forward" in out and "₹16,667" not in out
+assert "Proposal 1 of 2" in out and "*Shared content creator*" in out and "2 businesses back it so far" in out and "your share" not in out
+assert "Would your business use this? Reply YES or NO, and say why if you can." in out and "prints for marketing" not in out            # the model chose which; the words are the fixed form
 out = say("919000000200", "maybe, depends who runs it")
-assert "Was that a YES, a NO, or an amount?" in out
-out = say("919000000200", "5000")
+assert "Is that a YES or a NO?" in out
+out = say("919000000200", "Yes, if someone local runs it")
 assert "Proposal 2 of 2" in out and "*Delivery scooter*" in out and "No business backs it yet" in out
-out = say("919000000200", "no")
+out = say("919000000200", "No, we walk our orders over")
 assert "Here is what I have for Kokum Press" in out and "- Cutting by hand takes all day" in out and "- About ten orders" in out
-assert "- Shared content creator: ₹5,000. With you it has 3 backers, who between them could cover its ₹50,000." in out and "- Delivery scooter: nothing" in out
-assert f"{rehearse._rupees(share - 5000)} is not yet spoken for." in out and "None of this is a vote" in out
+assert f"Your share of the fund is {rehearse._rupees(share)}. If it went where you said yes:" in out
+assert '- Shared content creator: yes, about ₹16,667 of your share. With you it has 3 backers, who between them could cover its ₹50,000. You said: "maybe, depends who runs it / Yes, if someone local runs it"' in out
+assert '- Delivery scooter: no. You said: "No, we walk our orders over"' in out
+assert f"{rehearse._rupees(share - 16667)} is not yet spoken for." in out and "None of this is a vote" in out
 assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and whatsapp.get_state("919000000200")[0] is None
 # first to answer: nothing to react to, so it is asked what it would propose
 say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
@@ -404,7 +407,38 @@ out = say("919000000200", "One paper order for everyone")
 assert "What you would propose:\n- One paper order for everyone" in out and "Your ₹" not in out
 say("919000000200", "yes")
 assert not db.row(con.execute("SELECT COUNT(*) AS c FROM interviews WHERE member_id=(SELECT id FROM members WHERE wa_phone='919000000200') AND rehearsal=0").fetchone())["c"]
+# --- the same three moves for a real business: profile from the form, everything kept, picked up where it stopped ----
+os.environ["PB_TALK_STYLE"] = "moves"
+assert rehearse._answer("No, we already have one") == "no" and rehearse._answer("haan zaroor") == "yes" and rehearse._answer("nobody knows") == "unclear"
+biz = core.children(con, POOL)[0]
+owner = db.row(con.execute("SELECT m.* FROM members m JOIN memberships ms ON ms.member_id=m.id WHERE ms.node_id=? AND ms.status='active' AND m.wa_phone IS NOT NULL LIMIT 1", (biz["id"],)).fetchone())
+con.execute("DELETE FROM interview_turns WHERE interview_id IN (SELECT id FROM interviews WHERE node_id=?)", (biz["id"],)); con.execute("DELETE FROM interviews WHERE node_id=?", (biz["id"],)); con.commit()
+con.execute("UPDATE proposals SET cosign_nodes=? WHERE id='p16_1'", (json.dumps([biz["id"], "x"]),)); con.commit()        # it already backs this one
+assert all(p["id"] != "p16_1" for p in rehearse.board(con, POOL, "last", biz["id"])["proposals"]) and rehearse.board(con, POOL, "last", biz["id"])["businesses"] == 3
+vecs = lambda: db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors WHERE node_id=?", (biz["id"],)).fetchone())["c"]
+vecs_before = vecs()
+whatsapp.clear_state(owner["wa_phone"])
+out = say(owner["wa_phone"], "TALK")
+assert "I am an AI" in out and "here is what we have for your business from when you registered" in out and f"Name: {biz['name']}" in out
+assert "Earn more" not in out
+assert say(owner["wa_phone"], "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+whatsapp.clear_state(owner["wa_phone"])                                   # they wander off; TALK picks up at the same question, with no second intro
+assert say(owner["wa_phone"], "TALK") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+say(owner["wa_phone"], "Deliveries eat my mornings"); out = say(owner["wa_phone"], "Most days")
+assert "Proposal 1 of" in out and "*Shared content creator*" not in out
+while "Proposal" in out and "Here is what I have" not in out:
+    out = say(owner["wa_phone"], "Yes, we would use it weekly")
+assert "If it went where you said yes" in out and "Earn more" not in out
+assert say(owner["wa_phone"], "yes") == rehearse.DONE and whatsapp.get_state(owner["wa_phone"])[0] is None
+iv = interview.of_node(con, biz["id"]); rec = json.loads(iv["confirmed"])
+assert iv["status"] == "confirmed" and iv["rehearsal"] == 0 and rec["kind"] == "three_moves" and rec["open"] == ["Deliveries eat my mornings", "Most days"]
+assert rec["probes"] and all(p["answer"] == "yes" and p["said"] == "Yes, we would use it weekly" for p in rec["probes"])
+ts = interview.turns(con, iv["id"])
+assert [t["text"] for t in ts if t["role"] == "owner"][:3] == ["ok", "Deliveries eat my mornings", "Most days"] and ts[0]["role"] == "ai" and ts[-1]["text"] == rehearse.DONE
+assert vecs() == vecs_before                                             # nothing is read onto the five trade-offs
+assert interview.done(con, biz["id"])
+os.environ["PB_TALK_STYLE"] = "tradeoffs"
 interview.model = fake
 
 print("TALK OK · model told the business, never the person, the number or the sliders · follow-ups by text and voice · reading in plain words with unsaid quotes dropped · "
-      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed · business 16 in rupees of its share")
+      "needs and a baseline figure only in the owner's words · correction then YES → vector (phase talk) over the owner's own · what matters most, asked without the model · place and progress shown · NO QUOTES · FLAG · last thing the owner did wins · failure keeps the answer · cap and set-aside · rehearsal · study record and call log · cost counted, COSTS, budget stops the model · a failed reading is retried and resumed · business 16: yes or no and why, rupees only in the receipt · the same three moves for a real business, kept in full and picked up where it stopped")
