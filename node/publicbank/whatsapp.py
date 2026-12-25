@@ -219,6 +219,18 @@ def send_template(phone: str, name: str, params: list[str], payloads: dict[str, 
         if isinstance(res, tuple) and len(res) >= 1 and res[0] == "refused":
             return res
         return True
+    except httpx.HTTPStatusError as e:
+        code = e.response.status_code if e.response is not None else 0
+        if 400 <= code < 500:
+            body = ""
+            try:
+                body = (getattr(e.response, "text", "") or "")[:200]
+            except Exception:
+                pass
+            log.info("wa template %s to …%s refused (%s): %s", name, phone[-4:], code, body[:80])
+            return ("refused", f"http_{code}: {body}" if body else f"http_{code}")
+        log.info("wa template %s to …%s failed: HTTP %s", name, phone[-4:], code)
+        return False
     except Exception as e:
         log.info("wa template %s to …%s failed: %s", name, phone[-4:], type(e).__name__)
         return False

@@ -243,6 +243,34 @@ assert len(sent_calls) == 0
 with db.tx(con):
     con.execute("UPDATE members SET wa_phone=? WHERE id=?", (p1, m1["id"]))
 
+# Payloads are included in dry-run preview and approval_hash (mismatched payloads refused)
+camp_pl = f"pl-{TAG}"
+pl_a = {"use:{pid}:y": "use:propA:y", "use:{pid}:n": "use:propA:n"}
+pl_b = {"use:{pid}:y": "use:propB:y", "use:{pid}:n": "use:propB:n"}
+dry_pl = broadcast.run(
+    con, POOL, camp_pl, "commons_draft",
+    lambda r: [r["member"]["display"], r["node"]["name"], "Scooter", "50,000"],
+    node_ids=[N1], payloads=pl_a,
+)
+assert dry_pl["items"][0]["payloads"] == pl_a
+try:
+    broadcast.run(
+        con, POOL, camp_pl, "commons_draft",
+        lambda r: [r["member"]["display"], r["node"]["name"], "Scooter", "50,000"],
+        node_ids=[N1], payloads=pl_b, dry_run=False, approved_by=tre["id"], approval_hash=dry_pl["approval_hash"],
+    )
+    raise AssertionError("expected approval_mismatch when payloads change")
+except core.PBError as e:
+    assert e.code == "approval_mismatch"
+assert len(sent_calls) == 0
+res_pl = broadcast.run(
+    con, POOL, camp_pl, "commons_draft",
+    lambda r: [r["member"]["display"], r["node"]["name"], "Scooter", "50,000"],
+    node_ids=[N1], payloads=pl_a, dry_run=False, approved_by=tre["id"], approval_hash=dry_pl["approval_hash"],
+)
+assert res_pl["sent"] == 1 and len(sent_calls) == 1
+sent_calls.clear()
+
 # ----------------------------------------------------------------------------
 # 3. WhatsApp NOT configured -> retryable 'failed' (NOT needs_check), then configured -> sends cleanly
 # ----------------------------------------------------------------------------
@@ -341,6 +369,30 @@ r_sent = broadcast.resolve_needs_check(con, POOL, camp_to, N1, actor_member_id=t
 assert r_sent["status"] == "sent" and r_sent["resolved_by"] == tre["id"]
 assert broadcast.needs_check(con, POOL, camp_to) == []
 
+# Real HTTP 4xx -> ('refused', ...) -> retryable 'failed'; HTTP 5xx -> 'unknown' (needs_check)
+class HttpStatusClient:
+    def __init__(self, status_code: int):
+        self.status_code = status_code
+
+    def post(self, url, headers=None, json=None):
+        req = httpx.Request("POST", url)
+        return httpx.Response(self.status_code, request=req, text=f"err_{self.status_code}")
+
+
+whatsapp.sender = whatsapp.GraphSender(client=HttpStatusClient(400))
+camp_4xx = f"h400-{TAG}"
+dry_4xx = broadcast.run(con, POOL, camp_4xx, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1])
+res_4xx = broadcast.run(con, POOL, camp_4xx, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1],
+                        dry_run=False, approved_by=tre["id"], approval_hash=dry_4xx["approval_hash"])
+assert res_4xx["failed"] == 1 and res_4xx["unknown"] == 0 and res_4xx["needs_check"] == 0
+
+whatsapp.sender = whatsapp.GraphSender(client=HttpStatusClient(503))
+camp_5xx = f"h503-{TAG}"
+dry_5xx = broadcast.run(con, POOL, camp_5xx, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1])
+res_5xx = broadcast.run(con, POOL, camp_5xx, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1],
+                        dry_run=False, approved_by=tre["id"], approval_hash=dry_5xx["approval_hash"])
+assert res_5xx["unknown"] == 1 and res_5xx["failed"] == 0 and res_5xx["needs_check"] == 1
+
 # Resolve camp_scrub N1 as 'retry', then re-run broadcast cleanly
 whatsapp.sender = RecordingSender(mode="ok")
 sent_calls.clear()
@@ -351,7 +403,8 @@ res_retried = broadcast.run(con, POOL, camp_scrub, "commons_swap", lambda r: [r[
 assert res_retried["sent"] == 1 and res_retried["needs_check"] == 0 and len(sent_calls) == 1
 
 # ----------------------------------------------------------------------------
-# 6. Crash-after-send: row stuck in 'sending' is never double-sent and surfaces in needs_check
+# 6. Crash-after-send: row stuck in 'sending' is never double-sent, refuses retry while <60s in flight,
+# and allows retry once >=60s old
 # ----------------------------------------------------------------------------
 camp_crash = f"crash-{TAG}"
 dry_crash = broadcast.run(con, POOL, camp_crash, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1])
@@ -364,6 +417,15 @@ sent_calls.clear()
 res_crash = broadcast.run(con, POOL, camp_crash, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1],
                           dry_run=False, approved_by=tre["id"], approval_hash=dry_crash["approval_hash"])
 assert res_crash["sent"] == 0 and res_crash["skipped"] == 1 and res_crash["needs_check"] == 1 and len(sent_calls) == 0
+try:
+    broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
+    raise AssertionError("expected send_in_flight refusal")
+except core.PBError as e:
+    assert e.code == "send_in_flight"
+with db.tx(con):
+    con.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (db.now() - 61, camp_crash, N1))
+r_crash_retry = broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
+assert r_crash_retry["status"] == "failed"
 
 # ----------------------------------------------------------------------------
 # 7. Two concurrent runs (real Postgres 16 when DATABASE_URL is set; SQLite otherwise)
@@ -399,7 +461,7 @@ assert not errors, errors
 assert len(results) == 2
 assert sum(r["sent"] for r in results) == 2
 assert sum(r["skipped"] for r in results) == 2
-assert sum(r["needs_check"] for r in results) == 0
+assert broadcast.needs_check(con, POOL, camp_conc) == []
 assert len(sent_calls) == 2 and {c[0] for c in sent_calls} == {p1, p2}
 
 engine = "Postgres 16" if IS_PG else "SQLite"
