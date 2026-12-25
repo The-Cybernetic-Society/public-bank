@@ -402,13 +402,16 @@ CREATE TABLE IF NOT EXISTS idea_drafts (
   usage_rule         TEXT NOT NULL DEFAULT '',
   supporting_nodes   TEXT NOT NULL DEFAULT '[]',
   source_summary_ids TEXT NOT NULL DEFAULT '[]',
+  input_summary_ids  TEXT NOT NULL DEFAULT '[]',
   status             TEXT NOT NULL DEFAULT 'pending_approval',
   approved_by        TEXT REFERENCES members(id),
   proposal_id        TEXT REFERENCES proposals(id),
   created_at         BIGINT NOT NULL,
-  updated_at         BIGINT NOT NULL,
-  UNIQUE (round_id, norm_title)
+  updated_at         BIGINT NOT NULL
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title
+  ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn';
 """
 
 
@@ -437,7 +440,9 @@ MIGRATIONS = [
     "ALTER TABLE proposals ADD COLUMN scheme_json TEXT",
     "ALTER TABLE applications ADD COLUMN pin TEXT",
     "ALTER TABLE idea_drafts ADD COLUMN norm_title TEXT NOT NULL DEFAULT ''",
-    "CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_round_norm ON idea_drafts(round_id, norm_title)",
+    "ALTER TABLE idea_drafts ADD COLUMN input_summary_ids TEXT NOT NULL DEFAULT '[]'",
+    "DROP INDEX IF EXISTS idx_idea_drafts_round_norm",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn'",
 ]
 
 

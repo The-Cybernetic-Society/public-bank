@@ -198,8 +198,8 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
     _assert_pb_error("not_verified", agent_drafting.confirm_public_summary, con, sum_u["id"], owner_u["id"])
     _assert_pb_error("not_verified", agent_drafting.decline_public_summary, con, sum_u["id"], owner_u["id"])
 
-    # Empty / zero-width edit refused
-    for bad_edit in ("   ", "\u200b", "\u200c", "\u200d", "\ufeff", " \u200b\u200c\u200d\ufeff "):
+    # Empty / zero-width / Unicode Cf edit refused
+    for bad_edit in ("   ", "\u200b", "\u200c", "\u200d", "\ufeff", "\u2060", "\u00ad", "\u200e\u200f", " \u200b\u2060\ufeff "):
         _assert_pb_error("bad_text", agent_drafting.confirm_public_summary, con, sum_a["id"], owner_a["id"], edited_text=bad_edit)
 
     # Owner A declines -> status='declined'
@@ -393,15 +393,16 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
         usage_rule="Book slots by 8pm.",
     )
 
-    # Empty / placeholder / zero-width title, text, usage_rule refused
+    # Empty / placeholder / zero-width / Unicode Cf title, text, usage_rule refused
     for bad_kw in (
         {"title": "   ", "text": "Valid description.", "usage_rule": "Fair slots."},
         {"title": "\u200b", "text": "Valid description.", "usage_rule": "Fair slots."},
+        {"title": "\u2060", "text": "Valid description.", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "", "usage_rule": "Fair slots."},
-        {"title": "Valid title", "text": "\u200c\u200d\ufeff", "usage_rule": "Fair slots."},
+        {"title": "Valid title", "text": "\u200c\u200d\ufeff\u2060\u00ad", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "TODO", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "Valid description.", "usage_rule": "   "},
-        {"title": "Valid title", "text": "Valid description.", "usage_rule": " \u200b\ufeff "},
+        {"title": "Valid title", "text": "Valid description.", "usage_rule": " \u200b\u2060\ufeff "},
     ):
         _assert_pb_error(
             "bad_text",
@@ -717,58 +718,221 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
         usage_rule="Equal crates.",
     )
 
-    # Fix #1b: Re-confirming with unchanged text keeps pending draft; editing text withdraws it
-    agent_drafting.record_lead_consent(con, d4_b["id"], o4_b["id"])
-    agent_drafting.confirm_public_summary(con, sm4_b["id"], o4_b["id"], edited_text="Shared cold room near market")
+    # Fix #1b: Re-confirming with unchanged text keeps pending draft; editing text withdraws it (in isolated pool4b)
+    pool4b = f"{prefix}-pool4b"
+    core.create_node(con, pool4b, "Edit & Resynth Pool", kind="pool")
+    coord4b = core.upsert_member(con, verified_by="coordinator", wa_phone=f"9182{abs(hash(prefix + '4bd')) % 10**8:08d}", display="Coord4b")
+    core.join_node(con, pool4b, coord4b["id"], role="coordinator", auto_active=True)
+    rnd4b = core.open_round(con, pool4b, 500000_00)
+    s4b_1, o4b_1 = _make_shop(con, pool4b, "Shop 4B1", f"9181{abs(hash(prefix + '4b1')) % 10**8:08d}", verified_by=coord4b["id"])
+    s4b_2, o4b_2 = _make_shop(con, pool4b, "Shop 4B2", f"9180{abs(hash(prefix + '4b2')) % 10**8:08d}", verified_by=coord4b["id"])
+    iv4b_1 = _make_interview(con, pool4b, s4b_1["id"], o4b_1["id"], transcript="secret 4b1")
+    iv4b_2 = _make_interview(con, pool4b, s4b_2["id"], o4b_2["id"], transcript="secret 4b2")
+    sm4b_1 = agent_drafting.propose_public_summary(con, iv4b_1, ask_fn=lambda _: {"public_summary": "Shared cold room near market"})
+    sm4b_2 = agent_drafting.propose_public_summary(con, iv4b_2, ask_fn=lambda _: {"public_summary": "Shared delivery van"})
+    agent_drafting.confirm_public_summary(con, sm4b_1["id"], o4b_1["id"])
+    agent_drafting.confirm_public_summary(con, sm4b_2["id"], o4b_2["id"])
+
+    d4_b = agent_drafting.synthesize_drafts(
+        con,
+        pool4b,
+        rnd4b["id"],
+        ask_fn=lambda _: {
+            "ideas": [{
+                "title": "Shared market cold room",
+                "plain_description": "Shared cold room near market.",
+                "supporting_summary_ids": [sm4b_1["id"]],
+                "suggested_usage_rule": "Daily schedule.",
+                "cost_rupees": 40000,
+            }]
+        },
+    )[0]
+    agent_drafting.record_lead_consent(con, d4_b["id"], o4b_1["id"])
+    agent_drafting.confirm_public_summary(con, sm4b_1["id"], o4b_1["id"], edited_text="Shared cold room near market")
     assert agent_drafting.get_draft(con, d4_b["id"])["status"] == "pending_approval"
 
-    edited_sm4_b = agent_drafting.confirm_public_summary(con, sm4_b["id"], o4_b["id"], edited_text="Shared ice box only")
-    assert edited_sm4_b["public_summary"] == "Shared ice box only"
+    edited_sm4b_1 = agent_drafting.confirm_public_summary(con, sm4b_1["id"], o4b_1["id"], edited_text="Shared ice box only")
+    assert edited_sm4b_1["public_summary"] == "Shared ice box only"
     assert agent_drafting.get_draft(con, d4_b["id"])["status"] == "withdrawn"
     _assert_pb_error(
         "already_decided",
         agent_drafting.approve_draft,
         con,
         d4_b["id"],
-        coord4["id"],
+        coord4b["id"],
         title="Shared market cold room",
         text="Cold room.",
-        lead_member_id=o4_b["id"],
+        lead_member_id=o4b_1["id"],
         cost_paise=40000_00,
         usage_rule="Daily schedule.",
     )
 
     # Fix #1c: Even if a draft is still pending_approval while its source summary is not approved, approve_draft catches it in tx
-    agent_drafting.record_lead_consent(con, d4_c["id"], o4_c["id"])
+    pool4c = f"{prefix}-pool4c"
+    core.create_node(con, pool4c, "Intra-tx Pool", kind="pool")
+    coord4c = core.upsert_member(con, verified_by="coordinator", wa_phone=f"9179{abs(hash(prefix + '4cd')) % 10**8:08d}", display="Coord4c")
+    core.join_node(con, pool4c, coord4c["id"], role="coordinator", auto_active=True)
+    rnd4c = core.open_round(con, pool4c, 10**15)
+    s4c_1, o4c_1 = _make_shop(con, pool4c, "Shop 4C1", f"9178{abs(hash(prefix + '4c1')) % 10**8:08d}", verified_by=coord4c["id"])
+    iv4c_1 = _make_interview(con, pool4c, s4c_1["id"], o4c_1["id"], transcript="secret 4c1")
+    sm4c_1 = agent_drafting.propose_public_summary(con, iv4c_1, ask_fn=lambda _: {"public_summary": "Shared solar backup battery"})
+    agent_drafting.confirm_public_summary(con, sm4c_1["id"], o4c_1["id"])
+    d4_c = agent_drafting.synthesize_drafts(
+        con,
+        pool4c,
+        rnd4c["id"],
+        ask_fn=lambda _: {
+            "ideas": [{
+                "title": "Shared solar backup",
+                "plain_description": "Shared solar backup battery.",
+                "supporting_summary_ids": [sm4c_1["id"]],
+            }]
+        },
+    )[0]
+    agent_drafting.record_lead_consent(con, d4_c["id"], o4c_1["id"])
     with db.tx(con):
-        con.execute("UPDATE interview_summaries SET status='pending_consent' WHERE id=?", (sm4_c["id"],))
+        con.execute("UPDATE interview_summaries SET status='pending_consent' WHERE id=?", (sm4c_1["id"],))
     _assert_pb_error(
         "source_summary_not_approved",
         agent_drafting.approve_draft,
         con,
         d4_c["id"],
-        coord4["id"],
+        coord4c["id"],
         title="Shared solar backup",
         text="Shared solar backup battery.",
-        lead_member_id=o4_c["id"],
+        lead_member_id=o4c_1["id"],
         cost_paise=10**15,
         usage_rule="Emergency backup.",
     )
     # Restore approval and verify exact 10**15 upper bound succeeds
-    agent_drafting.confirm_public_summary(con, sm4_c["id"], o4_c["id"])
+    agent_drafting.confirm_public_summary(con, sm4c_1["id"], o4c_1["id"])
     approved_max = agent_drafting.approve_draft(
         con,
         d4_c["id"],
-        coord4["id"],
+        coord4c["id"],
         title="Shared solar backup",
         text="Shared solar backup battery.",
-        lead_member_id=o4_c["id"],
+        lead_member_id=o4c_1["id"],
         cost_paise=10**15,
         min_paise=10**15,
         usage_rule="Emergency backup.",
     )
     assert approved_max["status"] == "approved" and approved_max["cost_paise"] == 10**15
-    assert con.execute("SELECT COUNT(*) FROM proposals WHERE round_id=?", (rnd4["id"],)).fetchone()[0] == 1
+    assert con.execute("SELECT COUNT(*) FROM proposals WHERE round_id=?", (rnd4c["id"],)).fetchone()[0] == 1
+
+    # --- 6. R4 #25/#26: input_summary_ids tracking, empty source refusal, re-synthesis after withdrawal ---
+    # Empty source_summary_ids (or unresolvable node_id only) is refused at synthesis
+    unlinked = agent_drafting.synthesize_drafts(
+        con,
+        pool4b,
+        rnd4b["id"],
+        ask_fn=lambda _: {
+            "ideas": [
+                {"title": "Unlinked empty idea", "plain_description": "No sources.", "supporting_summary_ids": []},
+                {"title": "Unlinked node id idea", "plain_description": "Raw node id.", "supporting_summary_ids": [s4b_1["id"]]},
+            ]
+        },
+    )
+    assert unlinked == []
+
+    # Re-synthesize the previously withdrawn title ("Shared market cold room") -> succeeds via partial unique index!
+    re_synth = agent_drafting.synthesize_drafts(
+        con,
+        pool4b,
+        rnd4b["id"],
+        ask_fn=lambda _: {
+            "ideas": [
+                {
+                    "title": "Shared market cold room",
+                    "plain_description": "Updated ice box for market shops.",
+                    "supporting_summary_ids": [sm4b_1["id"]],
+                    "suggested_usage_rule": "Daily schedule.",
+                    "cost_rupees": 42000,
+                }
+            ]
+        },
+    )
+    assert len(re_synth) == 1
+    d4_b_resynth = re_synth[0]
+    assert d4_b_resynth["status"] == "pending_approval"
+    assert d4_b_resynth["id"] != d4_b["id"]
+    # Both sm4b_1 and sm4b_2 (all approved summaries in pool4b passed to Agent 2) are recorded in input_summary_ids
+    assert set(json.loads(d4_b_resynth["input_summary_ids"])) == {sm4b_1["id"], sm4b_2["id"]}
+    assert json.loads(d4_b_resynth["source_summary_ids"]) == [sm4b_1["id"]]
+
+    # Even if sm4b_2 was NOT in source_summary_ids, declining sm4b_2 withdraws d4_b_resynth because sm4b_2 was in Agent 2's input!
+    agent_drafting.record_lead_consent(con, d4_b_resynth["id"], o4b_1["id"])
+    agent_drafting.decline_public_summary(con, sm4b_2["id"], o4b_2["id"])
+    assert agent_drafting.get_draft(con, d4_b_resynth["id"])["status"] == "withdrawn"
+    _assert_pb_error(
+        "source_summary_not_approved",
+        agent_drafting.approve_draft,
+        con,
+        d4_b_resynth["id"],
+        coord4b["id"],
+        title="Shared market cold room",
+        text="Updated ice box for market shops.",
+        lead_member_id=o4b_1["id"],
+        cost_paise=42000_00,
+        usage_rule="Daily schedule.",
+    )
+
+    # Empty-source row manually placed in DB is refused by approve_draft
+    rnd4b_2 = core.open_round(con, pool4b, 500000_00)
+    d_manual = agent_drafting.synthesize_drafts(
+        con,
+        pool4b,
+        rnd4b_2["id"],
+        ask_fn=lambda _: {"ideas": [{"title": "Manual empty source check", "plain_description": "desc", "supporting_summary_ids": [sm4b_1["id"]]}]},
+    )[0]
+    agent_drafting.record_lead_consent(con, d_manual["id"], o4b_1["id"])
+    with db.tx(con):
+        con.execute("UPDATE idea_drafts SET source_summary_ids='[]' WHERE id=?", (d_manual["id"],))
+    _assert_pb_error(
+        "source_summary_not_approved",
+        agent_drafting.approve_draft,
+        con,
+        d_manual["id"],
+        coord4b["id"],
+        title="Manual empty source check",
+        text="desc",
+        lead_member_id=o4b_1["id"],
+        cost_paise=10000_00,
+        usage_rule="Fair share.",
+    )
+
+    # Concurrent re-synthesis of an active non-withdrawn title on separate connections still creates only 1 active draft
+    if make_con is not None:
+        c_barrier = threading.Barrier(2)
+        c_res: list[tuple[str, int]] = []
+
+        def race_resynth():
+            c_sub = make_con()
+            try:
+                def ask_c(_):
+                    c_barrier.wait(timeout=10)
+                    return {
+                        "ideas": [{
+                            "title": "Active concurrent title",
+                            "plain_description": "desc",
+                            "supporting_summary_ids": [sm4b_1["id"]],
+                        }]
+                    }
+                res = agent_drafting.synthesize_drafts(c_sub, pool4b, rnd4b_2["id"], ask_fn=ask_c)
+                c_res.append(("ok", len(res)))
+            except BaseException as exc:
+                c_res.append(("err", repr(exc)))
+            finally:
+                c_sub.close()
+
+        ct1 = threading.Thread(target=race_resynth)
+        ct2 = threading.Thread(target=race_resynth)
+        ct1.start(); ct2.start()
+        ct1.join(); ct2.join()
+        assert len(c_res) == 2 and all(k == "ok" for k, _ in c_res), c_res
+        assert sum(v for _, v in c_res) == 1, c_res
+        active_matches = [d for d in agent_drafting.list_drafts(con, rnd4b_2["id"]) if d["title"] == "Active concurrent title"]
+        assert len(active_matches) == 1
 
 
 def run_pg_real_test() -> None:
