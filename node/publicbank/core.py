@@ -215,6 +215,21 @@ def require_in_tree(con, node_id: str, member_id: str) -> dict:
     return k
 
 
+def is_unverified_child(con, node_id: str) -> bool:
+    """True when `node_id` registered via an application that the treasurer has not verified yet."""
+    a = row(con.execute("SELECT status FROM applications WHERE node_id=? ORDER BY created_at DESC LIMIT 1", (node_id,)).fetchone())
+    return bool(a and a["status"] != "verified")
+
+
+def require_verified_actor(con, node_id: str, member_id: str) -> dict:
+    """Require `member_id` to belong to `node_id`'s tree and, when acting through a registered child
+    business, require that business to be verified by the treasurer."""
+    via = require_in_tree(con, node_id, member_id)
+    if is_unverified_child(con, via["id"]):
+        raise PBError("not_verified")
+    return via
+
+
 def tree_members(con, node_id: str) -> list[dict]:
     """Active members of a node and of its children, each person once."""
     seen: dict[str, dict] = {}
@@ -265,7 +280,7 @@ def add_proposal(con, round_id: str, member_id: str, *, title: str, text: str, i
     rnd = get_round(con, round_id)
     if rnd["status"] != "proposals":
         raise PBError("proposals_closed")
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    via = require_verified_actor(con, rnd["node_id"], member_id)
     if ideal_paise <= 0 or min_paise < 0 or min_paise > ideal_paise:
         raise PBError("bad_amounts", "ideal must be > 0 and minimum ≤ ideal")
     signs = list(cosign_nodes or [])
@@ -309,6 +324,7 @@ def cosign_proposal(con, pid: str, node_id: str, member_id: str) -> dict:
         raise PBError("not_a_child")
     if not is_role(con, node_id, member_id, ("coordinator",)):
         raise PBError("not_coordinator")
+    require_verified_actor(con, node_id, member_id)
     signs = j(p["cosign_nodes"], [])
     if node_id not in signs:
         signs.append(node_id)
@@ -329,12 +345,16 @@ def lead_proposal(con, pid: str, member_id: str) -> dict:
     """A member agrees to lead; this is what makes an agent- or twin-suggested proposal eligible."""
     p = get_proposal(con, pid)
     rnd = get_round(con, p["round_id"])
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    if rnd["status"] != "proposals":
+        raise PBError("proposals_closed")
+    via = require_verified_actor(con, rnd["node_id"], member_id)
+    if p["lead_id"]:
+        raise PBError("already_led")
     signs = j(p["cosign_nodes"], [])
     if via["id"] != rnd["node_id"] and is_role(con, via["id"], member_id, ("coordinator",)) and via["id"] not in signs:
         signs.append(via["id"])
     with tx(con):
-        con.execute("UPDATE proposals SET lead_id=?, cosign_nodes=?, status=? WHERE id=? AND status IN ('draft','eligible')",
+        con.execute("UPDATE proposals SET lead_id=?, cosign_nodes=?, status=? WHERE id=? AND status IN ('draft','eligible') AND lead_id IS NULL",
                     (member_id, json.dumps(signs), _proposal_status(con, rnd["node_id"], member_id, signs), pid))
     return get_proposal(con, pid)
 
@@ -388,7 +408,7 @@ def submit_ballot(con, round_id: str, member_id: str, points: dict[str, int]) ->
     rnd = get_round(con, round_id)
     if rnd["status"] != "ballots":
         raise PBError("ballots_closed")
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    via = require_verified_actor(con, rnd["node_id"], member_id)
     node = get_node(con, rnd["node_id"])
     one_per_node = via["id"] != rnd["node_id"] and node.get("pool_vote") == "nodes"
     if one_per_node and not is_role(con, via["id"], member_id, ("coordinator",)):
@@ -514,7 +534,7 @@ def submit_ranking(con, round_id: str, member_id: str, ranking: list[str]) -> No
     rnd = get_round(con, round_id)
     if rnd["status"] != "plans":
         raise PBError("ranking_closed")
-    require_in_tree(con, rnd["node_id"], member_id)
+    require_verified_actor(con, rnd["node_id"], member_id)
     valid = [p["id"] for p in plans_of(con, round_id)]
     if sorted(ranking) != sorted(valid):
         raise PBError("ranking_must_list_every_plan")
@@ -565,7 +585,7 @@ def submit_ratification(con, round_id: str, member_id: str, plan_id: str, verdic
     rnd = get_round(con, round_id)
     if rnd["status"] != "ratifying":
         raise PBError("ratification_closed")
-    require_in_tree(con, rnd["node_id"], member_id)
+    require_verified_actor(con, rnd["node_id"], member_id)
     if verdict not in ("approve", "reject"):
         raise PBError("bad_verdict")
     with tx(con):
@@ -723,6 +743,9 @@ def upi_link(pa: str, amount_paise: int, note: str, pn: str = "") -> str:
 def set_proposal_payee(con, pid: str, member_id: str, *, upi: str, name: str = "") -> dict:
     """The lead names the vendor the treasurer will pay directly."""
     p = get_proposal(con, pid)
+    rnd = get_round(con, p["round_id"])
+    if rnd["status"] not in ("proposals", "ballots", "plans", "ratifying", "ratified"):
+        raise PBError("wrong_stage")
     if p["lead_id"] != member_id:
         raise PBError("not_yours")
     with tx(con):
