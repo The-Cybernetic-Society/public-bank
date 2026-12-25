@@ -1,0 +1,351 @@
+"""Tests for Release 3: tick ballots, pure supporters-only Equal Shares, tie-breaks, guards, and full round journey."""
+import json
+import os
+import random
+import sys
+import tempfile
+import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+if not os.environ.get("DATABASE_URL"):
+    os.environ["PB_DB"] = os.path.join(tempfile.mkdtemp(), "tick.sqlite")
+
+from publicbank import convo, core, db, tick_ballot  # noqa: E402
+
+
+def fresh_con():
+    if os.environ.get("DATABASE_URL"):
+        con = db.connect()
+        # Clean tables in reverse FK order so Postgres 16 runs stay isolated.
+        for tbl in (
+            "payouts", "decisions", "ratifications", "rankings", "plans",
+            "tick_ballots", "ballots", "proposals", "contributions", "rounds",
+            "applications", "memberships", "nodes", "members",
+        ):
+            con.execute(f"DELETE FROM {tbl}")
+        return con
+    return db.connect(os.path.join(tempfile.mkdtemp(), f"{uuid.uuid4().hex[:8]}.sqlite"))
+
+
+def make_member(con, tag: str) -> dict:
+    return core.upsert_member(con, verified_by="whatsapp", wa_phone=f"9198{abs(hash(tag)) % 10**8:08d}", display=tag)
+
+
+# ----------------------------------------------------------------------------
+# 1. Pure Equal Shares invariants: 300 random rounds
+# ----------------------------------------------------------------------------
+rng = random.Random(20261225)
+for trial in range(300):
+    con_m = None
+    n_voters = rng.randint(1, 15)
+    n_props = rng.randint(1, 12)
+    budget = rng.randint(100, 5_000_000)
+    voters = [f"m_{i}" for i in range(n_voters)]
+    props = [
+        {"id": f"p_{uuid.uuid4().hex[:8]}", "title": f"Idea {j}", "ideal_paise": rng.randint(50, 2_000_000)}
+        for j in range(n_props)
+    ]
+    ballots = []
+    ticks_by_voter = {}
+    for v in voters:
+        k = rng.randint(0, n_props)
+        picks = [p["id"] for p in rng.sample(props, k)]
+        ticks_by_voter[v] = set(picks)
+        ballots.append({"member_id": v, "picks": picks})
+
+    amounts, receipts, unspent, _ = tick_ballot._pure_equal_shares(props, ballots, budget)
+    share = budget // n_voters
+    prop_cost = {p["id"]: p["ideal_paise"] for p in props}
+    supporters_of = {p["id"]: {v for v, s in ticks_by_voter.items() if p["id"] in s} for p in props}
+
+    # Exact paisa conservation and valid project amounts
+    total_funded = sum(amounts.values())
+    total_receipts = sum(sum(r.values()) for r in receipts.values())
+    assert total_funded == total_receipts, f"trial {trial}: funded {total_funded} != receipts {total_receipts}"
+    assert total_funded + unspent == budget, f"trial {trial}: {total_funded} + {unspent} != {budget}"
+    for pid, amt in amounts.items():
+        assert amt in (0, prop_cost[pid]), f"trial {trial}: partial funding {amt}"
+        if amt > 0:
+            assert supporters_of[pid], f"trial {trial}: funded unticked idea {pid}"
+            paid_for_pid = sum(rec.get(pid, 0) for rec in receipts.values())
+            assert paid_for_pid == amt, f"trial {trial}: sum of charges {paid_for_pid} != {amt}"
+
+    # Voter share cap & supporters-only invariant
+    for v in voters:
+        rec = receipts.get(v, {})
+        assert sum(rec.values()) <= share, f"trial {trial}: voter {v} charged {sum(rec.values())} > share {share}"
+        for pid, ch in rec.items():
+            assert ch > 0
+            assert pid in ticks_by_voter[v], f"trial {trial}: non-supporter {v} charged for {pid}"
+
+
+# ----------------------------------------------------------------------------
+# 2. Deterministic tie-break rule: 60/60 with random proposal IDs
+# ----------------------------------------------------------------------------
+# (a) Cheaper cost wins when ratio and supporter count tie (60 iterations)
+for i in range(60):
+    cheap_id = f"p_{uuid.uuid4().hex[:10]}"
+    pricey_id = f"p_{uuid.uuid4().hex[:10]}"
+    props = [
+        {"id": pricey_id, "title": "Alpha Pricey", "ideal_paise": 140_000},
+        {"id": cheap_id, "title": "Zebra Cheap", "ideal_paise": 80_000},
+    ]
+    rng.shuffle(props)
+    # 3 voters, budget 300_000 -> share 100_000 each. Two voters back both -> ratio = 1/2 for both,
+    # 2 supporters each; after funding one, remaining 200_000 - cost < pricey_id (140_000) when cheap (80_000) wins.
+    ballots = [
+        {"member_id": "v1", "picks": [cheap_id, pricey_id]},
+        {"member_id": "v2", "picks": [cheap_id, pricey_id]},
+        {"member_id": "v3", "picks": []},
+    ]
+    amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 300_000)
+    assert amounts[cheap_id] == 80_000 and amounts[pricey_id] == 0, (i, amounts)
+
+# (b) More supporting shops wins when ratio ties (60 iterations)
+for i in range(60):
+    more_id = f"p_{uuid.uuid4().hex[:10]}"
+    fewer_id = f"p_{uuid.uuid4().hex[:10]}"
+    pre_id = f"p_{uuid.uuid4().hex[:10]}"
+    props = [
+        {"id": pre_id, "title": "A Preempt", "ideal_paise": 300_000},
+        {"id": fewer_id, "title": "B Fewer", "ideal_paise": 150_000},
+        {"id": more_id, "title": "Z More", "ideal_paise": 150_000},
+    ]
+    rng.shuffle(props)
+    # 5 voters (100_000 share each): pre_id (cost 300_000, v1+v2+v3 -> ratio 1/3) is funded first, draining v1.
+    # Then more_id (v1,v4,v5 -> active v4,v5) and fewer_id (v4,v5) both tie at ratio 1/2; v4+v5 only have 200_000 left,
+    # so only one can be funded and -len(supporters) must pick more_id (3 > 2) every time.
+    ballots = [
+        {"member_id": "v1", "picks": [pre_id, more_id]},
+        {"member_id": "v2", "picks": [pre_id]},
+        {"member_id": "v3", "picks": [pre_id]},
+        {"member_id": "v4", "picks": [more_id, fewer_id]},
+        {"member_id": "v5", "picks": [more_id, fewer_id]},
+    ]
+    amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 500_000)
+    assert amounts[more_id] == 150_000 and amounts[fewer_id] == 0, (i, amounts)
+
+# (c) Alphabetical title wins when ratio, supporter count, and cost all tie (60 iterations)
+for i in range(60):
+    alpha_id = f"p_{uuid.uuid4().hex[:10]}"
+    beta_id = f"p_{uuid.uuid4().hex[:10]}"
+    props = [
+        {"id": beta_id, "title": "Beta Bins", "ideal_paise": 150_000},
+        {"id": alpha_id, "title": "Alpha Bins", "ideal_paise": 150_000},
+    ]
+    rng.shuffle(props)
+    ballots = [
+        {"member_id": "v1", "picks": [alpha_id, beta_id]},
+        {"member_id": "v2", "picks": [alpha_id, beta_id]},
+        {"member_id": "v3", "picks": []},
+    ]
+    amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 300_000)
+    assert amounts[alpha_id] == 150_000 and amounts[beta_id] == 0, (i, amounts)
+
+
+# ----------------------------------------------------------------------------
+# 3. Nobody ticks -> 0 funded; 1 of 3 ticks too-costly idea -> 0 funded
+# ----------------------------------------------------------------------------
+con = fresh_con()
+solo = core.create_node(con, "solo", "Solo Lane", kind="group")
+ms = [make_member(con, f"s{i}") for i in range(3)]
+for m in ms:
+    core.join_node(con, solo["id"], m["id"], role="coordinator" if m == ms[0] else "member", auto_active=True)
+
+r_none = core.open_round(con, solo["id"], 300_000)
+p_costly = core.add_proposal(con, r_none["id"], ms[0]["id"], title="Big Generator", text="Costly.", ideal_paise=150_000, lead_id=ms[0]["id"])
+core.freeze_proposals(con, r_none["id"], ballot_kind="ticks")
+for m in ms:
+    tick_ballot.submit_tick_ballot(con, r_none["id"], m["id"], [])
+plan_none = tick_ballot.tally_equal_shares(con, r_none["id"])
+assert json.loads(plan_none["amounts"]) == {p_costly["id"]: 0}
+assert json.loads(plan_none["receipts"]) == {}
+assert tick_ballot.format_rupee_receipt(con, core.get_round(con, r_none["id"]), ms[0]["id"]) == "You did not tick any ideas in this round."
+
+# 1 of 3 ticks too-costly idea (150_000 > 100_000 equal share) -> 0 funded
+r_one = core.open_round(con, solo["id"], 300_000)
+p_big = core.add_proposal(con, r_one["id"], ms[0]["id"], title="Too Costly", text="Big.", ideal_paise=150_000, lead_id=ms[0]["id"])
+core.freeze_proposals(con, r_one["id"], ballot_kind="ticks")
+tick_ballot.submit_tick_ballot(con, r_one["id"], ms[0]["id"], [p_big["id"]])
+tick_ballot.submit_tick_ballot(con, r_one["id"], ms[1]["id"], [])
+tick_ballot.submit_tick_ballot(con, r_one["id"], ms[2]["id"], [])
+plan_one = tick_ballot.tally_equal_shares(con, r_one["id"])
+assert json.loads(plan_one["amounts"]) == {p_big["id"]: 0}
+assert tick_ballot.format_rupee_receipt(con, core.get_round(con, r_one["id"]), ms[0]["id"]) == "None of the ideas you ticked were funded in this round."
+assert tick_ballot.format_rupee_receipt(con, core.get_round(con, r_one["id"]), ms[1]["id"]) == "You did not tick any ideas in this round."
+
+
+# ----------------------------------------------------------------------------
+# 4. ballot_kind fixed at freeze_proposals + convo.err_text + unverified/role guards
+# ----------------------------------------------------------------------------
+# Invalid ballot_kind refused
+r_bad = core.open_round(con, solo["id"], 100_000)
+core.add_proposal(con, r_bad["id"], ms[0]["id"], title="Tea", text="Tea.", ideal_paise=50_000, lead_id=ms[0]["id"])
+try:
+    core.freeze_proposals(con, r_bad["id"], ballot_kind="stars")
+    raise AssertionError("accepted bogus ballot_kind")
+except core.PBError as e:
+    assert e.code == "bad_ballot_kind"
+
+# Points round refuses tick ballot
+core.freeze_proposals(con, r_bad["id"], ballot_kind="points")
+assert core.get_round(con, r_bad["id"])["ballot_kind"] == "points"
+p_tea = core.eligible_proposals(con, r_bad["id"])[0]
+try:
+    tick_ballot.submit_tick_ballot(con, r_bad["id"], ms[0]["id"], [p_tea["id"]])
+    raise AssertionError("tick ballot allowed on points round")
+except core.PBError as e:
+    assert e.code == "wrong_ballot_kind"
+    assert convo.err_text(e) == "This round uses a different kind of vote."
+
+# Ticks round refuses points ballot AND cannot be re-frozen
+r_t = core.open_round(con, solo["id"], 100_000)
+p_t = core.add_proposal(con, r_t["id"], ms[0]["id"], title="Bins", text="Bins.", ideal_paise=50_000, lead_id=ms[0]["id"])
+core.freeze_proposals(con, r_t["id"], ballot_kind="ticks")
+assert core.get_round(con, r_t["id"])["ballot_kind"] == "ticks"
+try:
+    core.freeze_proposals(con, r_t["id"], ballot_kind="points")
+    raise AssertionError("re-froze round")
+except core.PBError as e:
+    assert e.code == "wrong_stage"
+try:
+    core.submit_ballot(con, r_t["id"], ms[0]["id"], {p_t["id"]: 100})
+    raise AssertionError("points ballot allowed on ticks round")
+except core.PBError as e:
+    assert e.code == "wrong_ballot_kind"
+    assert convo.err_text(e) == "This round uses a different kind of vote."
+
+# Unknown proposal ID refused
+try:
+    tick_ballot.submit_tick_ballot(con, r_t["id"], ms[0]["id"], ["p_does_not_exist"])
+    raise AssertionError("unknown proposal allowed")
+except core.PBError as e:
+    assert e.code == "unknown_proposal"
+
+
+# ----------------------------------------------------------------------------
+# 5. WhatsApp prompt, parser, and rupee receipt helpers
+# ----------------------------------------------------------------------------
+prompt_txt, p_ids, p_titles = tick_ballot.format_tick_prompt(con, solo, r_t, cur=[p_t["id"]])
+assert "Solo Lane" in prompt_txt and "Bins" in prompt_txt and "ticked" in prompt_txt
+assert p_ids == [p_t["id"]] and p_titles == ["Bins"]
+
+ids3 = ["id_1", "id_2", "id_3"]
+assert tick_ballot.parse_tick_reply("1 and 3", ids3) == ["id_1", "id_3"]
+assert tick_ballot.parse_tick_reply("1 aur 3", ids3) == ["id_1", "id_3"]
+assert tick_ballot.parse_tick_reply("1) 3)", ids3) == ["id_1", "id_3"]
+assert tick_ballot.parse_tick_reply("1.", ids3) == ["id_1"]
+assert tick_ballot.parse_tick_reply("१ ३", ids3) == ["id_1", "id_3"]
+assert tick_ballot.parse_tick_reply("all", ids3) == ids3
+assert tick_ballot.parse_tick_reply("none", ids3) == []
+assert tick_ballot.parse_tick_reply("nako", ids3) == []
+assert tick_ballot.parse_tick_reply("1, 3, 1", ids3) == ["id_1", "id_3"]
+assert isinstance(tick_ballot.parse_tick_reply("9", ids3), str)
+assert isinstance(tick_ballot.parse_tick_reply("hello", ids3), str)
+
+
+# ----------------------------------------------------------------------------
+# 6. Full pool journey: unverified guard -> verify -> freeze(ticks) -> tick ->
+#    advance -> ratify -> close_ratification -> payouts -> ballot_hash preserved
+# ----------------------------------------------------------------------------
+pool = core.create_node(con, "goa-pool", "Goa Business Commons", kind="pool", pool_vote="nodes", cosign_min=1, pool_ratify="majority")
+tre = make_member(con, "treasurer")
+core.join_node(con, pool["id"], tre["id"], role="treasurer", auto_active=True)
+
+a1 = core.apply(con, pool["id"], business="Mandrem Tailors", applicant="Rekha", role="owner", phone="919811111111")
+a2 = core.apply(con, pool["id"], business="Lane Cafe", applicant="Joao", role="owner", phone="919822222222")
+a3 = core.apply(con, pool["id"], business="Siolim Spice", applicant="Meera", role="owner", phone="919833333333")
+m1 = core.enter_from_application(con, a1["id"])
+m2 = core.enter_from_application(con, a2["id"])
+m3 = core.enter_from_application(con, a3["id"])
+staff1 = make_member(con, "tailor_staff")
+core.join_node(con, a1["node_id"], staff1["id"], role="member", auto_active=True)
+
+# Verify only 2 of 3 first; unverified a3 must be blocked from ticking
+core.verify_application(con, a1["id"], tre["id"])
+core.verify_application(con, a2["id"], tre["id"])
+for aid_node in (a1["node_id"], a2["node_id"], a3["node_id"]):
+    with db.tx(con):
+        con.execute("UPDATE nodes SET charter_at=? WHERE id=?", (db.now(), aid_node))
+
+rnd = core.open_round(con, pool["id"], 300_000)  # ₹3,000
+p_scoot = core.add_proposal(con, rnd["id"], m1["id"], title="Delivery scooter", text="Shared scooter.", ideal_paise=150_000, lead_id=m1["id"], payee_upi="scooter@okaxis")
+p_bins = core.add_proposal(con, rnd["id"], m2["id"], title="Street bins", text="Clean lane.", ideal_paise=100_000, lead_id=m2["id"])
+p_neon = core.add_proposal(con, rnd["id"], m1["id"], title="Neon sign", text="Unticked.", ideal_paise=80_000, lead_id=m1["id"])
+
+frozen = core.freeze_proposals(con, rnd["id"], ballot_kind="ticks")
+assert len(frozen) == 3
+
+# Unverified business refused
+try:
+    tick_ballot.submit_tick_ballot(con, rnd["id"], m3["id"], [p_scoot["id"]])
+    raise AssertionError("unverified child voted")
+except core.PBError as e:
+    assert e.code == "not_verified"
+
+# Staff member in nodes pool refused
+try:
+    tick_ballot.submit_tick_ballot(con, rnd["id"], staff1["id"], [p_scoot["id"]])
+    raise AssertionError("staff voted in nodes pool")
+except core.PBError as e:
+    assert e.code == "node_votes_by_coordinator"
+
+# Verify a3, then all 3 shops vote
+core.verify_application(con, a3["id"], tre["id"])
+tick_ballot.submit_tick_ballot(con, rnd["id"], m1["id"], [p_scoot["id"], p_bins["id"]])
+tick_ballot.submit_tick_ballot(con, rnd["id"], m2["id"], [p_scoot["id"], p_bins["id"]])
+tb3 = tick_ballot.submit_tick_ballot(con, rnd["id"], m3["id"], [p_bins["id"]])
+assert tb3["revision"] == 1
+tb3 = tick_ballot.submit_tick_ballot(con, rnd["id"], m3["id"], [p_bins["id"]])
+assert tb3["revision"] == 2
+
+expected_hash = core.ballot_hash(con, rnd["id"])
+assert len(expected_hash) == 64
+
+# advance(): ballots -> tally_equal_shares -> ratifying ("compute")
+step = core.advance(con, rnd["id"])
+assert step == "compute"
+rnd = core.get_round(con, rnd["id"])
+assert rnd["status"] == "ratifying" and rnd["winner_plan_id"]
+
+plan = next(p for p in core.plans_of(con, rnd["id"]) if p["id"] == rnd["winner_plan_id"])
+assert plan["rule"] == "mes"
+amts = json.loads(plan["amounts"])
+# Share = 100_000 each.
+# p_bins (3 supporters, cost 100_000): ratio = (100k/3)/100k = 1/3 -> funded first! Each pays ~33_333..
+# p_scoot (2 supporters m1,m2, cost 150_000): m1+m2 have ~66_666 each = 133_333 < 150_000 -> NOT funded!
+# p_neon (0 supporters): NOT funded!
+assert amts[p_bins["id"]] == 100_000 and amts[p_scoot["id"]] == 0 and amts[p_neon["id"]] == 0, amts
+rec_msg = tick_ballot.format_rupee_receipt(con, rnd, m3["id"])
+assert "Street bins" in rec_msg and "₹" in rec_msg
+
+# Ratify (m1, staff1, m2 approve -> 2 of 3 businesses pass; m3 silent -> majority passes)
+core.submit_ratification(con, rnd["id"], m1["id"], rnd["winner_plan_id"], "approve")
+core.submit_ratification(con, rnd["id"], staff1["id"], rnd["winner_plan_id"], "approve")
+core.submit_ratification(con, rnd["id"], m2["id"], rnd["winner_plan_id"], "approve")
+
+step2 = core.advance(con, rnd["id"])
+assert step2 == "close"
+rnd = core.get_round(con, rnd["id"])
+assert rnd["status"] == "ratified"
+
+dec = db.row(con.execute("SELECT * FROM decisions WHERE round_id=?", (rnd["id"],)).fetchone())
+assert dec["verdict"] == "ratified" and dec["ballot_hash"] == expected_hash
+ex = core.export_node(con, pool["id"])
+assert ex["tallies"][0]["ballot_hash"] == expected_hash
+assert ex["decisions"][0]["plan_rule"] == "mes"
+
+q = core.payout_queue(con, rnd["id"])
+assert len(q) == 1 and q[0]["proposal_id"] == p_bins["id"] and q[0]["amount_paise"] == 100_000
+core.mark_paid(con, q[0]["id"], "UPI9988776655")
+assert core.get_round(con, rnd["id"])["status"] == "paid"
+
+# Verify rowcount on real cursor (SQLite Cursor and Postgres _PgCursor) and _PgCursor wrapper
+assert con.execute("UPDATE rounds SET status=status WHERE id=?", (rnd["id"],)).rowcount == 1
+class _DummyRawCur:
+    description = None
+    rowcount = 3
+pgc = db._PgCursor(_DummyRawCur())
+assert pgc.rowcount == 3
+
+print("TICK BALLOT OK · 300 random rounds · 3x60 tie-breaks · guards · parser · full journey · hash preserved")

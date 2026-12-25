@@ -39,6 +39,9 @@ ERRORS = {
     "too_many_proposals": "Too many proposals are eligible for one ballot. Withdraw or merge some before freezing.",
     "no_parent": "This business isn't in a Commons yet.",
     "bad_amounts": "That amount doesn't work.",
+    "wrong_ballot_kind": "This round uses a different kind of vote.",
+    "bad_ballot_kind": "That kind of vote isn't supported.",
+    "not_verified": "Your business hasn't been verified yet.",
 }
 STAGES = {"propose": ("proposals", "propose"), "ballot": ("ballots", "vote on"), "rank": ("plans", "rank"), "approve": ("ratifying", "approve")}
 

@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS rounds (
   closes_at     BIGINT,
   cap_at_ideal  BIGINT NOT NULL DEFAULT 1,
   winner_plan_id TEXT,
+  ballot_kind   TEXT NOT NULL DEFAULT 'points',     -- points | ticks
   created_at    BIGINT NOT NULL
 );
 
@@ -118,6 +119,15 @@ CREATE TABLE IF NOT EXISTS ballots (
   round_id      TEXT NOT NULL REFERENCES rounds(id),
   member_id     TEXT NOT NULL REFERENCES members(id),
   points        TEXT NOT NULL,                   -- JSON {proposal_id: int}, sums to 100 (unspent allowed under key "_unspent")
+  revision      BIGINT NOT NULL DEFAULT 1,
+  submitted_at  BIGINT NOT NULL,
+  PRIMARY KEY (round_id, member_id)
+);
+
+CREATE TABLE IF NOT EXISTS tick_ballots (
+  round_id      TEXT NOT NULL REFERENCES rounds(id),
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  picks         TEXT NOT NULL,                   -- JSON list of ticked proposal_ids
   revision      BIGINT NOT NULL DEFAULT 1,
   submitted_at  BIGINT NOT NULL,
   PRIMARY KEY (round_id, member_id)
@@ -401,6 +411,7 @@ MIGRATIONS = [
     "ALTER TABLE applications ADD COLUMN age_band TEXT",
     "ALTER TABLE proposals ADD COLUMN scheme_json TEXT",
     "ALTER TABLE applications ADD COLUMN pin TEXT",
+    "ALTER TABLE rounds ADD COLUMN ballot_kind TEXT NOT NULL DEFAULT 'points'",
 ]
 
 
@@ -516,6 +527,7 @@ class _PgCursor:
     def __init__(self, cur):
         self._c = cur
         self._names = [d.name for d in cur.description] if cur.description else []
+        self.rowcount = getattr(cur, "rowcount", -1)
 
     def fetchone(self):
         r = self._c.fetchone()

@@ -351,8 +351,10 @@ def eligible_proposals(con, round_id: str) -> list[dict]:
     return rows(con.execute("SELECT * FROM proposals WHERE round_id=? AND status='eligible' ORDER BY created_at", (round_id,)).fetchall())
 
 
-def freeze_proposals(con, round_id: str) -> list[dict]:
-    """Close the proposal stage. Drafts without a lead are left behind (never eligible)."""
+def freeze_proposals(con, round_id: str, *, ballot_kind: str = "points") -> list[dict]:
+    """Close the proposal stage and lock the round's ballot kind ('points' or 'ticks'). Drafts without a lead are left behind."""
+    if ballot_kind not in ("points", "ticks"):
+        raise PBError("bad_ballot_kind", ballot_kind)
     rnd = get_round(con, round_id)
     if rnd["status"] != "proposals":
         raise PBError("wrong_stage")
@@ -361,7 +363,8 @@ def freeze_proposals(con, round_id: str) -> list[dict]:
         raise PBError("no_proposals")
     if len(props) > MAX_PROPOSALS:
         raise PBError("too_many_proposals", f"{len(props)} eligible; at most {MAX_PROPOSALS} can go to the ballot. Withdraw or merge some first.")
-    set_round_status(con, round_id, "ballots")
+    with tx(con):
+        con.execute("UPDATE rounds SET status='ballots', ballot_kind=? WHERE id=?", (ballot_kind, round_id))
     return props
 
 
@@ -388,6 +391,8 @@ def submit_ballot(con, round_id: str, member_id: str, points: dict[str, int]) ->
     rnd = get_round(con, round_id)
     if rnd["status"] != "ballots":
         raise PBError("ballots_closed")
+    if rnd.get("ballot_kind") == "ticks":
+        raise PBError("wrong_ballot_kind")
     via = require_in_tree(con, rnd["node_id"], member_id)
     node = get_node(con, rnd["node_id"])
     one_per_node = via["id"] != rnd["node_id"] and node.get("pool_vote") == "nodes"
@@ -442,9 +447,16 @@ def ballots_of(con, round_id: str) -> list[dict]:
 
 
 def ballot_hash(con, round_id: str) -> str:
-    """sha256 over the canonical ballot set: sorted (member, points-json) pairs. Lets a third party verify a
+    """sha256 over the canonical ballot set: sorted (member, points/picks-json) pairs. Lets a third party verify a
     published tally without seeing who voted what: we publish the hash, a node can reveal on request."""
-    items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id))
+    rnd = row(con.execute("SELECT ballot_kind FROM rounds WHERE id=?", (round_id,)).fetchone())
+    ticks = rows(con.execute("SELECT member_id, picks FROM tick_ballots WHERE round_id=?", (round_id,)).fetchall())
+    if (rnd and rnd.get("ballot_kind") == "ticks") or ticks:
+        items = sorted((t["member_id"], t["picks"]) for t in ticks)
+        if rnd and rnd.get("ballot_kind") != "ticks":
+            items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id)) + [("tick:" + m, p) for m, p in items]
+    else:
+        items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id))
     return hashlib.sha256(json.dumps(items, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -637,6 +649,10 @@ def advance(con, round_id: str) -> str:
     if rnd["status"] == "proposals":
         freeze_proposals(con, round_id); return "freeze"
     if rnd["status"] == "ballots":
+        if rnd.get("ballot_kind") == "ticks":
+            from . import tick_ballot
+            tick_ballot.tally_equal_shares(con, round_id)
+            return "compute"
         compute_plans(con, round_id); return "compute"
     if rnd["status"] == "plans":
         pick_winner(con, round_id); return "winner"
