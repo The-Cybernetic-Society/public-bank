@@ -129,13 +129,75 @@ def _choose(con, who: str, d: dict, b: dict) -> list[dict]:
     return [dict(by[i], ask=min(b["share"], math.ceil(by[i]["cost"] / (by[i]["backers"] + 1))), answer=None, amount=None) for i in picked]
 
 
-def _answer(text: str) -> str:
-    """yes, no or unclear, from how the reply begins. Whatever else was said is kept as the reason, in their words."""
-    low = text.lower().strip(" .!")
-    if low in interview.YES or re.match(r"(yes|yeah|yep|ya|sure|haan|han|ha|hoi|ho)\b", low):
+_PUNCT_STRIP = " \t\r\n.,!?;:'\"।-()[]"
+_YES_1WORD = interview.YES | {"yep", "yeah", "ya", "sure", "ok", "okay", "zaroor", "bilkul", "हो"}
+_NO_1WORD = {"no", "n", "nope", "nah", "nahi", "nahin", "na", "nako", "nakko", "naa",
+             "नको", "नक्को", "नाही", "नहीं", "ना", "न", "❌", "👎"}
+_UNCLEAR_1WORD = {"maybe", "unsure", "depends", "shayed", "shayad", "idk"}
+_YES_IDIOMS_RE = re.compile(
+    r"^(?:(?:yes|yeah|yep|sure|ok|okay|haan|han|ha|hoi)\s*[,!]?\s*(?:no problem|no issue|no issues|no worries|no doubt|no objections?|koi baat nahi|koi baat nahin)"
+    r"|(?:haan|han|ha)\s+na(?:\s*[,!]?\s*why not)?"
+    r"|(?:no|nahi)\s*[,!]?\s*why not"
+    r"|nahi\s*[,!]?\s*nahi\s*[,!]?\s*zaroor"
+    r"|(?:no problem|no issue|no issues|no worries|no doubt|no objections?|koi baat nahi|koi baat nahin|why not))(?=$|[\s,!?.।])",
+    re.I,
+)
+_HEDGE_RE = re.compile(
+    r"(?:^|[\s,!?.।])(?:ho sakta hai|dekhte hain|dekhte hai|sochte hain|sochte hai|pata nahi|maybe|not sure|depends|can'?t say|cannot say|shayad|shayed|let'?s see|we'?ll see|lekin|magar|par|लेकिन|मगर|पर)(?=$|[\s,!?.।])",
+    re.I,
+)
+_YES_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(yes|yeah|yep|ya|sure|ok|okay|ha|haan|han|hoi|हां|हाँ|होय)(?=$|[\s,!?.।])", re.I)
+_NO_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(no|not|nope|nah|nahi|nahin|na|nako|nakko|don'?t|won'?t|नको|नक्को|नाही|नहीं|ना)(?=$|[\s,!?.।])", re.I)
+_COND_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(if|agar|provided|unless|depending|only if)(?=$|[\s,!?.।])", re.I)
+_EARLY_NO_RE = re.compile(
+    r"^(?:bilkul nahi|ji nahi|बिल्कुल नहीं|जी नहीं|नको|नक्को|नाही|नहीं|nahi ji|na re|not now)(?=$|[\s,!?.।])"
+    r"|^(?:no|nope|nahi|nahin|na|nako|nakko)(?=$|[,!?.।])",
+    re.I,
+)
+_EARLY_YES_RE = re.compile(r"^(?:yes|yeah|yep|ya|sure|haan|han|ha|hoi|हां|हाँ|होय)(?=$|[\s,!?.।])", re.I)
+ANSWER_SYSTEM = ("Classify a business owner's WhatsApp reply to a yes/no proposal question in English, Hindi, Hinglish or Konkani. "
+                 'Answer with one JSON object and nothing else: {"answer": "yes" | "no" | "unclear"}. '
+                 'Use "unclear" for hedges, conditions, contradictions, or "maybe".')
+
+
+def _answer(text: str, con=None, who: str = "probe", allow_conditional_yes: bool = False) -> str:
+    """yes, no or unclear, from fast-path idioms, hedges, optional AI classifier, and safe early-no fallback.
+    Whatever else was said is kept as the reason, in their words."""
+    clean = " ".join(str(text or "").split())
+    if not clean:
+        return "unclear"
+    tok = clean.strip(_PUNCT_STRIP).lower()
+    if tok and not any(ch.isspace() for ch in tok):
+        if tok in _YES_1WORD:
+            return "yes"
+        if tok in _NO_1WORD:
+            return "no"
+        if tok in _UNCLEAR_1WORD:
+            return "unclear"
+    low = clean.lower().strip(" .!")
+    if _YES_IDIOMS_RE.match(low) and not _HEDGE_RE.search(low) and not re.search(r"(?:^|[\s,!?.।])(but not|not now|don'?t|won'?t|नको|नाही|नहीं)(?=$|[\s,!?.।])", low):
         return "yes"
-    if re.match(r"(no|nope|nahi|nahin|na|nako|not now)\b", low):
+    if _HEDGE_RE.search(low):
+        return "unclear"
+    has_yes, has_no = bool(_YES_TOK_RE.search(low)), bool(_NO_TOK_RE.search(low))
+    if has_yes and has_no:
+        return "unclear"
+    if has_yes and _COND_TOK_RE.search(low):
+        return "yes" if allow_conditional_yes else "unclear"
+    if _EARLY_NO_RE.match(low):
         return "no"
+    if _EARLY_YES_RE.match(low):
+        return "yes"
+    if con is not None and interview.available():
+        try:
+            out = interview._ask(con, "rehearse_answer", who, interview._turn_model(), ANSWER_SYSTEM, [{"role": "user", "content": clean[:500]}], 60)
+            ans = str(out.get("answer") or "").strip().lower()
+            if ans in ("yes", "no", "unclear"):
+                return ans
+            if ans == "conditional_yes":
+                return "yes" if allow_conditional_yes else "unclear"
+        except interview.Unavailable:
+            pass
     return "unclear"
 
 
@@ -206,7 +268,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         return d, _recap(d, b)
     if step == "probe":
         pr = d["probes"][d["i"]]
-        kind = _answer(text)
+        kind = _answer(text, con=con, who=who, allow_conditional_yes=bool(pr.get("asked_twice")))
         if kind == "unclear" and not pr.get("asked_twice"):
             pr["asked_twice"], pr["first"] = 1, text
             return d, "Would you say yes or no for now? Not sure is fine too. What would it depend on?"
