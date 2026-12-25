@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -456,6 +457,7 @@ class _PgConn:
     def __init__(self, url: str):
         self._url = url
         self._in_tx = False
+        self.lock = threading.RLock()
         self._pg = self._open()
 
     def _open(self):
@@ -479,43 +481,49 @@ class _PgConn:
         return sql.replace("%", "%%").replace("?", "%s").replace("INSERT OR IGNORE INTO", "INSERT INTO")
 
     def execute(self, sql: str, params: tuple = ()):
-        cur = self._pg.cursor()
-        q = self._q(sql)
-        if sql.lstrip().upper().startswith("INSERT OR IGNORE"):
-            q += " ON CONFLICT DO NOTHING"
-        if q.strip().upper() == "BEGIN IMMEDIATE":
-            q = "BEGIN"
-        head = q.strip().upper()
-        try:
-            cur.execute(q, params)
-        except Exception as e:
-            if not _connection_lost(e):
-                raise
-            was_in_tx = self._in_tx
-            self._reconnect()
-            if was_in_tx and head not in ("ROLLBACK", "BEGIN"):
-                raise   # the transaction's earlier statements are gone; the caller's tx() rolls back and fails
+        with self.lock:
             cur = self._pg.cursor()
-            cur.execute(q, params)
-        if head == "BEGIN":
-            self._in_tx = True
-        elif head in ("COMMIT", "ROLLBACK"):
-            self._in_tx = False
-        return _PgCursor(cur)
+            q = self._q(sql)
+            if sql.lstrip().upper().startswith("INSERT OR IGNORE"):
+                q += " ON CONFLICT DO NOTHING"
+            if q.strip().upper() == "BEGIN IMMEDIATE":
+                q = "BEGIN"
+            head = q.strip().upper()
+            try:
+                cur.execute(q, params)
+            except Exception as e:
+                if not _connection_lost(e):
+                    raise
+                was_in_tx = self._in_tx
+                self._reconnect()
+                if was_in_tx and head not in ("ROLLBACK", "BEGIN"):
+                    raise   # the transaction's earlier statements are gone; the caller's tx() rolls back and fails
+                cur = self._pg.cursor()
+                cur.execute(q, params)
+            if head == "BEGIN":
+                self._in_tx = True
+            elif head in ("COMMIT", "ROLLBACK"):
+                self._in_tx = False
+            return _PgCursor(cur)
 
     def executescript(self, script: str) -> None:
-        import re
         clean = re.sub(r"--[^\n]*", "", script)
-        for stmt in clean.split(";"):
-            st = stmt.strip()
-            if st and not st.upper().startswith("PRAGMA"):
-                self._pg.execute(st)
+        with self.lock:
+            for stmt in clean.split(";"):
+                st = stmt.strip()
+                if st and not st.upper().startswith("PRAGMA"):
+                    self._pg.execute(st)
+
+    def close(self) -> None:
+        with self.lock:
+            self._pg.close()
 
 
 class _PgCursor:
     def __init__(self, cur):
         self._c = cur
         self._names = [d.name for d in cur.description] if cur.description else []
+        self.rowcount = getattr(cur, "rowcount", -1)
 
     def fetchone(self):
         r = self._c.fetchone()
