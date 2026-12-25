@@ -374,6 +374,19 @@ CREATE TABLE IF NOT EXISTS idempotency (
   response      TEXT NOT NULL,
   created_at    BIGINT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS broadcast_log (
+  campaign      TEXT NOT NULL,
+  node_id       TEXT NOT NULL REFERENCES nodes(id),
+  phone         TEXT NOT NULL,
+  template      TEXT NOT NULL,
+  status        TEXT NOT NULL,                 -- sending | sent | failed | unknown
+  approved_by   TEXT REFERENCES members(id),
+  resolved_by   TEXT REFERENCES members(id),
+  detail        TEXT,
+  sent_at       BIGINT NOT NULL,
+  PRIMARY KEY (campaign, node_id)
+);
 """
 
 
@@ -516,6 +529,7 @@ class _PgCursor:
     def __init__(self, cur):
         self._c = cur
         self._names = [d.name for d in cur.description] if cur.description else []
+        self.rowcount = getattr(cur, "rowcount", -1)
 
     def fetchone(self):
         r = self._c.fetchone()

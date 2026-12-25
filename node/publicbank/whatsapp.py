@@ -190,7 +190,19 @@ def send_otp(phone: str, code: str) -> str:
         return ""
 
 
-def send_template(phone: str, name: str, params: list[str], payloads: dict[str, str] | None = None, member: dict | None = None) -> bool:
+def configured() -> bool:
+    """Whether a WhatsApp transport is configured and ready to dispatch."""
+    if sender is None:
+        return False
+    if PROVIDER == "twilio":
+        from . import wa_twilio
+        return bool(TOKEN) and wa_twilio.configured() if isinstance(sender, wa_twilio.TwilioSender) else bool(TOKEN)
+    if isinstance(sender, GraphSender):
+        return bool(TOKEN and PHONE_ID)
+    return bool(TOKEN)
+
+
+def send_template(phone: str, name: str, params: list[str], payloads: dict[str, str] | None = None, member: dict | None = None) -> bool | tuple[str, str]:
     """Start a conversation with one of `templates.TEMPLATES`: the values for its placeholders, the payloads its
     quick-reply buttons send back (`{"use:{pid}:y": "use:p_12:y"}`), and, when the template has a URL button, a fresh
     one-time sign-in token for that member at the end of the link. False when nothing could be sent."""
@@ -199,12 +211,26 @@ def send_template(phone: str, name: str, params: list[str], payloads: dict[str, 
     if any(b["type"] == "url" for b in t.get("buttons", [])):
         m = member or member_for(phone)
         token = core.mint_token(con, "login", member_id=m["id"]) if m else ""
-    if not TOKEN:
+    if not configured():
         log.info("wa not configured; template %s to …%s: %s", name, phone[-4:], templates.fill(t["body"], params)[:120])
         return False
     try:
-        sender.template_full(phone, name, templates.send_components(t, params, payloads, token))
+        res = sender.template_full(phone, name, templates.send_components(t, params, payloads, token))
+        if isinstance(res, tuple) and len(res) >= 1 and res[0] == "refused":
+            return res
         return True
+    except httpx.HTTPStatusError as e:
+        code = e.response.status_code if e.response is not None else 0
+        if 400 <= code < 500:
+            body = ""
+            try:
+                body = (getattr(e.response, "text", "") or "")[:200]
+            except Exception:
+                pass
+            log.info("wa template %s to …%s refused (%s): %s", name, phone[-4:], code, body[:80])
+            return ("refused", f"http_{code}: {body}" if body else f"http_{code}")
+        log.info("wa template %s to …%s failed: HTTP %s", name, phone[-4:], code)
+        return False
     except Exception as e:
         log.info("wa template %s to …%s failed: %s", name, phone[-4:], type(e).__name__)
         return False
