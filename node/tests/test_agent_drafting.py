@@ -92,7 +92,7 @@ def _make_interview(
     return iv_id
 
 
-def run_suite(con, *, prefix: str) -> None:
+def run_suite(con, *, prefix: str, make_con=None) -> None:
     pool_id = f"{prefix}-pool"
     core.create_node(con, pool_id, "Goa Commons", kind="pool", pool_vote="nodes", cosign_min=0)
     coord = core.upsert_member(con, verified_by="coordinator", wa_phone=f"9198{abs(hash(prefix + 'c')) % 10**8:08d}", display="Coord")
@@ -198,8 +198,9 @@ def run_suite(con, *, prefix: str) -> None:
     _assert_pb_error("not_verified", agent_drafting.confirm_public_summary, con, sum_u["id"], owner_u["id"])
     _assert_pb_error("not_verified", agent_drafting.decline_public_summary, con, sum_u["id"], owner_u["id"])
 
-    # Empty edit refused
-    _assert_pb_error("bad_text", agent_drafting.confirm_public_summary, con, sum_a["id"], owner_a["id"], edited_text="   ")
+    # Empty / zero-width edit refused
+    for bad_edit in ("   ", "\u200b", "\u200c", "\u200d", "\ufeff", " \u200b\u200c\u200d\ufeff "):
+        _assert_pb_error("bad_text", agent_drafting.confirm_public_summary, con, sum_a["id"], owner_a["id"], edited_text=bad_edit)
 
     # Owner A declines -> status='declined'
     sum_a_dec = agent_drafting.decline_public_summary(con, sum_a["id"], owner_a["id"])
@@ -228,29 +229,40 @@ def run_suite(con, *, prefix: str) -> None:
                 {
                     "title": "Pay monthly for a shared van",
                     "plain_description": "Pay monthly for a shared van across nearby shops on morning delivery routes.",
-                    "supporting_ids": [shop_b["id"]],
+                    "supporting_summary_ids": [sum_b_ok["id"]],
                     "suggested_usage_rule": "Each shop gets a fixed morning slot and splits fuel equally.",
                     "cost_rupees": 45000,
                 },
                 {
                     "title": "WhatsApp ordering for all shops",
                     "plain_description": "WhatsApp ordering for all shops using one shared catalog.",
-                    "supporting_ids": [sum_c_ok["id"]],
+                    "supporting_summary_ids": [sum_c_ok["id"]],
                     "suggested_usage_rule": "Open to every verified shop on the lane.",
                     "cost_rupees": 18000,
                 },
             ]
         }
 
+    assert "node_id" not in agent_drafting.AGENT2_SYSTEM
+    assert "supporting_summary_ids" in agent_drafting.AGENT2_SYSTEM
+
     drafts = agent_drafting.synthesize_drafts(con, pool_id, rnd["id"], ask_fn=fake_agent2)
     assert len(drafts) == 2
     assert len(seen_agent2_inputs) == 1
+    assert all(set(item.keys()) == {"summary_id", "public_summary"} for item in seen_agent2_inputs[0]), seen_agent2_inputs[0]
     passed_ids = {item["summary_id"] for item in seen_agent2_inputs[0]}
     assert passed_ids == {sum_b_ok["id"], sum_c_ok["id"]}, passed_ids
     assert sum_a["id"] not in passed_ids
     assert sum_u["id"] not in passed_ids
+    assert json.loads(drafts[0]["supporting_nodes"]) == [shop_b["id"]]
+    assert json.loads(drafts[0]["source_summary_ids"]) == [sum_b_ok["id"]]
+    assert json.loads(drafts[1]["supporting_nodes"]) == [shop_c["id"]]
+    assert json.loads(drafts[1]["source_summary_ids"]) == [sum_c_ok["id"]]
 
-    # Ensure zero raw transcript secrets ever reached Agent 2 or idea_drafts
+    # Ensure zero raw transcript secrets or shop node_ids/slugs ever reached Agent 2
+    a2_blob = json.dumps(seen_agent2_inputs, ensure_ascii=False).lower()
+    for leaked_id in (shop_b["id"], shop_c["id"], "mapusa-fish-ice", "morjim-artisan-bakery"):
+        assert leaked_id.lower() not in a2_blob, f"node_id leaked to Agent 2: {leaked_id}"
     blob = json.dumps(seen_agent2_inputs + drafts, ensure_ascii=False).lower()
     for leaked in ("ramesh", "98221", "40,000", "morjim.bakery@upi", "suresh", "77777", "shared billing software", "[redacted]"):
         assert leaked not in blob, f"unexpected leak/artifact {leaked!r} in {blob}"
@@ -263,8 +275,8 @@ def run_suite(con, *, prefix: str) -> None:
     def fake_agent2_repeat(_):
         return {
             "ideas": [
-                {"title": "  pay MONTHLY for a   shared van. ", "plain_description": "dup", "supporting_ids": [shop_b["id"]]},
-                {"title": "WHATSAPP ordering for all shops", "plain_description": "dup", "supporting_ids": [shop_c["id"]]},
+                {"title": "  pay MONTHLY for a   shared van. ", "plain_description": "dup", "supporting_summary_ids": [sum_b_ok["id"]]},
+                {"title": "WHATSAPP ordering for all shops", "plain_description": "dup", "supporting_summary_ids": [sum_c_ok["id"]]},
             ]
         }
 
@@ -320,9 +332,13 @@ def run_suite(con, *, prefix: str) -> None:
         usage_rule="Book slots by 8pm.",
     )
 
-    # Record valid lead consent for owner_b
+    # Record valid lead consent for owner_b (idempotent for same member, refuses other members)
     d_van = agent_drafting.record_lead_consent(con, d_van["id"], owner_b["id"])
     assert d_van["lead_node_id"] == shop_b["id"] and d_van["lead_consented_by"] == owner_b["id"]
+    d_van_same = agent_drafting.record_lead_consent(con, d_van["id"], owner_b["id"])
+    assert d_van_same["lead_consented_by"] == owner_b["id"]
+    _assert_pb_error("already_led", agent_drafting.record_lead_consent, con, d_van["id"], owner_c["id"])
+    assert agent_drafting.get_draft(con, d_van["id"])["lead_consented_by"] == owner_b["id"]
 
     # Non-coordinator cannot approve or reject
     _assert_pb_error(
@@ -377,12 +393,15 @@ def run_suite(con, *, prefix: str) -> None:
         usage_rule="Book slots by 8pm.",
     )
 
-    # Empty / placeholder title, text, usage_rule refused
+    # Empty / placeholder / zero-width title, text, usage_rule refused
     for bad_kw in (
         {"title": "   ", "text": "Valid description.", "usage_rule": "Fair slots."},
+        {"title": "\u200b", "text": "Valid description.", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "", "usage_rule": "Fair slots."},
+        {"title": "Valid title", "text": "\u200c\u200d\ufeff", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "TODO", "usage_rule": "Fair slots."},
         {"title": "Valid title", "text": "Valid description.", "usage_rule": "   "},
+        {"title": "Valid title", "text": "Valid description.", "usage_rule": " \u200b\ufeff "},
     ):
         _assert_pb_error(
             "bad_text",
@@ -395,8 +414,13 @@ def run_suite(con, *, prefix: str) -> None:
             **bad_kw,
         )
 
-    # Bad amounts: cost_paise <= 0, min_paise < 0, min_paise > cost_paise -> bad_amounts
-    for bad_cost, bad_min in ((0, None), (-100, None), (10000, -1), (10000, 10001)):
+    # Bad amounts: non-int, bool, float, inf, >10**15, <= 0, min < 0, min > cost -> bad_amounts
+    for bad_cost, bad_min in (
+        (0, None), (-100, None), (10000, -1), (10000, 10001),
+        (float("inf"), None), (12.7, None), (12.0, None), (True, None),
+        (10**20, None), (10**15 + 1, None), ("1000", None),
+        (10000, 12.5), (10000, False), (10000, 10**20),
+    ):
         _assert_pb_error(
             "bad_amounts",
             agent_drafting.approve_draft,
@@ -509,7 +533,7 @@ def run_suite(con, *, prefix: str) -> None:
         con,
         pool2,
         rnd2["id"],
-        ask_fn=lambda _: {"ideas": [{"title": "Closed round check", "plain_description": "desc", "supporting_ids": [s2_a["id"]]}]},
+        ask_fn=lambda _: {"ideas": [{"title": "Closed round check", "plain_description": "desc", "supporting_summary_ids": [sm2_a["id"]]}]},
     )[0]
     agent_drafting.record_lead_consent(con, closed_draft["id"], o2_a["id"])
     core.set_round_status(con, rnd2["id"], "ballots")
@@ -544,7 +568,7 @@ def run_suite(con, *, prefix: str) -> None:
             "ideas": [{
                 "title": "Shared packaging order",
                 "plain_description": "Bulk eco packaging for nearby shops.",
-                "supporting_ids": [s3_a["id"]],
+                "supporting_summary_ids": [sm3_a["id"]],
                 "suggested_usage_rule": "Split by carton count.",
                 "cost_rupees": 25000,
             }]
@@ -559,6 +583,193 @@ def run_suite(con, *, prefix: str) -> None:
     finally:
         interview.model = orig_model
 
+    # --- 5. Adversarial R4 fixes: consent revocation/edit, concurrent synth/propose, exact 10**15 bound ---
+    pool4 = f"{prefix}-pool4"
+    core.create_node(con, pool4, "Revoke & Race Pool", kind="pool")
+    coord4 = core.upsert_member(con, verified_by="coordinator", wa_phone=f"9186{abs(hash(prefix + '4')) % 10**8:08d}", display="Coord4")
+    core.join_node(con, pool4, coord4["id"], role="coordinator", auto_active=True)
+    rnd4 = core.open_round(con, pool4, 10**15)
+    s4_a, o4_a = _make_shop(con, pool4, "Shop Four A", f"9185{abs(hash(prefix + '4a')) % 10**8:08d}", verified_by=coord4["id"])
+    s4_b, o4_b = _make_shop(con, pool4, "Shop Four B", f"9184{abs(hash(prefix + '4b')) % 10**8:08d}", verified_by=coord4["id"])
+    s4_c, o4_c = _make_shop(con, pool4, "Shop Four C", f"9183{abs(hash(prefix + '4c')) % 10**8:08d}", verified_by=coord4["id"])
+    iv4_a = _make_interview(con, pool4, s4_a["id"], o4_a["id"], transcript="secret 4a")
+    iv4_b = _make_interview(con, pool4, s4_b["id"], o4_b["id"], transcript="secret 4b")
+    iv4_c = _make_interview(con, pool4, s4_c["id"], o4_c["id"], transcript="secret 4c")
+
+    # Concurrent propose_public_summary on separate connections returns same row with no IntegrityError
+    if make_con is not None:
+        p_barrier = threading.Barrier(2)
+        p_results: list[tuple[str, object]] = []
+
+        def race_propose():
+            c_sub = make_con()
+            try:
+                def ask_p(_):
+                    p_barrier.wait(timeout=10)
+                    return {"public_summary": "Shared freezer for seafood shops"}
+                res = agent_drafting.propose_public_summary(c_sub, iv4_a, ask_fn=ask_p)
+                p_results.append(("ok", res["id"]))
+            except BaseException as exc:
+                p_results.append(("err", repr(exc)))
+            finally:
+                c_sub.close()
+
+        pt1 = threading.Thread(target=race_propose)
+        pt2 = threading.Thread(target=race_propose)
+        pt1.start(); pt2.start()
+        pt1.join(); pt2.join()
+        assert len(p_results) == 2 and all(k == "ok" for k, _ in p_results), p_results
+        assert p_results[0][1] == p_results[1][1], p_results
+        assert con.execute("SELECT COUNT(*) FROM interview_summaries WHERE interview_id=?", (iv4_a,)).fetchone()[0] == 1
+        sm4_a = agent_drafting.get_summary(con, p_results[0][1])
+    else:
+        sm4_a = agent_drafting.propose_public_summary(con, iv4_a, ask_fn=lambda _: {"public_summary": "Shared freezer for seafood shops"})
+
+    sm4_b = agent_drafting.propose_public_summary(con, iv4_b, ask_fn=lambda _: {"public_summary": "Shared cold room near market"})
+    sm4_c = agent_drafting.propose_public_summary(con, iv4_c, ask_fn=lambda _: {"public_summary": "Shared solar backup battery"})
+    agent_drafting.confirm_public_summary(con, sm4_a["id"], o4_a["id"])
+    agent_drafting.confirm_public_summary(con, sm4_b["id"], o4_b["id"])
+    agent_drafting.confirm_public_summary(con, sm4_c["id"], o4_c["id"])
+
+    # Concurrent synthesize_drafts on separate connections creates 0 duplicates
+    if make_con is not None:
+        s_barrier = threading.Barrier(2)
+        s_results: list[tuple[str, object]] = []
+
+        def race_synth():
+            c_sub = make_con()
+            try:
+                def ask_s(_):
+                    s_barrier.wait(timeout=10)
+                    return {
+                        "ideas": [
+                            {
+                                "title": "Shared seafood freezer",
+                                "plain_description": "Shared freezer for seafood shops.",
+                                "supporting_summary_ids": [sm4_a["id"]],
+                                "suggested_usage_rule": "Equal crates per shop.",
+                                "cost_rupees": 30000,
+                            },
+                            {
+                                "title": "Shared market cold room",
+                                "plain_description": "Shared cold room near market.",
+                                "supporting_summary_ids": [sm4_b["id"]],
+                                "suggested_usage_rule": "Daily schedule.",
+                                "cost_rupees": 40000,
+                            },
+                            {
+                                "title": "Shared solar backup",
+                                "plain_description": "Shared solar backup battery.",
+                                "supporting_summary_ids": [sm4_c["id"]],
+                                "suggested_usage_rule": "Emergency backup.",
+                                "cost_rupees": 50000,
+                            },
+                        ]
+                    }
+                res = agent_drafting.synthesize_drafts(c_sub, pool4, rnd4["id"], ask_fn=ask_s)
+                s_results.append(("ok", len(res)))
+            except BaseException as exc:
+                s_results.append(("err", repr(exc)))
+            finally:
+                c_sub.close()
+
+        st1 = threading.Thread(target=race_synth)
+        st2 = threading.Thread(target=race_synth)
+        st1.start(); st2.start()
+        st1.join(); st2.join()
+        assert len(s_results) == 2 and all(k == "ok" for k, _ in s_results), s_results
+        assert sum(v for _, v in s_results) == 3, s_results
+        assert len(agent_drafting.list_drafts(con, rnd4["id"])) == 3
+        drafts4 = agent_drafting.list_drafts(con, rnd4["id"])
+    else:
+        drafts4 = agent_drafting.synthesize_drafts(
+            con,
+            pool4,
+            rnd4["id"],
+            ask_fn=lambda _: {
+                "ideas": [
+                    {"title": "Shared seafood freezer", "plain_description": "Freezer.", "supporting_summary_ids": [sm4_a["id"]]},
+                    {"title": "Shared market cold room", "plain_description": "Cold room.", "supporting_summary_ids": [sm4_b["id"]]},
+                    {"title": "Shared solar backup", "plain_description": "Solar.", "supporting_summary_ids": [sm4_c["id"]]},
+                ]
+            },
+        )
+
+    by_title4 = {d["title"]: d for d in drafts4}
+    d4_a = by_title4["Shared seafood freezer"]
+    d4_b = by_title4["Shared market cold room"]
+    d4_c = by_title4["Shared solar backup"]
+
+    # Fix #1a: Decline after synthesis marks pending draft withdrawn and blocks approve_draft
+    agent_drafting.record_lead_consent(con, d4_a["id"], o4_a["id"])
+    agent_drafting.decline_public_summary(con, sm4_a["id"], o4_a["id"])
+    assert agent_drafting.get_draft(con, d4_a["id"])["status"] == "withdrawn"
+    _assert_pb_error(
+        "source_summary_not_approved",
+        agent_drafting.approve_draft,
+        con,
+        d4_a["id"],
+        coord4["id"],
+        title="Shared seafood freezer",
+        text="Shared freezer for seafood shops.",
+        lead_member_id=o4_a["id"],
+        cost_paise=30000_00,
+        usage_rule="Equal crates.",
+    )
+
+    # Fix #1b: Re-confirming with unchanged text keeps pending draft; editing text withdraws it
+    agent_drafting.record_lead_consent(con, d4_b["id"], o4_b["id"])
+    agent_drafting.confirm_public_summary(con, sm4_b["id"], o4_b["id"], edited_text="Shared cold room near market")
+    assert agent_drafting.get_draft(con, d4_b["id"])["status"] == "pending_approval"
+
+    edited_sm4_b = agent_drafting.confirm_public_summary(con, sm4_b["id"], o4_b["id"], edited_text="Shared ice box only")
+    assert edited_sm4_b["public_summary"] == "Shared ice box only"
+    assert agent_drafting.get_draft(con, d4_b["id"])["status"] == "withdrawn"
+    _assert_pb_error(
+        "already_decided",
+        agent_drafting.approve_draft,
+        con,
+        d4_b["id"],
+        coord4["id"],
+        title="Shared market cold room",
+        text="Cold room.",
+        lead_member_id=o4_b["id"],
+        cost_paise=40000_00,
+        usage_rule="Daily schedule.",
+    )
+
+    # Fix #1c: Even if a draft is still pending_approval while its source summary is not approved, approve_draft catches it in tx
+    agent_drafting.record_lead_consent(con, d4_c["id"], o4_c["id"])
+    with db.tx(con):
+        con.execute("UPDATE interview_summaries SET status='pending_consent' WHERE id=?", (sm4_c["id"],))
+    _assert_pb_error(
+        "source_summary_not_approved",
+        agent_drafting.approve_draft,
+        con,
+        d4_c["id"],
+        coord4["id"],
+        title="Shared solar backup",
+        text="Shared solar backup battery.",
+        lead_member_id=o4_c["id"],
+        cost_paise=10**15,
+        usage_rule="Emergency backup.",
+    )
+    # Restore approval and verify exact 10**15 upper bound succeeds
+    agent_drafting.confirm_public_summary(con, sm4_c["id"], o4_c["id"])
+    approved_max = agent_drafting.approve_draft(
+        con,
+        d4_c["id"],
+        coord4["id"],
+        title="Shared solar backup",
+        text="Shared solar backup battery.",
+        lead_member_id=o4_c["id"],
+        cost_paise=10**15,
+        min_paise=10**15,
+        usage_rule="Emergency backup.",
+    )
+    assert approved_max["status"] == "approved" and approved_max["cost_paise"] == 10**15
+    assert con.execute("SELECT COUNT(*) FROM proposals WHERE round_id=?", (rnd4["id"],)).fetchone()[0] == 1
+
 
 def run_pg_real_test() -> None:
     url = os.environ.get("DATABASE_URL")
@@ -568,16 +779,17 @@ def run_pg_real_test() -> None:
     pg = db.connect()
     tag = uuid.uuid4().hex[:8]
     try:
-        run_suite(pg, prefix=f"pg{tag}")
+        run_suite(pg, prefix=f"pg{tag}", make_con=db.connect)
         print("PG AGENT DRAFTING OK · shop privacy filter · atomic approve · concurrent double-approve")
     finally:
         pg.close()
 
 
 if __name__ == "__main__":
-    sq_con = db.connect(os.path.join(tempfile.mkdtemp(), "agent_drafting.sqlite"))
+    sq_path = os.path.join(tempfile.mkdtemp(), "agent_drafting.sqlite")
+    sq_con = db.connect(sq_path)
     try:
-        run_suite(sq_con, prefix="sq")
+        run_suite(sq_con, prefix="sq", make_con=lambda: db.connect(sq_path))
     finally:
         sq_con.close()
     print("SQLITE AGENT DRAFTING OK · 2-agent privacy filter · unmangled titles · atomic gate · 0 flakes")

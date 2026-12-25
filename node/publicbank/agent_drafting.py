@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 import json
+import re
 from typing import Any, Callable
 
 from . import core, interview, twin
@@ -36,37 +37,62 @@ AGENT1_SYSTEM = (
 
 AGENT2_SYSTEM = (
     "You are Agent 2 (Idea Synthesizer) for a shared fund among small shops in Goa, India.\n"
-    "You receive ONLY shop-approved, anonymous 1-sentence summaries (each with summary_id and node_id).\n"
+    "You receive ONLY shop-approved, anonymous 1-sentence summaries (each with summary_id and public_summary).\n"
     "Group overlapping needs into concrete shared spending ideas. Each idea must have:\n"
     "- `title`: short plain English (3-6 words)\n"
     "- `plain_description`: 1-2 simple sentences anyone can read\n"
-    "- `supporting_ids`: list of node_id or summary_id values from the input supporting this idea\n"
+    "- `supporting_summary_ids`: list of summary_id values from the input supporting this idea\n"
     "- `suggested_usage_rule`: 1 simple sentence for how shops share it fairly\n"
     "- `cost_rupees`: realistic estimated cost in INR (integer, 0 if unknown)\n"
     'Return ONLY one valid JSON object: {"ideas": [{"title": "...", "plain_description": "...", '
-    '"supporting_ids": ["..."], "suggested_usage_rule": "...", "cost_rupees": 50000}]}'
+    '"supporting_summary_ids": ["..."], "suggested_usage_rule": "...", "cost_rupees": 50000}]}'
 )
 
 _PLACEHOLDERS = {"todo", "tbd", "placeholder", "n/a", "..."}
+_ZW_RE = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+_MAX_PAISE = 10**15
 
 
 def _con_lock(con):
     return getattr(con, "lock", None) or nullcontext()
 
 
-def _norm_title(title: str) -> str: return " ".join(str(title or "").lower().split()).strip(" .")
+def _strip_zw(s: str) -> str:
+    return _ZW_RE.sub("", s)
 
 
-def _clean_text(value: Any, *, max_len: int = 2000, single_line: bool = False) -> str:
+def _norm_title(title: str) -> str:
+    return " ".join(_strip_zw(str(title or "")).lower().split()).strip(" .")
+
+
+def _clean_text(value: Any, *, max_len: int = 2000, single_line: bool = False, strip_zw: bool = True) -> str:
     raw = "" if value is None else str(value)
+    if strip_zw:
+        raw = _strip_zw(raw)
     return (" ".join(raw.split()) if single_line else raw.strip())[:max_len]
 
 
 def _require_non_placeholder(value: Any, *, field: str, max_len: int = 2000, single_line: bool = False) -> str:
-    cleaned = _clean_text(value, max_len=max_len, single_line=single_line)
+    cleaned = _clean_text(value, max_len=max_len, single_line=single_line, strip_zw=True)
     if not cleaned or cleaned.lower() in _PLACEHOLDERS:
         raise core.PBError("bad_text", f"{field} required")
     return cleaned
+
+
+def _require_exact_int(value: Any) -> int:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise core.PBError("bad_amounts")
+    return value
+
+
+def _safe_nonneg_paise(value: Any, *, scale: int = 1) -> int:
+    if isinstance(value, bool):
+        return 0
+    try:
+        n = int(value or 0) * scale
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return max(0, min(_MAX_PAISE, n))
 
 
 def _require_verified_node(con, node_id: str) -> None:
@@ -154,21 +180,40 @@ def propose_public_summary(con, interview_id: str, *, ask_fn: Callable[[dict], d
     public_summary = _clean_text(out.get("public_summary"), max_len=500, single_line=True)
     if not public_summary:
         raise core.PBError("bad_summary")
-    consent_question = _clean_text(out.get("consent_question"), max_len=500, single_line=True) or (
+    raw_cq = _clean_text(out.get("consent_question"), max_len=500, single_line=True, strip_zw=False)
+    consent_question = raw_cq if _strip_zw(raw_cq).strip() else (
         f'May we share this anonymous summary with the group: "{public_summary}"? Reply YES or tell me what to change.'
     )
 
     with _con_lock(con):
-        existing = row(con.execute("SELECT * FROM interview_summaries WHERE interview_id=?", (interview_id,)).fetchone())
-        if existing:
-            return existing
         sid, ts = new_id("is_"), now()
         with tx(con):
             con.execute(
-                "INSERT INTO interview_summaries (id,interview_id,pool_id,node_id,public_summary,consent_question,status,approved_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO interview_summaries (id,interview_id,pool_id,node_id,public_summary,consent_question,status,approved_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (sid, interview_id, iv["pool_id"], iv["node_id"], public_summary, consent_question, "pending_consent", None, ts, ts),
             )
-        return get_summary(con, sid)
+            rec = row(con.execute("SELECT * FROM interview_summaries WHERE interview_id=?", (interview_id,)).fetchone())
+        return rec
+
+
+def _withdraw_pending_drafts_for_summary(con, pool_id: str, summary_id: str, ts: int) -> None:
+    pending = rows(con.execute(
+        "SELECT id, source_summary_ids FROM idea_drafts WHERE pool_id=? AND status='pending_approval'",
+        (pool_id,),
+    ).fetchall())
+    for d in pending:
+        if summary_id in j(d["source_summary_ids"], []):
+            con.execute(
+                "UPDATE idea_drafts SET status='withdrawn', updated_at=? WHERE id=? AND status='pending_approval'",
+                (ts, d["id"]),
+            )
+
+
+def _check_source_summaries_approved(con, source_summary_ids: list[str]) -> None:
+    for sid in source_summary_ids:
+        s_row = row(con.execute("SELECT status FROM interview_summaries WHERE id=?", (sid,)).fetchone())
+        if not s_row or s_row["status"] != "approved":
+            raise core.PBError("source_summary_not_approved")
 
 
 # ----------------------------------------------------------------------------
@@ -182,15 +227,24 @@ def confirm_public_summary(con, summary_id: str, member_id: str, *, edited_text:
         _require_verified_node(con, s["node_id"])
         if s["status"] == "declined":
             raise core.PBError("summary_declined")
-        summary_text = (
+        edited_clean = (
             _require_non_placeholder(edited_text, field="edited_text", max_len=500, single_line=True)
-            if edited_text is not None else s["public_summary"]
+            if edited_text is not None else None
         )
         with tx(con):
+            cur_s = row(con.execute("SELECT status, public_summary FROM interview_summaries WHERE id=?", (summary_id,)).fetchone())
+            if not cur_s:
+                raise core.PBError("summary_not_found")
+            if cur_s["status"] == "declined":
+                raise core.PBError("summary_declined")
+            summary_text = edited_clean if edited_clean is not None else cur_s["public_summary"]
+            ts = now()
             con.execute(
                 "UPDATE interview_summaries SET public_summary=?, status='approved', approved_by=?, updated_at=? WHERE id=?",
-                (summary_text, member_id, now(), summary_id),
+                (summary_text, member_id, ts, summary_id),
             )
+            if cur_s["status"] == "approved" and summary_text != cur_s["public_summary"]:
+                _withdraw_pending_drafts_for_summary(con, s["pool_id"], summary_id, ts)
         return get_summary(con, summary_id)
 
 
@@ -201,10 +255,12 @@ def decline_public_summary(con, summary_id: str, member_id: str) -> dict:
         core.require_active(con, s["node_id"], member_id)
         _require_verified_node(con, s["node_id"])
         with tx(con):
+            ts = now()
             con.execute(
                 "UPDATE interview_summaries SET status='declined', approved_by=NULL, updated_at=? WHERE id=?",
-                (now(), summary_id),
+                (ts, summary_id),
             )
+            _withdraw_pending_drafts_for_summary(con, s["pool_id"], summary_id, ts)
         return get_summary(con, summary_id)
 
 
@@ -212,7 +268,7 @@ def decline_public_summary(con, summary_id: str, member_id: str) -> dict:
 # Agent 2: Idea Synthesizer -> reads ONLY approved summaries
 # ----------------------------------------------------------------------------
 def _deterministic_synthesize(approved: list[dict]) -> list[dict]:
-    items = [{"id": s["id"], "node_id": s["node_id"], "text": s["public_summary"]} for s in approved]
+    items = [{"id": s["id"], "text": s["public_summary"]} for s in approved]
     out = []
     for grp in twin.cluster_plain(items):
         if len(grp) == 1:
@@ -223,8 +279,7 @@ def _deterministic_synthesize(approved: list[dict]) -> list[dict]:
         out.append({
             "title": title,
             "plain_description": " ".join(m["text"].strip() for m in grp)[:2000],
-            "supporting_ids": sorted({m["node_id"] for m in grp}),
-            "source_summary_ids": [m["id"] for m in grp],
+            "supporting_summary_ids": [m["id"] for m in grp],
             "suggested_usage_rule": "",
             "cost_paise": 0,
         })
@@ -240,7 +295,6 @@ def _normalize_ideas(raw: Any, approved: list[dict]) -> list[dict]:
         raise core.PBError("bad_drafts")
 
     by_summary = {s["id"]: s for s in approved}
-    by_node = {s["node_id"]: s for s in approved}
     out = []
     for item in candidates:
         if not isinstance(item, dict):
@@ -254,26 +308,19 @@ def _normalize_ideas(raw: Any, approved: list[dict]) -> list[dict]:
             continue
 
         sup_nodes, src_summaries = [], []
-
-        def add_ref(s: dict) -> None:
-            if s["node_id"] not in sup_nodes:
-                sup_nodes.append(s["node_id"])
-            if s["id"] not in src_summaries:
-                src_summaries.append(s["id"])
-
-        for raw_id in (item.get("supporting_nodes") or item.get("supporting_ids") or []):
-            s = by_summary.get(str(raw_id)) or by_node.get(str(raw_id))
-            if s:
-                add_ref(s)
-        for raw_sid in (item.get("source_summary_ids") or item.get("summary_ids") or []):
-            s = by_summary.get(str(raw_sid))
-            if s:
-                add_ref(s)
+        for field in ("supporting_summary_ids", "source_summary_ids", "summary_ids", "supporting_ids"):
+            for raw_sid in (item.get(field) or []):
+                s = by_summary.get(str(raw_sid))
+                if s:
+                    if s["node_id"] not in sup_nodes:
+                        sup_nodes.append(s["node_id"])
+                    if s["id"] not in src_summaries:
+                        src_summaries.append(s["id"])
 
         cost_paise = (
-            max(0, int(item.get("cost_paise") or 0))
+            _safe_nonneg_paise(item.get("cost_paise"), scale=1)
             if item.get("cost_paise") is not None
-            else max(0, int(item.get("cost_rupees") or 0) * 100)
+            else _safe_nonneg_paise(item.get("cost_rupees"), scale=100)
         )
         usage_rule = _clean_text(
             item.get("usage_rule") if item.get("usage_rule") is not None else item.get("suggested_usage_rule"),
@@ -304,7 +351,7 @@ def synthesize_drafts(con, pool_id: str, round_id: str, *, ask_fn: Callable[[lis
     if not approved:
         return []
 
-    agent_input = [{"id": s["id"], "summary_id": s["id"], "node_id": s["node_id"], "public_summary": s["public_summary"]} for s in approved]
+    agent_input = [{"summary_id": s["id"], "public_summary": s["public_summary"]} for s in approved]
     if ask_fn is not None:
         raw_out = ask_fn(agent_input)
     elif interview.available():
@@ -324,23 +371,35 @@ def synthesize_drafts(con, pool_id: str, round_id: str, *, ask_fn: Callable[[lis
 
     created: list[dict] = []
     with _con_lock(con):
-        seen = {_norm_title(r["title"]) for r in rows(con.execute("SELECT title FROM idea_drafts WHERE round_id=?", (round_id,)).fetchall())}
         ts = now()
         with tx(con):
+            if core.get_round(con, round_id)["status"] != "proposals":
+                raise core.PBError("proposals_closed")
+            seen = {
+                (r["norm_title"] or _norm_title(r["title"]))
+                for r in rows(con.execute("SELECT title, norm_title FROM idea_drafts WHERE round_id=?", (round_id,)).fetchall())
+            }
             for c in candidates:
                 nt = _norm_title(c["title"])
                 if not nt or nt in seen:
                     continue
+                if any(
+                    (sr := row(con.execute("SELECT status FROM interview_summaries WHERE id=?", (sid,)).fetchone())) is None
+                    or sr["status"] != "approved"
+                    for sid in c["source_summary_ids"]
+                ):
+                    continue
                 seen.add(nt)
                 did = new_id("id_")
-                con.execute(
-                    """INSERT INTO idea_drafts (id,pool_id,round_id,title,text,cost_paise,lead_node_id,lead_consented_by,
+                cur = con.execute(
+                    """INSERT OR IGNORE INTO idea_drafts (id,pool_id,round_id,title,norm_title,text,cost_paise,lead_node_id,lead_consented_by,
                        usage_rule,supporting_nodes,source_summary_ids,status,approved_by,proposal_id,created_at,updated_at)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    (did, pool_id, round_id, c["title"], c["text"], c["cost_paise"], None, None, c["usage_rule"],
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (did, pool_id, round_id, c["title"], nt, c["text"], c["cost_paise"], None, None, c["usage_rule"],
                      json.dumps(c["supporting_nodes"]), json.dumps(c["source_summary_ids"]), "pending_approval", None, None, ts, ts),
                 )
-                created.append(row(con.execute("SELECT * FROM idea_drafts WHERE id=?", (did,)).fetchone()))
+                if cur.rowcount == 1:
+                    created.append(row(con.execute("SELECT * FROM idea_drafts WHERE id=?", (did,)).fetchone()))
     return created
 
 
@@ -354,12 +413,25 @@ def record_lead_consent(con, draft_id: str, lead_member_id: str) -> dict:
         if draft["status"] != "pending_approval":
             raise core.PBError("already_decided")
         via = _require_verified_in_pool(con, draft["pool_id"], lead_member_id)
+        if draft["lead_consented_by"] and draft["lead_consented_by"] != lead_member_id:
+            raise core.PBError("already_led")
         with tx(con):
+            cur_d = row(con.execute("SELECT status, lead_consented_by FROM idea_drafts WHERE id=?", (draft_id,)).fetchone())
+            if not cur_d:
+                raise core.PBError("draft_not_found")
+            if cur_d["status"] != "pending_approval":
+                raise core.PBError("already_decided")
+            if cur_d["lead_consented_by"] and cur_d["lead_consented_by"] != lead_member_id:
+                raise core.PBError("already_led")
             cur = con.execute(
-                "UPDATE idea_drafts SET lead_node_id=?, lead_consented_by=?, updated_at=? WHERE id=? AND status='pending_approval'",
-                (via["id"], lead_member_id, now(), draft_id),
+                """UPDATE idea_drafts SET lead_node_id=?, lead_consented_by=?, updated_at=?
+                   WHERE id=? AND status='pending_approval' AND (lead_consented_by IS NULL OR lead_consented_by=?)""",
+                (via["id"], lead_member_id, now(), draft_id, lead_member_id),
             )
             if cur.rowcount != 1:
+                latest = row(con.execute("SELECT status, lead_consented_by FROM idea_drafts WHERE id=?", (draft_id,)).fetchone())
+                if latest and latest["lead_consented_by"] and latest["lead_consented_by"] != lead_member_id:
+                    raise core.PBError("already_led")
                 raise core.PBError("already_decided")
         return get_draft(con, draft_id)
 
@@ -375,7 +447,10 @@ def approve_draft(
             raise core.PBError("not_coordinator")
         if core.get_round(con, draft["round_id"])["status"] != "proposals":
             raise core.PBError("proposals_closed")
-        if draft["status"] != "pending_approval":
+        if draft["status"] in ("approved", "rejected"):
+            raise core.PBError("already_decided")
+        if draft["status"] == "withdrawn":
+            _check_source_summaries_approved(con, j(draft["source_summary_ids"], []))
             raise core.PBError("already_decided")
         if not draft["lead_consented_by"] or draft["lead_consented_by"] != lead_member_id:
             raise core.PBError("lead_not_consented")
@@ -385,15 +460,10 @@ def approve_draft(
         text_clean = _require_non_placeholder(text, field="text", max_len=2000, single_line=False)
         usage_clean = _require_non_placeholder(usage_rule, field="usage_rule", max_len=500, single_line=True)
 
-        if isinstance(cost_paise, bool) or isinstance(min_paise, bool):
-            raise core.PBError("bad_amounts")
-        try:
-            cost = int(cost_paise)
-            final_min = 0 if min_paise is None else int(min_paise)
-        except (TypeError, ValueError) as exc:
-            raise core.PBError("bad_amounts") from exc
-        if cost <= 0 or final_min < 0 or final_min > cost:
-            raise core.PBError("bad_amounts", "cost_paise must be > 0 and 0 <= min_paise <= cost_paise")
+        cost = _require_exact_int(cost_paise)
+        final_min = 0 if min_paise is None else _require_exact_int(min_paise)
+        if cost <= 0 or cost > _MAX_PAISE or final_min < 0 or final_min > cost:
+            raise core.PBError("bad_amounts", "cost_paise must be in (0, 10**15] and 0 <= min_paise <= cost_paise")
 
         signs = [lead_via["id"]] if (lead_via["id"] != draft["pool_id"] and core.is_role(con, lead_via["id"], lead_member_id, ("coordinator",))) else []
         prop_status = core._proposal_status(con, draft["pool_id"], lead_member_id, signs)
@@ -402,6 +472,14 @@ def approve_draft(
         pid, ts = new_id("p_"), now()
 
         with tx(con):
+            cur_d = row(con.execute("SELECT status, source_summary_ids FROM idea_drafts WHERE id=?", (draft_id,)).fetchone())
+            if not cur_d:
+                raise core.PBError("draft_not_found")
+            if cur_d["status"] in ("approved", "rejected"):
+                raise core.PBError("already_decided")
+            _check_source_summaries_approved(con, j(cur_d["source_summary_ids"], []))
+            if cur_d["status"] != "pending_approval":
+                raise core.PBError("already_decided")
             cur = con.execute(
                 """UPDATE idea_drafts
                    SET status='approved', title=?, text=?, cost_paise=?, usage_rule=?, approved_by=?, updated_at=?

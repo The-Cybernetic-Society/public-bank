@@ -394,6 +394,7 @@ CREATE TABLE IF NOT EXISTS idea_drafts (
   pool_id            TEXT NOT NULL REFERENCES nodes(id),
   round_id           TEXT NOT NULL REFERENCES rounds(id),
   title              TEXT NOT NULL,
+  norm_title         TEXT NOT NULL,
   text               TEXT NOT NULL,
   cost_paise         BIGINT NOT NULL DEFAULT 0,
   lead_node_id       TEXT REFERENCES nodes(id),
@@ -405,7 +406,8 @@ CREATE TABLE IF NOT EXISTS idea_drafts (
   approved_by        TEXT REFERENCES members(id),
   proposal_id        TEXT REFERENCES proposals(id),
   created_at         BIGINT NOT NULL,
-  updated_at         BIGINT NOT NULL
+  updated_at         BIGINT NOT NULL,
+  UNIQUE (round_id, norm_title)
 );
 """
 
@@ -434,6 +436,8 @@ MIGRATIONS = [
     "ALTER TABLE applications ADD COLUMN age_band TEXT",
     "ALTER TABLE proposals ADD COLUMN scheme_json TEXT",
     "ALTER TABLE applications ADD COLUMN pin TEXT",
+    "ALTER TABLE idea_drafts ADD COLUMN norm_title TEXT NOT NULL DEFAULT ''",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_round_norm ON idea_drafts(round_id, norm_title)",
 ]
 
 
