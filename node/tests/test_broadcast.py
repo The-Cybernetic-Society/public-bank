@@ -38,6 +38,11 @@ YES_PHRASES = [
     "sure, no issue",
     "haan na",
     "ha na, why not",
+    "no worries",
+    "no doubt",
+    "no objection",
+    "no, why not",
+    "nahi nahi, zaroor",
 ]
 NO_PHRASES = [
     "no",
@@ -65,6 +70,12 @@ HEDGE_PHRASES = [
     "होय, नको",
     "depends who runs it",
     "Yes, if someone local runs it",
+    "haan lekin baad mein",
+    "haan magar baad mein",
+    "haan par baad mein",
+    "हाँ लेकिन बाद में",
+    "हाँ मगर बाद में",
+    "हाँ पर बाद में",
 ]
 assert len(YES_PHRASES) + len(NO_PHRASES) + len(HEDGE_PHRASES) >= 30
 
@@ -78,8 +89,22 @@ for p in HEDGE_PHRASES:
 # Conditional yes passes on second try (allow_conditional_yes=True), while real hedges/contradictions stay unclear
 assert rehearse._answer("yes if cheap", allow_conditional_yes=True) == "yes"
 assert rehearse._answer("Yes, if someone local runs it", allow_conditional_yes=True) == "yes"
-for stay_unclear in ("ho sakta hai", "ha but not now", "ha, dekhte hain", "yes but don't", "yes i won't", "होय, नको"):
+for stay_unclear in (
+    "ho sakta hai",
+    "ha but not now",
+    "ha, dekhte hain",
+    "yes but don't",
+    "yes i won't",
+    "होय, नको",
+    "haan lekin baad mein",
+    "haan magar baad mein",
+    "haan par baad mein",
+):
     assert rehearse._answer(stay_unclear, allow_conditional_yes=True) == "unclear", stay_unclear
+
+# Ambiguous "no <word>" multi-word replies stay unclear offline and go to the AI seam when available
+assert rehearse._answer("no idea") == "unclear"
+assert rehearse._answer("no thanks") == "unclear"
 
 # AI classifier seam via interview._ask
 ai_prompts: list[str] = []
@@ -94,7 +119,7 @@ def fake_classifier(model_name, system, messages, max_tokens):
     txt = messages[0]["content"].lower()
     if "bakery" in txt:
         return '{"answer": "yes"}'
-    if "bought one" in txt:
+    if "bought one" in txt or "no thanks" in txt:
         return '{"answer": "no"}'
     return '{"answer": "unclear"}'
 
@@ -104,7 +129,9 @@ try:
     assert rehearse._answer("Count our bakery in, customers ask daily", con=con, who="m_test") == "yes"
     assert rehearse._answer("Already bought one last month", con=con, who="m_test") == "no"
     assert rehearse._answer("Ask my partner tomorrow", con=con, who="m_test") == "unclear"
-    assert len(ai_prompts) == 3
+    assert rehearse._answer("no thanks", con=con, who="m_test") == "no"
+    assert rehearse._answer("no idea", con=con, who="m_test") == "unclear"
+    assert len(ai_prompts) == 5
     ai_fail["on"] = True
     assert rehearse._answer("bilkul nahi", con=con, who="m_test") == "no"
     assert rehearse._answer("Ask my partner tomorrow", con=con, who="m_test") == "unclear"
@@ -376,6 +403,7 @@ assert sum(r["needs_check"] for r in results) == 0
 assert len(sent_calls) == 2 and {c[0] for c in sent_calls} == {p1, p2}
 
 engine = "Postgres 16" if IS_PG else "SQLite"
-print(f"BROADCAST OK ({engine}) · 33 yes/no/unclear phrases · AI seam · approval_hash & phone-change refusal · "
+phrase_n = len(YES_PHRASES) + len(NO_PHRASES) + len(HEDGE_PHRASES)
+print(f"BROADCAST OK ({engine}) · {phrase_n} yes/no/unclear phrases · AI seam · approval_hash & phone-change refusal · "
       "unconfigured/refused -> retryable failed · ReadTimeout -> needs_check=1 & scrubbed phone · "
       "resolve sent & retry · crash-after-send · 2 concurrent runs exact-once")

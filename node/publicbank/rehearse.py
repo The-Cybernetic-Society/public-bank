@@ -135,20 +135,23 @@ _NO_1WORD = {"no", "n", "nope", "nah", "nahi", "nahin", "na", "nako", "nakko", "
              "नको", "नक्को", "नाही", "नहीं", "ना", "न", "❌", "👎"}
 _UNCLEAR_1WORD = {"maybe", "unsure", "depends", "shayed", "shayad", "idk"}
 _YES_IDIOMS_RE = re.compile(
-    r"^(?:(?:yes|yeah|yep|sure|ok|okay|haan|han|ha|hoi)\s*[,!]?\s*(?:no problem|no issue|no issues|koi baat nahi|koi baat nahin)"
+    r"^(?:(?:yes|yeah|yep|sure|ok|okay|haan|han|ha|hoi)\s*[,!]?\s*(?:no problem|no issue|no issues|no worries|no doubt|no objections?|koi baat nahi|koi baat nahin)"
     r"|(?:haan|han|ha)\s+na(?:\s*[,!]?\s*why not)?"
-    r"|(?:no problem|no issue|no issues|koi baat nahi|koi baat nahin|why not))(?=$|[\s,!?.।])",
+    r"|(?:no|nahi)\s*[,!]?\s*why not"
+    r"|nahi\s*[,!]?\s*nahi\s*[,!]?\s*zaroor"
+    r"|(?:no problem|no issue|no issues|no worries|no doubt|no objections?|koi baat nahi|koi baat nahin|why not))(?=$|[\s,!?.।])",
     re.I,
 )
 _HEDGE_RE = re.compile(
-    r"(?:^|[\s,!?.।])(?:ho sakta hai|dekhte hain|dekhte hai|sochte hain|sochte hai|pata nahi|maybe|not sure|depends|can'?t say|cannot say|shayad|shayed|let'?s see|we'?ll see)(?=$|[\s,!?.।])",
+    r"(?:^|[\s,!?.।])(?:ho sakta hai|dekhte hain|dekhte hai|sochte hain|sochte hai|pata nahi|maybe|not sure|depends|can'?t say|cannot say|shayad|shayed|let'?s see|we'?ll see|lekin|magar|par|लेकिन|मगर|पर)(?=$|[\s,!?.।])",
     re.I,
 )
 _YES_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(yes|yeah|yep|ya|sure|ok|okay|ha|haan|han|hoi|हां|हाँ|होय)(?=$|[\s,!?.।])", re.I)
 _NO_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(no|not|nope|nah|nahi|nahin|na|nako|nakko|don'?t|won'?t|नको|नक्को|नाही|नहीं|ना)(?=$|[\s,!?.।])", re.I)
 _COND_TOK_RE = re.compile(r"(?:^|[\s,!?.।])(if|agar|provided|unless|depending|only if)(?=$|[\s,!?.।])", re.I)
 _EARLY_NO_RE = re.compile(
-    r"^(?:bilkul nahi|ji nahi|बिल्कुल नहीं|जी नहीं|नको|नक्को|नाही|नहीं|nahi ji|na re|not now|no|nope|nahi|nahin|na|nako|nakko)(?=$|[\s,!?.।])",
+    r"^(?:bilkul nahi|ji nahi|बिल्कुल नहीं|जी नहीं|नको|नक्को|नाही|नहीं|nahi ji|na re|not now)(?=$|[\s,!?.।])"
+    r"|^(?:no|nope|nahi|nahin|na|nako|nakko)(?=$|[,!?.।])",
     re.I,
 )
 _EARLY_YES_RE = re.compile(r"^(?:yes|yeah|yep|ya|sure|haan|han|ha|hoi|हां|हाँ|होय)(?=$|[\s,!?.।])", re.I)
@@ -195,8 +198,6 @@ def _answer(text: str, con=None, who: str = "probe", allow_conditional_yes: bool
                 return "yes" if allow_conditional_yes else "unclear"
         except interview.Unavailable:
             pass
-    if _EARLY_NO_RE.match(low):
-        return "no"
     return "unclear"
 
 
