@@ -43,6 +43,17 @@ ERRORS = {
     "bad_amounts": "That amount doesn't work.",
     "wrong_ballot_kind": "This round uses a different kind of vote.",
     "bad_ballot_kind": "That kind of vote isn't supported.",
+    "summary_not_found": "I couldn't find that summary.",
+    "summary_declined": "That summary was already declined.",
+    "summary_changed": "That summary changed since you saw it. Please check the new wording and reply again.",
+    "draft_not_found": "I couldn't find that draft.",
+    "already_decided": "That draft has already been decided or withdrawn.",
+    "lead_not_consented": "A verified shop needs to agree to lead this draft first.",
+    "lead_reconsent_required": "The draft changed after the lead agreed. Ask the lead to confirm the new version first.",
+    "source_summary_not_approved": "One of the summaries behind this draft was withdrawn.",
+    "text_too_long": "That text is longer than the allowed limit. Shorten it and try again.",
+    "bad_text": "Please send a few real words, not an empty or placeholder message.",
+    "ai_unavailable": "The AI helper isn't available right now. Please try again later.",
 }
 STAGES = {"propose": ("proposals", "propose"), "ballot": ("ballots", "vote on"), "rank": ("plans", "rank"), "approve": ("ratifying", "approve")}
 
