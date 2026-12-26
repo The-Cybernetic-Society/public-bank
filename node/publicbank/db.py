@@ -447,6 +447,9 @@ CREATE TABLE IF NOT EXISTS delivery_checkins (
   created_at    BIGINT NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_checkins_open_prop_kind
+  ON delivery_checkins(proposal_id, kind) WHERE status = 'open';
+
 CREATE TABLE IF NOT EXISTS checkin_replies (
   id            TEXT PRIMARY KEY,
   checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),
@@ -500,6 +503,7 @@ MIGRATIONS = [
       created_by    TEXT REFERENCES members(id),
       created_at    BIGINT NOT NULL
     )""",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_checkins_open_prop_kind ON delivery_checkins(proposal_id, kind) WHERE status = 'open'",
     """CREATE TABLE IF NOT EXISTS checkin_replies (
       id            TEXT PRIMARY KEY,
       checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),

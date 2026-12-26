@@ -3,14 +3,16 @@ Post-purchase delivery tracking & follow-up check-ins (`bought`, `used`, `impact
 
 Coordinators/treasurers open check-ins on funded proposals; verified shops reply once
 per check-in (idempotent upsert by `(checkin_id, node_id)`). `pool_summary` exports
-aggregate yes/no counts only — never member IDs, phone numbers, shop names, or raw notes.
+aggregate yes/no counts only (deduplicated per shop using each shop's latest reply per
+`(proposal_id, kind)`) — never member IDs, phone numbers, shop names, or raw notes.
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 from typing import Any
 
-from . import core, db
+from . import core, db, rehearse
 
 KINDS = ("bought", "used", "impact")
 STATUSES = ("open", "closed")
@@ -19,6 +21,82 @@ MAX_NOTE_LEN = 500
 
 _DELIVERY_CHECKIN_FUNDED_STATUSES = ("approved", "funded", "paid")
 _PAYOUT_FUNDED_STATUSES = ("paid", "receipt_ok", "sent", "funded", "approved")
+
+_BOUND = r"(?:^|[\s,!?.।;:\"'()\[\]-])"
+_END_BOUND = r"(?=$|[\s,!?.।;:\"'()\[\]-])"
+
+_CI_NEG_PHRASE_RE = re.compile(
+    _BOUND + r"(?:not\s+yet|not\s+used|not\s+arrived|not\s+delivered|not\s+bought|not\s+working|not\s+now|"
+    r"abhi\s+nahi|kabhi\s+nahi|bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re|still\s+waiting)" + _END_BOUND,
+    re.I,
+)
+_CI_YES_TOK_RE = re.compile(
+    _BOUND + r"(?:yes|yeah|yep|ya|sure|ok|okay|ha|haan|han|hoi|हां|हाँ|होय|हो|✅|👍)" + _END_BOUND,
+    re.I,
+)
+_CI_NO_TOK_RE = re.compile(
+    _BOUND + r"(?:no|not|nope|nah|never|nothing|none|neither|nor|"
+    r"don'?t|dont|won'?t|wont|didn'?t|didnt|haven'?t|havent|hasn'?t|hasnt|"
+    r"can'?t|cant|cannot|couldn'?t|couldnt|isn'?t|isnt|aren'?t|arent|"
+    r"nahi|nahin|naa|nako|nakko|नको|नक्को|नाही|नहीं|ना|नही|❌|👎)" + _END_BOUND,
+    re.I,
+)
+_CI_HEDGE_RE = re.compile(
+    _BOUND + r"(?:maybe|unsure|unclear|confused|idk|not\s+sure|depends|can'?t\s+say|cannot\s+say|"
+    r"pata\s+nahi|ho\s+sakta\s+hai|dekhte\s+hain|dekhte\s+hai|sochte\s+hain|sochte\s+hai|"
+    r"shayad|shayed|let'?s\s+see|we'?ll\s+see|lekin|magar|par|लेकिन|मगर|पर|"
+    r"if|agar|provided|unless|depending|only\s+if)" + _END_BOUND,
+    re.I,
+)
+_CI_DELIVERY_AFFIRM_RE = re.compile(
+    _BOUND + r"(?:bought\s+it|already\s+bought|we\s+bought|delivered|arrived|using\s+it|in\s+use)" + _END_BOUND,
+    re.I,
+)
+
+
+def parse_checkin_answer(text: str) -> str | None:
+    """Classify a whole check-in reply as `'yes'`, `'no'`, or `None` (unclear/mixed — ask again)."""
+    clean = " ".join(str(text or "").split())
+    if not clean:
+        return None
+    tok = clean.strip(rehearse._PUNCT_STRIP).lower()
+    if tok and not any(ch.isspace() for ch in tok):
+        if tok in rehearse._YES_1WORD:
+            return "yes"
+        if tok in rehearse._NO_1WORD:
+            return "no"
+        if tok in rehearse._UNCLEAR_1WORD:
+            return None
+
+    low = clean.lower()
+    mm_idiom = rehearse._YES_IDIOMS_RE.match(low)
+    if mm_idiom:
+        tail = low[mm_idiom.end():]
+        if (
+            not _CI_HEDGE_RE.search(low)
+            and not _CI_NO_TOK_RE.search(tail)
+            and not _CI_NEG_PHRASE_RE.search(tail)
+        ):
+            return "yes"
+        return None
+
+    if _CI_HEDGE_RE.search(low):
+        return None
+
+    has_yes = bool(_CI_YES_TOK_RE.search(low))
+    has_no = bool(_CI_NO_TOK_RE.search(low)) or bool(_CI_NEG_PHRASE_RE.search(low))
+
+    if has_yes and has_no:
+        return None
+    if has_no:
+        return "no"
+    if has_yes:
+        return "yes"
+    if not clean.endswith("?") and _CI_DELIVERY_AFFIRM_RE.search(low):
+        return "yes"
+
+    ans = rehearse._answer(clean, con=None, who="checkin")
+    return ans if ans in ANSWERS else None
 
 
 def _clean_note(raw: Any) -> str:
@@ -58,8 +136,29 @@ def list_checkins(con, pool_id: str, *, status: str | None = None) -> list[dict]
     return db.rows(con.execute(q + " ORDER BY created_at, id", args).fetchall())
 
 
+def next_unanswered_checkin(con, pool_id: str, node_id: str) -> dict | None:
+    """Return the oldest open check-in in `pool_id` that verified shop `node_id` has not answered yet."""
+    if core.is_unverified_child(con, node_id):
+        return None
+    return db.row(
+        con.execute(
+            """SELECT dc.*, p.title AS proposal_title
+               FROM delivery_checkins dc
+               JOIN proposals p ON p.id = dc.proposal_id
+               WHERE dc.pool_id=? AND dc.status='open'
+                 AND NOT EXISTS (
+                     SELECT 1 FROM checkin_replies cr
+                     WHERE cr.checkin_id = dc.id AND cr.node_id = ?
+                 )
+               ORDER BY dc.created_at ASC, dc.id ASC
+               LIMIT 1""",
+            (pool_id, node_id),
+        ).fetchone()
+    )
+
+
 def create_checkin(con, pool_id: str, proposal_id: str, kind: str, actor_member_id: str) -> dict:
-    """Open a post-purchase check-in (`bought` | `used` | `impact`) for a funded proposal in `pool_id`."""
+    """Open a post-purchase check-in (`bought` | `used` | `impact`) for a funded proposal in `pool_id` (idempotent while open)."""
     core.get_node(con, pool_id)
     if not core.is_role(con, pool_id, actor_member_id, ("coordinator", "treasurer")):
         raise core.PBError("not_coordinator")
@@ -75,6 +174,16 @@ def create_checkin(con, pool_id: str, proposal_id: str, kind: str, actor_member_
     cid = db.new_id("ci_")
     ts = db.now()
     with db.tx(con):
+        if hasattr(con, "_pg"):
+            con.execute("SELECT id FROM proposals WHERE id=? FOR UPDATE", (proposal_id,))
+        existing = db.row(
+            con.execute(
+                "SELECT * FROM delivery_checkins WHERE proposal_id=? AND kind=? AND status='open' LIMIT 1",
+                (proposal_id, norm_kind),
+            ).fetchone()
+        )
+        if existing:
+            return existing
         con.execute(
             """INSERT INTO delivery_checkins (id, pool_id, proposal_id, kind, status, created_by, created_at)
                VALUES (?, ?, ?, ?, 'open', ?, ?)""",
@@ -130,8 +239,61 @@ def close_checkin(con, checkin_id: str, actor_member_id: str) -> dict:
     return get_checkin(con, checkin_id)
 
 
+def console_checkins(con, pool_id: str) -> list[dict[str, Any]]:
+    """Coordinator/treasurer-only view of check-ins with private notes (no shop names, phones, or member IDs)."""
+    core.get_node(con, pool_id)
+    ci_rows = db.rows(
+        con.execute(
+            """SELECT dc.id, dc.proposal_id, dc.kind, dc.status, dc.created_at, p.title
+               FROM delivery_checkins dc
+               JOIN proposals p ON p.id = dc.proposal_id
+               WHERE dc.pool_id=?
+               ORDER BY CASE WHEN dc.status='open' THEN 0 ELSE 1 END, dc.created_at DESC, dc.id DESC""",
+            (pool_id,),
+        ).fetchall()
+    )
+    if not ci_rows:
+        return []
+    by_id: dict[str, dict[str, Any]] = {}
+    for c in ci_rows:
+        by_id[c["id"]] = {
+            "id": c["id"],
+            "proposal_id": c["proposal_id"],
+            "title": c["title"],
+            "kind": c["kind"],
+            "status": c["status"],
+            "created_at": c["created_at"],
+            "yes": 0,
+            "no": 0,
+            "total": 0,
+            "notes": [],
+        }
+    reply_rows = db.rows(
+        con.execute(
+            """SELECT cr.checkin_id, cr.answer, cr.note
+               FROM checkin_replies cr
+               JOIN delivery_checkins dc ON dc.id = cr.checkin_id
+               WHERE dc.pool_id=?
+               ORDER BY cr.updated_at DESC, cr.created_at DESC, cr.id DESC""",
+            (pool_id,),
+        ).fetchall()
+    )
+    for r in reply_rows:
+        item = by_id.get(r["checkin_id"])
+        if not item:
+            continue
+        ans = r["answer"]
+        if ans in ("yes", "no"):
+            item[ans] += 1
+            item["total"] += 1
+        note_txt = (r.get("note") or "").strip()
+        if note_txt:
+            item["notes"].append({"answer": ans, "note": note_txt})
+    return list(by_id.values())
+
+
 def pool_summary(con, pool_id: str) -> dict[str, Any]:
-    """Aggregate per-proposal bought/used/impact yes/no counts for `pool_id` (zero PII, zero raw notes)."""
+    """Aggregate per-proposal bought/used/impact yes/no counts per distinct shop (zero PII, zero raw notes)."""
     core.get_node(con, pool_id)
     ci_rows = db.rows(
         con.execute(
@@ -147,10 +309,8 @@ def pool_summary(con, pool_id: str) -> dict[str, Any]:
         return {"pool_id": pool_id, "checkin_count": 0, "proposals": []}
 
     by_prop: dict[str, dict[str, Any]] = {}
-    ci_to_meta: dict[str, tuple[str, str]] = {}
     for c in ci_rows:
         pid = c["proposal_id"]
-        ci_to_meta[c["id"]] = (pid, c["kind"])
         if pid not in by_prop:
             by_prop[pid] = {
                 "proposal_id": pid,
@@ -163,25 +323,25 @@ def pool_summary(con, pool_id: str) -> dict[str, Any]:
 
     reply_rows = db.rows(
         con.execute(
-            """SELECT cr.checkin_id, cr.answer
+            """SELECT cr.node_id, cr.answer, dc.proposal_id, dc.kind
                FROM checkin_replies cr
                JOIN delivery_checkins dc ON dc.id = cr.checkin_id
-               WHERE dc.pool_id=?""",
+               WHERE dc.pool_id=?
+               ORDER BY cr.updated_at ASC, cr.created_at ASC, dc.created_at ASC,
+                        CASE WHEN dc.status='open' THEN 1 ELSE 0 END ASC, cr.id ASC""",
             (pool_id,),
         ).fetchall()
     )
+    latest_by_shop: dict[tuple[str, str, str], str] = {}
     for r in reply_rows:
-        meta = ci_to_meta.get(r["checkin_id"])
-        if not meta:
-            continue
-        pid, kind = meta
-        if kind not in KINDS:
-            continue
+        pid, kind, nid, ans = r["proposal_id"], r["kind"], r["node_id"], r["answer"]
+        if pid in by_prop and kind in KINDS and ans in ANSWERS:
+            latest_by_shop[(pid, kind, nid)] = ans
+
+    for (pid, kind, _nid), ans in latest_by_shop.items():
         bucket = by_prop[pid][kind]
-        ans = r["answer"]
-        if ans in ("yes", "no"):
-            bucket[ans] += 1
-            bucket["total"] += 1
+        bucket[ans] += 1
+        bucket["total"] += 1
 
     return {
         "pool_id": pool_id,

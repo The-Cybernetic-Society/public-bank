@@ -448,7 +448,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16", "summary_consent", "lead_confirm")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16", "summary_consent", "lead_confirm", "checkin")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -511,14 +511,23 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     )
     if is_id_lead or is_outside_lead:
         return lead_yes(phone, m, tokens[2] if len(tokens) == 3 else "")
+    tok1_ci = _norm_ci_code(tokens[1]) if len(tokens) >= 2 else ""
+    is_close_checkin = (
+        not in_conv
+        and not in_consent
+        and len(tokens) >= 2
+        and low_tokens[:2] == ["checkin", "close"]
+    )
+    if is_close_checkin:
+        return checkin_close(phone, m, _norm_ci_code(tokens[2]) if len(tokens) == 3 else "")
     is_id_checkin = (
         len(tokens) >= 2
         and low_tokens[0] == "checkin"
-        and bool(re.fullmatch(r"ci_[0-9a-f]+", tokens[1]))
+        and bool(re.fullmatch(r"ci_[0-9a-f]+", tok1_ci))
     )
     if is_id_checkin:
         parts_after = re.split(r"\s+", rest.strip(), maxsplit=1)
-        return checkin_reply(phone, m, tokens[1], parts_after[1] if len(parts_after) > 1 else "")
+        return checkin_reply(phone, m, tok1_ci, parts_after[1] if len(parts_after) > 1 else "")
     if plain == "draft ideas" and allow_pool_cmd:
         return draft_ideas(phone, m)
     if plain == "open ticks" and allow_pool_cmd:
@@ -542,6 +551,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
             return lead_confirm_reply(phone, m, text, sd)
     if rest.strip() and w != "join" and in_conv:
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
+    if st == "checkin" and rest.strip() and w not in ("join", "flag", "cancel", "stop", "checkin", "skip", "lead"):
+        return on_reply(phone, name, m, text)
     if w == "join":
         return do_join(phone, name, m, rest.strip())
     if w == "stop":
@@ -553,7 +564,13 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         touch(m); sender.text(phone, "Welcome back. I'll write when something of yours moves."); return
     if w == "cancel":
         clear_state(phone); sender.text(phone, "Okay, stopped. Nothing was saved. Reply TALK whenever you like."); return
-    if w in ("menu", "help", "hi", "hello", "start", "?"):
+    if w in ("hi", "hello", "start"):
+        if not st or st == "checkin":
+            ci = _pending_checkin_for(m)
+            if ci:
+                return prompt_checkin(phone, m, ci)
+        return menu(phone, m)
+    if w in ("menu", "help", "?"):
         return menu(phone, m)
     if w == "status":
         return status(phone, m)
@@ -592,6 +609,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     if w in ("flag", "alarm", "problem"):
         return alarm(phone, m, rest.strip())
     if w == "checkin" and not in_conv and not in_consent:
+        if len(tokens) == 1:
+            return checkin_prompt_or_usage(phone, m)
         return checkin_create(phone, m, tokens[1:])
     if w in COMMANDS:
         return begin(phone, m, COMMANDS[w])
@@ -602,11 +621,16 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     """Free text (typed, or a voice note's transcript) as the answer to whatever question is open."""
     state, d = get_state(phone)
     if not state:
+        ci = _pending_checkin_for(m)
+        if ci:
+            return prompt_checkin(phone, m, ci)
         return menu(phone, m)
     if state == "j_name":
         return finish_self_join(phone, name, m, text)
     if not m:
         return menu(phone, m)
+    if state == "checkin":
+        return checkin_state_reply(phone, m, d, text)
     if state in ("iq", "iq_end"):
         return intake_reply(phone, m, state, d, text, via)
     if state == "al_text":
@@ -665,11 +689,27 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
 def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
     key, _, val = bid.partition(":")
     if key == "cmd":
+        if val == "checkin":
+            return checkin_prompt_or_usage(phone, m)
         if val in ("done", "later", "ask", "swap"):
             return template_cmd(phone, m, val)
         return on_text(phone, name, m, val)
     if not m:
         return menu(phone, m)
+    if key == "ci":
+        ci_id, _, ans = val.rpartition(":")
+        ci_id = _norm_ci_code(ci_id)
+        ans = ans.strip().lower()
+        try:
+            checkins.record_reply(con, ci_id, m["id"], ans, "")
+        except core.PBError as e:
+            sender.text(phone, err_text(e))
+        else:
+            sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}.")
+        st, sd = get_state(phone)
+        if st == "checkin" and _norm_ci_code(sd.get("checkin_id") or "") == ci_id:
+            clear_state(phone)
+        return
     if key == "use":
         pid, _, ans = val.rpartition(":")
         return use_answer(phone, m, pid, ans)
@@ -758,6 +798,8 @@ def menu(phone: str, m: dict | None) -> None:
     if advanceable(con, m["id"]): rows.append(("cmd:next", "Next stage", "Move your round on"))
     if is_treasurer(m):
         rows.append(("cmd:payouts", "Payouts", "What's waiting to be paid"))
+    if _pending_checkin_for(m) and len(rows) < 10:
+        rows.append(("cmd:checkin", "Check-in", "Answer an open follow-up question"))
     sender.list(phone, "What would you like to do?", "Choose", rows)
 
 
@@ -1915,16 +1957,55 @@ def lead_confirm_reply(phone: str, m: dict, text: str, d: dict) -> None:
 
 
 _CHECKIN_KIND_QUESTIONS = {
-    "bought": "Has the item been bought and delivered?",
-    "used": "Has your business used it?",
-    "impact": "Has it helped your business?",
+    "bought": "Did the group buy {title}?",
+    "used": "Is your business using {title}?",
+    "impact": "Did {title} help your sales or save time?",
 }
-_CHECKIN_MULTI_ANS_RE = re.compile(
-    r"^(?:bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re|not\s+now|"
-    r"haan\s+na|han\s+na|ha\s+na|no\s+problem|no\s+issue|no\s+issues|no\s+worries|no\s+doubt|why\s+not)"
-    r"(?=$|[\s,!?.।:;])",
-    re.I,
-)
+_CHECKIN_PRIVACY = "Your reply and any note are read only by the pool treasurer (only counts are shared publicly)."
+
+
+def _norm_ci_code(raw: str) -> str:
+    return (raw or "").strip(".,!?;:").lower()
+
+
+def _checkin_question(ci: dict, title: str) -> str:
+    tpl = _CHECKIN_KIND_QUESTIONS.get(ci["kind"], "Did {title} help your sales or save time?")
+    return tpl.format(title=title)
+
+
+def _pending_checkin_for(m: dict | None) -> dict | None:
+    if not m:
+        return None
+    b = intake.business_of(con, m["id"])
+    if not b:
+        return None
+    node, pool = b
+    return checkins.next_unanswered_checkin(con, pool["id"], node["id"])
+
+
+def prompt_checkin(phone: str, m: dict, ci: dict) -> None:
+    title = ci.get("proposal_title") or core.get_proposal(con, ci["proposal_id"])["title"]
+    q = _checkin_question(ci, title)
+    set_state(phone, "checkin", {"checkin_id": ci["id"]})
+    sender.buttons(
+        phone,
+        f"{q}\n\n{_CHECKIN_PRIVACY}\n\nTap YES or NO, or reply with your answer and an optional note.",
+        [(f"ci:{ci['id']}:yes", "YES"), (f"ci:{ci['id']}:no", "NO")],
+    )
+
+
+def checkin_prompt_or_usage(phone: str, m: dict | None) -> None:
+    if not m:
+        return menu(phone, m)
+    ci = _pending_checkin_for(m)
+    if ci:
+        return prompt_checkin(phone, m, ci)
+    if _send_pool(m):
+        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact> or CHECKIN CLOSE <checkin_id>"); return
+    b = intake.business_of(con, m["id"])
+    if b and core.is_unverified_child(con, b[0]["id"]):
+        sender.text(phone, "Only verified businesses can answer check-ins."); return
+    sender.text(phone, "There are no open check-ins for your business right now.")
 
 
 def checkin_create(phone: str, m: dict | None, args: list[str]) -> None:
@@ -1934,41 +2015,75 @@ def checkin_create(phone: str, m: dict | None, args: list[str]) -> None:
     if not pool:
         sender.text(phone, "Only a pool coordinator or treasurer can open a check-in."); return
     if len(args) != 2:
-        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact>"); return
+        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact> or CHECKIN CLOSE <checkin_id>"); return
     proposal_id, kind = args[0], args[1].lower()
     try:
         ci = checkins.create_checkin(con, pool["id"], proposal_id, kind, m["id"])
         prop = core.get_proposal(con, proposal_id)
     except core.PBError as e:
         sender.text(phone, err_text(e)); return
-    q_text = _CHECKIN_KIND_QUESTIONS[ci["kind"]]
+    q_text = _checkin_question(ci, prop["title"])
     sender.text(
         phone,
         f"Check-in {ci['id']} opened for \"{prop['title']}\" ({ci['kind']}): {q_text}\n"
-        f"Verified shops can reply:\nCHECKIN {ci['id']} YES [optional note]\nCHECKIN {ci['id']} NO [optional note]",
+        f"{_CHECKIN_PRIVACY}\n"
+        f"Verified shops can send CHECKIN to reply, or:\n"
+        f"CHECKIN {ci['id']} YES [optional note]\nCHECKIN {ci['id']} NO [optional note]",
     )
+
+
+def checkin_close(phone: str, m: dict | None, checkin_id: str) -> None:
+    if not m:
+        return menu(phone, m)
+    pool = _send_pool(m)
+    if not pool:
+        sender.text(phone, "Only a pool coordinator or treasurer can close a check-in."); return
+    cid = _norm_ci_code(checkin_id)
+    if not cid or not re.fullmatch(r"ci_[0-9a-f]+", cid):
+        sender.text(phone, "Usage: CHECKIN CLOSE <checkin_id>"); return
+    try:
+        ci = checkins.close_checkin(con, cid, m["id"])
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    sender.text(phone, f"Closed check-in {ci['id']} ({ci['kind']}).")
+
+
+def checkin_state_reply(phone: str, m: dict, d: dict, text: str) -> None:
+    ci_id = _norm_ci_code(d.get("checkin_id") or "")
+    raw = " ".join(text.split())
+    ans = checkins.parse_checkin_answer(raw)
+    if ans not in ("yes", "no"):
+        sender.text(
+            phone,
+            "I wasn't sure if that was YES or NO. Please tap YES or NO above, or reply clearly with YES or NO (you can add a short note).",
+        )
+        return
+    try:
+        checkins.record_reply(con, ci_id, m["id"], ans, raw)
+    except core.PBError as e:
+        if e.code == "text_too_long":
+            sender.text(phone, err_text(e)); return
+        clear_state(phone)
+        sender.text(phone, err_text(e)); return
+    clear_state(phone)
+    sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}." + (" Note saved." if raw else ""))
 
 
 def checkin_reply(phone: str, m: dict | None, checkin_id: str, rest: str) -> None:
     if not m:
         return menu(phone, m)
+    cid = _norm_ci_code(checkin_id)
     raw = " ".join(rest.split())
     if not raw:
-        sender.text(phone, f"Reply CHECKIN {checkin_id} YES or NO (you can add a short note)."); return
-    mm = _CHECKIN_MULTI_ANS_RE.match(raw)
-    if mm:
-        ans_tok = mm.group(0)
-        note = raw[mm.end():].lstrip(" \t\r\n,;:—-")
-        ans = rehearse._answer(ans_tok, con=con, who=m["id"])
-    else:
-        parts = raw.split(None, 1)
-        ans_tok = parts[0].strip(" \t\r\n.,!?;:'\"।-()[]")
-        note = parts[1].lstrip(" \t\r\n,;:—-") if len(parts) > 1 else ""
-        ans = rehearse._answer(ans_tok, con=con, who=m["id"])
+        sender.text(phone, f"Reply CHECKIN {cid} YES or NO (you can add a short note)."); return
+    ans = checkins.parse_checkin_answer(raw)
     if ans not in ("yes", "no"):
-        sender.text(phone, f"Please reply CHECKIN {checkin_id} YES or NO (you can add a short note)."); return
+        sender.text(phone, f"Please reply CHECKIN {cid} YES or NO (you can add a short note)."); return
     try:
-        checkins.record_reply(con, checkin_id, m["id"], ans, note)
+        checkins.record_reply(con, cid, m["id"], ans, raw)
     except core.PBError as e:
         sender.text(phone, err_text(e)); return
-    sender.text(phone, f"Recorded {ans.upper()} for check-in {checkin_id}." + (" Note saved." if note else ""))
+    st, sd = get_state(phone)
+    if st == "checkin" and _norm_ci_code(sd.get("checkin_id") or "") == cid:
+        clear_state(phone)
+    sender.text(phone, f"Recorded {ans.upper()} for check-in {cid}." + (" Note saved." if raw else ""))

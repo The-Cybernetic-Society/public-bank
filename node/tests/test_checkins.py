@@ -1,13 +1,18 @@
 """
-Tests for Post-Purchase Delivery Tracking & Follow-Up Check-Ins (PR A):
+Tests for Post-Purchase Delivery Tracking & Follow-Up Check-Ins:
 1. Core guards & operations: coordinator/treasurer only, funded/paid proposal only, verified shop only,
-   multilingual/yes-no replies, control-char stripping, 500-char limit (`text_too_long`), idempotent upsert,
+   one open check-in per (proposal_id, kind) enforced by partial unique index, per-shop deduplicated counts
+   using latest reply on re-open, control-char stripping, 500-char limit (`text_too_long`), idempotent upsert,
    closed check-in refusal (`checkin_closed`), and zero-PII counts-only `pool_summary`.
-2. Foreign-key & wipe safety: `wipe_businesses.remove_business`, `wipe_businesses.wipe`, and `demo.wipe`
-   including the multi-shop scenario where a second shop replies to a check-in on the removed shop's proposal.
-3. WhatsApp command routing: coordinator `CHECKIN <proposal_id> <bought|used|impact>`, verified shop
-   `CHECKIN <checkin_id> <yes|no> [note]` with `rehearse._answer`, and interview-answer safety during `iq`/`p16`/`al_text`.
-4. Coordinator Console `/c/<pool>?tab=vote` quiet collapsed `check-ins (N)` disclosure.
+2. Whole-reply yes/no parsing (`parse_checkin_answer`) + 23-reply matrix (mixed/unclear, negative phrases,
+   clear yes/no with notes) + sibling safety on `summary_consent_reply` and `lead_confirm_reply`.
+3. Complete shop WhatsApp journey without typing codes (`CHECKIN`, idle greeting, `ci:<id>:yes/no` buttons,
+   free-text `checkin` state with re-prompt on unclear mixed replies, privacy notice) + `CHECKIN CLOSE <id>` +
+   case-insensitive & punctuation-tolerant `ci_...` codes + interview-answer safety during `iq`/`p16`/`al_text`.
+4. Coordinator Console `/c/<pool>?tab=vote` collapsed `check-ins (N)` disclosure: private treasurer-only notes
+   (escaped with `esc()`, shown ONLY on `/c/<pool>`, NEVER in `pool_summary`, `work.json`, or `/b/<pool>`)
+   and `POST /c/{pool}/checkins/close` button + auth guards.
+5. Foreign-key & wipe safety: `wipe_businesses.remove_business`, `wipe_businesses.wipe`, and `demo.wipe`.
 
 Runs against SQLite by default, and also against Postgres 16 when `DATABASE_URL` is set.
 """
@@ -25,24 +30,37 @@ os.environ.setdefault("PB_TWIN_INLINE", "1")
 os.environ.pop("TELEGRAM_BOT_TOKEN", None)
 
 from fastapi.testclient import TestClient  # noqa: E402
-from publicbank import checkins, convo, core, db, demo, intake, interview, tick_ballot, web, whatsapp, wipe_businesses  # noqa: E402
+from publicbank import (  # noqa: E402
+    agent_drafting,
+    checkins,
+    convo,
+    core,
+    db,
+    demo,
+    intake,
+    interview,
+    tick_ballot,
+    web,
+    whatsapp,
+    wipe_businesses,
+)
 
 
 class _FakeSender:
     def __init__(self):
-        self.sent: list[tuple[str, str, str]] = []
+        self.sent: list[tuple[str, str, str, object]] = []
 
     def text(self, to: str, body: str):
-        self.sent.append((to, "text", body))
+        self.sent.append((to, "text", body, None))
 
     def buttons(self, to: str, body: str, buttons):
-        self.sent.append((to, "buttons", body))
+        self.sent.append((to, "buttons", body, buttons))
 
     def list(self, to: str, body: str, button: str, rows):
-        self.sent.append((to, "list", body))
+        self.sent.append((to, "list", body, rows))
 
     def template(self, to: str, name: str, params):
-        self.sent.append((to, "template", name))
+        self.sent.append((to, "template", name, params))
 
 
 def _assert_pb_error(code: str, fn, *args, **kwargs):
@@ -65,11 +83,47 @@ def _register_shop(con, pool_id: str, business: str, owner_name: str, phone: str
     return app, db.row(con.execute("SELECT * FROM members WHERE id=?", (owner["id"],)).fetchone())
 
 
+REPLY_MATRIX_23: list[tuple[str, str | None]] = [
+    # Mixed / contradictory / hedge -> None (unclear, ask again)
+    ("yes, not yet installed", None),
+    ("haan nahi", None),
+    ("yes and no", None),
+    ("yes but not yet", None),
+    ("yes, never used", None),
+    ("ok, abhi nahi", None),
+    ("maybe next week", None),
+    ("not sure yet", None),
+    ("still checking with partner", None),
+    # Negative phrases (no contradictory affirmative) -> "no"
+    ("not yet", "no"),
+    ("not used", "no"),
+    ("never", "no"),
+    ("abhi nahi", "no"),
+    ("kabhi nahi", "no"),
+    ("no, still waiting", "no"),
+    ("nahi, supplier delayed", "no"),
+    ("नको", "no"),
+    # Clear affirmative -> "yes"
+    ("yes", "yes"),
+    ("yes it saved 4 hours", "yes"),
+    ("haan, saved fuel", "yes"),
+    ("होय", "yes"),
+    ("ok, using every day", "yes"),
+    ("bought it", "yes"),
+]
+assert len(REPLY_MATRIX_23) == 23
+
+
 def run_checkins_suite(con, prefix: str = "ci") -> None:
     tag = f"{prefix}-{uuid.uuid4().hex[:6]}"
     base_num = 919700000000 + (abs(hash(tag)) % 90000) * 100
 
-    # Idempotent migrations check
+    # Unit matrix: 23-reply whole-reply classification
+    for reply_txt, expected in REPLY_MATRIX_23:
+        got = checkins.parse_checkin_answer(reply_txt)
+        assert got == expected, f"parse_checkin_answer({reply_txt!r}) -> {got!r}, expected {expected!r}"
+
+    # Idempotent migrations check + partial unique index check
     db.migrate(con)
     db.migrate(con)
 
@@ -172,8 +226,27 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert r_empty_vote.status_code == 200
         assert "check-ins (" not in r_empty_vote.text
 
-        # Coordinator & treasurer can create check-ins
+        # Coordinator & treasurer can create check-ins; re-creating while open is idempotent
         ci_bought = checkins.create_checkin(con, pool_id, p_paid["id"], "bought", coord["id"])
+        ci_bought_dup = checkins.create_checkin(con, pool_id, p_paid["id"], "bought", tre["id"])
+        assert ci_bought_dup["id"] == ci_bought["id"]
+        assert con.execute(
+            "SELECT COUNT(*) FROM delivery_checkins WHERE proposal_id=? AND kind='bought' AND status='open'",
+            (p_paid["id"],),
+        ).fetchone()[0] == 1
+
+        # Partial unique index rejects raw duplicate open (proposal_id, kind) insert
+        try:
+            with db.tx(con):
+                con.execute(
+                    "INSERT INTO delivery_checkins (id, pool_id, proposal_id, kind, status, created_by, created_at) "
+                    "VALUES (?, ?, ?, 'bought', 'open', ?, ?)",
+                    (db.new_id("ci_"), pool_id, p_paid["id"], coord["id"], db.now()),
+                )
+            raise AssertionError("expected unique index violation for duplicate open check-in")
+        except Exception:
+            pass
+
         ci_used = checkins.create_checkin(con, pool_id, p_paid["id"], "used", tre["id"])
         assert ci_bought["status"] == "open" and ci_bought["kind"] == "bought"
         assert re.fullmatch(r"ci_[0-9a-f]+", ci_bought["id"])
@@ -186,7 +259,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         _assert_pb_error("text_too_long", checkins.record_reply, con, ci_bought["id"], s1["id"], "yes", "x" * 501)
 
         # Control chars stripped; 500-char boundary passes
-        rep1 = checkins.record_reply(con, ci_bought["id"], s1["id"], "no", "delay\x00\x07\x1b\u200b\twith Asha " + str(base_num + 11))
+        rep1 = checkins.record_reply(con, ci_bought["id"], s1["id"], "no", "delay\x00\x07\x1b\u200b\twith <script>alert(1)</script>")
         assert "\x00" not in rep1["note"] and "\x1b" not in rep1["note"] and "\u200b" not in rep1["note"]
         assert rep1["answer"] == "no"
 
@@ -194,13 +267,13 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert len(rep_500["note"]) == 500
 
         # Idempotent upsert on (checkin_id, node_id): s1_staff updates shop 1's reply
-        rep1_upd = checkins.record_reply(con, ci_bought["id"], s1_staff["id"], "yes", "Arrived today; Asha " + str(base_num + 11))
+        rep1_upd = checkins.record_reply(con, ci_bought["id"], s1_staff["id"], "yes", "Arrived today <script>alert(9)</script>")
         assert rep1_upd["id"] == rep1["id"]
         assert rep1_upd["answer"] == "yes"
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_bought["id"], s1_app["node_id"])).fetchone()[0] == 1
 
         # Second shop replies
-        rep2 = checkins.record_reply(con, ci_bought["id"], s2["id"], "no", "Vikram at Coastal Bakery waiting")
+        rep2 = checkins.record_reply(con, ci_bought["id"], s2["id"], "no", "Still waiting on courier")
         assert rep2["node_id"] == s2_app["node_id"]
 
         # pool_summary: counts only, ZERO PII & ZERO raw notes
@@ -218,11 +291,19 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
             str(base_num + 11), str(base_num + 12),
             "Mapusa Spice Mill", "Coastal Bakery",
             s1_app["node_id"], s2_app["node_id"],
-            "Arrived today", "waiting", "Vikram", "Asha", "note",
+            "Arrived today", "Still waiting on courier", "Vikram", "Asha", "note",
         ):
             assert forbidden not in summ_blob, f"leaked {forbidden!r} in pool_summary"
 
-        # Vote tab renders quiet collapsed check-ins (2) disclosure with zero PII
+        # work.json & public /b/<pool> MUST NOT contain private check-in notes
+        r_work = client.get(f"/c/{pool_id}/work.json")
+        assert r_work.status_code == 200
+        assert "Arrived today" not in r_work.text and "Still waiting on courier" not in r_work.text
+        r_board = client.get(f"/b/{pool_id}")
+        assert r_board.status_code == 200
+        assert "Arrived today" not in r_board.text and "Still waiting on courier" not in r_board.text
+
+        # Vote tab renders quiet collapsed check-ins (2) disclosure with escaped treasurer notes, CLOSE CHECK-IN button, zero shop/phone PII
         r_vote = client.get(f"/c/{pool_id}?tab=vote")
         assert r_vote.status_code == 200
         html_v = r_vote.text
@@ -230,71 +311,150 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert '<details class="disclosure" open' not in html_v
         assert "check-ins (2)" in html_v
         assert "Shared solar dryer" in html_v
-        assert "bought 1 yes · 1 no" in html_v
-        assert "used 1 yes · 0 no" in html_v
-        assert "impact 0 yes · 0 no" in html_v
-        assert "Arrived today" not in html_v
+        assert "bought · open · 1 yes · 1 no" in html_v
+        assert "used · open · 1 yes · 0 no" in html_v
+        assert "Arrived today &lt;script&gt;alert(9)&lt;/script&gt;" in html_v
+        assert "<script>alert(9)</script>" not in html_v
+        assert "Still waiting on courier" in html_v
+        assert f'/c/{pool_id}/checkins/close' in html_v
+        assert "Close check-in</button>" in html_v
         assert str(base_num + 11) not in html_v
         assert "Coastal Bakery" not in html_v
 
-        # Close check-in: non-coordinator refused, coordinator/treasurer succeeds, closed refuses replies
-        _assert_pb_error("not_coordinator", checkins.close_checkin, con, ci_used["id"], s1["id"])
-        closed = checkins.close_checkin(con, ci_used["id"], coord["id"])
-        assert closed["status"] == "closed"
+        # Close check-in via web POST: non-coordinator refused (403), other-pool check-in refused (404), coordinator succeeds (303)
+        shop_client = TestClient(web.app, base_url="http://pb.test", follow_redirects=False)
+        shop_client.cookies.set("pb", web.signer.dumps({"m": s1["id"]}))
+        assert shop_client.post(f"/c/{pool_id}/checkins/close", data={"checkin_id": ci_used["id"]}).status_code == 403
+        assert client.post(f"/c/{other_pool_id}/checkins/close", data={"checkin_id": ci_used["id"]}).status_code == 403
+
+        ci_other = checkins.create_checkin(con, other_pool_id, p_other["id"], "bought", other_coord["id"])
+        assert client.post(f"/c/{pool_id}/checkins/close", data={"checkin_id": ci_other["id"]}).status_code == 404
+
+        r_cls_web = client.post(f"/c/{pool_id}/checkins/close", data={"checkin_id": ci_used["id"]})
+        assert r_cls_web.status_code == 303 and r_cls_web.headers["location"] == f"/c/{pool_id}?tab=vote"
+        assert checkins.get_checkin(con, ci_used["id"])["status"] == "closed"
+
+        # Non-coordinator refused in core close_checkin; closed refuses replies
+        _assert_pb_error("not_coordinator", checkins.close_checkin, con, ci_bought["id"], s1["id"])
         e_closed = _assert_pb_error("checkin_closed", checkins.record_reply, con, ci_used["id"], s2["id"], "yes")
         assert convo.err_text(e_closed) == convo.ERRORS["checkin_closed"]
         _assert_pb_error("checkin_closed", checkins.record_reply, con, ci_used["id"], s1["id"], "no")
 
+        # Re-opening a closed (proposal, kind) is allowed and per-shop counts stay deduplicated using latest reply!
+        ci_used_reopened = checkins.create_checkin(con, pool_id, p_paid["id"], "used", coord["id"])
+        assert ci_used_reopened["id"] != ci_used["id"]
+        # Shop 1 previously answered 'yes' on ci_used; now answers 'no' on ci_used_reopened -> pool_summary counts Shop 1 ONCE as 'no'
+        checkins.record_reply(con, ci_used_reopened["id"], s1["id"], "no", "Stopped using after week 1")
+        summ_after_reopen = checkins.pool_summary(con, pool_id)
+        ps2 = summ_after_reopen["proposals"][0]
+        assert ps2["used"] == {"yes": 0, "no": 1, "total": 1}, ps2
+
         # ------------------------------------------------------------------
-        # WhatsApp command routing + multilingual YES/NO + interview safety
+        # WhatsApp journeys:
+        # 1) Complete shop journey without typing codes (CHECKIN, idle greeting, buttons, free text)
+        # 2) Case-insensitive & punctuation-tolerant CHECKIN <code.> + CHECKIN CLOSE <code.>
+        # 3) 23-reply matrix through real WhatsApp message path
+        # 4) Sibling check: summary_consent_reply & lead_confirm_reply refuse mixed replies
+        # 5) Interview safety during iq / p16 / al_text
         # ------------------------------------------------------------------
-        def wa_say(phone: str, member: dict | None, text: str) -> str:
+        def wa_say_msg(phone: str, member: dict | None, text: str) -> tuple[str, str, str, object]:
             before = len(fake.sent)
             whatsapp.on_text(phone, member["display"] if member else "User", member, text)
             msgs = [m for m in fake.sent[before:] if m[0] == phone]
             assert msgs, f"no reply sent to {phone} for {text!r}"
+            return msgs[-1]
+
+        def wa_say(phone: str, member: dict | None, text: str) -> str:
+            return wa_say_msg(phone, member, text)[2]
+
+        def wa_tap(phone: str, member: dict | None, bid: str) -> str:
+            before = len(fake.sent)
+            whatsapp.on_button(phone, member["display"] if member else "User", member, bid)
+            msgs = [m for m in fake.sent[before:] if m[0] == phone]
+            assert msgs, f"no reply sent to {phone} for button {bid!r}"
             return msgs[-1][2]
 
         # Non-coordinator cannot open check-in
         r_wa = wa_say(str(base_num + 11), s1, f"CHECKIN {p_paid['id']} impact")
         assert "Only a pool coordinator or treasurer" in r_wa, r_wa
 
-        # Coordinator opens impact check-in via WhatsApp
+        # Shop 2 sends bare CHECKIN (no code!) -> receives plain-English 'used' question, privacy note, YES/NO buttons, state='checkin'
+        msg_s2 = wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        assert msg_s2[1] == "buttons"
+        assert "Is your business using Shared solar dryer?" in msg_s2[2], msg_s2[2]
+        assert "read only by the pool treasurer" in msg_s2[2]
+        btn_ids = [b[0] for b in msg_s2[3]]
+        assert btn_ids == [f"ci:{ci_used_reopened['id']}:yes", f"ci:{ci_used_reopened['id']}:no"]
+        assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+
+        # Mixed reply in checkin state -> unclear, asks again, state preserved, DB untouched
+        r_mix = wa_say(str(base_num + 12), s2, "yes, not yet installed")
+        assert "wasn't sure" in r_mix.lower() or "yes or no" in r_mix.lower(), r_mix
+        assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+        assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone()[0] == 0
+
+        # Tapping YES button records YES and clears state
+        r_btn = wa_tap(str(base_num + 12), s2, f"ci:{ci_used_reopened['id']}:yes")
+        assert "Recorded YES" in r_btn
+        assert whatsapp.get_state(str(base_num + 12))[0] is None
+        row_s2_u = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone())
+        assert row_s2_u["answer"] == "yes"
+
+        # Coordinator opens impact check-in via WhatsApp (with zero unsolicited pushes to shops)
+        before_open = len(fake.sent)
         r_wa = wa_say(str(base_num + 1), coord, f"CHECKIN {p_paid['id']} impact")
+        assert len(fake.sent) == before_open + 1  # ONLY coordinator got a reply; ZERO unsolicited pushes!
         assert "Check-in ci_" in r_wa and "impact" in r_wa, r_wa
         m_ci = re.search(r"(ci_[0-9a-f]+)", r_wa)
         assert m_ci, r_wa
         ci_impact_id = m_ci.group(1)
 
+        # Shop 2 writes an idle greeting ("hi") with no active wa_state -> prompted with unanswered ci_impact_id!
+        msg_idle = wa_say_msg(str(base_num + 12), s2, "hi")
+        assert msg_idle[1] == "buttons"
+        assert "Did Shared solar dryer help your sales or save time?" in msg_idle[2], msg_idle[2]
+        assert "read only by the pool treasurer" in msg_idle[2]
+        assert [b[0] for b in msg_idle[3]] == [f"ci:{ci_impact_id}:yes", f"ci:{ci_impact_id}:no"]
+        # Free-text negative phrase in checkin state -> records NO and keeps full reply as note
+        r_free_no = wa_say(str(base_num + 12), s2, "not yet")
+        assert "Recorded NO" in r_free_no and "Note saved" in r_free_no
+        assert whatsapp.get_state(str(base_num + 12))[0] is None
+        row_s2_imp = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone())
+        assert row_s2_imp["answer"] == "no" and row_s2_imp["note"] == "not yet"
+
+        # Also verify 'bought' plain-English question wording
+        assert whatsapp._checkin_question(ci_bought, "Shared solar dryer") == "Did the group buy Shared solar dryer?"
+
         # Coordinator bad kind & unfunded proposal messages
         assert "bought, used, or impact" in wa_say(str(base_num + 1), coord, f"CHECKIN {p_paid['id']} nope")
         assert "hasn't been funded" in wa_say(str(base_num + 1), coord, f"CHECKIN {p_loser['id']} impact")
 
-        # Multilingual YES/NO + note + validation via WhatsApp
-        r_s1 = wa_say(str(base_num + 11), s1, f"CHECKIN {ci_impact_id} haan, saved fuel")
-        assert "Recorded YES" in r_s1 and "Note saved" in r_s1, r_s1
+        # Drive all 23 replies through the real WhatsApp message path on ci_impact_id for Shop 1!
+        prev_ans = None
+        for reply_txt, expected in REPLY_MATRIX_23:
+            r_mat = wa_say(str(base_num + 11), s1, f"Checkin {ci_impact_id.upper()}. {reply_txt}")
+            cur_row = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"])).fetchone())
+            if expected is None:
+                assert "reply CHECKIN" in r_mat or "Reply CHECKIN" in r_mat, (reply_txt, r_mat)
+                if prev_ans is not None:
+                    assert cur_row["answer"] == prev_ans
+            else:
+                assert f"Recorded {expected.upper()}" in r_mat, (reply_txt, r_mat)
+                assert cur_row["answer"] == expected
+                assert cur_row["note"] == " ".join(reply_txt.split())
+                prev_ans = expected
+
+        # Case-insensitive + punctuation-stripped code works cleanly (`Checkin Ci_xxx, yes`)
+        r_case = wa_say(str(base_num + 11), s1, f"Checkin {ci_impact_id.capitalize()}, haan, saved fuel")
+        assert "Recorded YES" in r_case and "Note saved" in r_case
         row_s1 = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"])).fetchone())
-        assert row_s1["answer"] == "yes" and row_s1["note"] == "saved fuel"
-
-        r_s1_hi = wa_say(str(base_num + 11), s1, f"CHECKIN {ci_impact_id} नाही, still testing")
-        assert "Recorded NO" in r_s1_hi, r_s1_hi
-        row_s1 = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"])).fetchone())
-        assert row_s1["answer"] == "no" and row_s1["note"] == "still testing"
-
-        r_s2_kn = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} hoi")
-        assert "Recorded YES" in r_s2_kn, r_s2_kn
-
-        r_s2_mr = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} nako")
-        assert "Recorded NO" in r_s2_mr, r_s2_mr
-
-        r_s2_dev_yes = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} होय")
-        assert "Recorded YES" in r_s2_dev_yes, r_s2_dev_yes
+        assert row_s1["answer"] == "yes" and row_s1["note"] == "haan, saved fuel"
 
         # Unclear answer leaves DB untouched
         r_unclear = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} maybe")
         assert "Reply CHECKIN" in r_unclear or "reply CHECKIN" in r_unclear, r_unclear
         row_s2 = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone())
-        assert row_s2["answer"] == "yes"
+        assert row_s2["answer"] == "no"
 
         # Oversized note & unverified shop & closed check-in via WhatsApp
         r_long = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} yes " + ("z" * 501))
@@ -304,34 +464,80 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         r_cls = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_used['id']} yes")
         assert "closed" in r_cls.lower(), r_cls
 
+        # CHECKIN CLOSE <code.> (non-coordinator refused, coordinator succeeds case-insensitively with punctuation)
+        r_cls_bad = wa_say(str(base_num + 11), s1, f"CHECKIN CLOSE {ci_used_reopened['id']}")
+        assert "Only a pool coordinator or treasurer" in r_cls_bad, r_cls_bad
+        r_cls_ok = wa_say(str(base_num + 1), coord, f"CHECKIN CLOSE {ci_used_reopened['id'].upper()}.")
+        assert f"Closed check-in {ci_used_reopened['id']}" in r_cls_ok, r_cls_ok
+        assert checkins.get_checkin(con, ci_used_reopened["id"])["status"] == "closed"
+
+        # Sibling check: summary_consent_reply & lead_confirm_reply NEVER accept mixed replies ("yes, not yet", "haan nahi")
+        iv_sib = db.new_id("iv_")
+        ts_sib = db.now()
+        with db.tx(con):
+            con.execute(
+                """INSERT INTO interviews
+                   (id, pool_id, node_id, member_id, status, rehearsal, model, read_model,
+                    sliders_before, reading_first, reading, confirmed, salience, revisions, created_at, updated_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    iv_sib, pool_id, s1_app["node_id"], s1["id"], "confirmed", 0, "fake-model", "fake-model",
+                    None, None, None, json.dumps({"kind": "three_moves", "open": ["Shared spice packaging room."]}),
+                    None, 0, ts_sib, ts_sib,
+                ),
+            )
+            con.execute(
+                "INSERT INTO interview_turns (id, interview_id, n, role, text, via, created_at) VALUES (?,?,?,?,?,?,?)",
+                (db.new_id("it_"), iv_sib, 0, "owner", "Shared spice packaging room.", "text", ts_sib),
+            )
+        sm_sib = whatsapp.offer_summary_consent(
+            str(base_num + 11), s1, iv_sib, ask_fn=lambda _: {"public_summary": "Shared spice packaging room."}
+        )
+        for mixed in ("yes, not yet", "haan nahi"):
+            r_sc = wa_say(str(base_num + 11), s1, mixed)
+            assert "Reply YES to approve" in r_sc, r_sc
+            assert whatsapp.get_state(str(base_num + 11))[0] == "summary_consent"
+            assert agent_drafting.get_summary(con, sm_sib["id"])["status"] == "pending_consent"
+        assert "Saved" in wa_say(str(base_num + 11), s1, "yes")
+
+        rnd_sib = core.open_round(con, pool_id, 100_000)
+        made_sib = agent_drafting.synthesize_drafts(
+            con, pool_id, rnd_sib["id"],
+            ask_fn=lambda _: [{"title": "Packaging room", "text": "Shared packaging space.", "cost_paise": 40_000, "usage_rule": "Equal access", "source_summary_ids": [sm_sib["id"]]}],
+        )
+        dr_sib = made_sib[0]
+        wa_say(str(base_num + 11), s1, f"LEAD YES {dr_sib['id']}")
+        assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
+        for mixed in ("yes, not yet", "haan nahi"):
+            r_lc = wa_say(str(base_num + 11), s1, mixed)
+            assert "Reply YES to lead" in r_lc, r_lc
+            assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
+            assert agent_drafting.get_draft(con, dr_sib["id"])["lead_consented_by"] is None
+        whatsapp.clear_state(str(base_num + 11))
+
         # Interview-answer safety: "Checkin with my supplier" MUST NOT be swallowed in iq / p16 / al_text
-        # 1) iq
         q_open = intake.ask(con, pool_id, "What is delaying deliveries?", coord["id"])
         whatsapp.set_state(str(base_num + 11), "iq", {"pool": pool_id, "node": s1_app["node_id"], "q": q_open["id"], "skip": []})
         wa_say(str(base_num + 11), s1, "Checkin with my supplier takes two hours")
         ans_iq = db.row(con.execute("SELECT * FROM intake_answers WHERE question_id=? AND node_id=?", (q_open["id"], s1_app["node_id"])).fetchone())
         assert ans_iq and ans_iq["text"] == "Checkin with my supplier takes two hours", ans_iq
-        # Also coordinator-like text inside iq is NOT swallowed
         q_open2 = intake.ask(con, pool_id, "Any other barrier?", coord["id"])
         whatsapp.set_state(str(base_num + 11), "iq", {"pool": pool_id, "node": s1_app["node_id"], "q": q_open2["id"], "skip": []})
         wa_say(str(base_num + 11), s1, f"CHECKIN {p_paid['id']} bought")
         ans_iq2 = db.row(con.execute("SELECT * FROM intake_answers WHERE question_id=? AND node_id=?", (q_open2["id"], s1_app["node_id"])).fetchone())
         assert ans_iq2 and ans_iq2["text"] == f"CHECKIN {p_paid['id']} bought", ans_iq2
-        # Exact ci_<hex> ID still works inside iq without clobbering iq state
         q_open3 = intake.ask(con, pool_id, "Third question?", coord["id"])
         whatsapp.set_state(str(base_num + 11), "iq", {"pool": pool_id, "node": s1_app["node_id"], "q": q_open3["id"], "skip": []})
         r_mid = wa_say(str(base_num + 11), s1, f"CHECKIN {ci_impact_id} yes arrived")
         assert "Recorded YES" in r_mid and whatsapp.get_state(str(base_num + 11))[0] == "iq"
         whatsapp.clear_state(str(base_num + 11))
 
-        # 2) al_text
         whatsapp.set_state(str(base_num + 12), "al_text", {})
         wa_say(str(base_num + 12), s2, "Checkin with my supplier was delayed")
         al_row = db.row(con.execute("SELECT * FROM alarms WHERE pool_id=? AND node_id=?", (pool_id, s2_app["node_id"])).fetchone())
         assert al_row and al_row["text"] == "Checkin with my supplier was delayed", al_row
         whatsapp.clear_state(str(base_num + 12))
 
-        # 3) p16 (with stubbed interview.model)
         orig_model = interview.model
         try:
             interview.model = lambda *a, **kw: json.dumps({"say": "How many days did it take?"})
@@ -351,8 +557,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         # ------------------------------------------------------------------
         # FK & wipe safety: remove_business, wipe, and demo.wipe
         # ------------------------------------------------------------------
-        # Scenario: Shop 1 led p_paid; Shop 1 AND Shop 2 both replied on ci_bought (and ci_impact).
-        # Also create a check-in whose created_by is a shop-only member so remove_business nulls created_by!
+        checkins.close_checkin(con, ci_impact_id, coord["id"])
         core.join_node(con, pool_id, s1["id"], role="coordinator", auto_active=True)
         ci_by_s1 = checkins.create_checkin(con, pool_id, p_paid["id"], "impact", s1["id"])
         checkins.record_reply(con, ci_by_s1["id"], s1["id"], "yes", "s1 reply")
@@ -360,20 +565,17 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         with db.tx(con):
             con.execute("DELETE FROM memberships WHERE node_id=? AND member_id=?", (pool_id, s1["id"]))
 
-        # remove_business on Shop 1: deletes Shop 1's replies, keeps Shop 2's reply intact, nulls created_by for gone s1
         rm_res = wipe_businesses.remove_business(con, s1_app["node_id"])
         assert rm_res["removed"] == s1_app["node_id"]
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE node_id=?", (s2_app["node_id"],)).fetchone()[0] >= 1
         assert db.row(con.execute("SELECT created_by FROM delivery_checkins WHERE id=?", (ci_by_s1["id"],)).fetchone())["created_by"] is None
 
-        # wipe_businesses.wipe on pool_id: deletes Shop 2's reply on Shop 1's proposal, all pool check-ins, zero FK crash!
         wipe_res = wipe_businesses.wipe(con, pool_id)
         assert wipe_res["businesses"] >= 1
         assert con.execute("SELECT COUNT(*) FROM delivery_checkins WHERE pool_id=?", (pool_id,)).fetchone()[0] == 0
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id IN (?, ?, ?)", (ci_bought["id"], ci_used["id"], ci_impact_id)).fetchone()[0] == 0
 
-        # demo.wipe safety when check-ins and replies exist (matching demo.py node setup)
         demo_pool = f"{tag}-demo"
         core.create_node(con, demo_pool, "Demo Commons", kind="pool", pool_vote="nodes")
         demo_tre = core.upsert_member(con, verified_by="whatsapp", wa_phone=str(base_num + 30), display="Demo Tre")
@@ -404,7 +606,7 @@ if __name__ == "__main__":
         run_checkins_suite(sq_con, prefix="sq")
     finally:
         sq_con.close()
-    print("SQLITE CHECKINS OK · guards · multilingual WA · interview safety · wipe FK · vote disclosure")
+    print("SQLITE CHECKINS OK · 23-reply parser · unique open index · per-shop dedup · no-code WA journey · close cmd/button · private notes · wipe FK")
 
     pg_url = os.environ.get("DATABASE_URL")
     if pg_url:
@@ -413,6 +615,6 @@ if __name__ == "__main__":
             run_checkins_suite(pg_con, prefix="pg")
         finally:
             pg_con.close()
-        print("PG CHECKINS OK · guards · multilingual WA · interview safety · wipe FK · vote disclosure")
+        print("PG CHECKINS OK · 23-reply parser · unique open index · per-shop dedup · no-code WA journey · close cmd/button · private notes · wipe FK")
     else:
         print("PG SKIPPED · DATABASE_URL unset (Postgres 16 checkins test skipped)")

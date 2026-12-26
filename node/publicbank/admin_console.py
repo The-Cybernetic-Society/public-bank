@@ -516,6 +516,29 @@ details.row[open] > summary.row__main { background: var(--bg-subtle); }
 .row--shop .row__main { grid-template-columns: 14px minmax(0, 1.3fr) minmax(0, 1fr) 44px 140px; }
 .row--receipt .row__main { grid-template-columns: 14px minmax(0, 1.2fr) minmax(0, 1fr) 88px 88px; }
 .row--summary .row__main { grid-template-columns: 14px minmax(0, 1fr) 64px; }
+.row--checkin .row__main { grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: start; }
+.row--checkin .row__dot-cell { padding-top: 7px; }
+.checkin-notes {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-3);
+  border-left: 1px solid var(--border-hair2);
+  display: grid;
+  gap: var(--sp-1);
+}
+.checkin-note {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  line-height: 1.45;
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+.checkin-note__ans {
+  text-transform: uppercase;
+  color: var(--fg-primary);
+  flex-shrink: 0;
+}
 
 .row__dot-cell {
   display: flex;
@@ -763,6 +786,9 @@ details.row[open] > summary.row__main { background: var(--bg-subtle); }
   .row--shop .row__need, .row--shop .row__team { display: none; }
   .row--receipt .row__main { grid-template-columns: 14px minmax(0, 1fr) auto auto; }
   .row--receipt .row__sub { display: none; }
+  .row--checkin .row__main { grid-template-columns: 14px minmax(0, 1fr); }
+  .row--checkin .row__reply-count { display: none; }
+  .row--checkin .row__actions { grid-column: 2; justify-content: flex-start; margin-top: var(--sp-2); }
   .field-grid { grid-template-columns: 1fr; }
   .draft-editor { padding: var(--sp-3); }
   .input--compact, .select--compact { max-width: none; flex: 1 1 140px; }
@@ -1189,33 +1215,48 @@ def _render_drafts_panel(
 
 
 def _render_checkins_disclosure(con, pool_id: str) -> str:
-    ci_summary = checkins.pool_summary(con, pool_id)
-    if ci_summary["checkin_count"] <= 0:
+    items = checkins.console_checkins(con, pool_id)
+    if not items:
         return ""
     ci_rows_html = []
-    for cp in ci_summary["proposals"]:
-        b, u, im = cp["bought"], cp["used"], cp["impact"]
-        any_yes = (b["yes"] + u["yes"] + im["yes"]) > 0
-        tot_replies = b["total"] + u["total"] + im["total"]
-        dot_cls = "dot--ok" if any_yes else "dot--neutral"
-        counts_txt = (
-            f"bought {b['yes']} yes · {b['no']} no · "
-            f"used {u['yes']} yes · {u['no']} no · "
-            f"impact {im['yes']} yes · {im['no']} no"
-        )
+    for item in items:
+        is_open = item["status"] == "open"
+        dot_cls = "dot--ok" if is_open else "dot--neutral"
+        dot_lbl = "Open check-in" if is_open else "Closed check-in"
+        tot = item["total"]
+        counts_txt = f"{item['kind']} · {item['status']} · {item['yes']} yes · {item['no']} no"
+        notes_html = ""
+        if item["notes"]:
+            note_lis = "".join(
+                f'<li class="checkin-note"><span class="mono checkin-note__ans">{esc(n["answer"])}</span>'
+                f'<span>{esc(n["note"])}</span></li>'
+                for n in item["notes"]
+            )
+            notes_html = f'<ul class="checkin-notes">{note_lis}</ul>'
+        if is_open:
+            action_html = (
+                f'<form method="post" action="/c/{esc(pool_id)}/checkins/close" style="margin:0">'
+                f'<input type="hidden" name="checkin_id" value="{esc(item["id"])}">'
+                '<button type="submit" class="btn-ghost">Close check-in</button>'
+                '</form>'
+            )
+        else:
+            action_html = '<span class="row__muted-num mono">closed</span>'
         ci_rows_html.append(
-            '<div class="row row--summary" role="listitem"><div class="row__main">'
-            f'<div class="row__dot-cell"><span class="dot {dot_cls}" aria-label="Check-in summary"></span></div>'
+            '<div class="row row--checkin" role="listitem"><div class="row__main">'
+            f'<div class="row__dot-cell"><span class="dot {dot_cls}" aria-label="{esc(dot_lbl)}" title="{esc(dot_lbl)}"></span></div>'
             '<div style="min-width:0">'
-            f'<div class="row__title">{esc(cp["title"])}</div>'
+            f'<div class="row__title">{esc(item["title"])}</div>'
             f'<div class="row__sub mono">{esc(counts_txt)}</div>'
+            f'{notes_html}'
             '</div>'
-            f'<div class="row__muted-num mono">{tot_replies} {"reply" if tot_replies == 1 else "replies"}</div>'
+            f'<div class="row__muted-num row__reply-count mono">{tot} {"reply" if tot == 1 else "replies"}</div>'
+            f'<div class="row__actions">{action_html}</div>'
             '</div></div>'
         )
     return (
         '<details class="disclosure">'
-        f'<summary class="disclosure__trigger"><span>check-ins ({ci_summary["checkin_count"]})</span>{_ICON_CHEVRON_DOWN}</summary>'
+        f'<summary class="disclosure__trigger"><span>check-ins ({len(items)})</span>{_ICON_CHEVRON_DOWN}</summary>'
         f'<div class="worklist" role="list">{"".join(ci_rows_html)}</div>'
         '</details>'
     )
