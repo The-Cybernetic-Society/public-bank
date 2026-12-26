@@ -974,6 +974,20 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
     assert "Wrong English question" not in sm5_c["consent_question"]
     assert any("\u0900" <= ch <= "\u097f" for ch in sm5_c["consent_question"].replace(sm5_c["public_summary"], ""))
 
+    # Devanagari lower-boundary character \u0900 triggers Devanagari consent question
+    assert agent_drafting._has_devanagari("\u0900") is True
+    iv5_bound = _make_interview(con, pool5, s5_c["id"], o5_c["id"], transcript="bound")
+    sm5_bound = agent_drafting.propose_public_summary(
+        con,
+        iv5_bound,
+        ask_fn=lambda _: {"public_summary": "Shared \u0900 cold store"},
+    )
+    assert sm5_bound["consent_question"].startswith("क्या")
+    with db.tx(con):
+        con.execute("DELETE FROM interview_summaries WHERE id=?", (sm5_bound["id"],))
+        con.execute("DELETE FROM interview_turns WHERE interview_id=?", (iv5_bound,))
+        con.execute("DELETE FROM interviews WHERE id=?", (iv5_bound,))
+
     # Item 1: expected_summary mismatch raises summary_changed; exact match succeeds
     _assert_pb_error(
         "summary_changed",
@@ -1215,6 +1229,10 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
     # No-op update_draft keeps lead consent intact
     d6_noop = agent_drafting.update_draft(con, d6_cold["id"], coord6["id"], title=d6_cold["title"])
     assert d6_noop["lead_consented_by"] == o6_a["id"] and d6_noop["lead_consent_hash"] == d6_cold["lead_consent_hash"]
+
+    # Exact 2000-char text boundary is allowed (refuse_over_len=True uses len > max_len)
+    d6_exact_2000 = agent_drafting.update_draft(con, d6_cold["id"], coord6["id"], text="x" * 2000, usage_rule="")
+    assert len(d6_exact_2000["text"]) == 2000
 
     # Real update_draft updates norm_title & fields and clears lead consent + lead_consent_hash=""
     d6_updated = agent_drafting.update_draft(

@@ -129,6 +129,27 @@ for i in range(60):
     amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 500_000)
     assert amounts[more_id] == 150_000 and amounts[fewer_id] == 0, (i, amounts)
 
+# (b2) More supporting shops beats cheaper cost when ratio ties:
+# budget 500; p2 funded first (ratio 1/4), then p0 (cost 100, 2 supporters) and
+# p1 (cost 200, 3 supporters) both tie at ratio 1/2 -> p1 must win over cheaper p0.
+for rev in (False, True):
+    tie_props = [
+        {"id": "p0", "title": "Idea 0", "ideal_paise": 100},
+        {"id": "p1", "title": "Idea 1", "ideal_paise": 200},
+        {"id": "p2", "title": "Idea 2", "ideal_paise": 200},
+    ]
+    if rev:
+        tie_props.reverse()
+    tie_ballots = [
+        {"member_id": "v0", "picks": ["p1", "p2"]},
+        {"member_id": "v1", "picks": ["p1"]},
+        {"member_id": "v2", "picks": ["p0", "p2"]},
+        {"member_id": "v3", "picks": ["p0", "p1", "p2"]},
+        {"member_id": "v4", "picks": ["p2"]},
+    ]
+    tie_amts, _, _, _ = tick_ballot._pure_equal_shares(tie_props, tie_ballots, 500)
+    assert tie_amts["p1"] == 200 and tie_amts["p2"] == 200 and tie_amts["p0"] == 0, tie_amts
+
 # (c) Alphabetical title wins when ratio, supporter count, and cost all tie (60 iterations)
 for i in range(60):
     alpha_id = f"p_{uuid.uuid4().hex[:10]}"
@@ -145,6 +166,62 @@ for i in range(60):
     ]
     amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 300_000)
     assert amounts[alpha_id] == 150_000 and amounts[beta_id] == 0, (i, amounts)
+
+
+# (d) Proposal ID wins when ratio, supporter count, cost, and title all tie
+for i in range(20):
+    id_a = f"p_a_{uuid.uuid4().hex[:8]}"
+    id_b = f"p_b_{uuid.uuid4().hex[:8]}"
+    props = [
+        {"id": id_b, "title": "Same Title", "ideal_paise": 150_000},
+        {"id": id_a, "title": "Same Title", "ideal_paise": 150_000},
+    ]
+    if i % 2:
+        props.reverse()
+    ballots = [
+        {"member_id": "v1", "picks": [id_a, id_b]},
+        {"member_id": "v2", "picks": [id_a, id_b]},
+        {"member_id": "v3", "picks": []},
+    ]
+    amounts, _, _, _ = tick_ballot._pure_equal_shares(props, ballots, 300_000)
+    assert amounts[id_a] == 150_000 and amounts[id_b] == 0, (i, amounts)
+
+# (e) Boundary cases for Pure Equal Shares:
+# - budget_paise == 0 -> empty winners, 0 unspent, and short-circuit note
+z_amts, z_recs, z_unspent, z_notes = tick_ballot._pure_equal_shares(
+    [{"id": "p_z", "title": "Idea", "ideal_paise": 100}],
+    [{"member_id": "v1", "picks": ["p_z"]}],
+    0,
+)
+assert z_amts == {"p_z": 0} and z_recs == {} and z_unspent == 0 and z_notes == ["No ticked ideas funded."]
+
+# - zero-cost proposal is skipped (never divides by cost=0)
+zc_amts, zc_recs, zc_unspent, _ = tick_ballot._pure_equal_shares(
+    [
+        {"id": "p_zero", "title": "Free", "ideal_paise": 0},
+        {"id": "p_paid", "title": "Paid", "ideal_paise": 100},
+    ],
+    [{"member_id": "v1", "picks": ["p_zero", "p_paid"]}],
+    100,
+)
+assert zc_amts == {"p_zero": 0, "p_paid": 100} and zc_recs == {"v1": {"p_paid": 100}} and zc_unspent == 0
+
+# - exact-budget equality: supporters' combined balance EQUALS cost (sum == cost MUST fund)
+eq_amts, eq_recs, eq_unspent, _ = tick_ballot._pure_equal_shares(
+    [{"id": "p_eq", "title": "Exact", "ideal_paise": 200}],
+    [{"member_id": "v1", "picks": ["p_eq"]}, {"member_id": "v2", "picks": ["p_eq"]}],
+    200,
+)
+assert eq_amts == {"p_eq": 200} and eq_recs == {"v1": {"p_eq": 100}, "v2": {"p_eq": 100}} and eq_unspent == 0
+
+# - sub-supporter-count cost (rem_val < left_val): 0-paise remainder charges are omitted from receipts
+rem_amts, rem_recs, rem_unspent, _ = tick_ballot._pure_equal_shares(
+    [{"id": "p_one", "title": "One Paise", "ideal_paise": 1}],
+    [{"member_id": "v1", "picks": ["p_one"]}, {"member_id": "v2", "picks": ["p_one"]}],
+    200,
+)
+assert rem_amts == {"p_one": 1} and rem_unspent == 199
+assert rem_recs == {"v1": {"p_one": 1}} and "v2" not in rem_recs
 
 
 # ----------------------------------------------------------------------------

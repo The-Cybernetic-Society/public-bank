@@ -351,6 +351,33 @@ try:
 finally:
     whatsapp.send_template = orig_send_tpl
 
+# Phone scrubbing 6-char boundary (len(pat) >= 6 scrubs 6-char pattern; <=5 left untouched)
+assert broadcast._scrub_phones("timeout 123456 vs 12345", ["123456", "12345"]) == "timeout [phone] vs 12345"
+
+# Backward-compat: custom send_template accepting only 3 positional args (no **kwargs / payloads / member)
+orig_send_tpl_legacy = whatsapp.send_template
+legacy_calls: list[tuple] = []
+
+
+def legacy_send_template(phone, name, params):
+    legacy_calls.append((phone, name, params))
+    return True
+
+
+camp_legacy = f"legacy-{TAG}"
+dry_legacy = broadcast.run(
+    con, POOL, camp_legacy, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1], payloads={"k": "v"}
+)
+try:
+    whatsapp.send_template = legacy_send_template
+    res_legacy = broadcast.run(
+        con, POOL, camp_legacy, "commons_swap", lambda r: [r["node"]["name"]],
+        node_ids=[N1], payloads={"k": "v"}, dry_run=False, approved_by=tre["id"], approval_hash=dry_legacy["approval_hash"],
+    )
+    assert res_legacy["sent"] == 1 and len(legacy_calls) == 1
+finally:
+    whatsapp.send_template = orig_send_tpl_legacy
+
 # ----------------------------------------------------------------------------
 # 5. resolve_needs_check: both 'sent' and 'retry' + auth checks
 # ----------------------------------------------------------------------------
@@ -364,9 +391,11 @@ for bad_res in (
     except core.PBError:
         pass
 
-# Resolve camp_to N1 as 'sent'
+# Resolve camp_to N1 as 'sent' and verify DB row columns directly
 r_sent = broadcast.resolve_needs_check(con, POOL, camp_to, N1, actor_member_id=tre["id"], outcome="sent")
-assert r_sent["status"] == "sent" and r_sent["resolved_by"] == tre["id"]
+assert r_sent["status"] == "sent" and r_sent["resolved_by"] == tre["id"] and r_sent["detail"] == "resolved:sent"
+db_sent = db.row(con.execute("SELECT status, resolved_by, detail FROM broadcast_log WHERE campaign=? AND node_id=?", (camp_to, N1)).fetchone())
+assert db_sent == {"status": "sent", "resolved_by": tre["id"], "detail": "resolved:sent"}
 assert broadcast.needs_check(con, POOL, camp_to) == []
 
 # Real HTTP 4xx -> ('refused', ...) -> retryable 'failed'; HTTP 5xx -> 'unknown' (needs_check)
@@ -393,39 +422,87 @@ res_5xx = broadcast.run(con, POOL, camp_5xx, "commons_swap", lambda r: [r["node"
                         dry_run=False, approved_by=tre["id"], approval_hash=dry_5xx["approval_hash"])
 assert res_5xx["unknown"] == 1 and res_5xx["failed"] == 0 and res_5xx["needs_check"] == 1
 
-# Resolve camp_scrub N1 as 'retry', then re-run broadcast cleanly
+# Resolve camp_scrub N1 as 'retry', assert DB status becomes 'failed', then re-run broadcast cleanly
 whatsapp.sender = RecordingSender(mode="ok")
 sent_calls.clear()
 r_retry = broadcast.resolve_needs_check(con, POOL, camp_scrub, N1, actor_member_id=tre["id"], outcome="retry")
-assert r_retry["status"] == "failed" and r_retry["resolved_by"] == tre["id"]
+assert r_retry["status"] == "failed" and r_retry["resolved_by"] == tre["id"] and r_retry["detail"] == "resolved:retry"
+db_retry = db.row(con.execute("SELECT status, resolved_by, detail FROM broadcast_log WHERE campaign=? AND node_id=?", (camp_scrub, N1)).fetchone())
+assert db_retry == {"status": "failed", "resolved_by": tre["id"], "detail": "resolved:retry"}
 res_retried = broadcast.run(con, POOL, camp_scrub, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1],
                             dry_run=False, approved_by=tre["id"], approval_hash=dry_scrub["approval_hash"])
 assert res_retried["sent"] == 1 and res_retried["needs_check"] == 0 and len(sent_calls) == 1
 
 # ----------------------------------------------------------------------------
-# 6. Crash-after-send: row stuck in 'sending' is never double-sent, refuses retry while <60s in flight,
-# and allows retry once >=60s old
+# 6. Crash-after-send: row stuck in 'sending' is never double-sent, refuses retry while <60s in flight
+#    (including exact now-59 boundary), allows retry at exact now-60 boundary, allows outcome='sent' while
+#    in flight, and rejects TOCTOU concurrent re-claim inside UPDATE
 # ----------------------------------------------------------------------------
 camp_crash = f"crash-{TAG}"
 dry_crash = broadcast.run(con, POOL, camp_crash, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1])
+fixed_ts = db.now()
 with db.tx(con):
     con.execute(
         "INSERT INTO broadcast_log (campaign,node_id,phone,template,status,approved_by,resolved_by,detail,sent_at) VALUES (?,?,?,?,?,?,?,?,?)",
-        (camp_crash, N1, p1, "commons_swap", "sending", tre["id"], None, None, db.now()),
+        (camp_crash, N1, p1, "commons_swap", "sending", tre["id"], None, None, fixed_ts),
     )
 sent_calls.clear()
 res_crash = broadcast.run(con, POOL, camp_crash, "commons_swap", lambda r: [r["node"]["name"]], node_ids=[N1],
                           dry_run=False, approved_by=tre["id"], approval_hash=dry_crash["approval_hash"])
 assert res_crash["sent"] == 0 and res_crash["skipped"] == 1 and res_crash["needs_check"] == 1 and len(sent_calls) == 0
+
+orig_b_now = broadcast.now
 try:
-    broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
-    raise AssertionError("expected send_in_flight refusal")
-except core.PBError as e:
-    assert e.code == "send_in_flight"
-with db.tx(con):
-    con.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (db.now() - 61, camp_crash, N1))
-r_crash_retry = broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
-assert r_crash_retry["status"] == "failed"
+    broadcast.now = lambda: fixed_ts
+    # now - 59: still in flight -> refused
+    with db.tx(con):
+        con.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (fixed_ts - 59, camp_crash, N1))
+    try:
+        broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
+        raise AssertionError("expected send_in_flight refusal at now-59")
+    except core.PBError as e:
+        assert e.code == "send_in_flight"
+
+    # TOCTOU: stale row (sent_at = now - 61) concurrently bumped to sent_at = now before UPDATE -> refused
+    with db.tx(con):
+        con.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (fixed_ts - 61, camp_crash, N1))
+
+    class _RaceSentAtCon:
+        def __init__(self, inner):
+            self._inner = inner
+            self.lock = getattr(inner, "lock", None)
+
+        def execute(self, sql, params=()):
+            if "UPDATE broadcast_log SET status=?" in sql:
+                self._inner.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (fixed_ts, camp_crash, N1))
+            return self._inner.execute(sql, params)
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+    try:
+        broadcast.resolve_needs_check(_RaceSentAtCon(con), POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
+        raise AssertionError("expected not_needs_check on concurrent sent_at bump")
+    except core.PBError as e:
+        assert e.code == "not_needs_check"
+
+    # Exact now - 60 boundary: allowed, DB status becomes 'failed'
+    with db.tx(con):
+        con.execute("UPDATE broadcast_log SET sent_at=? WHERE campaign=? AND node_id=?", (fixed_ts - 60, camp_crash, N1))
+    r_crash_retry = broadcast.resolve_needs_check(con, POOL, camp_crash, N1, actor_member_id=tre["id"], outcome="retry")
+    assert r_crash_retry["status"] == "failed" and r_crash_retry["resolved_by"] == tre["id"] and r_crash_retry["detail"] == "resolved:retry"
+
+    # Resolving an in-flight 'sending' row (sent_at = now) as outcome='sent' is allowed immediately
+    camp_crash_sent = f"crashs-{TAG}"
+    with db.tx(con):
+        con.execute(
+            "INSERT INTO broadcast_log (campaign,node_id,phone,template,status,approved_by,resolved_by,detail,sent_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (camp_crash_sent, N1, p1, "commons_swap", "sending", tre["id"], None, None, fixed_ts),
+        )
+    r_crash_sent = broadcast.resolve_needs_check(con, POOL, camp_crash_sent, N1, actor_member_id=tre["id"], outcome="sent")
+    assert r_crash_sent["status"] == "sent" and r_crash_sent["resolved_by"] == tre["id"] and r_crash_sent["detail"] == "resolved:sent"
+finally:
+    broadcast.now = orig_b_now
 
 # ----------------------------------------------------------------------------
 # 7. Two concurrent runs (real Postgres 16 when DATABASE_URL is set; SQLite otherwise)

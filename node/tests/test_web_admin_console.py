@@ -321,6 +321,23 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
         assert r_res_sent.status_code == 303
         assert db.row(con.execute("SELECT status FROM broadcast_log WHERE campaign=? AND node_id=?", ("jan-3", a1["node_id"])).fetchone())["status"] == "sent"
 
+        # Non-verified shop rows present in broadcast_log (outside verified_recs) still count in sent/failed metrics
+        with db.tx(con):
+            con.execute(
+                "INSERT INTO broadcast_log (campaign,node_id,phone,template,status,approved_by,sent_at) VALUES (?,?,?,?,?,?,?)",
+                ("jan-unv-sent", a3["node_id"], str(base_num + 3), "commons_welcome", "sent", coord["id"], db.now()),
+            )
+            con.execute(
+                "INSERT INTO broadcast_log (campaign,node_id,phone,template,status,approved_by,sent_at) VALUES (?,?,?,?,?,?,?)",
+                ("jan-unv-fail", a3["node_id"], str(base_num + 3), "commons_welcome", "failed", coord["id"], db.now()),
+            )
+        r_unv_sent = C.get(f"/c/{pool_id}?tab=broadcast&campaign=jan-unv-sent").text
+        assert '<span class="metric-pair"><span class="dot dot--ok" aria-label="Sent"></span><span>1</span></span>' in r_unv_sent
+        assert '<span class="metric-pair"><span class="dot dot--err" aria-label="Failed"></span><span>0</span></span>' in r_unv_sent
+        r_unv_fail = C.get(f"/c/{pool_id}?tab=broadcast&campaign=jan-unv-fail").text
+        assert '<span class="metric-pair"><span class="dot dot--ok" aria-label="Sent"></span><span>0</span></span>' in r_unv_fail
+        assert '<span class="metric-pair"><span class="dot dot--err" aria-label="Failed"></span><span>1</span></span>' in r_unv_fail
+
         # ------------------------------------------------------------------
         # 3. Drafts: synthesize, update (XSS + consent clear), approve (reconsent, text_too_long, promote)
         # ------------------------------------------------------------------
@@ -423,6 +440,25 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
         r_long = C.post(f"/c/{pool_id}/drafts/approve", data={"draft_id": long_id})
         assert r_long.status_code == 400 and "text_too_long" in r_long.text
 
+        # Seed a rejected draft as well and verify Drafts tab renders approved/rejected/pending states accurately
+        rej_id = db.new_id("id_")
+        with db.tx(con):
+            con.execute(
+                """INSERT INTO idea_drafts (id,pool_id,round_id,title,norm_title,text,cost_paise,usage_rule,supporting_nodes,source_summary_ids,input_summary_ids,status,created_at,updated_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (rej_id, pool_id, rnd["id"], "Rejected awning", "rejected awning", "Awning text", 10000_00, "Open", "[]", f'["{s_long["id"]}"]', f'["{s_long["id"]}"]', "pending_approval", db.now(), db.now()),
+            )
+        agent_drafting.reject_draft(con, rej_id, coord["id"])
+        r_drafts_mixed = C.get(f"/c/{pool_id}?tab=drafts").text
+        assert '<span>2/3</span>' in r_drafts_mixed  # d1 approved + long_id has matching lead consent; rej_id is rejected
+        assert 'title="Approved to ballot"' in r_drafts_mixed
+        assert 'title="Leader agreed"' in r_drafts_mixed
+        assert 'title="Rejected"' in r_drafts_mixed
+        assert '<span class="mono">approved</span>' in r_drafts_mixed
+        assert '<span class="mono">rejected</span>' in r_drafts_mixed
+        assert r_drafts_mixed.count("Approve to ballot</button>") == 1  # only pending_approval long_id keeps button
+        assert r_drafts_mixed.count("Save draft</button>") == 1
+
         # Second eligible proposal so Equal Shares chooses cleanly
         p2 = core.add_proposal(con, rnd["id"], o2["id"], title="Bulk packaging pouches", text="Kraft pouches.", ideal_paise=60_000 * 100, lead_id=o2["id"])
         assert p2["status"] == "eligible"
@@ -445,6 +481,10 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
 
         r_v1 = C.get(f"/c/{pool_id}?tab=vote")
         assert r_v1.status_code == 200 and "2/2 voted" in r_v1.text and "Close &amp; count Equal Shares" in r_v1.text
+        panel_v1 = r_v1.text[r_v1.text.index('<section id="panel-vote"'):]
+        assert "<span>2/2 voted</span>" in panel_v1
+        assert '<div class="row__muted-num">2/2</div>' in panel_v1
+        assert '<div class="row__muted-num">1/2</div>' in panel_v1
 
         # First compute advances ballots -> ratifying
         r_comp = C.post(f"/c/{pool_id}/advance", data={"step": "compute", "tab": "vote"})
@@ -481,6 +521,8 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
         assert core.get_round(con, rnd["id"])["status"] == "ratified"
         r_v3_ratified = C.get(f"/c/{pool_id}?tab=vote")
         assert r_v3_ratified.status_code == 200 and '<span class="mono">ratified</span>' in r_v3_ratified.text
+        panel_v3 = r_v3_ratified.text[r_v3_ratified.text.index('<section id="panel-vote"'):]
+        assert 'title="Funded"' in panel_v3
 
         # "round every shop refused can be closed on the page and pays nothing" + race guards (ballot_kind='ticks')
         core.set_round_status(con, rnd["id"], "closed")
@@ -546,18 +588,24 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
         assert '<span class="mono">failed</span>' not in r_ref_closed.text
         assert "winners" not in r_ref_closed.text.lower()
         assert "-₹" not in r_ref_closed.text
+        panel_ref_closed = r_ref_closed.text[r_ref_closed.text.index('<section id="panel-vote"'):]
+        assert 'title="Not approved"' in panel_ref_closed and 'title="Funded"' not in panel_ref_closed
 
         # Also verify ALL Vote tab stages for ballot_kind='points' (proposals -> ballots -> plans -> ratifying refused/approved -> failed/ratified)
         oa = core.apply(con, other_pool_id, business="Other Shop", applicant="Dev", role="owner", phone=str(base_num + 9), need="Sign", about="Shop", address="Mapusa")
         oo = core.enter_from_application(con, oa["id"])
         core.verify_application(con, oa["id"], other_coord["id"])
         op = core.add_proposal(con, other_rnd["id"], oo["id"], title="Shop sign", text="Sign", ideal_paise=10_000 * 100, lead_id=oo["id"])
+        op_zero = core.add_proposal(con, other_rnd["id"], oo["id"], title="Zero pts idea", text="Zero", ideal_paise=5_000 * 100, lead_id=oo["id"])
         assert "Open tick vote</button>" in C_OTHER.get(f"/c/{other_pool_id}?tab=vote").text
         assert C_OTHER.post(f"/c/{other_pool_id}/advance", data={"step": "freeze", "tab": "vote"}).status_code == 303
         r_pts_ballots = C_OTHER.get(f"/c/{other_pool_id}?tab=vote")
         assert r_pts_ballots.status_code == 200 and "Close ballots → compute plans" in r_pts_ballots.text
-        core.submit_ballot(con, other_rnd["id"], oo["id"], {op["id"]: 100})
-        assert "1/1 voted" in C_OTHER.get(f"/c/{other_pool_id}?tab=vote").text
+        core.submit_ballot(con, other_rnd["id"], oo["id"], {op["id"]: 100, op_zero["id"]: 0})
+        r_pts_after_b = C_OTHER.get(f"/c/{other_pool_id}?tab=vote").text
+        assert "1/1 voted" in r_pts_after_b
+        panel_pts_b = r_pts_after_b[r_pts_after_b.index('<section id="panel-vote"'):]
+        assert '<div class="row__muted-num">1/1</div>' in panel_pts_b and '<div class="row__muted-num">0/1</div>' in panel_pts_b
         assert C_OTHER.post(f"/c/{other_pool_id}/advance", data={"step": "compute", "tab": "vote"}).status_code == 303
         assert core.get_round(con, other_rnd["id"])["status"] == "plans"
         assert "Close ranking" in C_OTHER.get(f"/c/{other_pool_id}?tab=vote").text
@@ -598,8 +646,17 @@ def run_admin_console_suite(con, prefix: str = "ac") -> None:
         # ------------------------------------------------------------------
         # 5. Shops parity (verify, approve-member, CSV, work.json, /twin)
         # ------------------------------------------------------------------
+        a4_new = core.apply(con, pool_id, business="Registered Only Tailors", applicant="Sita", role="owner", phone=str(base_num + 4), need="Sewing", about="Tailor", address="Colva")
+        assert a4_new["status"] == "new"
         r_shops = C.get(f"/c/{pool_id}?tab=shops")
         assert r_shops.status_code == 200 and "Unverified Pottery" in r_shops.text and "Pending Helper" in r_shops.text
+        assert 'title="verified"' in r_shops.text and 'title="joined"' in r_shops.text and 'title="registered"' in r_shops.text
+        assert r_shops.text.count("Verify</button>") == 1 and "Send card</a>" in r_shops.text
+        shop_rows = r_shops.text.split('<div class="row row--shop"')
+        pottery_row = next(r for r in shop_rows if "Unverified Pottery" in r)
+        tailors_row = next(r for r in shop_rows if "Registered Only Tailors" in r)
+        assert 'title="joined"' in pottery_row and "Verify</button>" in pottery_row
+        assert 'title="registered"' in tailors_row and "Send card</a>" in tailors_row
         assert C.post(f"/c/{pool_id}/approve-member", data={"member_id": pend_mem["id"], "tab": "shops"}).status_code == 303
         assert core.is_role(con, pool_id, pend_mem["id"], ("member",))
         assert C.post(f"/c/{pool_id}/verify", data={"application_id": a3["id"], "tab": "shops"}).status_code == 303
