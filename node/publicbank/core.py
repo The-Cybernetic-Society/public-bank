@@ -637,19 +637,29 @@ def ratification_tally(con, round_id: str, plan_id: str) -> dict:
     return {**base, "ok": bool(detail) and all(d["ok"] for d in detail.values()), "rule": "every_child_ratifies"}
 
 
-def close_ratification(con, round_id: str, plan_id: str) -> dict:
+def close_ratification(con, round_id: str, plan_id: str, *, expected_verdict: str | None = None) -> dict:
     """Explicit approval by eligible members, never abstention: 60% (the node's `ratify_pct`) of a plain node's
     members; in a pool, every affected child at its own threshold."""
-    rnd = get_round(con, round_id)
-    t = ratification_tally(con, round_id, plan_id)
-    ok, approvals, rejections, eligible = t["ok"], t["approvals"], t["rejections"], t["eligible"]
+    if expected_verdict is not None and expected_verdict not in ("ratified", "failed"):
+        raise PBError("bad_expected_verdict", expected_verdict)
     did = new_id("d_")
     with tx(con):
+        rnd_q = "SELECT * FROM rounds WHERE id=? FOR UPDATE" if hasattr(con, "_pg") else "SELECT * FROM rounds WHERE id=?"
+        rnd = row(con.execute(rnd_q, (round_id,)).fetchone())
+        if not rnd:
+            raise PBError("no_round", round_id)
+        if rnd["status"] != "ratifying":
+            raise PBError("wrong_stage", rnd["status"])
+        t = ratification_tally(con, round_id, plan_id)
+        ok, approvals, rejections, eligible = t["ok"], t["approvals"], t["rejections"], t["eligible"]
+        verdict = "ratified" if ok else "failed"
+        if expected_verdict is not None and verdict != expected_verdict:
+            raise PBError("verdict_changed", verdict)
         con.execute("""INSERT INTO decisions (id,round_id,plan_id,verdict,rule,approvals,rejections,eligible,ballot_hash,detail,decided_at)
                        VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-                    (did, round_id, plan_id, "ratified" if ok else "failed", t["rule"], approvals, rejections,
+                    (did, round_id, plan_id, verdict, t["rule"], approvals, rejections,
                      eligible, ballot_hash(con, round_id), json.dumps(t["detail"]) if t["detail"] else None, now()))
-        con.execute("UPDATE rounds SET status=? WHERE id=?", ("ratified" if ok else "failed", round_id))
+        con.execute("UPDATE rounds SET status=? WHERE id=?", (verdict, round_id))
         if ok:
             plan = row(con.execute("SELECT * FROM plans WHERE id=?", (plan_id,)).fetchone())
             for pid, amt in j(plan["amounts"], {}).items():
@@ -662,7 +672,7 @@ def close_ratification(con, round_id: str, plan_id: str) -> dict:
     return row(con.execute("SELECT * FROM decisions WHERE id=?", (did,)).fetchone())
 
 
-def advance(con, round_id: str) -> str:
+def advance(con, round_id: str, *, expected_verdict: str | None = None) -> str:
     """The coordinator's one button: move the round to its next stage. Returns the step taken
     (freeze | compute | winner | close) so the caller can announce it."""
     rnd = get_round(con, round_id)
@@ -677,7 +687,7 @@ def advance(con, round_id: str) -> str:
     if rnd["status"] == "plans":
         pick_winner(con, round_id); return "winner"
     if rnd["status"] == "ratifying":
-        close_ratification(con, round_id, rnd["winner_plan_id"]); return "close"
+        close_ratification(con, round_id, rnd["winner_plan_id"], expected_verdict=expected_verdict); return "close"
     raise PBError("wrong_stage", rnd["status"])
 
 

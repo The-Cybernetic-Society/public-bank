@@ -18,6 +18,7 @@ HARD RULE: the resident's EdgeOS token is used for `/humans/me` and nothing else
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -169,16 +170,17 @@ def brand_html() -> str:
 def head(title: str, description: str = "", path: str = "/") -> str:
     """Everything before the body: fonts, styles, the favicon, and the Open Graph card a shared link shows."""
     d = esc(description or SITE_DESCRIPTION)
-    return (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{title}</title>"
-            f"<link rel=icon type=image/svg+xml href=/favicon.svg><meta name=description content='{d}'>"
-            f"<meta property=og:type content=website><meta property=og:site_name content='{esc(BRAND)}'><meta property=og:title content='{esc(title)}'>"
-            f"<meta property=og:description content='{d}'><meta property=og:url content='{esc(BASE_URL + path)}'><meta property=og:image content='{esc(BASE_URL)}/og.png'>"
-            f"<meta property=og:image:width content=1200><meta property=og:image:height content=630><meta name=twitter:card content=summary_large_image>"
-            f"<meta name=twitter:title content='{esc(title)}'><meta name=twitter:description content='{d}'><meta name=twitter:image content='{esc(BASE_URL)}/og.png'>{FONTS}{CSS}")
+    t = esc(title)
+    return (f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t}</title>'
+            f'<link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="description" content="{d}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(BRAND)}"><meta property="og:title" content="{t}">'
+            f'<meta property="og:description" content="{d}"><meta property="og:url" content="{esc(BASE_URL + path)}"><meta property="og:image" content="{esc(BASE_URL)}/og.png">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
+            f'<meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{esc(BASE_URL)}/og.png">{FONTS}{CSS}')
 
 
 def page(title: str, body: str, description: str = "", path: str = "/") -> HTMLResponse:
-    return HTMLResponse(head(title, description, path) + f"{brand_html()}<h1>{title}</h1>{body}")
+    return HTMLResponse(head(title, description, path) + f"{brand_html()}<h1>{esc(title)}</h1>{body}")
 
 
 @app.get("/favicon.svg")
@@ -253,7 +255,7 @@ def _og_png(key: tuple) -> bytes:
 
 
 def esc(s: Any) -> str:
-    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    return html.escape("" if s is None else str(s), quote=True)
 
 
 # ----------------------------------------------------------------------------
@@ -362,7 +364,7 @@ def _coordinator_welcome(node: dict, m: dict, request: Request) -> HTMLResponse:
              f"{esc(node['name'])} straight away. It works for a week.</p><p><code style='word-break:break-all'>{esc(link)}</code></p>"
              f"<p><a href='https://wa.me/?text={esc(urllib.parse.quote(f'Join {node['name']} on {parent['name'] if parent else BRAND}: {link}'))}'>Send it on WhatsApp</a></p>")
     body += f"<h2>Next</h2><p><a href='/me'>Your nodes</a> · <a href='/c/{esc(node['id'])}'>Coordinate</a>" + (f" · <a href='/b/{esc(parent['id'])}'>Live board</a>" if parent else "") + "</p>"
-    return page(f"Welcome, {esc(m.get('display') or 'coordinator')}", body)
+    return page(f"Welcome, {m.get('display') or 'coordinator'}", body)
 
 
 @app.post("/n/{node_id:path}/charter")
@@ -701,15 +703,192 @@ def _runs(node_id: str, member_id: str) -> bool:
     return bool(node.get("parent_id")) and core.is_role(con, node["parent_id"], member_id, ("treasurer",))
 
 
+@app.post("/c/{node_id:path}/broadcast/preview")
+def broadcast_preview(node_id: str, request: Request, campaign: str = Form("jan-1-welcome"), template: str = Form("commons_welcome")):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    pool = core.get_node(con, node_id)
+    if pool.get("parent_id"): raise HTTPException(400, "not_a_pool")
+    from . import admin_console, broadcast
+    tpl = (template or "").strip().lower()
+    if tpl not in admin_console.LIVE_BROADCAST_TEMPLATES:
+        raise HTTPException(400, "unsupported_template")
+    camp = (campaign or "").strip()[:80]
+    try:
+        res = broadcast.run(con, node_id, camp, tpl, admin_console.broadcast_params_for(con, pool, tpl), dry_run=True)
+    except core.PBError as e:
+        raise HTTPException(403 if e.code == "not_coordinator" else 400, e.code)
+    return RedirectResponse(
+        f"/c/{node_id}?tab=broadcast&campaign={urllib.parse.quote(res['campaign'])}&template={urllib.parse.quote(tpl)}&preview=1",
+        status_code=303,
+    )
+
+
+@app.post("/c/{node_id:path}/broadcast/confirm")
+def broadcast_confirm(node_id: str, request: Request, campaign: str = Form(...), template: str = Form(...), approval_hash: str = Form(...)):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    pool = core.get_node(con, node_id)
+    if pool.get("parent_id"): raise HTTPException(400, "not_a_pool")
+    from . import admin_console, broadcast
+    tpl = (template or "").strip().lower()
+    if tpl not in admin_console.LIVE_BROADCAST_TEMPLATES:
+        raise HTTPException(400, "unsupported_template")
+    camp = (campaign or "").strip()[:80]
+    try:
+        res = broadcast.run(
+            con, node_id, camp, tpl, admin_console.broadcast_params_for(con, pool, tpl),
+            dry_run=False, approved_by=m["id"], approval_hash=approval_hash.strip(),
+        )
+    except core.PBError as e:
+        raise HTTPException(403 if e.code == "not_coordinator" else 400, e.code)
+    return RedirectResponse(
+        f"/c/{node_id}?tab=broadcast&campaign={urllib.parse.quote(res['campaign'])}"
+        f"&template={urllib.parse.quote(tpl)}&notice=broadcast_sent",
+        status_code=303,
+    )
+
+
+@app.post("/c/{node_id:path}/broadcast/resolve")
+async def broadcast_resolve(node_id: str, request: Request):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    pool = core.get_node(con, node_id)
+    if pool.get("parent_id"): raise HTTPException(400, "not_a_pool")
+    from . import admin_console, broadcast
+    form = await request.form()
+    camp = str(form.get("campaign") or "").strip()
+    child_id = str(form.get("node_id") or form.get("child_id") or "").strip()
+    outcome = str(form.get("outcome") or "").strip().lower()
+    tpl = str(form.get("template") or "").strip().lower()
+    try:
+        broadcast.resolve_needs_check(con, node_id, camp, child_id, actor_member_id=m["id"], outcome=outcome)
+    except core.PBError as e:
+        status = 403 if e.code == "not_coordinator" else 404 if e.code.endswith("not_found") else 400
+        raise HTTPException(status, e.code)
+    tpl_q = f"&template={urllib.parse.quote(tpl)}" if tpl in admin_console.LIVE_BROADCAST_TEMPLATES else ""
+    return RedirectResponse(
+        f"/c/{node_id}?tab=broadcast&campaign={urllib.parse.quote(camp)}&resolved={urllib.parse.quote(outcome)}{tpl_q}",
+        status_code=303,
+    )
+
+
+@app.post("/c/{node_id:path}/drafts/synthesize")
+def drafts_synthesize(node_id: str, request: Request):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    pool = core.get_node(con, node_id)
+    if pool.get("parent_id"): raise HTTPException(400, "not_a_pool")
+    rnd = core.current_round(con, node_id)
+    if not rnd: raise HTTPException(400, "no_open_round")
+    from . import agent_drafting
+    try:
+        made = agent_drafting.synthesize_drafts(con, node_id, rnd["id"])
+    except core.PBError as e:
+        raise HTTPException(403 if e.code == "not_coordinator" else 400, e.code)
+    return RedirectResponse(f"/c/{node_id}?tab=drafts&synthesized={len(made)}", status_code=303)
+
+
+def _parse_cost_paise(raw: str) -> int:
+    cleaned = re.sub(r"[₹,\s]+", "", str(raw or "").strip())
+    if not cleaned or not cleaned.isdigit():
+        raise core.PBError("bad_amounts", "cost_rupees must be a non-negative integer")
+    return int(cleaned) * 100
+
+
+@app.post("/c/{node_id:path}/drafts/update")
+def drafts_update(
+    node_id: str,
+    request: Request,
+    draft_id: str = Form(...),
+    title: str = Form(...),
+    text: str = Form(...),
+    cost_rupees: str = Form(...),
+    usage_rule: str = Form(""),
+):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    from . import agent_drafting
+    try:
+        draft = agent_drafting.get_draft(con, draft_id)
+        if draft["pool_id"] != node_id:
+            raise core.PBError("not_coordinator")
+        cost_paise = _parse_cost_paise(cost_rupees)
+        agent_drafting.update_draft(
+            con, draft_id, m["id"],
+            title=title, text=text, cost_paise=cost_paise, usage_rule=usage_rule,
+        )
+    except core.PBError as e:
+        status = 403 if e.code == "not_coordinator" else 404 if e.code.endswith("not_found") else 400
+        raise HTTPException(status, e.code)
+    return RedirectResponse(f"/c/{node_id}?tab=drafts&draft={urllib.parse.quote(draft_id)}&saved=1", status_code=303)
+
+
+@app.post("/c/{node_id:path}/drafts/approve")
+def drafts_approve(
+    node_id: str,
+    request: Request,
+    draft_id: str = Form(...),
+    title: str | None = Form(None),
+    text: str | None = Form(None),
+    cost_rupees: str | None = Form(None),
+    usage_rule: str | None = Form(None),
+):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    from . import agent_drafting
+    try:
+        draft = agent_drafting.get_draft(con, draft_id)
+        if draft["pool_id"] != node_id:
+            raise core.PBError("not_coordinator")
+        eff_title = draft["title"] if title is None else title
+        eff_text = draft["text"] if text is None else text
+        eff_usage = draft.get("usage_rule") or "" if usage_rule is None else usage_rule
+        eff_cost_paise = int(draft.get("cost_paise") or 0) if cost_rupees is None else _parse_cost_paise(cost_rupees)
+        lead_member_id = draft.get("lead_consented_by") or ""
+        agent_drafting.approve_draft(
+            con, draft_id, m["id"],
+            title=eff_title, text=eff_text, lead_member_id=lead_member_id,
+            cost_paise=eff_cost_paise, usage_rule=eff_usage,
+        )
+    except core.PBError as e:
+        status = 403 if e.code == "not_coordinator" else 404 if e.code.endswith("not_found") else 400
+        raise HTTPException(status, e.code)
+    return RedirectResponse(f"/c/{node_id}?tab=drafts&draft={urllib.parse.quote(draft_id)}&approved_draft=1", status_code=303)
+
+
+@app.post("/c/{node_id:path}/vote/open-ticks")
+def vote_open_ticks(node_id: str, request: Request):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    rnd = core.current_round(con, node_id)
+    if not rnd: raise HTTPException(400, "no_open_round")
+    try:
+        core.freeze_proposals(con, rnd["id"], ballot_kind="ticks")
+    except core.PBError as e:
+        raise HTTPException(403 if e.code == "not_coordinator" else 400, e.code)
+    return RedirectResponse(f"/c/{node_id}?tab=vote", status_code=303)
+
+
 @app.get("/c/{node_id:path}")
 def coordinate(node_id: str, request: Request):
     m = _require(request)
     if not _runs(node_id, m["id"]): raise HTTPException(403)
+    node = core.get_node(con, node_id)
+    base = str(request.base_url).rstrip("/")
+    if not node.get("parent_id"):
+        from . import admin_console
+        return HTMLResponse(
+            admin_console.render_pool_console(
+                con, node, base=base, bot_username=BOT_USERNAME,
+                places_map=places, query_params=request.query_params,
+            )
+        )
     pend = db.rows(con.execute("SELECT m.id, m.display, m.verified_by, ms.status FROM memberships ms JOIN members m ON m.id=ms.member_id WHERE ms.node_id=? ORDER BY ms.status, ms.joined_at", (node_id,)).fetchall())
     rnd = core.current_round(con, node_id)
     body = "<h2>Members</h2><table><tr><th>Who</th><th>Verified by</th><th>Status</th><th></th></tr>"
     for p in pend:
-        act = f"<form method=post action='/c/{esc(node_id)}/approve-member' style='margin:0'><input type=hidden name=member_id value='{esc(p['id'])}'><button>Approve</button></form>" if p["status"] == "pending" else ""
+        act = f'<form method="post" action="/c/{esc(node_id)}/approve-member" style="margin:0"><input type="hidden" name="member_id" value="{esc(p["id"])}"><button>Approve</button></form>' if p["status"] == "pending" else ""
         body += f"<tr><td>{esc(p['display'] or p['id'][:8])}</td><td>{esc(p['verified_by'])}</td><td>{esc(p['status'])}</td><td>{act}</td></tr>"
     body += "</table>"
     if rnd:
@@ -717,96 +896,89 @@ def coordinate(node_id: str, request: Request):
                "plans": ("winner", "Close ranking → pick winner, open approval"), "ratifying": ("close", "Close approval → decide")}.get(rnd["status"])
         body += f"<h2>Round {esc(rnd['id'])}: {esc(rnd['status'])}</h2>"
         if nxt:
-            body += f"<form method=post action='/c/{esc(node_id)}/advance'><input type=hidden name=step value='{nxt[0]}'><button>{nxt[1]}</button></form>"
-    node = core.get_node(con, node_id)
-    base = str(request.base_url).rstrip("/")
+            body += f'<form method="post" action="/c/{esc(node_id)}/advance"><input type="hidden" name="step" value="{esc(nxt[0])}"><button>{esc(nxt[1])}</button></form>'
     if node.get("parent_id") and not node.get("charter_at") and core.is_role(con, node_id, m["id"], ("coordinator",)):
         from . import convo
         par = core.get_node(con, node["parent_id"])
-        body += (f"<div class=card><h2 style='margin-top:0'>{esc(par['name'])} works like this</h2><ol class=rules>" + "".join(f"<li>{esc(ln)}</li>" for ln in convo.CHARTER_LINES) + "</ol>"
-                 f"<form method=post action='/n/{esc(node_id)}/charter'><button>Agree and continue</button></form></div>")
-    if not node.get("parent_id"):
-        rnd_p = core.current_round(con, node_id)
-        open_needs = core.needs_of(con, node_id)
-        drafts_n = db.row(con.execute("SELECT COUNT(*) AS c FROM proposals WHERE round_id=? AND source='twin'", (rnd_p["id"],)).fetchone())["c"] if rnd_p else 0
-        body += (f"<h2>The twin</h2><p class=muted>{len(open_needs)} open need{'s' if len(open_needs) != 1 else ''} from {len({n['node_id'] for n in open_needs})} businesses · {drafts_n} draft{'s' if drafts_n != 1 else ''} in this round. "
-                 "It runs on its own after each business joins; this runs it now.</p>"
-                 f"<form method=post action='/c/{esc(node_id)}/twin'><button class=small>Draft proposals from needs</button></form>")
-        apps = core.applications_of(con, node_id)
-        body += f"<h2>Registered businesses</h2><p class=muted>From <a href='/apply/{esc(node_id)}'>{esc(base)}/apply/{esc(node_id)}</a>. "
-        body += f"A business registers and runs itself at once; “Verify” is your note that you've checked it is real. “Send card” is for owners who registered but never continued. <a href='/c/{esc(node_id)}/applications.csv'>Download CSV</a> (with phone numbers; keep it to yourself). <a href='/c/{esc(node_id)}/work.json'>Download the working data</a> (no people, numbers or addresses; safe to hand to an analyst).</p>"
-        if apps:
-            body += "<table><tr><th>Business</th><th>Who</th><th>Team</th><th>Need</th><th></th></tr>"
-            for a in apps:
-                link = f"{base}/j/{a['token']}"
-                if os.environ.get("PB_WA_NUMBER"):
-                    from . import whatsapp
-                    link = whatsapp.join_link(a["token"])
-                msg = f"Hi {a['applicant']}, welcome to {node['name']}. Open this to join as {a['business']}: {link}"
-                call = f"<a href='https://wa.me/{esc(a['phone'])}'>WhatsApp</a>"
-                if a["status"] == "verified":
-                    act = f"<span class=ok>verified</span> · {call}"
-                elif a["status"] == "joined":
-                    act = (f"<form method=post action='/c/{esc(node_id)}/verify' style='margin:0'><input type=hidden name=application_id value='{esc(a['id'])}'>"
-                           f"<button class=small>Verify</button></form>{call}")
-                else:
-                    act = f"<a href='https://wa.me/{esc(a['phone'])}?text={esc(urllib.parse.quote(msg))}'>Send card</a>"
-                chal = f"<br><span class=muted>Needs help with: {esc(a['challenge'])}</span>" if a.get("challenge") else ""
-                where = " · ".join(x for x in ((places.get(a["place_id"]) or {}).get("name", "") if a.get("place_id") else "", a.get("pin") or "", a.get("address") or "") if x)
-                body += (f"<tr><td><b>{esc(a['business'])}</b><br><span class=muted>{esc(a['about'] or '')}</span>" + (f"<br><span class=muted>{esc(where)}</span>" if where else "") + f"{chal}</td><td>{esc(a['applicant'])}<br><span class=muted>{esc(a['role'])}"
-                         + (" · would chip in" if a["contribute"] == "yes" else "") + f"</span></td><td>{a['team_size'] or ''}</td><td>{esc(a['need'] or '')}</td><td>{act}</td></tr>")
-            body += "</table>"
-        else:
-            body += "<p class=muted>Nobody yet.</p>"
+        body += (f'<div class="card"><h2 style="margin-top:0">{esc(par["name"])} works like this</h2><ol class="rules">' + "".join(f"<li>{esc(ln)}</li>" for ln in convo.CHARTER_LINES) + "</ol>"
+                 f'<form method="post" action="/n/{esc(node_id)}/charter"><button>Agree and continue</button></form></div>')
     tok = core.mint_token(con, "join", node_id=node_id, ttl=core.TOKEN_TTL_JOIN)
     body += f"<h2>Join link (put this on the poster)</h2><p><code>{esc(base)}/j/{esc(tok)}</code></p>"
-    if BOT_USERNAME: body += f"<p><code>https://t.me/{BOT_USERNAME}?start=j_{esc(tok)}</code></p>"
+    if BOT_USERNAME: body += f'<p><code>https://t.me/{esc(BOT_USERNAME)}?start=j_{esc(tok)}</code></p>'
     if os.environ.get("PB_WA_NUMBER"):
         from . import whatsapp
-        body += f"<p>WhatsApp: <code>{esc(whatsapp.join_link(tok))}</code> · <a href='/j/{esc(tok)}/poster.png?via=wa'>card</a></p>"
+        body += f'<p>WhatsApp: <code>{esc(whatsapp.join_link(tok))}</code> · <a href="/j/{esc(tok)}/poster.png?via=wa">card</a></p>'
     return page(f"Coordinate · {node['name']}", body)
 
 
 @app.post("/c/{node_id:path}/twin")
-def run_twin(node_id: str, request: Request):
+def run_twin(node_id: str, request: Request, tab: str = Form("")):
     m = _require(request)
-    if not core.is_role(con, node_id, m["id"], ("coordinator", "treasurer")): raise HTTPException(403)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
     from . import twin
     try:
         made = twin.draft_from_needs(con, node_id)
     except core.PBError as e:
         raise HTTPException(400, e.code)
+    if tab in ("broadcast", "drafts", "vote", "shops"):
+        return RedirectResponse(f"/c/{node_id}?tab={tab}&drafted={len(made)}", status_code=303)
     return RedirectResponse(f"/c/{node_id}?drafted={len(made)}", status_code=303)
 
 
 @app.post("/c/{node_id:path}/verify")
-def verify_application(node_id: str, request: Request, application_id: str = Form(...)):
+def verify_application(node_id: str, request: Request, application_id: str = Form(...), tab: str = Form("")):
     m = _require(request)
     try: core.verify_application(con, application_id, m["id"])
     except core.PBError as e: raise HTTPException(403, e.code)
-    return RedirectResponse(f"/c/{node_id}", status_code=303)
+    tab_q = f"?tab={tab}" if tab in ("broadcast", "drafts", "vote", "shops") else ""
+    return RedirectResponse(f"/c/{node_id}{tab_q}", status_code=303)
 
 
 @app.post("/c/{node_id:path}/approve-member")
-def approve_member(node_id: str, request: Request, member_id: str = Form(...)):
+def approve_member(node_id: str, request: Request, member_id: str = Form(...), tab: str = Form("")):
     m = _require(request)
     try: core.approve_member(con, node_id, member_id, m["id"])
     except core.PBError as e: raise HTTPException(403, e.code)
-    return RedirectResponse(f"/c/{node_id}", status_code=303)
+    tab_q = f"?tab={tab}" if tab in ("broadcast", "drafts", "vote", "shops") else ""
+    return RedirectResponse(f"/c/{node_id}{tab_q}", status_code=303)
+
+
+_ADVANCE_STEP = {"proposals": "freeze", "ballots": "compute", "plans": "winner", "ratifying": "close"}
 
 
 @app.post("/c/{node_id:path}/advance")
-def advance(node_id: str, request: Request, step: str = Form("")):
+def advance(node_id: str, request: Request, step: str = Form(""), tab: str = Form(""), expected_verdict: str = Form("")):
     m = _require(request)
-    if not core.is_role(con, node_id, m["id"], ("coordinator", "treasurer")): raise HTTPException(403)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
     rnd = core.current_round(con, node_id)
     if not rnd: raise HTTPException(400, "no_open_round")
-    try:
-        done = core.advance(con, rnd["id"])
-    except core.PBError as e:
-        raise HTTPException(400, e.code)
+    tab_q = f"?tab={tab}" if tab in ("broadcast", "drafts", "vote", "shops") else ""
+    sep = "&" if tab_q else "?"
+    expected = _ADVANCE_STEP.get(rnd["status"])
+    if not step or expected != step:
+        return RedirectResponse(f"/c/{node_id}{tab_q}{sep}notice=stage_changed", status_code=303)
+    if step == "close":
+        if expected_verdict not in ("", "ratified", "failed"):
+            raise HTTPException(400, "bad_expected_verdict")
+        try:
+            core.close_ratification(
+                con,
+                rnd["id"],
+                rnd["winner_plan_id"],
+                expected_verdict=expected_verdict or None,
+            )
+            done = "close"
+        except core.PBError as e:
+            if e.code in ("verdict_changed", "wrong_stage"):
+                return RedirectResponse(f"/c/{node_id}{tab_q}{sep}notice=stage_changed", status_code=303)
+            raise HTTPException(400, e.code)
+    else:
+        try:
+            done = core.advance(con, rnd["id"])
+        except core.PBError as e:
+            raise HTTPException(400, e.code)
     _announce(node_id, done)
-    return RedirectResponse(f"/c/{node_id}", status_code=303)
+    return RedirectResponse(f"/c/{node_id}{tab_q}", status_code=303)
 
 
 # (template, Telegram command, WhatsApp keyword); {cmd} becomes "Send /x here" or "Reply X here"
@@ -2035,7 +2207,7 @@ def wa_templates():
     number is live. Unlisted, nothing private on it."""
     from . import templates
     body = f"<style>{templates.PREVIEW_CSS}</style>" + templates.preview_html()
-    html = page("WhatsApp templates", body, path="/wa/templates").body.decode().replace("<meta charset=utf-8>", "<meta charset=utf-8><meta name=robots content=noindex>", 1)
+    html = page("WhatsApp templates", body, path="/wa/templates").body.decode().replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1)
     return HTMLResponse(html)
 
 
