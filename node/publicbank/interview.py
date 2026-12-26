@@ -93,7 +93,7 @@ def _call_anthropic(model_name: str, system: str, messages: list[dict], max_toke
 def _call_openai_compat(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
     cfg = _openai_compat_config()
     if not cfg or not (model_name or "").strip():
-        raise Unavailable("openai_compat_unconfigured")
+        raise Unavailable("openai_compat_unconfigured") from None
     base_url, api_key, _ = cfg
     url = f"{base_url.rstrip('/')}/chat/completions"
     try:
@@ -103,39 +103,37 @@ def _call_openai_compat(model_name: str, system: str, messages: list[dict], max_
             json={"model": model_name, "max_tokens": max_tokens, "messages": [{"role": "system", "content": system}, *messages]},
             timeout=30.0,
         )
-    except httpx.TimeoutException as e:
+    except httpx.TimeoutException:
         log.warning("interview: openai_compat timeout")
-        raise Unavailable("timeout") from e
+        raise Unavailable("timeout") from None
     except Exception as e:
         log.warning("interview: openai_compat request failed: %s", type(e).__name__)
-        raise Unavailable(f"request_failed:{type(e).__name__}") from e
+        raise Unavailable(f"request_failed:{type(e).__name__}") from None
     if r.status_code != 200:
         log.warning("interview: openai_compat status %s", r.status_code)
-        raise Unavailable(f"http_{r.status_code}")
+        raise Unavailable(f"http_{r.status_code}") from None
     try:
         data = r.json()
-    except Exception as e:
+    except Exception:
         log.warning("interview: openai_compat invalid json")
-        raise Unavailable("malformed_response") from e
+        raise Unavailable("malformed_response") from None
     if not isinstance(data, dict):
-        raise Unavailable("malformed_response")
+        raise Unavailable("malformed_response") from None
     choices = data.get("choices")
     if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise Unavailable("empty_choices")
+        raise Unavailable("empty_choices") from None
     msg = choices[0].get("message")
     if not isinstance(msg, dict):
-        raise Unavailable("malformed_response")
+        raise Unavailable("malformed_response") from None
     content = msg.get("content")
     if not isinstance(content, str) or not content.strip():
-        raise Unavailable("empty_content")
+        raise Unavailable("empty_content") from None
     global last_usage
     usage = data.get("usage")
     if isinstance(usage, dict):
-        try:
-            pt, ct = usage.get("prompt_tokens"), usage.get("completion_tokens")
-            last_usage = (int(pt), int(ct)) if pt is not None and ct is not None else None
-        except (TypeError, ValueError):
-            last_usage = None
+        pt = aicost._token_count(usage.get("prompt_tokens"))
+        ct = aicost._token_count(usage.get("completion_tokens"))
+        last_usage = (pt, ct) if pt is not None and ct is not None else None
     else:
         last_usage = None
     return content
@@ -147,23 +145,35 @@ def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -
         return _call_anthropic(model_name, system, messages, max_tokens)
     if prov == "openai_compat":
         return _call_openai_compat(model_name, system, messages, max_tokens)
-    raise Unavailable("unsupported_provider")
+    raise Unavailable("unsupported_provider") from None
 
 
 model = _call
 last_usage: tuple | None = None      # the token counts of the call just made, for the cost log
 
 
-def available() -> bool:
-    """Can the model be asked at all? Enough for the treasurer's rehearsal (TRY TALK)."""
-    if model is not _call:
-        return True
+def missing_config() -> list[str]:
+    """Env vars missing or invalid for the active AI provider."""
     prov = _provider()
     if prov == "anthropic":
-        return bool(os.environ.get("ANTHROPIC_API_KEY"))
+        return [] if os.environ.get("ANTHROPIC_API_KEY") else ["ANTHROPIC_API_KEY"]
     if prov == "openai_compat":
-        return _openai_compat_config() is not None
-    return False
+        missing = []
+        if not _valid_base_url(os.environ.get("PB_AI_BASE_URL") or ""):
+            missing.append("PB_AI_BASE_URL")
+        if not (os.environ.get("PB_AI_API_KEY") or "").strip():
+            missing.append("PB_AI_API_KEY")
+        if not (os.environ.get("PB_TALK_MODEL") or "").strip():
+            missing.append("PB_TALK_MODEL")
+        if os.environ.get("PB_AI_PRIVACY_NOTICE_UPDATED", "") != "1":
+            missing.append("PB_AI_PRIVACY_NOTICE_UPDATED")
+        return missing
+    return ["PB_AI_PROVIDER"]
+
+
+def available() -> bool:
+    """Can the model be asked at all? Enough for the treasurer's rehearsal (TRY TALK)."""
+    return model is not _call or not missing_config()
 
 
 def enabled(con=None) -> bool:
