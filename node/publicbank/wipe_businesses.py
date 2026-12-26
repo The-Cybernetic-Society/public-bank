@@ -71,6 +71,13 @@ def wipe(con, pool_id: str) -> dict:
             con.execute(f"DELETE FROM interview_summaries WHERE node_id IN ({q})", kids)
         con.execute("DELETE FROM interview_summaries WHERE pool_id=?", (pool_id,))
         if rid:
+            con.execute("DELETE FROM checkin_replies WHERE checkin_id IN (SELECT id FROM delivery_checkins WHERE proposal_id IN (SELECT id FROM proposals WHERE round_id=?))", (rid,))
+            con.execute("DELETE FROM delivery_checkins WHERE proposal_id IN (SELECT id FROM proposals WHERE round_id=?)", (rid,))
+        con.execute("DELETE FROM checkin_replies WHERE checkin_id IN (SELECT id FROM delivery_checkins WHERE pool_id=?)", (pool_id,))
+        con.execute("DELETE FROM delivery_checkins WHERE pool_id=?", (pool_id,))
+        if kids:
+            con.execute(f"DELETE FROM checkin_replies WHERE node_id IN ({q})", kids)
+        if rid:
             con.execute("UPDATE rounds SET status='proposals', winner_plan_id=NULL WHERE id=?", (rid,))
             for t in ("ratifications", "rankings", "payouts", "decisions", "plans", "tick_ballots", "ballots", "proposals"):   # children before parents
                 con.execute(f"DELETE FROM {t} WHERE round_id=?", (rid,))
@@ -85,6 +92,7 @@ def wipe(con, pool_id: str) -> dict:
             con.execute(f"DELETE FROM nodes WHERE id IN ({q})", kids)
         con.execute("DELETE FROM wa_state")
         if gone:
+            con.execute(f"UPDATE delivery_checkins SET created_by=NULL WHERE created_by IN ({mq})", gone)
             for t in ("value_vectors", "tokens"):
                 con.execute(f"DELETE FROM {t} WHERE member_id IN ({mq})", gone)
             # older rounds may still reference these people, so the rows stay but hold nothing personal
@@ -166,11 +174,13 @@ def remove_business(con, node_id: str) -> dict:
                     for t in ("rankings", "ratifications"):
                         con.execute(f"DELETE FROM {t} WHERE round_id=? AND member_id IN ({iq})", [r["id"], *inactive])
         con.execute("DELETE FROM applications WHERE node_id=?", (node_id,))
+        con.execute("DELETE FROM checkin_replies WHERE node_id=?", (node_id,))
         con.execute("DELETE FROM contributions WHERE from_node_id=? OR to_node_id=?", (node_id, node_id))
         for t in ("intake_answers", "broadcast_log", "twin_answers", "needs", "value_vectors", "tokens", "offers", "rounds"):
             con.execute(f"DELETE FROM {t} WHERE node_id=?", (node_id,))
         con.execute("DELETE FROM nodes WHERE id=?", (node_id,))
         if gone:
+            con.execute(f"UPDATE delivery_checkins SET created_by=NULL WHERE created_by IN ({mq})", gone)
             for t in ("value_vectors", "tokens"):
                 con.execute(f"DELETE FROM {t} WHERE member_id IN ({mq})", gone)
             con.execute(f"UPDATE members SET display=NULL, wa_phone=NULL, telegram_id=NULL, upi_id=NULL, edgeos_human_id=NULL, verified_by='removed' WHERE id IN ({mq})", gone)

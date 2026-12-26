@@ -13,7 +13,7 @@ import os
 import urllib.parse
 from typing import Any
 
-from . import agent_drafting, broadcast, core, db, templates, tick_ballot
+from . import agent_drafting, broadcast, checkins, core, db, templates, tick_ballot
 
 LIVE_BROADCAST_TEMPLATES = ("commons_welcome", "commons_swap", "commons_link")
 
@@ -1188,6 +1188,39 @@ def _render_drafts_panel(
     )
 
 
+def _render_checkins_disclosure(con, pool_id: str) -> str:
+    ci_summary = checkins.pool_summary(con, pool_id)
+    if ci_summary["checkin_count"] <= 0:
+        return ""
+    ci_rows_html = []
+    for cp in ci_summary["proposals"]:
+        b, u, im = cp["bought"], cp["used"], cp["impact"]
+        any_yes = (b["yes"] + u["yes"] + im["yes"]) > 0
+        tot_replies = b["total"] + u["total"] + im["total"]
+        dot_cls = "dot--ok" if any_yes else "dot--neutral"
+        counts_txt = (
+            f"bought {b['yes']} yes · {b['no']} no · "
+            f"used {u['yes']} yes · {u['no']} no · "
+            f"impact {im['yes']} yes · {im['no']} no"
+        )
+        ci_rows_html.append(
+            '<div class="row row--summary" role="listitem"><div class="row__main">'
+            f'<div class="row__dot-cell"><span class="dot {dot_cls}" aria-label="Check-in summary"></span></div>'
+            '<div style="min-width:0">'
+            f'<div class="row__title">{esc(cp["title"])}</div>'
+            f'<div class="row__sub mono">{esc(counts_txt)}</div>'
+            '</div>'
+            f'<div class="row__muted-num mono">{tot_replies} {"reply" if tot_replies == 1 else "replies"}</div>'
+            '</div></div>'
+        )
+    return (
+        '<details class="disclosure">'
+        f'<summary class="disclosure__trigger"><span>check-ins ({ci_summary["checkin_count"]})</span>{_ICON_CHEVRON_DOWN}</summary>'
+        f'<div class="worklist" role="list">{"".join(ci_rows_html)}</div>'
+        '</details>'
+    )
+
+
 def _render_vote_panel(
     con,
     pool: dict,
@@ -1199,12 +1232,14 @@ def _render_vote_panel(
     pool_id = pool["id"]
     verified_n = len(verified_recs)
     hid = " hidden" if hidden else ""
+    checkins_disclosure = _render_checkins_disclosure(con, pool_id)
     if not rnd:
         return (
             f'<section id="panel-vote" role="tabpanel" aria-label="Tick Vote"{hid}>'
             '<div class="work-head"><div class="work-head__summary">'
             '<span class="work-head__title">Tick round</span></div></div>'
             f'<div class="empty-canvas" role="status" aria-label="No open round">{_SUMI_STILL_LIFE}</div>'
+            f'{checkins_disclosure}'
             '</section>'
         )
 
@@ -1414,6 +1449,7 @@ def _render_vote_panel(
         '</div>'
         f'{props_block}'
         f'{tally_html}'
+        f'{checkins_disclosure}'
         '</section>'
     )
 

@@ -61,7 +61,7 @@ import urllib.parse
 
 import httpx
 
-from . import aicost, agent_drafting, convo, core, db, intake, interview, rehearse, stt, templates, tick_ballot, twin
+from . import aicost, agent_drafting, checkins, convo, core, db, intake, interview, rehearse, stt, templates, tick_ballot, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -511,6 +511,14 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     )
     if is_id_lead or is_outside_lead:
         return lead_yes(phone, m, tokens[2] if len(tokens) == 3 else "")
+    is_id_checkin = (
+        len(tokens) >= 2
+        and low_tokens[0] == "checkin"
+        and bool(re.fullmatch(r"ci_[0-9a-f]+", tokens[1]))
+    )
+    if is_id_checkin:
+        parts_after = re.split(r"\s+", rest.strip(), maxsplit=1)
+        return checkin_reply(phone, m, tokens[1], parts_after[1] if len(parts_after) > 1 else "")
     if plain == "draft ideas" and allow_pool_cmd:
         return draft_ideas(phone, m)
     if plain == "open ticks" and allow_pool_cmd:
@@ -583,6 +591,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         sender.text(phone, aicost.summary(con)); return
     if w in ("flag", "alarm", "problem"):
         return alarm(phone, m, rest.strip())
+    if w == "checkin" and not in_conv and not in_consent:
+        return checkin_create(phone, m, tokens[1:])
     if w in COMMANDS:
         return begin(phone, m, COMMANDS[w])
     on_reply(phone, name, m, text)
@@ -1902,3 +1912,63 @@ def lead_confirm_reply(phone: str, m: dict, text: str, d: dict) -> None:
             f"Recorded. You're confirmed as lead for \"{res['title']}\" ({res['id']}). The coordinator can now approve it for the ballot.",
         ); return
     sender.text(phone, "Reply YES to lead this draft, or NO to cancel.")
+
+
+_CHECKIN_KIND_QUESTIONS = {
+    "bought": "Has the item been bought and delivered?",
+    "used": "Has your business used it?",
+    "impact": "Has it helped your business?",
+}
+_CHECKIN_MULTI_ANS_RE = re.compile(
+    r"^(?:bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re|not\s+now|"
+    r"haan\s+na|han\s+na|ha\s+na|no\s+problem|no\s+issue|no\s+issues|no\s+worries|no\s+doubt|why\s+not)"
+    r"(?=$|[\s,!?.।:;])",
+    re.I,
+)
+
+
+def checkin_create(phone: str, m: dict | None, args: list[str]) -> None:
+    if not m:
+        return menu(phone, m)
+    pool = _send_pool(m)
+    if not pool:
+        sender.text(phone, "Only a pool coordinator or treasurer can open a check-in."); return
+    if len(args) != 2:
+        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact>"); return
+    proposal_id, kind = args[0], args[1].lower()
+    try:
+        ci = checkins.create_checkin(con, pool["id"], proposal_id, kind, m["id"])
+        prop = core.get_proposal(con, proposal_id)
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    q_text = _CHECKIN_KIND_QUESTIONS[ci["kind"]]
+    sender.text(
+        phone,
+        f"Check-in {ci['id']} opened for \"{prop['title']}\" ({ci['kind']}): {q_text}\n"
+        f"Verified shops can reply:\nCHECKIN {ci['id']} YES [optional note]\nCHECKIN {ci['id']} NO [optional note]",
+    )
+
+
+def checkin_reply(phone: str, m: dict | None, checkin_id: str, rest: str) -> None:
+    if not m:
+        return menu(phone, m)
+    raw = " ".join(rest.split())
+    if not raw:
+        sender.text(phone, f"Reply CHECKIN {checkin_id} YES or NO (you can add a short note)."); return
+    mm = _CHECKIN_MULTI_ANS_RE.match(raw)
+    if mm:
+        ans_tok = mm.group(0)
+        note = raw[mm.end():].lstrip(" \t\r\n,;:—-")
+        ans = rehearse._answer(ans_tok, con=con, who=m["id"])
+    else:
+        parts = raw.split(None, 1)
+        ans_tok = parts[0].strip(" \t\r\n.,!?;:'\"।-()[]")
+        note = parts[1].lstrip(" \t\r\n,;:—-") if len(parts) > 1 else ""
+        ans = rehearse._answer(ans_tok, con=con, who=m["id"])
+    if ans not in ("yes", "no"):
+        sender.text(phone, f"Please reply CHECKIN {checkin_id} YES or NO (you can add a short note)."); return
+    try:
+        checkins.record_reply(con, checkin_id, m["id"], ans, note)
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    sender.text(phone, f"Recorded {ans.upper()} for check-in {checkin_id}." + (" Note saved." if note else ""))

@@ -54,6 +54,12 @@ ERRORS = {
     "text_too_long": "That text is longer than the allowed limit. Shorten it and try again.",
     "bad_text": "Please send a few real words, not an empty or placeholder message.",
     "ai_unavailable": "The AI helper isn't available right now. Please try again later.",
+    "checkin_not_found": "I couldn't find that check-in.",
+    "checkin_closed": "That check-in is closed.",
+    "bad_checkin_kind": "Check-in kind must be bought, used, or impact.",
+    "bad_checkin_answer": "Please reply YES or NO.",
+    "proposal_not_found": "I couldn't find that proposal.",
+    "proposal_not_funded": "That proposal hasn't been funded yet.",
 }
 STAGES = {"propose": ("proposals", "propose"), "ballot": ("ballots", "vote on"), "rank": ("plans", "rank"), "approve": ("ratifying", "approve")}
 

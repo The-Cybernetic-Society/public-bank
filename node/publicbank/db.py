@@ -436,6 +436,28 @@ CREATE TABLE IF NOT EXISTS idea_drafts (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title
   ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn';
+
+CREATE TABLE IF NOT EXISTS delivery_checkins (
+  id            TEXT PRIMARY KEY,
+  pool_id       TEXT NOT NULL REFERENCES nodes(id),
+  proposal_id   TEXT NOT NULL REFERENCES proposals(id),
+  kind          TEXT NOT NULL,                 -- bought | used | impact
+  status        TEXT NOT NULL DEFAULT 'open',  -- open | closed
+  created_by    TEXT REFERENCES members(id),
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS checkin_replies (
+  id            TEXT PRIMARY KEY,
+  checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),
+  node_id       TEXT NOT NULL REFERENCES nodes(id),
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  answer        TEXT NOT NULL,                 -- yes | no
+  note          TEXT NOT NULL DEFAULT '',
+  created_at    BIGINT NOT NULL,
+  updated_at    BIGINT NOT NULL,
+  UNIQUE(checkin_id, node_id)
+);
 """
 
 
@@ -469,6 +491,26 @@ MIGRATIONS = [
     "DROP INDEX IF EXISTS idx_idea_drafts_round_norm",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn'",
     "ALTER TABLE rounds ADD COLUMN ballot_kind TEXT NOT NULL DEFAULT 'points'",
+    """CREATE TABLE IF NOT EXISTS delivery_checkins (
+      id            TEXT PRIMARY KEY,
+      pool_id       TEXT NOT NULL REFERENCES nodes(id),
+      proposal_id   TEXT NOT NULL REFERENCES proposals(id),
+      kind          TEXT NOT NULL,
+      status        TEXT NOT NULL DEFAULT 'open',
+      created_by    TEXT REFERENCES members(id),
+      created_at    BIGINT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS checkin_replies (
+      id            TEXT PRIMARY KEY,
+      checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),
+      node_id       TEXT NOT NULL REFERENCES nodes(id),
+      member_id     TEXT NOT NULL REFERENCES members(id),
+      answer        TEXT NOT NULL,
+      note          TEXT NOT NULL DEFAULT '',
+      created_at    BIGINT NOT NULL,
+      updated_at    BIGINT NOT NULL,
+      UNIQUE(checkin_id, node_id)
+    )""",
 ]
 
 
