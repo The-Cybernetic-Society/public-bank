@@ -23,7 +23,14 @@ import time
 from .db import new_id, now, row, rows, tx
 
 log = logging.getLogger("publicbank.aicost")
-PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}
+PRICES = {
+    "claude-opus-5-5": (4.0, 20.0),
+    "claude-sonnet-5-5": (2.0, 10.0),
+    "claude-haiku-5-5": (0.10, 0.50),
+    "deepseek-chat": (0.28, 0.42),
+    "deepseek-reasoner": (0.55, 2.19),
+    "deepseek-v": (0.28, 0.42),
+}
 try:
     PRICES |= {k: (float(v[0]), float(v[1])) for k, v in json.loads(os.environ.get("PB_AI_PRICES", "") or "{}").items()}
 except Exception:

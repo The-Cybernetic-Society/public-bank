@@ -23,6 +23,9 @@ import logging
 import os
 import re
 import time
+from urllib.parse import urlparse
+
+import httpx
 
 from . import aicost, core
 from .db import j, new_id, now, row, rows, tx
@@ -38,11 +41,43 @@ class Unavailable(Exception):
 TURN_MODEL = "claude-sonnet-5-5"      # the questions: each one is a reply someone is waiting for on WhatsApp, so the quicker model
 
 
+def _provider() -> str:
+    return (os.environ.get("PB_AI_PROVIDER") or "").strip().lower() or "anthropic"
+
+
+def _valid_base_url(url: str) -> bool:
+    u = (url or "").strip()
+    if not u or any(c.isspace() for c in u):
+        return False
+    try:
+        p = urlparse(u)
+    except ValueError:
+        return False
+    if p.scheme == "https":
+        return bool(p.hostname)
+    if p.scheme == "http":
+        return p.hostname in ("localhost", "127.0.0.1")
+    return False
+
+
+def _openai_compat_config() -> tuple[str, str, str] | None:
+    base_url = (os.environ.get("PB_AI_BASE_URL") or "").strip()
+    api_key = (os.environ.get("PB_AI_API_KEY") or "").strip()
+    talk_model = (os.environ.get("PB_TALK_MODEL") or "").strip()
+    privacy_ok = os.environ.get("PB_AI_PRIVACY_NOTICE_UPDATED", "") == "1"
+    if not (privacy_ok and _valid_base_url(base_url) and api_key and talk_model):
+        return None
+    return base_url, api_key, talk_model
+
+
 def _turn_model() -> str:
-    return os.environ.get("PB_TALK_MODEL") or TURN_MODEL
+    m = (os.environ.get("PB_TALK_MODEL") or "").strip()
+    if m:
+        return m
+    return TURN_MODEL if _provider() == "anthropic" else ""
 
 
-def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
+def _call_anthropic(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
     import anthropic
     client = anthropic.Anthropic()
     r = client.beta.messages.create(model=model_name, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
@@ -55,13 +90,80 @@ def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -
     return "".join(b.text for b in r.content if b.type == "text")
 
 
+def _call_openai_compat(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
+    cfg = _openai_compat_config()
+    if not cfg or not (model_name or "").strip():
+        raise Unavailable("openai_compat_unconfigured")
+    base_url, api_key, _ = cfg
+    url = f"{base_url.rstrip('/')}/chat/completions"
+    try:
+        r = httpx.post(
+            url,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={"model": model_name, "max_tokens": max_tokens, "messages": [{"role": "system", "content": system}, *messages]},
+            timeout=30.0,
+        )
+    except httpx.TimeoutException as e:
+        log.warning("interview: openai_compat timeout")
+        raise Unavailable("timeout") from e
+    except Exception as e:
+        log.warning("interview: openai_compat request failed: %s", type(e).__name__)
+        raise Unavailable(f"request_failed:{type(e).__name__}") from e
+    if r.status_code != 200:
+        log.warning("interview: openai_compat status %s", r.status_code)
+        raise Unavailable(f"http_{r.status_code}")
+    try:
+        data = r.json()
+    except Exception as e:
+        log.warning("interview: openai_compat invalid json")
+        raise Unavailable("malformed_response") from e
+    if not isinstance(data, dict):
+        raise Unavailable("malformed_response")
+    choices = data.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise Unavailable("empty_choices")
+    msg = choices[0].get("message")
+    if not isinstance(msg, dict):
+        raise Unavailable("malformed_response")
+    content = msg.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise Unavailable("empty_content")
+    global last_usage
+    usage = data.get("usage")
+    if isinstance(usage, dict):
+        try:
+            pt, ct = usage.get("prompt_tokens"), usage.get("completion_tokens")
+            last_usage = (int(pt), int(ct)) if pt is not None and ct is not None else None
+        except (TypeError, ValueError):
+            last_usage = None
+    else:
+        last_usage = None
+    return content
+
+
+def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
+    prov = _provider()
+    if prov == "anthropic":
+        return _call_anthropic(model_name, system, messages, max_tokens)
+    if prov == "openai_compat":
+        return _call_openai_compat(model_name, system, messages, max_tokens)
+    raise Unavailable("unsupported_provider")
+
+
 model = _call
 last_usage: tuple | None = None      # the token counts of the call just made, for the cost log
 
 
 def available() -> bool:
     """Can the model be asked at all? Enough for the treasurer's rehearsal (TRY TALK)."""
-    return model is not _call or bool(os.environ.get("ANTHROPIC_API_KEY"))
+    if model is not _call:
+        return True
+    prov = _provider()
+    if prov == "anthropic":
+        return bool(os.environ.get("ANTHROPIC_API_KEY"))
+    if prov == "openai_compat":
+        return _openai_compat_config() is not None
+    return False
 
 
 def enabled(con=None) -> bool:
