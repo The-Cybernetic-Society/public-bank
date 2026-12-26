@@ -122,8 +122,8 @@ REPLY_MATRIX_27: list[tuple[str, str | None]] = [
 ]
 assert len(REPLY_MATRIX_27) == 27
 
-BARE_YES_TOKENS = ("yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय", "✅", "👍")
-BARE_NO_TOKENS = ("no", "n", "nahi", "nahin", "na", "nope", "नहीं", "नको", "❌", "👎")
+BARE_YES_TOKENS = ("yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "ho", "yeah", "yep", "हां", "हाँ", "होय", "हो", "✅", "👍")
+BARE_NO_TOKENS = ("no", "n", "nahi", "nahin", "na", "nako", "nope", "nah", "नहीं", "नको", "नाही", "❌", "👎")
 SENTENCE_NEVER_AUTO: tuple[str, ...] = (
     "did not help at first, now it does",
     "nahi yaar, bahut accha hai",
@@ -135,6 +135,10 @@ SENTENCE_NEVER_AUTO: tuple[str, ...] = (
     "nothing but good",
     "can't live without it",
     "better than nothing",
+    "yeah, not yet",
+    "nah, still waiting",
+    "ho, pan ajun nahi",
+    "nako, problem aahe",
 )
 
 
@@ -462,11 +466,65 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         )
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone()[0] == 0
 
-        # 2nd consecutive non-yes/no sentence clears wa_state and goes to normal menu
+        # 2nd consecutive non-yes/no sentence appends to the pending note (never drops to menu) and re-sends buttons
         msg_unclear2 = wa_say_msg(str(base_num + 12), s2, "maybe next week")
-        assert msg_unclear2[1] == "list" and "What would you like to do?" in msg_unclear2[2], msg_unclear2
-        assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+        assert msg_unclear2[1] == "buttons" and msg_unclear2[2] == "Thanks, noted. So is that a yes or a no?", msg_unclear2
+        assert [b[0] for b in msg_unclear2[3]] == [f"ci:{ci_used_reopened['id']}:yes", f"ci:{ci_used_reopened['id']}:no"]
+        assert whatsapp.get_state(str(base_num + 12)) == (
+            "checkin",
+            {"checkin_id": ci_used_reopened["id"], "unclear": 1, "note": "yes, not yet installed maybe next week"},
+        )
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone()[0] == 0
+
+        # Exceeding 500 chars on an append replies cleanly WITHOUT wiping the existing pending note!
+        r_append_over = wa_say(str(base_num + 12), s2, "z" * 470)
+        assert "longer than the allowed limit" in r_append_over, r_append_over
+        assert whatsapp.get_state(str(base_num + 12)) == (
+            "checkin",
+            {"checkin_id": ci_used_reopened["id"], "unclear": 1, "note": "yes, not yet installed maybe next week"},
+        )
+
+        # Two messages in a row ("the motor broke twice", "but we fixed it"), then tap YES -> answer="yes" and note has BOTH!
+        whatsapp.clear_state(str(base_num + 12))
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        m_seq1 = wa_say_msg(str(base_num + 12), s2, "the motor broke twice")
+        assert m_seq1[1] == "buttons" and m_seq1[2] == "Thanks, noted. So is that a yes or a no?"
+        m_seq2 = wa_say_msg(str(base_num + 12), s2, "but we fixed it")
+        assert m_seq2[1] == "buttons" and m_seq2[2] == "Thanks, noted. So is that a yes or a no?"
+        assert whatsapp.get_state(str(base_num + 12)) == (
+            "checkin",
+            {"checkin_id": ci_used_reopened["id"], "unclear": 1, "note": "the motor broke twice but we fixed it"},
+        )
+        r_seq_tap = wa_tap(str(base_num + 12), s2, f"ci:{ci_used_reopened['id']}:yes")
+        assert "Recorded YES" in r_seq_tap and "Note saved" in r_seq_tap
+        assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+        row_seq = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone())
+        assert row_seq["answer"] == "yes" and row_seq["note"] == "the motor broke twice but we fixed it"
+
+        # Tap for ANOTHER check-in (ci_bought) while a note is waiting for ci_used_reopened -> ci_bought MUST NOT get ci_used_reopened's note!
+        with db.tx(con):
+            con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"]))
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        wa_say_msg(str(base_num + 12), s2, "waiting on spare belt")
+        # First with ci_bought having an existing note: keeps its own note, NOT "waiting on spare belt"
+        r_other_tap = wa_tap(str(base_num + 12), s2, f"ci:{ci_bought['id']}:yes")
+        assert f"Recorded YES for check-in {ci_bought['id']}" in r_other_tap and "Existing note kept" in r_other_tap
+        row_other_ci = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_bought["id"], s2_app["node_id"])).fetchone())
+        assert row_other_ci["answer"] == "yes" and row_other_ci["note"] == "Still waiting on courier"
+        # Next with ci_bought having NO reply yet: records note="" (NOT "waiting on spare belt"), while ci_used_reopened's pending note stays intact
+        with db.tx(con):
+            con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_bought["id"], s2_app["node_id"]))
+        r_other_tap2 = wa_tap(str(base_num + 12), s2, f"ci:{ci_bought['id']}:yes")
+        assert f"Recorded YES for check-in {ci_bought['id']}" in r_other_tap2 and "Note saved" not in r_other_tap2
+        row_other_ci2 = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_bought["id"], s2_app["node_id"])).fetchone())
+        assert row_other_ci2["answer"] == "yes" and row_other_ci2["note"] == ""
+        assert whatsapp.get_state(str(base_num + 12)) == (
+            "checkin",
+            {"checkin_id": ci_used_reopened["id"], "unclear": 1, "note": "waiting on spare belt"},
+        )
+        # Clean up state & restore ci_bought reply for s2
+        whatsapp.clear_state(str(base_num + 12))
+        checkins.record_reply(con, ci_bought["id"], s2["id"], "no", "Still waiting on courier")
 
         # SKIP / SKIP CHECKIN twice: exits checkin cleanly, stores ci_skip:<ci_id>:<node_id>:<day> with ZERO phone number
         msg_s2_again = wa_say_msg(str(base_num + 12), s2, "CHECKIN")
@@ -499,12 +557,14 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         for cmd_txt, expect_substr in (
             ("STATUS", "Coastal Bakery"),
             ("HELP", "What would you like to do?"),
+            ("MENU", "What would you like to do?"),
             ("VOTE", "Nothing to vote"),
             ("PROPOSE", "Nothing to propose"),
             ("RECEIPT", "received"),
             ("NO QUOTES", "will be quoted"),
         ):
             wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+            wa_say_msg(str(base_num + 12), s2, "halfway done")  # even with a pending note, commands exit cleanly!
             assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
             msg_cmd = wa_say_msg(str(base_num + 12), s2, cmd_txt)
             assert whatsapp.get_state(str(base_num + 12)) == (None, {}), (cmd_txt, whatsapp.get_state(str(base_num + 12)))
@@ -596,22 +656,37 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
             row_s2_v = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone())
             assert row_s2_v["answer"] == "no" and row_s2_v["note"] == "not bad, sales are up"
 
-            # Reset and test 2 consecutive unclear voice notes -> menu
+            # Voice note after a typed note -> appends cleanly and saves both on tap!
             with db.tx(con):
                 con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"]))
             wa_say_msg(str(base_num + 12), s2, "hi")
+            wa_say_msg(str(base_num + 12), s2, "the motor broke twice")
             before_v3 = len(fake.sent)
             whatsapp.on_audio(str(base_num + 12), s2["display"], s2, {"audio": {"id": "aud_3", "mime_type": "audio/ogg"}})
+            assert fake.sent[before_v3:][-1][1] == "buttons"
             assert fake.sent[before_v3:][-1][2] == "Thanks, noted. So is that a yes or a no?"
+            assert whatsapp.get_state(str(base_num + 12)) == (
+                "checkin",
+                {"checkin_id": ci_impact_id, "unclear": 1, "note": "the motor broke twice not bad, sales are up"},
+            )
             before_v4 = len(fake.sent)
             whatsapp.on_audio(str(base_num + 12), s2["display"], s2, {"audio": {"id": "aud_4", "mime_type": "audio/ogg"}})
-            assert fake.sent[before_v4:][-1][1] == "list"
-            assert whatsapp.get_state(str(base_num + 12)) == (None, {})
-            assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone()[0] == 0
+            assert fake.sent[before_v4:][-1][2] == "Thanks, noted. So is that a yes or a no?"
+            assert whatsapp.get_state(str(base_num + 12)) == (
+                "checkin",
+                {"checkin_id": ci_impact_id, "unclear": 1, "note": "the motor broke twice not bad, sales are up didn't help, still waiting"},
+            )
+            r_v_tap = wa_tap(str(base_num + 12), s2, f"ci:{ci_impact_id}:yes")
+            assert "Recorded YES" in r_v_tap and "Note saved" in r_v_tap
+            row_s2_va = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone())
+            assert row_s2_va["answer"] == "yes"
+            assert row_s2_va["note"] == "the motor broke twice not bad, sales are up didn't help, still waiting"
         finally:
             stt.transcribe = orig_transcribe
 
         # Free-text sentence ("not yet") in checkin state -> asks with buttons, saves note, tap NO records NO + keeps note
+        with db.tx(con):
+            con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"]))
         wa_say_msg(str(base_num + 12), s2, "hi")
         msg_free = wa_say_msg(str(base_num + 12), s2, "not yet")
         assert msg_free[1] == "buttons" and msg_free[2] == "Thanks, noted. So is that a yes or a no?"
@@ -672,7 +747,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
                 assert cur_row is not None and cur_row["answer"] == expected
                 assert cur_row["note"] == ""
 
-        # All bare YES/NO tokens in listed languages work directly in checkin state
+        # All bare YES/NO tokens in listed languages work directly in checkin state (including Marathi/English bare words)
         for tok in BARE_YES_TOKENS + BARE_NO_TOKENS:
             with db.tx(con):
                 con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"]))
@@ -680,6 +755,8 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
             want = "yes" if tok in BARE_YES_TOKENS else "no"
             r_tok = wa_say(str(base_num + 11), s1, tok)
             assert f"Recorded {want.upper()}" in r_tok, (tok, r_tok)
+            saved_tok = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"])).fetchone())
+            assert saved_tok and saved_tok["answer"] == want, (tok, saved_tok)
 
         # Case-insensitive + punctuation-stripped code works cleanly (`Checkin Ci_xxx, haan saved fuel`)
         r_case = wa_say(str(base_num + 11), s1, f"Checkin {ci_impact_id.capitalize()}, haan, saved fuel")

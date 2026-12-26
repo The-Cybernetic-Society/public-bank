@@ -2144,16 +2144,23 @@ def checkin_state_reply(phone: str, m: dict, d: dict, text: str) -> None:
             note_kept = " Existing note kept." if (rep.get("note") or "").strip() else ""
             sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}.{note_kept}")
         return
-    if int(d.get("unclear") or 0) >= 1:
-        clear_state(phone)
-        return menu(phone, m)
+    existing_note = d.get("note") or ""
     try:
-        clean_note = checkins._clean_note(raw)
+        clean_part = checkins._clean_note(raw)
+        combined = checkins._clean_note(
+            f"{existing_note} {clean_part}" if (existing_note and clean_part) else (clean_part or existing_note)
+        )
     except core.PBError as e:
-        sender.text(phone, err_text(e)); return
+        sender.text(
+            phone,
+            "That note would be longer than the allowed limit. Keep it shorter, or tap YES or NO."
+            if existing_note
+            else err_text(e),
+        )
+        return
     nd = dict(d)
-    if clean_note:
-        nd["note"] = clean_note
+    if combined:
+        nd["note"] = combined
     nd["unclear"] = 1
     set_state(phone, "checkin", nd)
     sender.buttons(

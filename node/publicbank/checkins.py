@@ -23,12 +23,12 @@ _PAYOUT_FUNDED_STATUSES = ("paid", "receipt_ok", "sent", "funded", "approved")
 
 _PUNCT_STRIP = " \t\r\n.,!?;:'\"।-()[]"
 _YES_WORDS = frozenset({
-    "yes", "y", "ok", "okay", "ha", "haan", "han", "hoi",
-    "हां", "हाँ", "होय", "✅", "👍",
+    "yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "ho", "yeah", "yep",
+    "हां", "हाँ", "होय", "हो", "✅", "👍",
 })
 _NO_WORDS = frozenset({
-    "no", "n", "nahi", "nahin", "na", "nope",
-    "नहीं", "नको", "❌", "👎",
+    "no", "n", "nahi", "nahin", "na", "nako", "nope", "nah",
+    "नहीं", "नको", "नाही", "❌", "👎",
 })
 
 
