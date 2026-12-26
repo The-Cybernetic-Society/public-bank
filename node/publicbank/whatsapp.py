@@ -1376,7 +1376,8 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         what = "16 last"                              # the conversation a business would get, as the last to answer
     if what.startswith("16"):
         if not interview.available():
-            sender.text(phone, "This rehearsal needs the AI model's key on the service (ANTHROPIC_API_KEY)."); return
+            missing = ", ".join(interview.missing_config())
+            sender.text(phone, f"This rehearsal needs the AI model configured on the service ({missing})."); return
         pos = next((p for p in rehearse.POSITIONS if p in what), "last")
         d, say = rehearse.start(con, _pool_run_by(m)["id"], pos)
         set_state(phone, "p16", d)
