@@ -1268,10 +1268,12 @@ def _render_vote_panel(
     rnd: dict | None,
     *,
     verified_recs: list[dict],
+    verified_n: int | None = None,
     hidden: bool,
 ) -> str:
     pool_id = pool["id"]
-    verified_n = len(verified_recs)
+    if verified_n is None:
+        verified_n = len(verified_recs)
     hid = " hidden" if hidden else ""
     checkins_disclosure = _render_checkins_disclosure(con, pool_id)
     if not rnd:
@@ -1422,7 +1424,24 @@ def _render_vote_panel(
                 via = core.node_in_tree(con, pool_id, b["member_id"])
                 if via:
                     voter_by_node[via["id"]] = b["member_id"]
-            for rec in verified_recs:
+            rec_by_node = {r["node_id"]: r for r in verified_recs}
+            verified_voters = []
+            for k in core.children(con, pool_id):
+                if core.is_unverified_child(con, k["id"]):
+                    continue
+                if k["id"] in rec_by_node:
+                    verified_voters.append(rec_by_node[k["id"]])
+                else:
+                    coords = db.rows(
+                        con.execute(
+                            """SELECT m.* FROM members m JOIN memberships ms ON ms.member_id=m.id
+                               WHERE ms.node_id=? AND ms.role IN ('coordinator','treasurer') AND ms.status='active'
+                               ORDER BY CASE ms.role WHEN 'coordinator' THEN 0 ELSE 1 END, ms.joined_at, m.id""",
+                            (k["id"],),
+                        ).fetchall()
+                    )
+                    verified_voters.append({"node_id": k["id"], "node": k, "member": coords[0] if coords else None})
+            for rec in verified_voters:
                 nid = rec["node_id"]
                 mid = voter_by_node.get(nid) or (rec.get("member") or {}).get("id")
                 if mid and picks_by_member.get(mid):
@@ -1664,8 +1683,13 @@ def render_pool_console(
     apps = core.applications_of(con, pool_id)
     verified_recs = broadcast.recipients(con, pool_id, verified_only=True)
 
-    total_shops = len(apps) if apps else len(core.children(con, pool_id))
-    verified_n = sum(1 for a in apps if a["status"] == "verified") if apps else len(verified_recs)
+    kids = core.children(con, pool_id)
+    total_shops = len(apps) if apps else len(kids)
+    verified_n = (
+        sum(1 for a in apps if a["status"] == "verified")
+        if apps
+        else sum(1 for k in kids if not core.is_unverified_child(con, k["id"]))
+    )
 
     verified_ids = {rec["node_id"] for rec in verified_recs}
     bc_rows = db.rows(
@@ -1743,7 +1767,7 @@ def render_pool_console(
         '<span class="stage-strip__sep" aria-hidden="true">·</span>'
         f'<span class="stage-strip__metric">{drafts_n} {"draft" if drafts_n == 1 else "drafts"}</span>'
         '<span class="stage-strip__sep" aria-hidden="true">·</span>'
-        f'<span class="stage-strip__metric">{voted_n}/{len(verified_recs)} voted</span>'
+        f'<span class="stage-strip__metric">{voted_n}/{verified_n} voted</span>'
         '</div></header>'
     )
 
@@ -1785,7 +1809,7 @@ def render_pool_console(
     if not tab_explicit or active_tab == "vote":
         panels.append(
             _render_vote_panel(
-                con, pool, rnd, verified_recs=verified_recs,
+                con, pool, rnd, verified_recs=verified_recs, verified_n=verified_n,
                 hidden=(active_tab != "vote"),
             )
         )

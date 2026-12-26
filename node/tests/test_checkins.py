@@ -39,6 +39,7 @@ from publicbank import (  # noqa: E402
     demo,
     intake,
     interview,
+    stt,
     tick_ballot,
     web,
     whatsapp,
@@ -61,6 +62,12 @@ class _FakeSender:
 
     def template(self, to: str, name: str, params):
         self.sent.append((to, "template", name, params))
+
+    def media(self, msg: dict):
+        a = msg.get("audio") or {}
+        if a.get("id"):
+            return b"fake-audio-bytes", a.get("mime_type") or "audio/ogg"
+        return None
 
 
 def _assert_pb_error(code: str, fn, *args, **kwargs):
@@ -113,13 +120,44 @@ REPLY_MATRIX_23: list[tuple[str, str | None]] = [
 ]
 assert len(REPLY_MATRIX_23) == 23
 
+# All 5 P1 good-news phrases (must NEVER be counted as "no") + strict plain-NO checks
+GOOD_NEWS_5: list[tuple[str, str | None]] = [
+    ("not bad, sales are up", None),
+    ("no complaints, it is great", None),
+    ("nothing but good", None),
+    ("can't live without it", None),
+    ("better than nothing", None),
+]
+STRICT_NO_PHRASES: list[tuple[str, str | None]] = [
+    ("did not buy", "no"),
+    ("didn't buy", "no"),
+    ("did not help", "no"),
+    ("didn't help", "no"),
+    ("not working", "no"),
+    ("never used", "no"),
+    ("never bought", "no"),
+    ("abhi tak nahi", "no"),
+    ("nahin", "no"),
+    ("नहीं", "no"),
+    ("na", "no"),
+    ("nope", "no"),
+    ("❌", "no"),
+    ("👎", "no"),
+]
+
 
 def run_checkins_suite(con, prefix: str = "ci") -> None:
     tag = f"{prefix}-{uuid.uuid4().hex[:6]}"
     base_num = 919700000000 + (abs(hash(tag)) % 90000) * 100
 
-    # Unit matrix: 23-reply whole-reply classification
+    # Unit matrix: 23-reply + 5 P1 good-news + strict plain-NO classification
     for reply_txt, expected in REPLY_MATRIX_23:
+        got = checkins.parse_checkin_answer(reply_txt)
+        assert got == expected, f"parse_checkin_answer({reply_txt!r}) -> {got!r}, expected {expected!r}"
+    for reply_txt, expected in GOOD_NEWS_5:
+        got = checkins.parse_checkin_answer(reply_txt)
+        assert got == expected and got != "no", f"parse_checkin_answer({reply_txt!r}) -> {got!r}, expected {expected!r}"
+    for reply_txt, expected in STRICT_NO_PHRASES:
         got = checkins.parse_checkin_answer(reply_txt)
         assert got == expected, f"parse_checkin_answer({reply_txt!r}) -> {got!r}, expected {expected!r}"
 
@@ -319,7 +357,11 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert f'/c/{pool_id}/checkins/close' in html_v
         assert "Close check-in</button>" in html_v
         assert str(base_num + 11) not in html_v
-        assert "Coastal Bakery" not in html_v
+        ci_disclosure_html = html_v[html_v.index('<details class="disclosure">'):]
+        assert "Coastal Bakery" not in ci_disclosure_html
+        assert "Mapusa Spice Mill" not in ci_disclosure_html
+        assert str(base_num + 11) not in ci_disclosure_html
+        assert str(base_num + 12) not in ci_disclosure_html
 
         # Close check-in via web POST: non-coordinator refused (403), other-pool check-in refused (404), coordinator succeeds (303)
         shop_client = TestClient(web.app, base_url="http://pb.test", follow_redirects=False)
@@ -382,29 +424,98 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         msg_s2 = wa_say_msg(str(base_num + 12), s2, "CHECKIN")
         assert msg_s2[1] == "buttons"
         assert "Is your business using Shared solar dryer?" in msg_s2[2], msg_s2[2]
-        assert "read only by the pool treasurer" in msg_s2[2]
+        assert "Your reply and any note are read only by the pool's coordinators and treasurer (only counts are shared publicly)." in msg_s2[2], msg_s2[2]
         btn_ids = [b[0] for b in msg_s2[3]]
         assert btn_ids == [f"ci:{ci_used_reopened['id']}:yes", f"ci:{ci_used_reopened['id']}:no"]
-        assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+        assert whatsapp.get_state(str(base_num + 12)) == ("checkin", {"checkin_id": ci_used_reopened["id"], "unclear": 0})
 
-        # Mixed reply in checkin state -> unclear, asks again, state preserved, DB untouched
+        # Item 3: 1st unclear reply sets unclear=1; 2nd consecutive unclear reply clears wa_state and goes to normal menu
         r_mix = wa_say(str(base_num + 12), s2, "yes, not yet installed")
         assert "wasn't sure" in r_mix.lower() or "yes or no" in r_mix.lower(), r_mix
-        assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+        assert whatsapp.get_state(str(base_num + 12)) == ("checkin", {"checkin_id": ci_used_reopened["id"], "unclear": 1})
         assert con.execute("SELECT COUNT(*) FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone()[0] == 0
 
-        # Tapping YES button records YES and clears state
+        msg_unclear2 = wa_say_msg(str(base_num + 12), s2, "maybe next week")
+        assert msg_unclear2[1] == "list" and "What would you like to do?" in msg_unclear2[2], msg_unclear2
+        assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+
+        # Item 3: SKIP / SKIP CHECKIN exits checkin cleanly and does not re-offer the same check-in that calendar day
+        msg_s2_again = wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        assert msg_s2_again[1] == "buttons" and whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+        r_skip_ci = wa_say(str(base_num + 12), s2, "SKIP")
+        assert "skipped" in r_skip_ci.lower(), r_skip_ci
+        assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+        msg_hi_after_skip = wa_say_msg(str(base_num + 12), s2, "hi")
+        assert msg_hi_after_skip[1] == "list" and "What would you like to do?" in msg_hi_after_skip[2], msg_hi_after_skip
+
+        # Re-prompt explicitly via CHECKIN, then test SKIP CHECKIN and known commands while in checkin state
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+        r_need_exit = wa_say(str(base_num + 12), s2, "NEED a freezer for fish")
+        assert "Noted." in r_need_exit, r_need_exit
+        assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+        assert con.execute("SELECT text FROM needs WHERE node_id=? ORDER BY created_at DESC LIMIT 1", (s2_app["node_id"],)).fetchone()["text"] == "a freezer for fish"
+
+        for cmd_txt, expect_substr in (
+            ("STATUS", "Coastal Bakery"),
+            ("HELP", "What would you like to do?"),
+            ("VOTE", "Nothing to vote"),
+            ("PROPOSE", "Nothing to propose"),
+            ("RECEIPT", "received"),
+            ("NO QUOTES", "will be quoted"),
+        ):
+            wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+            assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
+            msg_cmd = wa_say_msg(str(base_num + 12), s2, cmd_txt)
+            assert whatsapp.get_state(str(base_num + 12)) == (None, {}), (cmd_txt, whatsapp.get_state(str(base_num + 12)))
+            if cmd_txt == "RECEIPT":
+                assert "No tick-vote receipt" in msg_cmd[2] or "Shared solar dryer" in msg_cmd[2], msg_cmd
+            elif cmd_txt == "NO QUOTES":
+                assert "Nothing Coastal Bakery says will be quoted" in msg_cmd[2], msg_cmd
+            else:
+                assert expect_substr in msg_cmd[2], (cmd_txt, msg_cmd)
+
+        # FLAG <words>, TALK, CANCEL, STOP, and SKIP CHECKIN from checkin state
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        r_flag_exit = wa_say(str(base_num + 12), s2, "FLAG supplier did not deliver yet")
+        assert "Recorded" in r_flag_exit and whatsapp.get_state(str(base_num + 12)) == (None, {})
+
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        r_cancel_exit = wa_say(str(base_num + 12), s2, "CANCEL")
+        assert "Nothing was saved" in r_cancel_exit and whatsapp.get_state(str(base_num + 12)) == (None, {})
+
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
+        r_skip2 = wa_say(str(base_num + 12), s2, "SKIP CHECKIN")
+        assert "skipped" in r_skip2.lower() and whatsapp.get_state(str(base_num + 12)) == (None, {})
+
+        # Explicit CHECKIN still allows answering, and tapping YES button records YES and clears state
+        wa_say_msg(str(base_num + 12), s2, "CHECKIN")
         r_btn = wa_tap(str(base_num + 12), s2, f"ci:{ci_used_reopened['id']}:yes")
         assert "Recorded YES" in r_btn
         assert whatsapp.get_state(str(base_num + 12))[0] is None
         row_s2_u = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone())
         assert row_s2_u["answer"] == "yes"
 
+        # Item 4: typing "YES delivered on Tuesday" then tapping NO button flips answer to "no" AND preserves the note!
+        r_typed_note = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_used_reopened['id']} YES delivered on Tuesday")
+        assert "Recorded YES" in r_typed_note
+        r_btn_flip = wa_tap(str(base_num + 12), s2, f"ci:{ci_used_reopened['id']}:no")
+        assert "Recorded NO" in r_btn_flip and "Existing note kept" in r_btn_flip
+        row_s2_flip = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_used_reopened["id"], s2_app["node_id"])).fetchone())
+        assert row_s2_flip["answer"] == "no"
+        assert "delivered on Tuesday" in row_s2_flip["note"]
+        # Direct record_reply(..., note=None) preserves note; note="" clears it
+        rep_keep = checkins.record_reply(con, ci_used_reopened["id"], s2["id"], "yes", note=None)
+        assert rep_keep["answer"] == "yes" and "delivered on Tuesday" in rep_keep["note"]
+        rep_clr = checkins.record_reply(con, ci_used_reopened["id"], s2["id"], "yes", "")
+        assert rep_clr["note"] == ""
+
         # Coordinator opens impact check-in via WhatsApp (with zero unsolicited pushes to shops)
         before_open = len(fake.sent)
         r_wa = wa_say(str(base_num + 1), coord, f"CHECKIN {p_paid['id']} impact")
         assert len(fake.sent) == before_open + 1  # ONLY coordinator got a reply; ZERO unsolicited pushes!
         assert "Check-in ci_" in r_wa and "impact" in r_wa, r_wa
+        assert "Your reply and any note are read only by the pool's coordinators and treasurer (only counts are shared publicly)." in r_wa, r_wa
         m_ci = re.search(r"(ci_[0-9a-f]+)", r_wa)
         assert m_ci, r_wa
         ci_impact_id = m_ci.group(1)
@@ -413,9 +524,36 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         msg_idle = wa_say_msg(str(base_num + 12), s2, "hi")
         assert msg_idle[1] == "buttons"
         assert "Did Shared solar dryer help your sales or save time?" in msg_idle[2], msg_idle[2]
-        assert "read only by the pool treasurer" in msg_idle[2]
+        assert "Your reply and any note are read only by the pool's coordinators and treasurer (only counts are shared publicly)." in msg_idle[2]
         assert [b[0] for b in msg_idle[3]] == [f"ci:{ci_impact_id}:yes", f"ci:{ci_impact_id}:no"]
+        # Voice note as a check-in answer! (first unclear -> unclear=1, then clear negative voice note -> NO + note)
+        orig_transcribe = stt.transcribe
+        try:
+            voice_transcripts = iter(["not bad, sales are up", "didn't help, still waiting"])
+            stt.transcribe = lambda _b, _m: next(voice_transcripts)
+            before_v = len(fake.sent)
+            whatsapp.on_audio(str(base_num + 12), s2["display"], s2, {"audio": {"id": "aud_1", "mime_type": "audio/ogg"}})
+            v_msg1 = fake.sent[before_v:][-1][2]
+            assert "wasn't sure" in v_msg1.lower()
+            assert whatsapp.get_state(str(base_num + 12)) == ("checkin", {"checkin_id": ci_impact_id, "unclear": 1})
+
+            before_v2 = len(fake.sent)
+            whatsapp.on_audio(str(base_num + 12), s2["display"], s2, {"audio": {"id": "aud_2", "mime_type": "audio/ogg"}})
+            v_msg2 = fake.sent[before_v2:][-1][2]
+            assert "Recorded NO" in v_msg2 and "Note saved" in v_msg2
+            assert whatsapp.get_state(str(base_num + 12)) == (None, {})
+            row_s2_v = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"])).fetchone())
+            assert row_s2_v["answer"] == "no" and row_s2_v["note"] == "didn't help, still waiting"
+        finally:
+            stt.transcribe = orig_transcribe
+
         # Free-text negative phrase in checkin state -> records NO and keeps full reply as note
+        checkins.record_reply(con, ci_impact_id, s2["id"], "yes", "ok")
+        wa_say_msg(str(base_num + 12), s2, "hi")  # already answered ci_impact_id, goes to menu
+        assert wa_say_msg(str(base_num + 12), s2, "hi")[1] == "list"
+        with db.tx(con):
+            con.execute("DELETE FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s2_app["node_id"]))
+        wa_say_msg(str(base_num + 12), s2, "hi")
         r_free_no = wa_say(str(base_num + 12), s2, "not yet")
         assert "Recorded NO" in r_free_no and "Note saved" in r_free_no
         assert whatsapp.get_state(str(base_num + 12))[0] is None
@@ -429,9 +567,9 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert "bought, used, or impact" in wa_say(str(base_num + 1), coord, f"CHECKIN {p_paid['id']} nope")
         assert "hasn't been funded" in wa_say(str(base_num + 1), coord, f"CHECKIN {p_loser['id']} impact")
 
-        # Drive all 23 replies through the real WhatsApp message path on ci_impact_id for Shop 1!
+        # Drive all 23 existing replies + 5 P1 good-news phrases + strict plain-NO through the real WhatsApp message path!
         prev_ans = None
-        for reply_txt, expected in REPLY_MATRIX_23:
+        for reply_txt, expected in REPLY_MATRIX_23 + GOOD_NEWS_5 + STRICT_NO_PHRASES:
             r_mat = wa_say(str(base_num + 11), s1, f"Checkin {ci_impact_id.upper()}. {reply_txt}")
             cur_row = db.row(con.execute("SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?", (ci_impact_id, s1_app["node_id"])).fetchone())
             if expected is None:
@@ -471,7 +609,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         assert f"Closed check-in {ci_used_reopened['id']}" in r_cls_ok, r_cls_ok
         assert checkins.get_checkin(con, ci_used_reopened["id"])["status"] == "closed"
 
-        # Sibling check: summary_consent_reply & lead_confirm_reply NEVER accept mixed replies ("yes, not yet", "haan nahi")
+        # Sibling check: summary_consent_reply & lead_confirm_reply refuse mixed replies AND behave cleanly on SKIP & NEED
         iv_sib = db.new_id("iv_")
         ts_sib = db.now()
         with db.tx(con):
@@ -493,27 +631,117 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         sm_sib = whatsapp.offer_summary_consent(
             str(base_num + 11), s1, iv_sib, ask_fn=lambda _: {"public_summary": "Shared spice packaging room."}
         )
-        for mixed in ("yes, not yet", "haan nahi"):
+        needs_before_sc = con.execute("SELECT COUNT(*) FROM needs WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0]
+        for mixed in ("yes, not yet", "haan nahi", "NEED shared awning"):
             r_sc = wa_say(str(base_num + 11), s1, mixed)
             assert "Reply YES to approve" in r_sc, r_sc
             assert whatsapp.get_state(str(base_num + 11))[0] == "summary_consent"
             assert agent_drafting.get_summary(con, sm_sib["id"])["status"] == "pending_consent"
+        assert con.execute("SELECT COUNT(*) FROM needs WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0] == needs_before_sc
+        # SKIP declines summary cleanly; approve a fresh summary for lead_confirm check
+        assert "not be shared" in wa_say(str(base_num + 11), s1, "SKIP")
+        assert agent_drafting.get_summary(con, sm_sib["id"])["status"] == "declined"
+        assert whatsapp.get_state(str(base_num + 11)) == (None, {})
+        iv_sib2 = db.new_id("iv_")
+        with db.tx(con):
+            con.execute(
+                """INSERT INTO interviews
+                   (id, pool_id, node_id, member_id, status, rehearsal, model, read_model,
+                    sliders_before, reading_first, reading, confirmed, salience, revisions, created_at, updated_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    iv_sib2, pool_id, s1_app["node_id"], s1["id"], "confirmed", 0, "fake-model", "fake-model",
+                    None, None, None, json.dumps({"kind": "three_moves", "open": ["Shared spice packaging room."]}),
+                    None, 0, ts_sib + 1, ts_sib + 1,
+                ),
+            )
+            con.execute(
+                "INSERT INTO interview_turns (id, interview_id, n, role, text, via, created_at) VALUES (?,?,?,?,?,?,?)",
+                (db.new_id("it_"), iv_sib2, 0, "owner", "Shared spice packaging room.", "text", ts_sib + 1),
+            )
+        sm_sib2 = whatsapp.offer_summary_consent(
+            str(base_num + 11), s1, iv_sib2, ask_fn=lambda _: {"public_summary": "Shared spice packaging room."}
+        )
         assert "Saved" in wa_say(str(base_num + 11), s1, "yes")
 
         rnd_sib = core.open_round(con, pool_id, 100_000)
         made_sib = agent_drafting.synthesize_drafts(
             con, pool_id, rnd_sib["id"],
-            ask_fn=lambda _: [{"title": "Packaging room", "text": "Shared packaging space.", "cost_paise": 40_000, "usage_rule": "Equal access", "source_summary_ids": [sm_sib["id"]]}],
+            ask_fn=lambda _: [{"title": "Packaging room", "text": "Shared packaging space.", "cost_paise": 40_000, "usage_rule": "Equal access", "source_summary_ids": [sm_sib2["id"]]}],
         )
         dr_sib = made_sib[0]
         wa_say(str(base_num + 11), s1, f"LEAD YES {dr_sib['id']}")
         assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
-        for mixed in ("yes, not yet", "haan nahi"):
+        for mixed in ("yes, not yet", "haan nahi", "NEED shared awning", "SKIP"):
             r_lc = wa_say(str(base_num + 11), s1, mixed)
             assert "Reply YES to lead" in r_lc, r_lc
             assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
             assert agent_drafting.get_draft(con, dr_sib["id"])["lead_consented_by"] is None
+        assert con.execute("SELECT COUNT(*) FROM needs WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0] == needs_before_sc
         whatsapp.clear_state(str(base_num + 11))
+
+        # Item 3 additional: SKIP SUMMARY, LEAD YES, TALK, and STOP exit checkin state cleanly
+        ci_extra = checkins.create_checkin(con, pool_id, p_paid["id"], "used", coord["id"])
+        wa_say_msg(str(base_num + 11), s1, "CHECKIN")
+        assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
+        assert f"Draft: {dr_sib['title']}" in wa_say(str(base_num + 11), s1, f"LEAD YES {dr_sib['id']}")
+        assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
+        whatsapp.clear_state(str(base_num + 11))
+        wa_say_msg(str(base_num + 11), s1, "CHECKIN")
+        assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
+        assert "withdrawn" in wa_say(str(base_num + 11), s1, f"SKIP SUMMARY {sm_sib2['id']}").lower()
+        assert whatsapp.get_state(str(base_num + 11)) == (None, {})
+        # TALK exits checkin state cleanly
+        orig_talk_model = interview.model
+        try:
+            interview.model = lambda *a, **kw: json.dumps({"say": "Tell me more."})
+            wa_say_msg(str(base_num + 11), s1, "CHECKIN")
+            assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
+            r_talk_exit = wa_say(str(base_num + 11), s1, "TALK")
+            assert "Commons" in r_talk_exit or "to go" in r_talk_exit, r_talk_exit
+            assert whatsapp.get_state(str(base_num + 11))[0] in ("p16", "iq")
+            whatsapp.clear_state(str(base_num + 11))
+        finally:
+            interview.model = orig_talk_model
+        # STOP exits checkin state cleanly and opts out; restore wa_opt_in_at after
+        wa_say_msg(str(base_num + 11), s1, "CHECKIN")
+        assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
+        wa_say(str(base_num + 11), s1, "STOP")
+        assert whatsapp.get_state(str(base_num + 11)) == (None, {})
+        with db.tx(con):
+            con.execute("UPDATE members SET wa_opt_in_at=? WHERE id=?", (db.now(), s1["id"]))
+        # Multi-checkin skip: skipping ci_extra today lets idle "hi" offer the other open check-in (or menu if none), and tomorrow re-offers ci_extra
+        wa_say_msg(str(base_num + 11), s1, "CHECKIN")
+        wa_say(str(base_num + 11), s1, "SKIP")
+        assert wa_say_msg(str(base_num + 11), s1, "hi")[1] == "list"
+        orig_db_now = db.now
+        try:
+            db.now = lambda: orig_db_now() + 86400
+            msg_next_day = wa_say_msg(str(base_num + 11), s1, "hi")
+            assert msg_next_day[1] == "buttons" and ci_extra["id"] in msg_next_day[3][0][0]
+            whatsapp.clear_state(str(base_num + 11))
+        finally:
+            db.now = orig_db_now
+        checkins.close_checkin(con, ci_extra["id"], coord["id"])
+
+        # Item 5 regression: voted denominator on /c/<pool>?tab=vote uses verified shops (never 3/0 voted when WA opted-out)
+        p_vote_pool = f"{tag}-vdenom"
+        core.create_node(con, p_vote_pool, "Voted Denom Commons", kind="pool", pool_vote="nodes", pool_ratify="majority")
+        vc = core.upsert_member(con, verified_by="whatsapp", wa_phone=str(base_num + 40), display="V Coord")
+        core.join_node(con, p_vote_pool, vc["id"], role="coordinator", auto_active=True)
+        _, vs1 = _register_shop(con, p_vote_pool, "Shop Alpha", "Al", str(base_num + 41), verifier=vc)
+        _, vs2 = _register_shop(con, p_vote_pool, "Shop Beta", "Be", str(base_num + 42), verifier=vc)
+        v_rnd = core.open_round(con, p_vote_pool, 100_000)
+        vp1 = core.add_proposal(con, v_rnd["id"], vs1["id"], title="Dryer V", text="Dryer.", ideal_paise=40_000, lead_id=vs1["id"])
+        core.freeze_proposals(con, v_rnd["id"], ballot_kind="ticks")
+        tick_ballot.submit_tick_ballot(con, v_rnd["id"], vs1["id"], [vp1["id"]])
+        tick_ballot.submit_tick_ballot(con, v_rnd["id"], vs2["id"], [vp1["id"]])
+        vc_client = TestClient(web.app, base_url="http://pb.test", follow_redirects=False)
+        vc_client.cookies.set("pb", web.signer.dumps({"m": vc["id"]}))
+        r_vd = vc_client.get(f"/c/{p_vote_pool}?tab=vote")
+        assert r_vd.status_code == 200
+        assert "2/2 verified" in r_vd.text and "2/2 voted" in r_vd.text and "2/0 voted" not in r_vd.text, r_vd.text
+        assert '<div class="row__muted-num">2/2</div>' in r_vd.text
 
         # Interview-answer safety: "Checkin with my supplier" MUST NOT be swallowed in iq / p16 / al_text
         q_open = intake.ask(con, pool_id, "What is delaying deliveries?", coord["id"])
@@ -534,8 +762,8 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
 
         whatsapp.set_state(str(base_num + 12), "al_text", {})
         wa_say(str(base_num + 12), s2, "Checkin with my supplier was delayed")
-        al_row = db.row(con.execute("SELECT * FROM alarms WHERE pool_id=? AND node_id=?", (pool_id, s2_app["node_id"])).fetchone())
-        assert al_row and al_row["text"] == "Checkin with my supplier was delayed", al_row
+        al_texts = {r["text"] for r in db.rows(con.execute("SELECT text FROM alarms WHERE pool_id=? AND node_id=?", (pool_id, s2_app["node_id"])).fetchall())}
+        assert "Checkin with my supplier was delayed" in al_texts, al_texts
         whatsapp.clear_state(str(base_num + 12))
 
         orig_model = interview.model

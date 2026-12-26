@@ -25,20 +25,42 @@ _PAYOUT_FUNDED_STATUSES = ("paid", "receipt_ok", "sent", "funded", "approved")
 _BOUND = r"(?:^|[\s,!?.।;:\"'()\[\]-])"
 _END_BOUND = r"(?=$|[\s,!?.।;:\"'()\[\]-])"
 
+_PLAIN_NO_1WORD = frozenset({
+    "no", "n", "nope", "nah", "never", "nahi", "nahin", "na", "naa", "nako", "nakko",
+    "नको", "नक्को", "नाही", "नहीं", "ना", "नही", "न", "❌", "👎",
+})
+_PLAIN_NO_START_RE = re.compile(
+    r"^(?:"
+    r"(?:bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re)(?=$|[\s,!?.।;:-])"
+    r"|(?:nope|nah|nahi|nahin|nako|nakko|नको|नक्को|नाही|नहीं|नही)(?=$|[\s,!?.।;:-])"
+    r"|(?:❌|👎)"
+    r"|(?:no|na|naa)\s*[,!?.।;:-]"
+    r")",
+    re.I,
+)
 _CI_NEG_PHRASE_RE = re.compile(
-    _BOUND + r"(?:not\s+yet|not\s+used|not\s+arrived|not\s+delivered|not\s+bought|not\s+working|not\s+now|"
-    r"abhi\s+nahi|kabhi\s+nahi|bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re|still\s+waiting)" + _END_BOUND,
+    _BOUND + r"(?:not\s+yet|not\s+used|not\s+arrived|not\s+delivered|not\s+bought|not\s+received|"
+    r"not\s+working|not\s+helpful|not\s+now|"
+    r"never\s+used|never\s+bought|never\s+arrived|never\s+delivered|never\s+received|never\s+got|never\s+worked|"
+    r"did\s+not\s+buy|didn'?t\s+buy|did\s+not\s+get|didn'?t\s+get|did\s+not\s+arrive|didn'?t\s+arrive|"
+    r"did\s+not\s+receive|didn'?t\s+receive|did\s+not\s+use|didn'?t\s+use|"
+    r"did\s+not\s+help|didn'?t\s+help|did\s+not\s+work|didn'?t\s+work|"
+    r"haven'?t\s+bought|haven'?t\s+used|haven'?t\s+received|haven'?t\s+got|hasn'?t\s+arrived|"
+    r"abhi\s+nahi|abhi\s+tak\s+nahi|kabhi\s+nahi|bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|"
+    r"nahi\s+ji|na\s+re|still\s+waiting)" + _END_BOUND,
     re.I,
 )
 _CI_YES_TOK_RE = re.compile(
     _BOUND + r"(?:yes|yeah|yep|ya|sure|ok|okay|ha|haan|han|hoi|हां|हाँ|होय|हो|✅|👍)" + _END_BOUND,
     re.I,
 )
-_CI_NO_TOK_RE = re.compile(
-    _BOUND + r"(?:no|not|nope|nah|never|nothing|none|neither|nor|"
-    r"don'?t|dont|won'?t|wont|didn'?t|didnt|haven'?t|havent|hasn'?t|hasnt|"
-    r"can'?t|cant|cannot|couldn'?t|couldnt|isn'?t|isnt|aren'?t|arent|"
-    r"nahi|nahin|naa|nako|nakko|नको|नक्को|नाही|नहीं|ना|नही|❌|👎)" + _END_BOUND,
+_CI_MIXED_NO_RE = re.compile(
+    _BOUND + r"(?:no|nope|nah|never|nahi|nahin|naa|nako|nakko|नको|नक्को|नाही|नहीं|ना|नही|❌|👎)" + _END_BOUND,
+    re.I,
+)
+_CI_GOOD_NEWS_RE = re.compile(
+    _BOUND + r"(?:not\s+bad|no\s+(?:complaints?|problems?|issues?|worries|doubt|objections?|trouble|regrets?|downsides?|flaws?)|"
+    r"nothing\s+but\s+good|can'?t\s+live\s+without|cannot\s+live\s+without|better\s+than\s+nothing)" + _END_BOUND,
     re.I,
 )
 _CI_HEDGE_RE = re.compile(
@@ -63,7 +85,7 @@ def parse_checkin_answer(text: str) -> str | None:
     if tok and not any(ch.isspace() for ch in tok):
         if tok in rehearse._YES_1WORD:
             return "yes"
-        if tok in rehearse._NO_1WORD:
+        if tok in _PLAIN_NO_1WORD:
             return "no"
         if tok in rehearse._UNCLEAR_1WORD:
             return None
@@ -74,7 +96,7 @@ def parse_checkin_answer(text: str) -> str | None:
         tail = low[mm_idiom.end():]
         if (
             not _CI_HEDGE_RE.search(low)
-            and not _CI_NO_TOK_RE.search(tail)
+            and not _CI_MIXED_NO_RE.search(tail)
             and not _CI_NEG_PHRASE_RE.search(tail)
         ):
             return "yes"
@@ -84,19 +106,20 @@ def parse_checkin_answer(text: str) -> str | None:
         return None
 
     has_yes = bool(_CI_YES_TOK_RE.search(low))
-    has_no = bool(_CI_NO_TOK_RE.search(low)) or bool(_CI_NEG_PHRASE_RE.search(low))
+    has_explicit_no = bool(_PLAIN_NO_START_RE.match(low)) or bool(_CI_NEG_PHRASE_RE.search(low))
+    has_mixed_no = has_explicit_no or bool(_CI_MIXED_NO_RE.search(low))
 
-    if has_yes and has_no:
+    if has_yes and has_mixed_no:
         return None
-    if has_no:
+    if _CI_GOOD_NEWS_RE.search(low):
+        return "yes" if has_yes and not has_mixed_no else None
+    if has_explicit_no:
         return "no"
     if has_yes:
         return "yes"
     if not clean.endswith("?") and _CI_DELIVERY_AFFIRM_RE.search(low):
         return "yes"
-
-    ans = rehearse._answer(clean, con=None, who="checkin")
-    return ans if ans in ANSWERS else None
+    return None
 
 
 def _clean_note(raw: Any) -> str:
@@ -136,23 +159,31 @@ def list_checkins(con, pool_id: str, *, status: str | None = None) -> list[dict]
     return db.rows(con.execute(q + " ORDER BY created_at, id", args).fetchall())
 
 
-def next_unanswered_checkin(con, pool_id: str, node_id: str) -> dict | None:
+def next_unanswered_checkin(
+    con,
+    pool_id: str,
+    node_id: str,
+    *,
+    exclude_ids: set[str] | tuple[str, ...] | list[str] = (),
+) -> dict | None:
     """Return the oldest open check-in in `pool_id` that verified shop `node_id` has not answered yet."""
     if core.is_unverified_child(con, node_id):
         return None
+    ex = [str(x) for x in exclude_ids if x]
+    ex_sql = f" AND dc.id NOT IN ({','.join('?' * len(ex))})" if ex else ""
     return db.row(
         con.execute(
-            """SELECT dc.*, p.title AS proposal_title
+            f"""SELECT dc.*, p.title AS proposal_title
                FROM delivery_checkins dc
                JOIN proposals p ON p.id = dc.proposal_id
                WHERE dc.pool_id=? AND dc.status='open'
                  AND NOT EXISTS (
                      SELECT 1 FROM checkin_replies cr
                      WHERE cr.checkin_id = dc.id AND cr.node_id = ?
-                 )
+                 ){ex_sql}
                ORDER BY dc.created_at ASC, dc.id ASC
                LIMIT 1""",
-            (pool_id, node_id),
+            (pool_id, node_id, *ex),
         ).fetchone()
     )
 
@@ -192,8 +223,12 @@ def create_checkin(con, pool_id: str, proposal_id: str, kind: str, actor_member_
     return get_checkin(con, cid)
 
 
-def record_reply(con, checkin_id: str, member_id: str, answer: str, note: str = "") -> dict:
-    """Record or update a verified active shop's yes/no reply to an open check-in."""
+def record_reply(con, checkin_id: str, member_id: str, answer: str, note: str | None = None) -> dict:
+    """Record or update a verified active shop's yes/no reply to an open check-in.
+
+    When `note` is `None` (e.g., tapping YES/NO button), any existing non-empty note on
+    `(checkin_id, node_id)` is preserved. Pass a string (including `""`) to set/replace it.
+    """
     ci = get_checkin(con, checkin_id)
     if ci["status"] != "open":
         raise core.PBError("checkin_closed")
@@ -201,7 +236,7 @@ def record_reply(con, checkin_id: str, member_id: str, answer: str, note: str = 
     norm_ans = (answer or "").strip().lower()
     if norm_ans not in ANSWERS:
         raise core.PBError("bad_checkin_answer", norm_ans)
-    clean_note = _clean_note(note)
+    clean_note = "" if note is None else _clean_note(note)
     rid = db.new_id("cr_")
     ts = db.now()
     with db.tx(con):
@@ -211,16 +246,27 @@ def record_reply(con, checkin_id: str, member_id: str, answer: str, note: str = 
             raise core.PBError("checkin_not_found")
         if cur_ci["status"] != "open":
             raise core.PBError("checkin_closed")
-        con.execute(
-            """INSERT INTO checkin_replies (id, checkin_id, node_id, member_id, answer, note, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-               ON CONFLICT(checkin_id, node_id) DO UPDATE SET
-                 member_id=excluded.member_id,
-                 answer=excluded.answer,
-                 note=excluded.note,
-                 updated_at=excluded.updated_at""",
-            (rid, checkin_id, via["id"], member_id, norm_ans, clean_note, ts, ts),
-        )
+        if note is None:
+            con.execute(
+                """INSERT INTO checkin_replies (id, checkin_id, node_id, member_id, answer, note, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(checkin_id, node_id) DO UPDATE SET
+                     member_id=excluded.member_id,
+                     answer=excluded.answer,
+                     updated_at=excluded.updated_at""",
+                (rid, checkin_id, via["id"], member_id, norm_ans, clean_note, ts, ts),
+            )
+        else:
+            con.execute(
+                """INSERT INTO checkin_replies (id, checkin_id, node_id, member_id, answer, note, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(checkin_id, node_id) DO UPDATE SET
+                     member_id=excluded.member_id,
+                     answer=excluded.answer,
+                     note=excluded.note,
+                     updated_at=excluded.updated_at""",
+                (rid, checkin_id, via["id"], member_id, norm_ans, clean_note, ts, ts),
+            )
     return db.row(
         con.execute(
             "SELECT * FROM checkin_replies WHERE checkin_id=? AND node_id=?",
