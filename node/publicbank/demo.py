@@ -39,7 +39,7 @@ def wipe(con, pool_id: str) -> None:
     with db.tx(con):
         con.execute("DELETE FROM idea_drafts WHERE pool_id=?", (pool_id,))
         con.execute("DELETE FROM interview_summaries WHERE pool_id=?", (pool_id,))
-        for t in ("payouts", "decisions", "ratifications", "rankings", "plans", "ballots", "proposals"):
+        for t in ("payouts", "decisions", "ratifications", "rankings", "plans", "tick_ballots", "ballots", "proposals"):
             if rids: con.execute(f"DELETE FROM {t} WHERE round_id IN ({rq})", rids)
         con.execute(f"DELETE FROM contributions WHERE from_node_id IN ({q}) OR to_node_id IN ({q})", ids + ids)
         con.execute(f"DELETE FROM needs WHERE node_id IN ({q})", ids)

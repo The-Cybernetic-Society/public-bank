@@ -72,7 +72,7 @@ def wipe(con, pool_id: str) -> dict:
         con.execute("DELETE FROM interview_summaries WHERE pool_id=?", (pool_id,))
         if rid:
             con.execute("UPDATE rounds SET status='proposals', winner_plan_id=NULL WHERE id=?", (rid,))
-            for t in ("ratifications", "rankings", "payouts", "decisions", "plans", "ballots", "proposals"):   # children before parents
+            for t in ("ratifications", "rankings", "payouts", "decisions", "plans", "tick_ballots", "ballots", "proposals"):   # children before parents
                 con.execute(f"DELETE FROM {t} WHERE round_id=?", (rid,))
             con.execute("DELETE FROM contributions WHERE to_round_id=?", (rid,))
         con.execute("DELETE FROM applications WHERE pool_id=?", (pool_id,))
@@ -145,6 +145,7 @@ def remove_business(con, node_id: str) -> dict:
                      new_sup_nodes, new_src_sums, new_inp_sums, ts, d["id"]),
                 )
         con.execute("DELETE FROM interview_summaries WHERE node_id=?", (node_id,))
+        con.execute("DELETE FROM memberships WHERE node_id=?", (node_id,))
         if rnd:
             for p in db.rows(con.execute("SELECT id, cosign_nodes, lead_id FROM proposals WHERE round_id=?", (rnd["id"],)).fetchall()):
                 signs = [x for x in db.j(p["cosign_nodes"], []) if x != node_id]
@@ -152,12 +153,21 @@ def remove_business(con, node_id: str) -> dict:
                 if signs != db.j(p["cosign_nodes"], []) or lead != p["lead_id"]:
                     status = core._proposal_status(con, pool_id, lead, signs) if lead else "draft"
                     con.execute("UPDATE proposals SET cosign_nodes=?, lead_id=?, status=? WHERE id=? AND status IN ('draft','eligible')", (json.dumps(signs), lead, status, p["id"]))
-            for t in ("ballots", "rankings", "ratifications"):
-                if gone:
-                    con.execute(f"DELETE FROM {t} WHERE round_id=? AND member_id IN ({mq})", [rnd["id"], *gone])
+        if people:
+            for r in db.rows(con.execute("SELECT * FROM rounds WHERE node_id=?", (pool_id,)).fetchall()):
+                no_ballot = [m_id for m_id in people if not core.can_ballot(con, r, m_id)]
+                if no_ballot:
+                    nbq = ",".join("?" * len(no_ballot))
+                    for t in ("tick_ballots", "ballots"):
+                        con.execute(f"DELETE FROM {t} WHERE round_id=? AND member_id IN ({nbq})", [r["id"], *no_ballot])
+                inactive = [m_id for m_id in people if not core.node_in_tree(con, pool_id, m_id)]
+                if inactive:
+                    iq = ",".join("?" * len(inactive))
+                    for t in ("rankings", "ratifications"):
+                        con.execute(f"DELETE FROM {t} WHERE round_id=? AND member_id IN ({iq})", [r["id"], *inactive])
         con.execute("DELETE FROM applications WHERE node_id=?", (node_id,))
         con.execute("DELETE FROM contributions WHERE from_node_id=? OR to_node_id=?", (node_id, node_id))
-        for t in ("intake_answers", "broadcast_log", "twin_answers", "needs", "value_vectors", "tokens", "offers", "memberships", "rounds"):
+        for t in ("intake_answers", "broadcast_log", "twin_answers", "needs", "value_vectors", "tokens", "offers", "rounds"):
             con.execute(f"DELETE FROM {t} WHERE node_id=?", (node_id,))
         con.execute("DELETE FROM nodes WHERE id=?", (node_id,))
         if gone:
