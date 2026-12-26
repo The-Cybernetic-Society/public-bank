@@ -100,7 +100,8 @@ r = client().post("/apply/commons", data=dict(form, phone="+91 91234 56789", app
 assert {x["node_id"] for x in core.applications_of(con, "commons")} == {"commons/mandrem-tailors", "commons/mandrem-tailors-2"}
 assert "Tick at least one" in anon.post("/apply/commons", data=dict(form, phone="5551112222", share=[], share_other="")).text and len(core.applications_of(con, "commons")) == 2
 assert anon.post("/apply/commons", data=dict(form, phone="5551112222", website="x")).status_code == 200 and len(core.applications_of(con, "commons")) == 2
-r = anon.post("/apply/commons", data=dict(form, phone="12")); assert "doesn't look like" in r.text and len(core.applications_of(con, "commons")) == 2
+import html as _html  # noqa: E402
+r = anon.post("/apply/commons", data=dict(form, phone="12")); assert "doesn't look like" in _html.unescape(r.text) and len(core.applications_of(con, "commons")) == 2
 assert core.normalize_phone("0 98765 43210") == "919876543210" and core.normalize_phone("+1 415 555 0100") == "14155550100" and core.normalize_phone("abc") == ""
 
 # the treasurer sees both, verifies one post-hoc; the un-continued one still has a Send-card link
