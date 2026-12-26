@@ -13,7 +13,7 @@ import os
 import urllib.parse
 from typing import Any
 
-from . import agent_drafting, broadcast, core, db, templates, tick_ballot
+from . import agent_drafting, broadcast, checkins, core, db, templates, tick_ballot
 
 LIVE_BROADCAST_TEMPLATES = ("commons_welcome", "commons_swap", "commons_link")
 
@@ -516,6 +516,29 @@ details.row[open] > summary.row__main { background: var(--bg-subtle); }
 .row--shop .row__main { grid-template-columns: 14px minmax(0, 1.3fr) minmax(0, 1fr) 44px 140px; }
 .row--receipt .row__main { grid-template-columns: 14px minmax(0, 1.2fr) minmax(0, 1fr) 88px 88px; }
 .row--summary .row__main { grid-template-columns: 14px minmax(0, 1fr) 64px; }
+.row--checkin .row__main { grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: start; }
+.row--checkin .row__dot-cell { padding-top: 7px; }
+.checkin-notes {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0 0 0 var(--sp-3);
+  border-left: 1px solid var(--border-hair2);
+  display: grid;
+  gap: var(--sp-1);
+}
+.checkin-note {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  line-height: 1.45;
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+.checkin-note__ans {
+  text-transform: uppercase;
+  color: var(--fg-primary);
+  flex-shrink: 0;
+}
 
 .row__dot-cell {
   display: flex;
@@ -763,6 +786,9 @@ details.row[open] > summary.row__main { background: var(--bg-subtle); }
   .row--shop .row__need, .row--shop .row__team { display: none; }
   .row--receipt .row__main { grid-template-columns: 14px minmax(0, 1fr) auto auto; }
   .row--receipt .row__sub { display: none; }
+  .row--checkin .row__main { grid-template-columns: 14px minmax(0, 1fr); }
+  .row--checkin .row__reply-count { display: none; }
+  .row--checkin .row__actions { grid-column: 2; justify-content: flex-start; margin-top: var(--sp-2); }
   .field-grid { grid-template-columns: 1fr; }
   .draft-editor { padding: var(--sp-3); }
   .input--compact, .select--compact { max-width: none; flex: 1 1 140px; }
@@ -1188,23 +1214,75 @@ def _render_drafts_panel(
     )
 
 
+def _render_checkins_disclosure(con, pool_id: str) -> str:
+    items = checkins.console_checkins(con, pool_id)
+    if not items:
+        return ""
+    ci_rows_html = []
+    for item in items:
+        is_open = item["status"] == "open"
+        dot_cls = "dot--ok" if is_open else "dot--neutral"
+        dot_lbl = "Open check-in" if is_open else "Closed check-in"
+        tot = item["total"]
+        counts_txt = f"{item['kind']} · {item['status']} · {item['yes']} yes · {item['no']} no"
+        notes_html = ""
+        if item["notes"]:
+            note_lis = "".join(
+                f'<li class="checkin-note"><span class="mono checkin-note__ans">{esc(n["answer"])}</span>'
+                f'<span>{esc(n["note"])}</span></li>'
+                for n in item["notes"]
+            )
+            notes_html = f'<ul class="checkin-notes">{note_lis}</ul>'
+        if is_open:
+            action_html = (
+                f'<form method="post" action="/c/{esc(pool_id)}/checkins/close" style="margin:0">'
+                f'<input type="hidden" name="checkin_id" value="{esc(item["id"])}">'
+                '<button type="submit" class="btn-ghost">Close check-in</button>'
+                '</form>'
+            )
+        else:
+            action_html = '<span class="row__muted-num mono">closed</span>'
+        ci_rows_html.append(
+            '<div class="row row--checkin" role="listitem"><div class="row__main">'
+            f'<div class="row__dot-cell"><span class="dot {dot_cls}" aria-label="{esc(dot_lbl)}" title="{esc(dot_lbl)}"></span></div>'
+            '<div style="min-width:0">'
+            f'<div class="row__title">{esc(item["title"])}</div>'
+            f'<div class="row__sub mono">{esc(counts_txt)}</div>'
+            f'{notes_html}'
+            '</div>'
+            f'<div class="row__muted-num row__reply-count mono">{tot} {"reply" if tot == 1 else "replies"}</div>'
+            f'<div class="row__actions">{action_html}</div>'
+            '</div></div>'
+        )
+    return (
+        '<details class="disclosure">'
+        f'<summary class="disclosure__trigger"><span>check-ins ({len(items)})</span>{_ICON_CHEVRON_DOWN}</summary>'
+        f'<div class="worklist" role="list">{"".join(ci_rows_html)}</div>'
+        '</details>'
+    )
+
+
 def _render_vote_panel(
     con,
     pool: dict,
     rnd: dict | None,
     *,
     verified_recs: list[dict],
+    verified_n: int | None = None,
     hidden: bool,
 ) -> str:
     pool_id = pool["id"]
-    verified_n = len(verified_recs)
+    if verified_n is None:
+        verified_n = len(verified_recs)
     hid = " hidden" if hidden else ""
+    checkins_disclosure = _render_checkins_disclosure(con, pool_id)
     if not rnd:
         return (
             f'<section id="panel-vote" role="tabpanel" aria-label="Tick Vote"{hid}>'
             '<div class="work-head"><div class="work-head__summary">'
             '<span class="work-head__title">Tick round</span></div></div>'
             f'<div class="empty-canvas" role="status" aria-label="No open round">{_SUMI_STILL_LIFE}</div>'
+            f'{checkins_disclosure}'
             '</section>'
         )
 
@@ -1346,7 +1424,24 @@ def _render_vote_panel(
                 via = core.node_in_tree(con, pool_id, b["member_id"])
                 if via:
                     voter_by_node[via["id"]] = b["member_id"]
-            for rec in verified_recs:
+            rec_by_node = {r["node_id"]: r for r in verified_recs}
+            verified_voters = []
+            for k in core.children(con, pool_id):
+                if core.is_unverified_child(con, k["id"]):
+                    continue
+                if k["id"] in rec_by_node:
+                    verified_voters.append(rec_by_node[k["id"]])
+                else:
+                    coords = db.rows(
+                        con.execute(
+                            """SELECT m.* FROM members m JOIN memberships ms ON ms.member_id=m.id
+                               WHERE ms.node_id=? AND ms.role IN ('coordinator','treasurer') AND ms.status='active'
+                               ORDER BY CASE ms.role WHEN 'coordinator' THEN 0 ELSE 1 END, ms.joined_at, m.id""",
+                            (k["id"],),
+                        ).fetchall()
+                    )
+                    verified_voters.append({"node_id": k["id"], "node": k, "member": coords[0] if coords else None})
+            for rec in verified_voters:
                 nid = rec["node_id"]
                 mid = voter_by_node.get(nid) or (rec.get("member") or {}).get("id")
                 if mid and picks_by_member.get(mid):
@@ -1414,6 +1509,7 @@ def _render_vote_panel(
         '</div>'
         f'{props_block}'
         f'{tally_html}'
+        f'{checkins_disclosure}'
         '</section>'
     )
 
@@ -1587,8 +1683,13 @@ def render_pool_console(
     apps = core.applications_of(con, pool_id)
     verified_recs = broadcast.recipients(con, pool_id, verified_only=True)
 
-    total_shops = len(apps) if apps else len(core.children(con, pool_id))
-    verified_n = sum(1 for a in apps if a["status"] == "verified") if apps else len(verified_recs)
+    kids = core.children(con, pool_id)
+    total_shops = len(apps) if apps else len(kids)
+    verified_n = (
+        sum(1 for a in apps if a["status"] == "verified")
+        if apps
+        else sum(1 for k in kids if not core.is_unverified_child(con, k["id"]))
+    )
 
     verified_ids = {rec["node_id"] for rec in verified_recs}
     bc_rows = db.rows(
@@ -1666,7 +1767,7 @@ def render_pool_console(
         '<span class="stage-strip__sep" aria-hidden="true">·</span>'
         f'<span class="stage-strip__metric">{drafts_n} {"draft" if drafts_n == 1 else "drafts"}</span>'
         '<span class="stage-strip__sep" aria-hidden="true">·</span>'
-        f'<span class="stage-strip__metric">{voted_n}/{len(verified_recs)} voted</span>'
+        f'<span class="stage-strip__metric">{voted_n}/{verified_n} voted</span>'
         '</div></header>'
     )
 
@@ -1708,7 +1809,7 @@ def render_pool_console(
     if not tab_explicit or active_tab == "vote":
         panels.append(
             _render_vote_panel(
-                con, pool, rnd, verified_recs=verified_recs,
+                con, pool, rnd, verified_recs=verified_recs, verified_n=verified_n,
                 hidden=(active_tab != "vote"),
             )
         )

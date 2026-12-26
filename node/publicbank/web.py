@@ -870,6 +870,23 @@ def vote_open_ticks(node_id: str, request: Request):
     return RedirectResponse(f"/c/{node_id}?tab=vote", status_code=303)
 
 
+@app.post("/c/{node_id:path}/checkins/close")
+def checkins_close(node_id: str, request: Request, checkin_id: str = Form(...)):
+    m = _require(request)
+    if not _runs(node_id, m["id"]): raise HTTPException(403)
+    from . import checkins
+    cid = (checkin_id or "").strip(".,!?;:").lower()
+    try:
+        ci = checkins.get_checkin(con, cid)
+        if ci["pool_id"] != node_id:
+            raise core.PBError("checkin_not_found")
+        checkins.close_checkin(con, cid, m["id"])
+    except core.PBError as e:
+        status = 403 if e.code == "not_coordinator" else 404 if e.code.endswith("not_found") else 400
+        raise HTTPException(status, e.code)
+    return RedirectResponse(f"/c/{node_id}?tab=vote", status_code=303)
+
+
 @app.get("/c/{node_id:path}")
 def coordinate(node_id: str, request: Request):
     m = _require(request)
