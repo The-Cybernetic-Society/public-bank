@@ -39,12 +39,18 @@ def wipe(con, pool_id: str) -> None:
     with db.tx(con):
         con.execute("DELETE FROM idea_drafts WHERE pool_id=?", (pool_id,))
         con.execute("DELETE FROM interview_summaries WHERE pool_id=?", (pool_id,))
+        ci_ids = {r["id"] for r in db.rows(con.execute("SELECT id FROM delivery_checkins WHERE pool_id=?", (pool_id,)).fetchall())}
         if rids:
+            ci_ids.update(r["id"] for r in db.rows(con.execute(f"SELECT id FROM delivery_checkins WHERE proposal_id IN (SELECT id FROM proposals WHERE round_id IN ({rq}))", rids).fetchall()))
             con.execute(f"DELETE FROM checkin_replies WHERE checkin_id IN (SELECT id FROM delivery_checkins WHERE proposal_id IN (SELECT id FROM proposals WHERE round_id IN ({rq})))", rids)
             con.execute(f"DELETE FROM delivery_checkins WHERE proposal_id IN (SELECT id FROM proposals WHERE round_id IN ({rq}))", rids)
         con.execute(f"DELETE FROM checkin_replies WHERE node_id IN ({q})", ids)
         con.execute("DELETE FROM checkin_replies WHERE checkin_id IN (SELECT id FROM delivery_checkins WHERE pool_id=?)", (pool_id,))
         con.execute("DELETE FROM delivery_checkins WHERE pool_id=?", (pool_id,))
+        for ci_id in sorted(ci_ids):
+            con.execute("DELETE FROM idempotency WHERE key LIKE ?", (f"ci_skip:{ci_id}:%",))
+        for nid in ids:
+            con.execute("DELETE FROM idempotency WHERE key LIKE ?", (f"ci_skip:%:{nid}:%",))
         for t in ("payouts", "decisions", "ratifications", "rankings", "plans", "tick_ballots", "ballots", "proposals"):
             if rids: con.execute(f"DELETE FROM {t} WHERE round_id IN ({rq})", rids)
         con.execute(f"DELETE FROM contributions WHERE from_node_id IN ({q}) OR to_node_id IN ({q})", ids + ids)

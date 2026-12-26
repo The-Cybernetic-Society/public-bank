@@ -8,11 +8,10 @@ aggregate yes/no counts only (deduplicated per shop using each shop's latest rep
 """
 from __future__ import annotations
 
-import re
 import unicodedata
 from typing import Any
 
-from . import core, db, rehearse
+from . import core, db
 
 KINDS = ("bought", "used", "impact")
 STATUSES = ("open", "closed")
@@ -22,103 +21,29 @@ MAX_NOTE_LEN = 500
 _DELIVERY_CHECKIN_FUNDED_STATUSES = ("approved", "funded", "paid")
 _PAYOUT_FUNDED_STATUSES = ("paid", "receipt_ok", "sent", "funded", "approved")
 
-_BOUND = r"(?:^|[\s,!?.।;:\"'()\[\]-])"
-_END_BOUND = r"(?=$|[\s,!?.।;:\"'()\[\]-])"
-
-_PLAIN_NO_1WORD = frozenset({
-    "no", "n", "nope", "nah", "never", "nahi", "nahin", "na", "naa", "nako", "nakko",
-    "नको", "नक्को", "नाही", "नहीं", "ना", "नही", "न", "❌", "👎",
+_PUNCT_STRIP = " \t\r\n.,!?;:'\"।-()[]"
+_YES_WORDS = frozenset({
+    "yes", "y", "ok", "okay", "ha", "haan", "han", "hoi",
+    "हां", "हाँ", "होय", "✅", "👍",
 })
-_PLAIN_NO_START_RE = re.compile(
-    r"^(?:"
-    r"(?:bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|nahi\s+ji|na\s+re)(?=$|[\s,!?.।;:-])"
-    r"|(?:nope|nah|nahi|nahin|nako|nakko|नको|नक्को|नाही|नहीं|नही)(?=$|[\s,!?.।;:-])"
-    r"|(?:❌|👎)"
-    r"|(?:no|na|naa)\s*[,!?.।;:-]"
-    r")",
-    re.I,
-)
-_CI_NEG_PHRASE_RE = re.compile(
-    _BOUND + r"(?:not\s+yet|not\s+used|not\s+arrived|not\s+delivered|not\s+bought|not\s+received|"
-    r"not\s+working|not\s+helpful|not\s+now|"
-    r"never\s+used|never\s+bought|never\s+arrived|never\s+delivered|never\s+received|never\s+got|never\s+worked|"
-    r"did\s+not\s+buy|didn'?t\s+buy|did\s+not\s+get|didn'?t\s+get|did\s+not\s+arrive|didn'?t\s+arrive|"
-    r"did\s+not\s+receive|didn'?t\s+receive|did\s+not\s+use|didn'?t\s+use|"
-    r"did\s+not\s+help|didn'?t\s+help|did\s+not\s+work|didn'?t\s+work|"
-    r"haven'?t\s+bought|haven'?t\s+used|haven'?t\s+received|haven'?t\s+got|hasn'?t\s+arrived|"
-    r"abhi\s+nahi|abhi\s+tak\s+nahi|kabhi\s+nahi|bilkul\s+nahi|ji\s+nahi|बिल्कुल\s+नहीं|जी\s+नहीं|"
-    r"nahi\s+ji|na\s+re|still\s+waiting)" + _END_BOUND,
-    re.I,
-)
-_CI_YES_TOK_RE = re.compile(
-    _BOUND + r"(?:yes|yeah|yep|ya|sure|ok|okay|ha|haan|han|hoi|हां|हाँ|होय|हो|✅|👍)" + _END_BOUND,
-    re.I,
-)
-_CI_MIXED_NO_RE = re.compile(
-    _BOUND + r"(?:no|nope|nah|never|nahi|nahin|naa|nako|nakko|नको|नक्को|नाही|नहीं|ना|नही|❌|👎)" + _END_BOUND,
-    re.I,
-)
-_CI_GOOD_NEWS_RE = re.compile(
-    _BOUND + r"(?:not\s+bad|no\s+(?:complaints?|problems?|issues?|worries|doubt|objections?|trouble|regrets?|downsides?|flaws?)|"
-    r"nothing\s+but\s+good|can'?t\s+live\s+without|cannot\s+live\s+without|better\s+than\s+nothing)" + _END_BOUND,
-    re.I,
-)
-_CI_HEDGE_RE = re.compile(
-    _BOUND + r"(?:maybe|unsure|unclear|confused|idk|not\s+sure|depends|can'?t\s+say|cannot\s+say|"
-    r"pata\s+nahi|ho\s+sakta\s+hai|dekhte\s+hain|dekhte\s+hai|sochte\s+hain|sochte\s+hai|"
-    r"shayad|shayed|let'?s\s+see|we'?ll\s+see|lekin|magar|par|लेकिन|मगर|पर|"
-    r"if|agar|provided|unless|depending|only\s+if)" + _END_BOUND,
-    re.I,
-)
-_CI_DELIVERY_AFFIRM_RE = re.compile(
-    _BOUND + r"(?:bought\s+it|already\s+bought|we\s+bought|delivered|arrived|using\s+it|in\s+use)" + _END_BOUND,
-    re.I,
-)
+_NO_WORDS = frozenset({
+    "no", "n", "nahi", "nahin", "na", "nope",
+    "नहीं", "नको", "❌", "👎",
+})
 
 
 def parse_checkin_answer(text: str) -> str | None:
-    """Classify a whole check-in reply as `'yes'`, `'no'`, or `None` (unclear/mixed — ask again)."""
+    """Return `'yes'` or `'no'` only when the reply is a single bare YES or NO word alone; otherwise `None`."""
     clean = " ".join(str(text or "").split())
     if not clean:
         return None
-    tok = clean.strip(rehearse._PUNCT_STRIP).lower()
-    if tok and not any(ch.isspace() for ch in tok):
-        if tok in rehearse._YES_1WORD:
-            return "yes"
-        if tok in _PLAIN_NO_1WORD:
-            return "no"
-        if tok in rehearse._UNCLEAR_1WORD:
-            return None
-
-    low = clean.lower()
-    mm_idiom = rehearse._YES_IDIOMS_RE.match(low)
-    if mm_idiom:
-        tail = low[mm_idiom.end():]
-        if (
-            not _CI_HEDGE_RE.search(low)
-            and not _CI_MIXED_NO_RE.search(tail)
-            and not _CI_NEG_PHRASE_RE.search(tail)
-        ):
-            return "yes"
+    tok = clean.strip(_PUNCT_STRIP).lower()
+    if not tok or any(ch.isspace() for ch in tok):
         return None
-
-    if _CI_HEDGE_RE.search(low):
-        return None
-
-    has_yes = bool(_CI_YES_TOK_RE.search(low))
-    has_explicit_no = bool(_PLAIN_NO_START_RE.match(low)) or bool(_CI_NEG_PHRASE_RE.search(low))
-    has_mixed_no = has_explicit_no or bool(_CI_MIXED_NO_RE.search(low))
-
-    if has_yes and has_mixed_no:
-        return None
-    if _CI_GOOD_NEWS_RE.search(low):
-        return "yes" if has_yes and not has_mixed_no else None
-    if has_explicit_no:
+    if tok in _YES_WORDS:
+        return "yes"
+    if tok in _NO_WORDS:
         return "no"
-    if has_yes:
-        return "yes"
-    if not clean.endswith("?") and _CI_DELIVERY_AFFIRM_RE.search(low):
-        return "yes"
     return None
 
 
