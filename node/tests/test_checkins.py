@@ -258,8 +258,18 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         con.execute("UPDATE proposals SET status='paid' WHERE id=?", (p_other["id"],))
     _assert_pb_error("proposal_not_funded", checkins.create_checkin, con, pool_id, p_other["id"], "bought", coord["id"])
 
-    # Unfunded loser proposal in same paid round is refused
+    # Unfunded loser proposal in same paid round is refused — even with a 0-paise 'paid' payout row!
     _assert_pb_error("proposal_not_funded", checkins.create_checkin, con, pool_id, p_loser["id"], "bought", coord["id"])
+    zero_pay_id = db.new_id("pay_")
+    with db.tx(con):
+        con.execute(
+            "INSERT INTO payouts (id, round_id, proposal_id, payee_member_id, payee_upi, amount_paise, kind, status, created_at, paid_at) "
+            "VALUES (?, ?, ?, ?, ?, 0, 'vendor', 'paid', ?, ?)",
+            (zero_pay_id, rnd["id"], p_loser["id"], s2["id"], "zero@okaxis", db.now(), db.now()),
+        )
+    _assert_pb_error("proposal_not_funded", checkins.create_checkin, con, pool_id, p_loser["id"], "bought", coord["id"])
+    with db.tx(con):
+        con.execute("DELETE FROM payouts WHERE id=?", (zero_pay_id,))
 
     # Non-coordinator / shop / outsider refused on create_checkin
     for bad_actor in (s1["id"], s2["id"], s3_unv["id"], other_coord["id"], outsider["id"]):
@@ -310,6 +320,15 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         ci_used = checkins.create_checkin(con, pool_id, p_paid["id"], "used", tre["id"])
         assert ci_bought["status"] == "open" and ci_bought["kind"] == "bought"
         assert re.fullmatch(r"ci_[0-9a-f]+", ci_bought["id"])
+
+        # list_checkins returns check-ins oldest-first (created_at, id), optionally filtered by status
+        with db.tx(con):
+            con.execute("UPDATE delivery_checkins SET created_at = created_at - 10 WHERE id=?", (ci_bought["id"],))
+        listed_all = checkins.list_checkins(con, pool_id)
+        expected_ids = [ci_bought["id"], ci_used["id"]]
+        assert [r["id"] for r in listed_all] == expected_ids
+        assert [r["id"] for r in checkins.list_checkins(con, pool_id, status="open")] == expected_ids
+        assert checkins.list_checkins(con, pool_id, status="closed") == []
 
         # Reply guards: unknown check-in, unverified shop, outsider, bad answer, oversized note
         _assert_pb_error("checkin_not_found", checkins.record_reply, con, "ci_000000000000", s1["id"], "yes")
