@@ -1,0 +1,158 @@
+{
+ "catalogue": [
+  {
+   "need": "delivery",
+   "what_it_is": "orders go out late because nobody is free to deliver",
+   "a_purchase_that_meets_it": "Shared delivery rider for the lane"
+  },
+  {
+   "need": "coldroom",
+   "what_it_is": "stock spoils because there is nowhere cold to keep it",
+   "a_purchase_that_meets_it": "Shared cold storage unit"
+  },
+  {
+   "need": "packaging",
+   "what_it_is": "boxes and bags cost too much in small lots",
+   "a_purchase_that_meets_it": "One bulk packaging order"
+  },
+  {
+   "need": "supplyrun",
+   "what_it_is": "a whole morning goes on fetching supplies",
+   "a_purchase_that_meets_it": "Weekly shared supply run from the wholesale market"
+  },
+  {
+   "need": "photos",
+   "what_it_is": "the products look poor online because the photos are bad",
+   "a_purchase_that_meets_it": "Product photo days with a photographer"
+  },
+  {
+   "need": "signage",
+   "what_it_is": "visitors cannot find the shop from the main road",
+   "a_purchase_that_meets_it": "Lane signs and a shared map board"
+  },
+  {
+   "need": "social",
+   "what_it_is": "no time to post online, so new customers never hear of us",
+   "a_purchase_that_meets_it": "A part-time person to run social media pages"
+  },
+  {
+   "need": "market",
+   "what_it_is": "nowhere to meet new customers face to face",
+   "a_purchase_that_meets_it": "Stall fees for a shared monthly market"
+  },
+  {
+   "need": "accounts",
+   "what_it_is": "tax filing eats days and the fines for mistakes are high",
+   "a_purchase_that_meets_it": "A shared accountant for GST and filing"
+  },
+  {
+   "need": "licences",
+   "what_it_is": "licence renewals are confusing and take many visits",
+   "a_purchase_that_meets_it": "Help desk for licences and renewals"
+  },
+  {
+   "need": "legal",
+   "what_it_is": "suppliers and landlords change terms and nothing is in writing",
+   "a_purchase_that_meets_it": "Standard contracts written by a lawyer"
+  },
+  {
+   "need": "schemes",
+   "what_it_is": "there are subsidies we could get but the forms are too hard",
+   "a_purchase_that_meets_it": "Help applying for government schemes"
+  },
+  {
+   "need": "billing",
+   "what_it_is": "bills are written by hand and stock is counted from memory",
+   "a_purchase_that_meets_it": "Shared billing and stock software"
+  },
+  {
+   "need": "power",
+   "what_it_is": "power cuts stop work and damage machines",
+   "a_purchase_that_meets_it": "Battery backup for power cuts"
+  },
+  {
+   "need": "water",
+   "what_it_is": "clean water has to be bought in cans every day",
+   "a_purchase_that_meets_it": "Water filter and storage tank"
+  },
+  {
+   "need": "labels",
+   "what_it_is": "labels are handwritten and big shops refuse the products",
+   "a_purchase_that_meets_it": "Shared label and barcode printer"
+  },
+  {
+   "need": "service",
+   "what_it_is": "staff struggle to talk with tourists and lose sales",
+   "a_purchase_that_meets_it": "Customer service and English training for staff"
+  },
+  {
+   "need": "digital",
+   "what_it_is": "we do not know how to list and sell on the big apps",
+   "a_purchase_that_meets_it": "Workshops on selling online"
+  },
+  {
+   "need": "bookkeep",
+   "what_it_is": "we cannot tell which products make money",
+   "a_purchase_that_meets_it": "A short bookkeeping course for owners"
+  },
+  {
+   "need": "hiring",
+   "what_it_is": "in season there are not enough hands and new people take weeks to train",
+   "a_purchase_that_meets_it": "A shared pool of trained seasonal helpers"
+  },
+  {
+   "need": "waste",
+   "what_it_is": "waste piles up and the pickup is irregular",
+   "a_purchase_that_meets_it": "Shared waste pickup and composting"
+  },
+  {
+   "need": "storage",
+   "what_it_is": "stock fills the shop floor because there is no store room",
+   "a_purchase_that_meets_it": "A shared rented store room"
+  },
+  {
+   "need": "lights",
+   "what_it_is": "the lane is dark in the evening and customers stay away",
+   "a_purchase_that_meets_it": "Solar lights for the lane"
+  },
+  {
+   "need": "security",
+   "what_it_is": "there have been thefts at night",
+   "a_purchase_that_meets_it": "Shared cameras and a night watchman"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "idea_0",
+   "text": "Solar Lights for Side Lanes. Put solar street lights and simple direction signboards in the dark side lanes. Evening customers and tourists can then find the shops and walk in safely. How it is shared: Lights go first to the darkest lanes with the most shops, and every shop in a lit lane gets equal space on the shared signboard."
+  },
+  {
+   "item_id": "idea_1",
+   "text": "Shared Supply and Delivery Van. Hire one small tempo with a driver to bring supplies from Mapusa and Panjim each morning and drop customer orders in the afternoon and evening. Shops can also club their orders to buy in bulk at lower rates. How it is shared: Shops book a slot one day ahead, each shop gets a fair number of trips per week, and fuel cost is split by trips used."
+  },
+  {
+   "item_id": "idea_2",
+   "text": "Shared Cold Storage Room. Set up one shared cold room with a few deep freezers and shelves for dairy, cold drinks, chocolates, fish crates and ice boxes. This stops goods from spoiling in the heat. How it is shared: Each shop gets a marked shelf or crate space of equal size, fish is kept in a separate freezer, and electricity cost is split by space used."
+  },
+  {
+   "item_id": "idea_3",
+   "text": "Trained Seasonal Helper Pool. Train a small group of local helpers before the busy season in stitching, sorting, weighing, billing, salon work and basic repairs. Shops can then call a ready helper instead of training new workers during the rush. How it is shared: Shops book helpers by the day on a rotating list, and no shop can keep the same helper more than one week if others are waiting."
+  },
+  {
+   "item_id": "idea_4",
+   "text": "Night Security for Workshops. Install a few CCTV cameras and stronger locks, and hire one night watchman to walk the market lanes. This keeps workshops and stock safe after closing. How it is shared: The watchman covers all member shops on one fixed round each night, and cameras are placed at lane entrances that cover the most shops."
+  },
+  {
+   "item_id": "idea_5",
+   "text": "Simple Stock and Sales Tracking. Give shops a simple phone app or printed register to track stock and item-wise sales, with one short training session. Shop owners can then see what sells and what is running out. How it is shared: Any member shop can join the training and get the same tool for free, one set per shop."
+  },
+  {
+   "item_id": "idea_6",
+   "text": "Online Selling Help Desk. Pay a local person part-time to take photos and list shop products on online shopping apps. Shops that do not know how to sell online can then reach more buyers. How it is shared: Each shop can get up to a fixed number of product listings per month, served in order of request."
+  },
+  {
+   "item_id": "idea_7",
+   "text": "Written Agreement Help. Bring in a local legal helper for a few days to write simple supplier rate and rent agreements for shops. Shops then have clear terms on paper in plain language. How it is shared: Each shop can get up to two agreements written, booked on a first-come basis."
+  }
+ ]
+}

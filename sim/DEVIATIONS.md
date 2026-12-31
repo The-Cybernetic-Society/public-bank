@@ -7,3 +7,20 @@ Anything that differs from `PREREGISTRATION.md` as committed in df51030, with th
    and the sentence was not updated. The run uses the 42 in the code.
 2. **Commit time.** The repository's habit is to stamp commits at noon India time. The freeze commit carries its
    true time instead, so that "frozen before the first full run" can be checked against the clock.
+3. **A rounding defect in the pilot's Equal Shares code, found by another test after the freeze.**
+   `tick_ballot._pure_equal_shares` (PR 29) floors each voter's share to whole paise, so a project its supporters
+   can afford exactly is refused (with 15 voters, each share is ₹33,333.33; three untouched shares fall one paisa
+   short of ₹1,00,000). The frozen results keep the code as frozen, because that is the pilot as built. A check
+   added after the freeze reran `mes_pilot` with exact shares on the frozen worlds: the funded set differed in
+   0 to 3 of 1,000 worlds per idea list (conditions `baseline`, `tight_2`, `n_30`), and mean spending and mean
+   utility moved in the fourth decimal place. The defect is real and should be fixed in the pilot, but it does not
+   change any result here. The check is `tests/roundcheck.py`.
+4. **An exploratory arm added after the freeze: more than one round.** The pilot plans a second round if money
+   remains, so one round understates what pure Equal Shares finally delivers. `smallgroup/exploratory.py` reruns the
+   pilot's rule on the leftover fund (one extra round, and rounds until nothing more is funded), with the same
+   ballots. It was added after seeing how much the rule leaves unspent on the dev seed and in the rounding check,
+   before the main tables were read. It is reported as exploratory, apart from the frozen results.
+5. **Study B details the frozen text left open.** Judge A runs on the Fable-class model and judge B on the
+   Opus-class model, so their agreement is across two models and not two runs of one. Model calls ran at low
+   reasoning effort for the two drafting agents and medium for the judges. A usage limit stopped the Agent 1 calls
+   part-way; they were restarted and the 149 finished calls were kept.

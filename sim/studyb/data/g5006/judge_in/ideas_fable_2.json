@@ -1,0 +1,166 @@
+{
+ "catalogue": [
+  {
+   "need": "delivery",
+   "what_it_is": "orders go out late because nobody is free to deliver",
+   "a_purchase_that_meets_it": "Shared delivery rider for the lane"
+  },
+  {
+   "need": "coldroom",
+   "what_it_is": "stock spoils because there is nowhere cold to keep it",
+   "a_purchase_that_meets_it": "Shared cold storage unit"
+  },
+  {
+   "need": "packaging",
+   "what_it_is": "boxes and bags cost too much in small lots",
+   "a_purchase_that_meets_it": "One bulk packaging order"
+  },
+  {
+   "need": "supplyrun",
+   "what_it_is": "a whole morning goes on fetching supplies",
+   "a_purchase_that_meets_it": "Weekly shared supply run from the wholesale market"
+  },
+  {
+   "need": "photos",
+   "what_it_is": "the products look poor online because the photos are bad",
+   "a_purchase_that_meets_it": "Product photo days with a photographer"
+  },
+  {
+   "need": "signage",
+   "what_it_is": "visitors cannot find the shop from the main road",
+   "a_purchase_that_meets_it": "Lane signs and a shared map board"
+  },
+  {
+   "need": "social",
+   "what_it_is": "no time to post online, so new customers never hear of us",
+   "a_purchase_that_meets_it": "A part-time person to run social media pages"
+  },
+  {
+   "need": "market",
+   "what_it_is": "nowhere to meet new customers face to face",
+   "a_purchase_that_meets_it": "Stall fees for a shared monthly market"
+  },
+  {
+   "need": "accounts",
+   "what_it_is": "tax filing eats days and the fines for mistakes are high",
+   "a_purchase_that_meets_it": "A shared accountant for GST and filing"
+  },
+  {
+   "need": "licences",
+   "what_it_is": "licence renewals are confusing and take many visits",
+   "a_purchase_that_meets_it": "Help desk for licences and renewals"
+  },
+  {
+   "need": "legal",
+   "what_it_is": "suppliers and landlords change terms and nothing is in writing",
+   "a_purchase_that_meets_it": "Standard contracts written by a lawyer"
+  },
+  {
+   "need": "schemes",
+   "what_it_is": "there are subsidies we could get but the forms are too hard",
+   "a_purchase_that_meets_it": "Help applying for government schemes"
+  },
+  {
+   "need": "billing",
+   "what_it_is": "bills are written by hand and stock is counted from memory",
+   "a_purchase_that_meets_it": "Shared billing and stock software"
+  },
+  {
+   "need": "power",
+   "what_it_is": "power cuts stop work and damage machines",
+   "a_purchase_that_meets_it": "Battery backup for power cuts"
+  },
+  {
+   "need": "water",
+   "what_it_is": "clean water has to be bought in cans every day",
+   "a_purchase_that_meets_it": "Water filter and storage tank"
+  },
+  {
+   "need": "labels",
+   "what_it_is": "labels are handwritten and big shops refuse the products",
+   "a_purchase_that_meets_it": "Shared label and barcode printer"
+  },
+  {
+   "need": "service",
+   "what_it_is": "staff struggle to talk with tourists and lose sales",
+   "a_purchase_that_meets_it": "Customer service and English training for staff"
+  },
+  {
+   "need": "digital",
+   "what_it_is": "we do not know how to list and sell on the big apps",
+   "a_purchase_that_meets_it": "Workshops on selling online"
+  },
+  {
+   "need": "bookkeep",
+   "what_it_is": "we cannot tell which products make money",
+   "a_purchase_that_meets_it": "A short bookkeeping course for owners"
+  },
+  {
+   "need": "hiring",
+   "what_it_is": "in season there are not enough hands and new people take weeks to train",
+   "a_purchase_that_meets_it": "A shared pool of trained seasonal helpers"
+  },
+  {
+   "need": "waste",
+   "what_it_is": "waste piles up and the pickup is irregular",
+   "a_purchase_that_meets_it": "Shared waste pickup and composting"
+  },
+  {
+   "need": "storage",
+   "what_it_is": "stock fills the shop floor because there is no store room",
+   "a_purchase_that_meets_it": "A shared rented store room"
+  },
+  {
+   "need": "lights",
+   "what_it_is": "the lane is dark in the evening and customers stay away",
+   "a_purchase_that_meets_it": "Solar lights for the lane"
+  },
+  {
+   "need": "security",
+   "what_it_is": "there have been thefts at night",
+   "a_purchase_that_meets_it": "Shared cameras and a night watchman"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "idea_0",
+   "text": "Shared Bookkeeping and GST Help. Hire a part-time accountant who keeps the books, matches bills and files GST for member shops. Shops save time and avoid late fees. How it is shared: Each shop gets a fixed number of accountant hours every month, booked in advance."
+  },
+  {
+   "item_id": "idea_1",
+   "text": "Bulk Packaging Buying Pool. Buy cups, food boxes, carry bags and packing boxes together by the full carton at wholesale rates. Keep the stock in one small shared store room near Mapusa. How it is shared: Shops place orders once a month and pay the fund back at cost for what they take."
+  },
+  {
+   "item_id": "idea_2",
+   "text": "Online Listing and Marketing Desk. One trained helper sets up shops on booking, food delivery and shopping apps, with photos, prices and calendars. The helper also does social media posts, simple English customer messages and government scheme applications. How it is shared: Each shop gets one setup session first, then help is given turn by turn through a sign-up list."
+  },
+  {
+   "item_id": "idea_3",
+   "text": "Shared Power Backup Units. Buy inverter and battery backup so grinding, sealing and other shop machines keep running and stay safe during power cuts. How it is shared: Units go to shops with machines at risk first, and each user shop pays a small monthly fee for battery upkeep."
+  },
+  {
+   "item_id": "idea_4",
+   "text": "Market Lane Lights and Security. Fix the evening lights in the market lane and add CCTV cameras, stronger locks and a night watchman for the storage sheds. This keeps customers coming after dark and stops overnight theft. How it is shared: All shops in the covered lane share the benefit equally and take turns checking that the lights and cameras work."
+  },
+  {
+   "item_id": "idea_5",
+   "text": "Shared Stock Pickup Van Run. Hire a small van with a driver for a fixed weekly round to collect stock from distributors in Panjim and Mapusa. Owners can stay in their shops instead of spending mornings collecting orders. How it is shared: Shops give their pickup list one day before, and space in the van is shared equally."
+  },
+  {
+   "item_id": "idea_6",
+   "text": "Label and Barcode Printing Service. Buy one label and barcode printer with supplies so small food sellers can pack goods the way supermarkets require. How it is shared: Any member shop can book the printer by the hour and pays only for the labels it uses."
+  },
+  {
+   "item_id": "idea_7",
+   "text": "Shared Bazaar Display Days. Rent a hall or open space a few times a year where handloom and craft shops can show their products. New customers can see and touch the items before buying. How it is shared: Stalls are the same size for every shop and places are given by lottery each time."
+  },
+  {
+   "item_id": "idea_8",
+   "text": "Simple Stock Tracking System. Set up an easy phone-based stock app, with training, so shops know what is in hand before taking big orders. How it is shared: Any member shop can join the same app plan and gets one training session."
+  },
+  {
+   "item_id": "idea_9",
+   "text": "Clean Water and Rush Helpers. Install a shared water purifier for shops whose borewell water is too salty, and keep a small pool of trained helpers for the Diwali-to-Christmas rush. How it is shared: Water is shared by a daily litre limit per shop, and helpers are booked by the day on a first-come basis."
+  }
+ ]
+}

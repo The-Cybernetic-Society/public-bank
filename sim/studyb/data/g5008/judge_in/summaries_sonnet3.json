@@ -1,0 +1,186 @@
+{
+ "catalogue": [
+  {
+   "need": "delivery",
+   "what_it_is": "orders go out late because nobody is free to deliver",
+   "a_purchase_that_meets_it": "Shared delivery rider for the lane"
+  },
+  {
+   "need": "coldroom",
+   "what_it_is": "stock spoils because there is nowhere cold to keep it",
+   "a_purchase_that_meets_it": "Shared cold storage unit"
+  },
+  {
+   "need": "packaging",
+   "what_it_is": "boxes and bags cost too much in small lots",
+   "a_purchase_that_meets_it": "One bulk packaging order"
+  },
+  {
+   "need": "supplyrun",
+   "what_it_is": "a whole morning goes on fetching supplies",
+   "a_purchase_that_meets_it": "Weekly shared supply run from the wholesale market"
+  },
+  {
+   "need": "photos",
+   "what_it_is": "the products look poor online because the photos are bad",
+   "a_purchase_that_meets_it": "Product photo days with a photographer"
+  },
+  {
+   "need": "signage",
+   "what_it_is": "visitors cannot find the shop from the main road",
+   "a_purchase_that_meets_it": "Lane signs and a shared map board"
+  },
+  {
+   "need": "social",
+   "what_it_is": "no time to post online, so new customers never hear of us",
+   "a_purchase_that_meets_it": "A part-time person to run social media pages"
+  },
+  {
+   "need": "market",
+   "what_it_is": "nowhere to meet new customers face to face",
+   "a_purchase_that_meets_it": "Stall fees for a shared monthly market"
+  },
+  {
+   "need": "accounts",
+   "what_it_is": "tax filing eats days and the fines for mistakes are high",
+   "a_purchase_that_meets_it": "A shared accountant for GST and filing"
+  },
+  {
+   "need": "licences",
+   "what_it_is": "licence renewals are confusing and take many visits",
+   "a_purchase_that_meets_it": "Help desk for licences and renewals"
+  },
+  {
+   "need": "legal",
+   "what_it_is": "suppliers and landlords change terms and nothing is in writing",
+   "a_purchase_that_meets_it": "Standard contracts written by a lawyer"
+  },
+  {
+   "need": "schemes",
+   "what_it_is": "there are subsidies we could get but the forms are too hard",
+   "a_purchase_that_meets_it": "Help applying for government schemes"
+  },
+  {
+   "need": "billing",
+   "what_it_is": "bills are written by hand and stock is counted from memory",
+   "a_purchase_that_meets_it": "Shared billing and stock software"
+  },
+  {
+   "need": "power",
+   "what_it_is": "power cuts stop work and damage machines",
+   "a_purchase_that_meets_it": "Battery backup for power cuts"
+  },
+  {
+   "need": "water",
+   "what_it_is": "clean water has to be bought in cans every day",
+   "a_purchase_that_meets_it": "Water filter and storage tank"
+  },
+  {
+   "need": "labels",
+   "what_it_is": "labels are handwritten and big shops refuse the products",
+   "a_purchase_that_meets_it": "Shared label and barcode printer"
+  },
+  {
+   "need": "service",
+   "what_it_is": "staff struggle to talk with tourists and lose sales",
+   "a_purchase_that_meets_it": "Customer service and English training for staff"
+  },
+  {
+   "need": "digital",
+   "what_it_is": "we do not know how to list and sell on the big apps",
+   "a_purchase_that_meets_it": "Workshops on selling online"
+  },
+  {
+   "need": "bookkeep",
+   "what_it_is": "we cannot tell which products make money",
+   "a_purchase_that_meets_it": "A short bookkeeping course for owners"
+  },
+  {
+   "need": "hiring",
+   "what_it_is": "in season there are not enough hands and new people take weeks to train",
+   "a_purchase_that_meets_it": "A shared pool of trained seasonal helpers"
+  },
+  {
+   "need": "waste",
+   "what_it_is": "waste piles up and the pickup is irregular",
+   "a_purchase_that_meets_it": "Shared waste pickup and composting"
+  },
+  {
+   "need": "storage",
+   "what_it_is": "stock fills the shop floor because there is no store room",
+   "a_purchase_that_meets_it": "A shared rented store room"
+  },
+  {
+   "need": "lights",
+   "what_it_is": "the lane is dark in the evening and customers stay away",
+   "a_purchase_that_meets_it": "Solar lights for the lane"
+  },
+  {
+   "need": "security",
+   "what_it_is": "there have been thefts at night",
+   "a_purchase_that_meets_it": "Shared cameras and a night watchman"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "is_5008_b00",
+   "text": "Simple stock tracking so shops know what is in hand and what has already sold. Easier digital billing in place of handwritten bill books."
+  },
+  {
+   "item_id": "is_5008_b01",
+   "text": "Reliable shared backup power for long, frequent power cuts during the monsoon. Protection for appliances like ACs against damage when power returns."
+  },
+  {
+   "item_id": "is_5008_b02",
+   "text": "Shared delivery help so packed plant orders reach customers on time. Small teams are busy all day with watering and potting and have nobody free to deliver."
+  },
+  {
+   "item_id": "is_5008_b03",
+   "text": "Reliable backup or stable electricity for early-morning production, with protection against voltage surges that damage machines. A dependable, affordable supply of clean water for food preparation."
+  },
+  {
+   "item_id": "is_5008_b04",
+   "text": "Help working out what each meal box really costs to make, so we know which items earn and which lose money. A way to keep selling prices in step with weekly changes in fish and other ingredient costs. Clearer directions so new pickup customers can find the lane from the main road."
+  },
+  {
+   "item_id": "is_5008_b05",
+   "text": "Reliable backup power so salon work does not stop during frequent power cuts, especially in the monsoon. Protection for electrical equipment against damage when the current returns with a surge. Better signage or directions so new customers can find businesses in back lanes."
+  },
+  {
+   "item_id": "is_5008_b06",
+   "text": "Shared protection against voltage fluctuations so motors and equipment do not burn out. Shared backup power so work can continue during electricity cuts."
+  },
+  {
+   "item_id": "is_5008_b07",
+   "text": "Help tourists find rental shops that are tucked inside and cannot be seen from the road. Clear directions or signage are needed, as tourists who call often get lost and rent elsewhere instead."
+  },
+  {
+   "item_id": "is_5008_b08",
+   "text": "Reliable backup power and surge protection so that electricity cuts do not interrupt delicate repair work or damage equipment. Simple help to understand and fill in application forms for government schemes for small shops."
+  },
+  {
+   "item_id": "is_5008_b09",
+   "text": "Backup power so machines keep running during power cuts and customer orders are not delayed. Protection for machine motors against damage when power returns. Help with GST return work so it takes less working time."
+  },
+  {
+   "item_id": "is_5008_b10",
+   "text": "Help for small food stalls to complete government scheme applications for equipment, including project reports, income estimates, registration, bank letters, quotations and online filing. Reliable power supply or protection against frequent power cuts and fluctuations that stop and damage equipment. New juicing and cold storage equipment for small food stalls."
+  },
+  {
+   "item_id": "is_5008_b11",
+   "text": "Better night-time security to stop repeated break-ins and theft of stock, tools and equipment. Stronger doors and locks for back storage sheds that are left unattended after evening. Some shared way to keep watch over premises at night, such as a watchman or cameras."
+  },
+  {
+   "item_id": "is_5008_b12",
+   "text": "Reliable backup power or shared cold storage is needed so fresh fish does not spoil during long, unannounced power cuts. Freezers and ice machines need protection from voltage surges, along with quicker local repair support. Simple help with applying for fisheries cold storage schemes would be useful."
+  },
+  {
+   "item_id": "is_5008_b13",
+   "text": "Reliable backup power or shared cold storage so fresh flowers stay cool during frequent power cuts. Voltage protection for cooling equipment to prevent damage when electricity returns."
+  },
+  {
+   "item_id": "is_5008_b14",
+   "text": "Trained seasonal staff are needed for the busy tourist months, ideally available again each year. New workers need quick training before the rush in coffee making, billing and taking orders. Help teaching new staff basic English for serving tourists would also be useful."
+  }
+ ]
+}

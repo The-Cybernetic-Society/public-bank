@@ -1,0 +1,62 @@
+[
+ {
+  "summary_id": "is_5008_b00",
+  "public_summary": "A simple shared billing and stock-tracking system for small shops that still keep bills and inventory by hand."
+ },
+ {
+  "summary_id": "is_5008_b01",
+  "public_summary": "Shared backup power and surge protection for frequent monsoon power cuts that stop work and damage equipment."
+ },
+ {
+  "summary_id": "is_5008_b02",
+  "public_summary": "Shared delivery help so that packed customer orders from a small plant nursery go out the same day instead of waiting two or three days."
+ },
+ {
+  "summary_id": "is_5008_b03",
+  "public_summary": "Shared power backup with voltage protection for early-morning baking, plus a reliable shared supply of clean drinking-quality water."
+ },
+ {
+  "summary_id": "is_5008_b04",
+  "public_summary": "Shared help with simple bookkeeping and per-item costing so a small food business can see which products earn money and price them correctly as ingredient costs rise."
+ },
+ {
+  "summary_id": "is_5008_b05",
+  "public_summary": "Shared power backup with surge protection for frequent power cuts, plus shared signboards on the main road to guide customers to back-lane shops."
+ },
+ {
+  "summary_id": "is_5008_b06",
+  "public_summary": "Shared power backup and voltage protection so repair workshop tools keep running through power cuts and surges."
+ },
+ {
+  "summary_id": "is_5008_b07",
+  "public_summary": "Shared road-side signboards and map directions so tourists can find shops located inside the lanes, away from the main road."
+ },
+ {
+  "summary_id": "is_5008_b08",
+  "public_summary": "Shared power backup and surge protection for small repair shops that lose work and equipment to power cuts, plus help filling out government scheme forms."
+ },
+ {
+  "summary_id": "is_5008_b09",
+  "public_summary": "Shared power backup and surge protection so sewing machines keep running and stay safe during power cuts."
+ },
+ {
+  "summary_id": "is_5008_b10",
+  "public_summary": "Shared help with filling government scheme applications for new equipment, plus power backup for small food stalls facing frequent afternoon outages."
+ },
+ {
+  "summary_id": "is_5008_b11",
+  "public_summary": "Shared night security, such as a night watchman, stronger doors and cameras, for workshops and storage sheds that are left empty after dark."
+ },
+ {
+  "summary_id": "is_5008_b12",
+  "public_summary": "Shared backup power and voltage protection for freezers and ice machines during long power cuts, plus help with the cold storage scheme paperwork."
+ },
+ {
+  "summary_id": "is_5008_b13",
+  "public_summary": "Shared backup power and voltage protection to keep cold rooms running during frequent afternoon power cuts."
+ },
+ {
+  "summary_id": "is_5008_b14",
+  "public_summary": "Shared pre-season training for seasonal cafe staff in coffee making, billing and taking orders in English, so helpers are ready when the tourist rush starts."
+ }
+]

@@ -1,0 +1,186 @@
+{
+ "catalogue": [
+  {
+   "need": "delivery",
+   "what_it_is": "orders go out late because nobody is free to deliver",
+   "a_purchase_that_meets_it": "Shared delivery rider for the lane"
+  },
+  {
+   "need": "coldroom",
+   "what_it_is": "stock spoils because there is nowhere cold to keep it",
+   "a_purchase_that_meets_it": "Shared cold storage unit"
+  },
+  {
+   "need": "packaging",
+   "what_it_is": "boxes and bags cost too much in small lots",
+   "a_purchase_that_meets_it": "One bulk packaging order"
+  },
+  {
+   "need": "supplyrun",
+   "what_it_is": "a whole morning goes on fetching supplies",
+   "a_purchase_that_meets_it": "Weekly shared supply run from the wholesale market"
+  },
+  {
+   "need": "photos",
+   "what_it_is": "the products look poor online because the photos are bad",
+   "a_purchase_that_meets_it": "Product photo days with a photographer"
+  },
+  {
+   "need": "signage",
+   "what_it_is": "visitors cannot find the shop from the main road",
+   "a_purchase_that_meets_it": "Lane signs and a shared map board"
+  },
+  {
+   "need": "social",
+   "what_it_is": "no time to post online, so new customers never hear of us",
+   "a_purchase_that_meets_it": "A part-time person to run social media pages"
+  },
+  {
+   "need": "market",
+   "what_it_is": "nowhere to meet new customers face to face",
+   "a_purchase_that_meets_it": "Stall fees for a shared monthly market"
+  },
+  {
+   "need": "accounts",
+   "what_it_is": "tax filing eats days and the fines for mistakes are high",
+   "a_purchase_that_meets_it": "A shared accountant for GST and filing"
+  },
+  {
+   "need": "licences",
+   "what_it_is": "licence renewals are confusing and take many visits",
+   "a_purchase_that_meets_it": "Help desk for licences and renewals"
+  },
+  {
+   "need": "legal",
+   "what_it_is": "suppliers and landlords change terms and nothing is in writing",
+   "a_purchase_that_meets_it": "Standard contracts written by a lawyer"
+  },
+  {
+   "need": "schemes",
+   "what_it_is": "there are subsidies we could get but the forms are too hard",
+   "a_purchase_that_meets_it": "Help applying for government schemes"
+  },
+  {
+   "need": "billing",
+   "what_it_is": "bills are written by hand and stock is counted from memory",
+   "a_purchase_that_meets_it": "Shared billing and stock software"
+  },
+  {
+   "need": "power",
+   "what_it_is": "power cuts stop work and damage machines",
+   "a_purchase_that_meets_it": "Battery backup for power cuts"
+  },
+  {
+   "need": "water",
+   "what_it_is": "clean water has to be bought in cans every day",
+   "a_purchase_that_meets_it": "Water filter and storage tank"
+  },
+  {
+   "need": "labels",
+   "what_it_is": "labels are handwritten and big shops refuse the products",
+   "a_purchase_that_meets_it": "Shared label and barcode printer"
+  },
+  {
+   "need": "service",
+   "what_it_is": "staff struggle to talk with tourists and lose sales",
+   "a_purchase_that_meets_it": "Customer service and English training for staff"
+  },
+  {
+   "need": "digital",
+   "what_it_is": "we do not know how to list and sell on the big apps",
+   "a_purchase_that_meets_it": "Workshops on selling online"
+  },
+  {
+   "need": "bookkeep",
+   "what_it_is": "we cannot tell which products make money",
+   "a_purchase_that_meets_it": "A short bookkeeping course for owners"
+  },
+  {
+   "need": "hiring",
+   "what_it_is": "in season there are not enough hands and new people take weeks to train",
+   "a_purchase_that_meets_it": "A shared pool of trained seasonal helpers"
+  },
+  {
+   "need": "waste",
+   "what_it_is": "waste piles up and the pickup is irregular",
+   "a_purchase_that_meets_it": "Shared waste pickup and composting"
+  },
+  {
+   "need": "storage",
+   "what_it_is": "stock fills the shop floor because there is no store room",
+   "a_purchase_that_meets_it": "A shared rented store room"
+  },
+  {
+   "need": "lights",
+   "what_it_is": "the lane is dark in the evening and customers stay away",
+   "a_purchase_that_meets_it": "Solar lights for the lane"
+  },
+  {
+   "need": "security",
+   "what_it_is": "there have been thefts at night",
+   "a_purchase_that_meets_it": "Shared cameras and a night watchman"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "is_5006_b00",
+   "text": "Help reaching new customers, especially with regular online posts when there is no spare time during the working day. Simple English support for staff to explain rates and delivery times to foreign walk-in customers."
+  },
+  {
+   "item_id": "is_5006_b01",
+   "text": "Joint bulk buying of takeaway packaging (cups, food boxes, carry bags) to get the full-carton rate without each business buying whole cartons. Shared storage for packaging stock, as there is little or no back room to keep it. A shared supply run or delivery from the Mapusa wholesaler to save repeated trips."
+  },
+  {
+   "item_id": "is_5006_b02",
+   "text": "Shared help with GST and bookkeeping so owners lose fewer working days to paperwork and avoid penalties. A simple common way to record purchases and match supplier slips with sales, including when suppliers give no slip. Working lights in the lane so customers keep coming after six in the evening."
+  },
+  {
+   "item_id": "is_5006_b03",
+   "text": "A simple shared way to track flower stock, so it is clear how many of each kind are left. Better planning for wedding and other large orders, to avoid running short and making early-morning market trips."
+  },
+  {
+   "item_id": "is_5006_b04",
+   "text": "Simple, hands-on help to get listed on food delivery apps, including daily-changing menus, documents and follow-up, so lunchtime customers can find small food businesses. A clear explanation of app commissions and charges, showing how much the business actually keeps per meal. Joint bulk buying of food containers and covers to bring down costs."
+  },
+  {
+   "item_id": "is_5006_b05",
+   "text": "A reliable, affordable supply of low-salt water for plant nurseries, since borewell water is too salty and daily water cans are a constant cost. Dependable, timely water delivery, especially in summer when plants cannot wait. Extra trained help during the Diwali to Christmas rush."
+  },
+  {
+   "item_id": "is_5006_b06",
+   "text": "Joint bulk buying of cups and parcel bags to get the full-carton wholesale price. Ability to take smaller shares of a carton, since buying little by little each week costs almost double per piece."
+  },
+  {
+   "item_id": "is_5006_b07",
+   "text": "Simple help with GST filing and keeping purchase bills in order, so filing does not stop production. Group buying of cake boxes to get a better price on small quantities."
+  },
+  {
+   "item_id": "is_5006_b08",
+   "text": "Help getting homestay rooms listed on online booking apps, to fill empty rooms. Hands-on support to complete the setup, including photos, rates and the booking calendar."
+  },
+  {
+   "item_id": "is_5006_b09",
+   "text": "A shared place where new customers can see and touch handloom products such as Kunbi sarees. Joint stalls at bazaars or exhibitions to reach buyers beyond regular customers."
+  },
+  {
+   "item_id": "is_5006_b10",
+   "text": "Shared help with monthly GST work, especially matching purchase and sales bills with supplier uploads to avoid notices and penalties. Reliable power backup so that machines and billing work do not stop or get damaged during power cuts."
+  },
+  {
+   "item_id": "is_5006_b11",
+   "text": "Proper printed labels with barcode, ingredients and expiry date for food packets, so spice and cashew products can be sold in supermarkets. Reliable power backup and protection from power surges for grinding and sealing machines during rainy-season cuts."
+  },
+  {
+   "item_id": "is_5006_b12",
+   "text": "Hands-on help applying for artisan government schemes, including project reports, document uploads and knowing what paperwork is missing. Affordable funding for a new kiln to reduce breakage. Support with selling craft products online, including photos, pricing and courier delivery."
+  },
+  {
+   "item_id": "is_5006_b13",
+   "text": "A shared pickup or delivery run to bring stock from distributors in Panjim and Mapusa, so owners do not lose mornings collecting it themselves. This need is greatest during school season, when trips to collect books and stationery become more frequent."
+  },
+  {
+   "item_id": "is_5006_b14",
+   "text": "Better night-time security for shop sheds and storage to stop theft. Protection for customers' items left at shops overnight, so losses do not fall on the shop."
+  }
+ ]
+}

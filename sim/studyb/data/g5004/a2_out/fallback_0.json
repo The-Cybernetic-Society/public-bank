@@ -1,0 +1,43 @@
+{
+ "ideas": [
+  {
+   "title": "Shared: help, shared",
+   "plain_description": "Help getting trade licence renewals done, with one clear, complete list of the documents the panchayat office needs. Shared help with completing government scheme applications and gathering the required documents. Shared help with bright, clear photos for online listings so customers can see the true condition of what is on offer. A shared parcel delivery service so small makers can get customer orders out on time without stopping production. Shared help with matching bills and filing monthly GST returns to save time and avoid errors. Help for shop counter staff to explain spices and cashews to foreign tourists in simple English, so sales are not lost when the owner is away.",
+   "supporting_summary_ids": [
+    "is_5004_b00",
+    "is_5004_b11",
+    "is_5004_b13",
+    "is_5004_b14",
+    "is_5004_b02",
+    "is_5004_b12"
+   ],
+   "suggested_usage_rule": "",
+   "cost_rupees": 0
+  },
+  {
+   "title": "Shared: shops, shared",
+   "plain_description": "Better night-time security against theft for shops, such as lighting, fencing and a safe shared place to keep valuable stock. Better lighting in a dark market lane so customers feel comfortable visiting shops in the evening. Shared printed packaging and barcode/MRP labelling so that small shops' own products can be stocked by larger retailers. Working street lights along a dark lane so customers feel safe and can find businesses there after sunset. Shared help with better food photos, such as good lighting and a decent camera, so small food businesses can attract orders on WhatsApp and Instagram. A visible shared spot where small workshops can show their work and meet new local customers in person Reliable, regular waste pickup for shops so rubbish does not pile up when the panchayat vehicle fails to come.",
+   "supporting_summary_ids": [
+    "is_5004_b01",
+    "is_5004_b03",
+    "is_5004_b04",
+    "is_5004_b05",
+    "is_5004_b06",
+    "is_5004_b10",
+    "is_5004_b09"
+   ],
+   "suggested_usage_rule": "",
+   "cost_rupees": 0
+  },
+  {
+   "title": "Shared: equipment, protection",
+   "plain_description": "Reliable backup power and surge protection to keep chilled goods and shop equipment running during frequent power cuts. Reliable backup power and protection from voltage jerks so that power cuts do not halt food processing or damage equipment.",
+   "supporting_summary_ids": [
+    "is_5004_b07",
+    "is_5004_b08"
+   ],
+   "suggested_usage_rule": "",
+   "cost_rupees": 0
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "catalogue": [
+  {
+   "need": "delivery",
+   "what_it_is": "orders go out late because nobody is free to deliver",
+   "a_purchase_that_meets_it": "Shared delivery rider for the lane"
+  },
+  {
+   "need": "coldroom",
+   "what_it_is": "stock spoils because there is nowhere cold to keep it",
+   "a_purchase_that_meets_it": "Shared cold storage unit"
+  },
+  {
+   "need": "packaging",
+   "what_it_is": "boxes and bags cost too much in small lots",
+   "a_purchase_that_meets_it": "One bulk packaging order"
+  },
+  {
+   "need": "supplyrun",
+   "what_it_is": "a whole morning goes on fetching supplies",
+   "a_purchase_that_meets_it": "Weekly shared supply run from the wholesale market"
+  },
+  {
+   "need": "photos",
+   "what_it_is": "the products look poor online because the photos are bad",
+   "a_purchase_that_meets_it": "Product photo days with a photographer"
+  },
+  {
+   "need": "signage",
+   "what_it_is": "visitors cannot find the shop from the main road",
+   "a_purchase_that_meets_it": "Lane signs and a shared map board"
+  },
+  {
+   "need": "social",
+   "what_it_is": "no time to post online, so new customers never hear of us",
+   "a_purchase_that_meets_it": "A part-time person to run social media pages"
+  },
+  {
+   "need": "market",
+   "what_it_is": "nowhere to meet new customers face to face",
+   "a_purchase_that_meets_it": "Stall fees for a shared monthly market"
+  },
+  {
+   "need": "accounts",
+   "what_it_is": "tax filing eats days and the fines for mistakes are high",
+   "a_purchase_that_meets_it": "A shared accountant for GST and filing"
+  },
+  {
+   "need": "licences",
+   "what_it_is": "licence renewals are confusing and take many visits",
+   "a_purchase_that_meets_it": "Help desk for licences and renewals"
+  },
+  {
+   "need": "legal",
+   "what_it_is": "suppliers and landlords change terms and nothing is in writing",
+   "a_purchase_that_meets_it": "Standard contracts written by a lawyer"
+  },
+  {
+   "need": "schemes",
+   "what_it_is": "there are subsidies we could get but the forms are too hard",
+   "a_purchase_that_meets_it": "Help applying for government schemes"
+  },
+  {
+   "need": "billing",
+   "what_it_is": "bills are written by hand and stock is counted from memory",
+   "a_purchase_that_meets_it": "Shared billing and stock software"
+  },
+  {
+   "need": "power",
+   "what_it_is": "power cuts stop work and damage machines",
+   "a_purchase_that_meets_it": "Battery backup for power cuts"
+  },
+  {
+   "need": "water",
+   "what_it_is": "clean water has to be bought in cans every day",
+   "a_purchase_that_meets_it": "Water filter and storage tank"
+  },
+  {
+   "need": "labels",
+   "what_it_is": "labels are handwritten and big shops refuse the products",
+   "a_purchase_that_meets_it": "Shared label and barcode printer"
+  },
+  {
+   "need": "service",
+   "what_it_is": "staff struggle to talk with tourists and lose sales",
+   "a_purchase_that_meets_it": "Customer service and English training for staff"
+  },
+  {
+   "need": "digital",
+   "what_it_is": "we do not know how to list and sell on the big apps",
+   "a_purchase_that_meets_it": "Workshops on selling online"
+  },
+  {
+   "need": "bookkeep",
+   "what_it_is": "we cannot tell which products make money",
+   "a_purchase_that_meets_it": "A short bookkeeping course for owners"
+  },
+  {
+   "need": "hiring",
+   "what_it_is": "in season there are not enough hands and new people take weeks to train",
+   "a_purchase_that_meets_it": "A shared pool of trained seasonal helpers"
+  },
+  {
+   "need": "waste",
+   "what_it_is": "waste piles up and the pickup is irregular",
+   "a_purchase_that_meets_it": "Shared waste pickup and composting"
+  },
+  {
+   "need": "storage",
+   "what_it_is": "stock fills the shop floor because there is no store room",
+   "a_purchase_that_meets_it": "A shared rented store room"
+  },
+  {
+   "need": "lights",
+   "what_it_is": "the lane is dark in the evening and customers stay away",
+   "a_purchase_that_meets_it": "Solar lights for the lane"
+  },
+  {
+   "need": "security",
+   "what_it_is": "there have been thefts at night",
+   "a_purchase_that_meets_it": "Shared cameras and a night watchman"
+  }
+ ],
+ "items": [
+  {
+   "item_id": "is_5009_b00",
+   "text": "Shared storage space nearby so stock does not crowd the customer area of a small cafe. Joint bulk buying and storage to get better rates and cut frequent small deliveries, especially before the December tourist season. Written, reliable space arrangements rather than verbal promises."
+  },
+  {
+   "item_id": "is_5009_b01",
+   "text": "Help listing cycle parts online so shops can reach customers who now buy on their phones. A simpler way to add item photos, codes and other details, ideally with someone assisting."
+  },
+  {
+   "item_id": "is_5009_b02",
+   "text": "Trained seasonal helpers, or a simple way to teach them the hand skills of food preservation quickly, ready before the April-May mango rush. Written, agreed rates with mango suppliers so prices do not change mid-season. Reliable power backup and protection for grinding equipment during cuts and surges."
+  },
+  {
+   "item_id": "is_5009_b03",
+   "text": "Written, binding records of agreed terms with suppliers and landlords, so they cannot be changed or denied later. Reliable yarn supply on stable credit terms, so looms and weavers are not left idle. More predictable rent terms for shop premises."
+  },
+  {
+   "item_id": "is_5009_b04",
+   "text": "Reliable backup power and surge protection to stop frequent cuts from spoiling work, damaging machines and leaving staff idle. Simple help to start selling and taking payments through online apps."
+  },
+  {
+   "item_id": "is_5009_b05",
+   "text": "Reliable fruit supply at rates agreed in advance with written proof, so prices do not change at delivery. Clear written terms on stall rent so it does not change later. Protection or backup against power cuts that damage equipment and stop work."
+  },
+  {
+   "item_id": "is_5009_b06",
+   "text": "Written agreements on rent and supply terms, so they cannot be changed by word of mouth. Clear notice in writing before any rent or price change."
+  },
+  {
+   "item_id": "is_5009_b07",
+   "text": "More trained phone repair hands for the December rush. Quicker training so new workers can safely handle tasks like display changes. Backup power so repair work continues during electricity cuts."
+  },
+  {
+   "item_id": "is_5009_b08",
+   "text": "Shared storage space for helmets, tyres and spare parts so shop fronts stay clear for customers. Daily time is lost shifting boxes just to get vehicles out."
+  },
+  {
+   "item_id": "is_5009_b09",
+   "text": "Better night-time security for shops, to prevent break-ins and theft after closing. Shared or affordable measures such as stronger locks, cameras or a night watch would help owners who work alone."
+  },
+  {
+   "item_id": "is_5009_b10",
+   "text": "Secure, lit overnight storage for perishable goods and equipment, to stop theft after closing. A shared place to meet hotels, event planners and new residents and show our products. Neat printed tags and labels so products can be sold in larger stores."
+  },
+  {
+   "item_id": "is_5009_b11",
+   "text": "Better night-time security to stop theft from the back of the kitchen while it is closed. A stronger lock and grill door for the rear wash area. Gas cylinders, cooking supplies and vessels kept safe so that morning catering orders are not disrupted."
+  },
+  {
+   "item_id": "is_5009_b12",
+   "text": "Better night-time security for small workshops to prevent break-ins. A safe shared place to lock up finished stock overnight. Clear signs or directions so customers can find businesses tucked inside lanes."
+  },
+  {
+   "item_id": "is_5009_b13",
+   "text": "Clear signboards at the highway turning near the chapel so visitors can find businesses inside. Better directions so customers do not get lost and turn back."
+  },
+  {
+   "item_id": "is_5009_b14",
+   "text": "A reliable, affordable shared supply of good water for plants, as salty borewell water forces daily buying of water cans. Shared water storage or backup delivery for days when the supply is late or does not come, especially in summer. A simple way to keep track of stock and daily expenses."
+  }
+ ]
+}

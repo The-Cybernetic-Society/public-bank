@@ -1,0 +1,35 @@
+{
+ "ideas": [
+  {
+   "title": "Shared: shared, businesses",
+   "plain_description": "Shared storage space for stock and supplies so small businesses can free up their shop floor and buy in bulk. Shared help to photograph and list items so small shops can sell cycle parts online. Shared help to train and retain skilled seasonal workers for food processing during the short, busy harvest months. Reliable shared power backup and voltage protection so small shop machines are not stopped or damaged by frequent power cuts. Help getting clear written agreements on rent and supply terms so they are not changed by word of mouth. Shared training to get new mobile repair workers ready faster for the December rush, plus backup power so repairs continue during power cuts. Shared storage space for spare parts, tyres, helmets and other shop items, to free up the shopfront. Better night-time security for small businesses to prevent break-ins and theft after closing. Secure, lockable night storage with better lighting to protect perishable stock and equipment from theft after closing time. Better night-time security, such as stronger locks and monitoring, to stop theft of gas cylinders, supplies and equipment from business premises after closing. Better night-time security against break-ins and safe storage for finished stock in small workshops. Shared direction signs at highway turnings so customers can find businesses tucked away inside. A shared, reliable supply of good non-salty water for local businesses affected by salty borewell water.",
+   "supporting_summary_ids": [
+    "is_5009_b00",
+    "is_5009_b01",
+    "is_5009_b02",
+    "is_5009_b04",
+    "is_5009_b06",
+    "is_5009_b07",
+    "is_5009_b08",
+    "is_5009_b09",
+    "is_5009_b10",
+    "is_5009_b11",
+    "is_5009_b12",
+    "is_5009_b13",
+    "is_5009_b14"
+   ],
+   "suggested_usage_rule": "",
+   "cost_rupees": 0
+  },
+  {
+   "title": "Shared: terms, written",
+   "plain_description": "A way to get clear written records of credit, supply and rent terms so that agreements are not changed later. A way to lock in agreed fruit supply rates and stall rent terms with a written record, so they cannot be changed at the last moment.",
+   "supporting_summary_ids": [
+    "is_5009_b03",
+    "is_5009_b05"
+   ],
+   "suggested_usage_rule": "",
+   "cost_rupees": 0
+  }
+ ]
+}
