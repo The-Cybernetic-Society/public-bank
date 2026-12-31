@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b01",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 2
+  },
+  "answers": [
+   "For me it is the takeaway packing, no question. We are just two people, so I can only buy a hundred or two hundred cups and sandwich boxes at a time, and at that quantity the shop near the market charges me almost double what the big places pay. A paper box for a slice of cake is costing me seven, eight rupees, and I cannot add that to the bill or people will complain. Even the brown carry bags have gone up again this season. And whatever I do buy, there is nowhere to put it, the cartons are sitting under two of my tables and beside the counter because we have no back room at all. Some days I feel I am running a godown with a coffee machine in it.",
+   "Every ten days or so I go myself on the scooter to the wholesaler in Mapusa, after closing, and take whatever he has in loose packets. He has told me straight that the good rate starts only if I take a full carton of a thousand pieces of each size, and that is too much money stuck at one time for a small place like ours. So I pay the loose rate and come back with the bags tied on the footboard. Last month I worked it out and packing was close to what I pay for milk, which is mad for a cafe. I tried asking the bakery next lane where they get theirs but they also buy little little like me."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the takeaway packing, no question. We are just two people, so I can only buy a hundred or two hundred cups and sandwich boxes at a time, and at that quantity the shop near the market charges me almost double what the big places pay. A paper box for a slice of cake is costing me seven, eight rupees, and I cannot add that to the bill or people will complain. Even the brown carry bags have gone up again this season. And whatever I do buy, there is nowhere to put it, the cartons are sitting under two of my tables and beside the counter because we have no back room at all. Some days I feel I am running a godown with a coffee machine in it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about how you buy the cups and boxes at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Every ten days or so I go myself on the scooter to the wholesaler in Mapusa, after closing, and take whatever he has in loose packets. He has told me straight that the good rate starts only if I take a full carton of a thousand pieces of each size, and that is too much money stuck at one time for a small place like ours. So I pay the loose rate and come back with the bags tied on the footboard. Last month I worked it out and packing was close to what I pay for milk, which is mad for a cafe. I tried asking the bakery next lane where they get theirs but they also buy little little like me.",
+   "via": "text"
+  }
+ ]
+}

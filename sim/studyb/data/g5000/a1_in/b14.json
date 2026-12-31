@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b14",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 1
+  },
+  "answers": [
+   "Shop is inside the lane, nobody on the main road knows it is there.",
+   "They call three four times asking where, then half of them give up and go to the shop near the bus stand."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Shop is inside the lane, nobody on the main road knows it is there.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when a new customer tries to come to your shop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They call three four times asking where, then half of them give up and go to the shop near the bus stand.",
+   "via": "text"
+  }
+ ]
+}

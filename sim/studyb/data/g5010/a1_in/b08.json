@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b08",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 1
+  },
+  "answers": [
+   "See, I run the shop alone, and from November to February that is the whole trouble. Tourists come in groups, three people are asking prices, one wants to see the kunbi sarees from the top shelf, and somebody is waiting to pay. I cannot attend everybody so people simply walk out. I tried keeping a girl last season, but by the time she understood which weave is which and what to say about it, the season was almost over. So the money is there at the door and I am not able to take it.",
+   "She was a nice girl, sincere, but handloom is not like selling readymade. She could not tell cotton from cotton-silk by touch, she quoted the wrong price twice, and folding the sarees back properly itself took her two weeks to learn. I was spending more time correcting her than selling, and that too in December. She left in January when the rush got less, so next season I start again from zero with somebody new. And one more thing since you are asking, all the packing cartons and plastic covers from the weavers' parcels are lying behind the shop, because the garbage vehicle comes when it likes, sometimes not for ten days."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, I run the shop alone, and from November to February that is the whole trouble. Tourists come in groups, three people are asking prices, one wants to see the kunbi sarees from the top shelf, and somebody is waiting to pay. I cannot attend everybody so people simply walk out. I tried keeping a girl last season, but by the time she understood which weave is which and what to say about it, the season was almost over. So the money is there at the door and I am not able to take it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What was it like with the girl you kept last season?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "She was a nice girl, sincere, but handloom is not like selling readymade. She could not tell cotton from cotton-silk by touch, she quoted the wrong price twice, and folding the sarees back properly itself took her two weeks to learn. I was spending more time correcting her than selling, and that too in December. She left in January when the rush got less, so next season I start again from zero with somebody new. And one more thing since you are asking, all the packing cartons and plastic covers from the weavers' parcels are lying behind the shop, because the garbage vehicle comes when it likes, sometimes not for ten days.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b04",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 1
+  },
+  "answers": [
+   "Money side is foggy, I do tiffins, party orders, some wedding snacks, and can't tell which one is giving me anything.",
+   "Same ration goes into all, I buy together, cook together, end of month some cash is there but from which work, no idea."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Money side is foggy, I do tiffins, party orders, some wedding snacks, and can't tell which one is giving me anything.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about why it is hard to tell?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Same ration goes into all, I buy together, cook together, end of month some cash is there but from which work, no idea.",
+   "via": "text"
+  }
+ ]
+}

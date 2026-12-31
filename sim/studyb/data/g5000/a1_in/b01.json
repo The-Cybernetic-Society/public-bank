@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b01",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 3
+  },
+  "answers": [
+   "Printing we finish on time, it is the dropping that gets stuck. We are only three and all three are on the machines or at the counter, so finished jobs sit on the shelf till somebody can take the scooter out. Customers call shouting that their wedding cards or flex was promised yesterday.",
+   "Last week only, 500 menu cards for a restaurant in Mapusa were ready by Tuesday noon. My boy could not leave because a big visiting card job was running, and I was alone at the front, so they reached Thursday evening. The restaurant man cut two hundred rupees and said next time he will go elsewhere."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Printing we finish on time, it is the dropping that gets stuck. We are only three and all three are on the machines or at the counter, so finished jobs sit on the shelf till somebody can take the scooter out. Customers call shouting that their wedding cards or flex was promised yesterday.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened the last time a finished job sat waiting like that?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last week only, 500 menu cards for a restaurant in Mapusa were ready by Tuesday noon. My boy could not leave because a big visiting card job was running, and I was alone at the front, so they reached Thursday evening. The restaurant man cut two hundred rupees and said next time he will go elsewhere.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b09",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 3
+  },
+  "answers": [
+   "Same old customers only, no place where new people can come touch the kunbi sarees and see.",
+   "Only at the shop, inside lane, and there is no bazaar or exhibition near us where we can sit with the stock."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Same old customers only, no place where new people can come touch the kunbi sarees and see.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where do your customers see your sarees at present?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Only at the shop, inside lane, and there is no bazaar or exhibition near us where we can sit with the stock.",
+   "via": "text"
+  }
+ ]
+}

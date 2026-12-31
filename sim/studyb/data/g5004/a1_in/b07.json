@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b07",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 7
+  },
+  "answers": [
+   "Light going, every other day, whole shop stuck.",
+   "Chiller, weighing scale, billing, all off... milk and paneer spoil, and last month compressor burned when current came back."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, every other day, whole shop stuck.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What gets stuck when the light goes?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Chiller, weighing scale, billing, all off... milk and paneer spoil, and last month compressor burned when current came back.",
+   "via": "text"
+  }
+ ]
+}

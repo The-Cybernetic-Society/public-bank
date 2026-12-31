@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b05",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 2
+  },
+  "answers": [
+   "Kachra only, hair and foils and all sitting in the back for days, nobody comes to take.",
+   "No fixed day, sometimes twice a week, sometimes ten days nothing and the bags are stinking by the back door."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Kachra only, hair and foils and all sitting in the back for days, nobody comes to take.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does someone actually come to take it?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "No fixed day, sometimes twice a week, sometimes ten days nothing and the bags are stinking by the back door.",
+   "via": "text"
+  }
+ ]
+}

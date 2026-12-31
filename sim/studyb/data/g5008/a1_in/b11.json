@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b11",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 5
+  },
+  "answers": [
+   "Somebody has been coming into the studio at night. Twice in the last month we opened in the morning and things were gone, once a full shelf of glazed pieces that were packed for an order. I am not sleeping properly because of it.",
+   "First time it was the finished stock, around forty mugs and some planters, plus the copper wire and tools from the back shed. Second time they took the small wheel motor and the gas cylinder. The shed side has only a tin door and nobody stays there after seven, so they are taking their own sweet time."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Somebody has been coming into the studio at night. Twice in the last month we opened in the morning and things were gone, once a full shelf of glazed pieces that were packed for an order. I am not sleeping properly because of it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly was taken those two times?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First time it was the finished stock, around forty mugs and some planters, plus the copper wire and tools from the back shed. Second time they took the small wheel motor and the gas cylinder. The shed side has only a tin door and nobody stays there after seven, so they are taking their own sweet time.",
+   "via": "text"
+  }
+ ]
+}

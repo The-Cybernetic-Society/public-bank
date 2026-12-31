@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the flowers dying on me before I can sell them. I pick up marigold, jasmine and roses from the Mapusa market at five in the morning, and by afternoon in this heat half the jasmine has gone brown. I keep everything in buckets of water under a wet gunny cloth at the back of the shop, that is all I have. Whatever does not sell by evening I mostly throw or give to the temple for nothing. On a normal day that is maybe three to four hundred rupees in the dustbin, and before a feast or wedding when I buy extra it is much more."},
+{"role": "assistant", "text": "Which flowers do you lose the most of, and at what point in the day do they go bad?"},
+{"role": "owner", "text": "Jasmine and the loose rose petals are the worst, by two o'clock they are finished if the day is hot. Marigold lasts better, it can see the next morning, but the garlands made from it start smelling by the second day. The gerbera and orchids I bring for bouquets are costly, so when those droop it really hurts. April and May are the bad months, in the rains it is a little better. The other headache is that it is only me and my sister-in-law, so when someone orders garlands for a house function one of us has to leave the shop and go on the scooter, and many times the order reaches after the pooja has already started. People shout at us for that, and they are not wrong."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Fruit going bad, every day some crate we are throwing."},
+{"role": "assistant", "text": "How much fruit do you end up throwing in a day?"},
+{"role": "owner", "text": "Two three crates easy, cut watermelon and papaya don't last in this heat, ice box is too small only."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Home orders reaching late, that is my biggest tension. In the morning everybody is busy at the counter cleaning and cutting, so the parcels for the flats and restaurants just sit there waiting. By the time one boy gets free it is eleven, twelve, and the customer wanted fish for lunch."},
+{"role": "assistant", "text": "What happens with the customers when the parcel reaches that late?"},
+{"role": "owner", "text": "Some cancel on the phone itself, some take it but say next time they will go to the market only. One restaurant has stopped ordering from us after it happened three times in a month. We are seven people but mornings nobody can leave the counter, that is the problem."}
+], "voiced": ["N1"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For us it is getting the books to people on time. We get a good number of orders over WhatsApp from Panjim and Porvorim side, but all four of us are stuck in the shop, so the parcels go out only when someone can be spared, sometimes two or three days later. Also the cartons and paper bags we pack in are quite expensive, because we can only buy fifty or hundred at a time."},
+{"role": "assistant", "text": "How do the orders get sent out at the moment, when someone can be spared?"},
+{"role": "owner", "text": "Usually one of the staff takes them on his bike after we close at seven, or I drop them myself on Sunday. During school reopening time it gets really bad, textbook orders pile up behind the counter for a week. Parents keep calling to ask where their books are and I have no proper answer to give."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, our cakes and bebinca are good, but on Instagram and on the food apps they look very dull. My nephew takes the pictures on his phone under the tubelight and everything comes out yellow and flat. People scroll past us and order from the bakery down the road whose stuff looks better on screen but, I am telling you, does not taste better."},
+{"role": "assistant", "text": "How can you tell that people are passing over you because of the pictures?"},
+{"role": "owner", "text": "Walk-in customers tell me to my face, they say aunty your cake looked nothing like this online, it is much nicer in real. On the app we get hardly four five orders a day while the counter is full. One wedding party even asked for other photos of our tiered cakes and then went quiet when I sent what I had."}
+], "voiced": ["N1"]}
+]}

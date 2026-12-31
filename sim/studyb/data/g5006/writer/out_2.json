@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the GST work. Every month I sit two-three days with the bills instead of looking after the presses, and last quarter one wrong entry got us a penalty that wiped out a whole wedding card order. Then the light goes in the middle of a job and everything stops."},
+{"role": "assistant", "text": "What exactly takes up those two-three days each month?"},
+{"role": "owner", "text": "Matching every purchase bill for paper and ink with what the supplier has uploaded, and then our own invoices, we do some 300 small ones a month. If one number does not match the notice comes later with interest and late fee. And when current trips while I am doing this, the digital printer also restarts badly, one board already we had to replace this monsoon."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, our cashew and masala are first class, people come from Mumbai and carry back kilos. But the packets, my wife and two girls write the name and weight and date by hand with marker on each one. I took samples to two supermarkets in Panjim and Margao and both managers said the same thing, product is good but we cannot keep this on our shelf looking like this. So we are stuck selling only from our own counter and the Friday market. That is the biggest loss for me, the orders we are not even getting."},
+{"role": "assistant", "text": "What did the supermarket managers say was wrong with the packets?"},
+{"role": "owner", "text": "They said there is no proper printed label, no barcode to scan at the billing counter, and the handwriting is different on every packet so it looks like home stuff. One of them showed me another brand's pouch and said bring it like this, then we talk. Even the ingredients and expiry we write by hand and sometimes the ink smudges in the humidity. And on top of it when the current goes, which is every other day in the rains, the grinder and the sealing machine stop and half-roasted batch gets wasted, last year the grinder motor burnt out once when the power came back with a jerk. So some days we cannot even pack what we have, forget supplying big shops."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Money, definitely, and the sad part is it is money that is supposedly sitting there for people like us. Someone at the handicraft mela told me there is a government scheme for artisans, part of a new kiln cost they give back. I downloaded the form and it was eleven pages, asking for project report, quotations, some registration number I have never heard of. I filled half, got stuck, and it has been lying in my drawer since March. Meanwhile I am still firing in the old kiln that cracks one piece out of every ten."},
+{"role": "assistant", "text": "Where exactly did you get stuck in the form?"},
+{"role": "owner", "text": "First at the part where they want a detailed project report with projected turnover for three years, I am a potter, I don't know how to write that. Then they ask for documents to be uploaded on a portal which kept logging me out, and the certificates had to be in some particular size and format. I went to the office in Panjim once and they sent me back saying one annexure is missing, nobody could tell me which one. There were two more schemes the officer mentioned, for training and for stall rent at exhibitions, but I did not even try after this. People also keep telling me to put my mugs and planters on those shopping apps, but I looked once and did not understand how to put the photos and prices or how the courier part works, so that also is pending."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Time, mostly. Twice a week I have to go myself to the distributors in Panjim and Mapusa to pick up the books and stationery, and by the time I am back it is lunch. The shop runs without me the whole morning."},
+{"role": "assistant", "text": "What does one of those pickup mornings look like?"},
+{"role": "owner", "text": "I leave by 8 on the scooter, first the textbook distributor, wait there for them to pull out the order, then the stationery wholesaler who is on the other side of town. Tie the cartons, come back in the traffic, it is 1 o'clock. In school season it is three or four mornings, and customers who came asking for me have already gone."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Things going missing at night, two cycles gone last month from the shed."},
+{"role": "assistant", "text": "How did you find out they were gone?"},
+{"role": "owner", "text": "Morning boys opened and the chain was cut, one customer's gear cycle also, I had to pay him."}
+], "voiced": ["N1"]}
+]}

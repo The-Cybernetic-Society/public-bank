@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b10",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 7
+  },
+  "answers": [
+   "Honestly it is the running around before we even open. Every day I leave at 4.30 for the jetty, then from there to the ice factory, then one more stop for plastic bags and crates, and by the time the tempo is back at the stall it is almost 10 o'clock. Seven of us are there but two boys are with me on the road the whole morning, so the counter is half empty when the early customers come. On top of that we are paying for water cans daily, because the tap water at the market you cannot use for washing fish, it smells. Twelve, fifteen cans some days. So morning is gone and money is gone before first sale only.",
+   "See, the jetty auction itself is maybe one hour, that part I don't mind, that is the business. The trouble is ice is in one direction, about 9 km, and they make you wait in line behind the big trawler people, sometimes 40 minutes just standing. Then bags and thermocol boxes are from a wholesaler in town who opens only at 8, so we wait again outside his shutter. If the tempo gets stuck near the bridge then finished, fish is sitting and I am sweating. Then the water can fellow comes whenever he likes, so somebody has to stand for that also. And this quarter my GST paper also is pending because who has the time, last time one small mistake and I paid penalty of four thousand."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the running around before we even open. Every day I leave at 4.30 for the jetty, then from there to the ice factory, then one more stop for plastic bags and crates, and by the time the tempo is back at the stall it is almost 10 o'clock. Seven of us are there but two boys are with me on the road the whole morning, so the counter is half empty when the early customers come. On top of that we are paying for water cans daily, because the tap water at the market you cannot use for washing fish, it smells. Twelve, fifteen cans some days. So morning is gone and money is gone before first sale only.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about how that morning run goes, stop by stop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, the jetty auction itself is maybe one hour, that part I don't mind, that is the business. The trouble is ice is in one direction, about 9 km, and they make you wait in line behind the big trawler people, sometimes 40 minutes just standing. Then bags and thermocol boxes are from a wholesaler in town who opens only at 8, so we wait again outside his shutter. If the tempo gets stuck near the bridge then finished, fish is sitting and I am sweating. Then the water can fellow comes whenever he likes, so somebody has to stand for that also. And this quarter my GST paper also is pending because who has the time, last time one small mistake and I paid penalty of four thousand.",
+   "via": "text"
+  }
+ ]
+}

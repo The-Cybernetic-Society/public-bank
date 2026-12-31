@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, evenings. Our bakery is inside a small lane off the main road, and after about 6.30 it goes pitch dark there, no light at all from the corner till our door. Evening used to be our best time, people picking up pao and puffs on the way home from work, but now they just don't turn in. Ladies especially tell me they don't feel like walking in once it is dark. So the second batch we bake at 4 o'clock sits on the shelf half unsold. On top of that the garbage fellow comes when he feels like, so the bags are lying stacked outside the back door for days, but the evening sale is the real loss."},
+{"role": "assistant", "text": "How much of the evening batch is usually left unsold?"},
+{"role": "owner", "text": "On a normal weekday I would say close to half, maybe 40 trays go in the oven and 18 or 20 come back. Morning time the same lane is full, we sell out by 9, so I know it is not the product. Some of it we give to the staff, the six of us can only eat so much bread no. Cream items and the chicken patties are the worst because we have only one small fridge and it is already full with butter and eggs, so whatever does not sell by night is finished, I cannot keep it for next day. Bread at least I can make into toast and rusk. In monsoon it is even worse because it gets dark by 6 itself."}
+], "voiced": ["N1", "N2", "N3"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For us it is the kachra, I am telling you frankly. We sell vegetables, coconuts, bananas from our own plot and some from the neighbours, so every day there are leaves, husk, rotten tomatoes, crates that broke. The panchayat vehicle is supposed to come alternate days but some weeks it comes once, some weeks not at all. So it all sits in a heap by the side of the shop, it smells, flies come, and the stray cattle pull it onto the road. One of my boys spends a good hour every morning just cleaning that up instead of serving people. And because he is stuck with that, the home orders we promise for the morning leave only by afternoon."},
+{"role": "assistant", "text": "What do you do with the heap when the vehicle doesn't turn up?"},
+{"role": "owner", "text": "Whatever green stuff we can, we carry back to the farm and dump in the pit there, but that is one full trip on the scooter with sacks. The plastic, the thermocol boxes, the broken crates, those nobody takes, so they just keep collecting behind the shop until the vehicle shows its face. Twice I paid a tempo man from my own pocket to take it away. We are only three people, so if one is doing the kachra trip then nobody is free to drop the orders, and customers call me asking where is my sabzi. Last week one aunty cancelled her regular order because it reached at 2 o'clock for a lunch she was cooking."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Old tyres and tubes and scrap lying everywhere, pickup man not coming on time only."},
+{"role": "assistant", "text": "How often does the pickup man actually come?"},
+{"role": "owner", "text": "No fixed day, sometimes two weeks gap, whole side of the workshop gets blocked."}
+], "voiced": ["N1"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Everybody ordering fish on phone apps now, I am not there on any of them, don't know how to put."},
+{"role": "assistant", "text": "What happened when you tried to put your fish on an app?"},
+{"role": "owner", "text": "Downloaded one, it asked for photos, forms, so many things, I got stuck and left it."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "I think it is that we are invisible online. Tourists and even locals book their classes through those big booking apps, and our studio is not showing on any of them because none of us know how to set it up properly. So we depend on walk-ins and word of mouth, and in season I can see other places full while we have empty mats."},
+{"role": "assistant", "text": "What have you tried so far to get the studio onto those apps?"},
+{"role": "owner", "text": "One of our teachers started filling a profile on one app last year, but it wanted class schedules, pricing packages, payment details and we got confused halfway and it is still lying incomplete. I also don't understand how the commission works or how people would pay us through it. We are four teachers, good at teaching, not at this app business."}
+], "voiced": ["N1"]}
+]}

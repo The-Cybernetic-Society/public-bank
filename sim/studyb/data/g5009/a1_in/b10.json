@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b10",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "flower seller",
+   "team": 5
+  },
+  "answers": [
+   "Honestly, it is what goes missing after we shut. We keep the buckets and crates in the shed behind the stall, and three times since Diwali I have come at 5 in the morning to find things gone. Last time it was two full crates of marigold and the tuberose I had kept for a wedding order, plus the weighing scale. I had to run to the wholesale market and buy again at whatever price they said, so that whole order made nothing. The boys are also upset because everyone starts looking at each other. Flowers are not like other goods, one night lost and the whole day is lost.",
+   "The latch on the shed door was bent and hanging, and the tarpaulin we tie over the front was cut on one side. Crates were just not there, only some loose petals on the ground going towards the road. Nobody nearby saw anything, it is dark and empty there after ten. Apart from this, my other headache is I only ever get the people who happen to walk past the stall. Hotel people, wedding planners, new families in the colony, I have no place where I can sit with them and show what we do, so they never come to know us. And I tried giving our garlands and puja packets to two of the big stores in Panjim, but they saw my tags written with pen and said they cannot keep it like that on their shelf. That one is smaller, the night business is what is eating me."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, it is what goes missing after we shut. We keep the buckets and crates in the shed behind the stall, and three times since Diwali I have come at 5 in the morning to find things gone. Last time it was two full crates of marigold and the tuberose I had kept for a wedding order, plus the weighing scale. I had to run to the wholesale market and buy again at whatever price they said, so that whole order made nothing. The boys are also upset because everyone starts looking at each other. Flowers are not like other goods, one night lost and the whole day is lost.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly did you find when you came in that morning?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The latch on the shed door was bent and hanging, and the tarpaulin we tie over the front was cut on one side. Crates were just not there, only some loose petals on the ground going towards the road. Nobody nearby saw anything, it is dark and empty there after ten. Apart from this, my other headache is I only ever get the people who happen to walk past the stall. Hotel people, wedding planners, new families in the colony, I have no place where I can sit with them and show what we do, so they never come to know us. And I tried giving our garlands and puja packets to two of the big stores in Panjim, but they saw my tags written with pen and said they cannot keep it like that on their shelf. That one is smaller, the night business is what is eating me.",
+   "via": "text"
+  }
+ ]
+}

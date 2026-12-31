@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b04",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 3
+  },
+  "answers": [
+   "Light going, without doubt. In our village the current goes three, four times a week and when it goes in the middle of a batch the wax sets in the melter and the soap mix is wasted. We are also sitting quite far inside, so nobody new really sees our things unless a friend tells them.",
+   "The batch I have to throw or remelt, and remelted candles never come out the same, the colour goes patchy. Worse is when the current comes back with a jerk, last monsoon it burnt the heating coil of the melter and the stick blender motor also. Repair took nine days and we did nothing in that time."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, without doubt. In our village the current goes three, four times a week and when it goes in the middle of a batch the wax sets in the melter and the soap mix is wasted. We are also sitting quite far inside, so nobody new really sees our things unless a friend tells them.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to your equipment and the batch when the current goes in the middle?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The batch I have to throw or remelt, and remelted candles never come out the same, the colour goes patchy. Worse is when the current comes back with a jerk, last monsoon it burnt the heating coil of the melter and the stick blender motor also. Repair took nine days and we did nothing in that time.",
+   "via": "text"
+  }
+ ]
+}

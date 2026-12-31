@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b10",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 6
+  },
+  "answers": [
+   "Honestly the biggest headache is all the scrap sitting in my shop. Every day we take out cracked screens, swollen batteries, dead charging boards, back panels, and it all goes into cartons behind the counter. The fellow who is supposed to come and take it away shows up when he feels like it, sometimes twice in a week and then nothing for a whole month. Meanwhile my six boys are working around these cartons and I am scared of the old batteries sitting in this heat. On top of that we had a break-in some months back, somebody forced the shutter at night and took a tray of repaired handsets, so I am not sleeping very peacefully either.",
+   "Right now there are seven or eight big cartons, plus two sacks of only batteries which I have kept separate near the back door. One technician has lost half his table because the cartons are stacked next to him, and customers can see the mess from the counter, which does not look good for a repair shop. The panchayat garbage van refuses this type of material, they say it is not their job, so I am fully dependent on that one scrap man. I have called him four times this month and every time it is 'tomorrow, tomorrow'. The other thing is I have some thirty refurbished phones ready to sell and my nephew keeps saying put them on those big shopping apps, but none of us here knows how to make the listing or what papers they ask for, so they are just lying in the drawer."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly the biggest headache is all the scrap sitting in my shop. Every day we take out cracked screens, swollen batteries, dead charging boards, back panels, and it all goes into cartons behind the counter. The fellow who is supposed to come and take it away shows up when he feels like it, sometimes twice in a week and then nothing for a whole month. Meanwhile my six boys are working around these cartons and I am scared of the old batteries sitting in this heat. On top of that we had a break-in some months back, somebody forced the shutter at night and took a tray of repaired handsets, so I am not sleeping very peacefully either.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much of this scrap is sitting in the shop at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Right now there are seven or eight big cartons, plus two sacks of only batteries which I have kept separate near the back door. One technician has lost half his table because the cartons are stacked next to him, and customers can see the mess from the counter, which does not look good for a repair shop. The panchayat garbage van refuses this type of material, they say it is not their job, so I am fully dependent on that one scrap man. I have called him four times this month and every time it is 'tomorrow, tomorrow'. The other thing is I have some thirty refurbished phones ready to sell and my nephew keeps saying put them on those big shopping apps, but none of us here knows how to make the listing or what papers they ask for, so they are just lying in the drawer.",
+   "via": "text"
+  }
+ ]
+}

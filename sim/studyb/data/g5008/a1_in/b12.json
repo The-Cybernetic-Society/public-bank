@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b12",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 8
+  },
+  "answers": [
+   "Light, baba, light is my biggest headache. We take fish from the jetty at five in the morning and everything goes into the freezers and the ice machine, and then the current goes for three, four hours without any warning. In fish business you cannot wait, once it goes soft nobody will take it, not the hotels, not the ladies in the market. Last month I threw away almost a full day's prawns and kingfish. My boys are just standing there shifting crates from one box to another instead of doing delivery.",
+   "When it comes back it comes with a jerk, very high, and that is what is killing the machines. One deep freezer compressor went in October, I paid eighteen thousand for repair, and the ice machine board has been changed two times this year. Every time the mechanic takes two days to come from Margao, so those two days I am buying ice from outside at double rate. People tell me there is some fisheries department help for cold storage, but I looked at the application and it wants drawings, estimates, licence copies, ten signatures, and I gave up after one evening. So for now we just watch the fan, and when it stops everybody runs to close the lids."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light, baba, light is my biggest headache. We take fish from the jetty at five in the morning and everything goes into the freezers and the ice machine, and then the current goes for three, four hours without any warning. In fish business you cannot wait, once it goes soft nobody will take it, not the hotels, not the ladies in the market. Last month I threw away almost a full day's prawns and kingfish. My boys are just standing there shifting crates from one box to another instead of doing delivery.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to the freezers and the ice machine when the current goes and comes back?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "When it comes back it comes with a jerk, very high, and that is what is killing the machines. One deep freezer compressor went in October, I paid eighteen thousand for repair, and the ice machine board has been changed two times this year. Every time the mechanic takes two days to come from Margao, so those two days I am buying ice from outside at double rate. People tell me there is some fisheries department help for cold storage, but I looked at the application and it wants drawings, estimates, licence copies, ten signatures, and I gave up after one evening. So for now we just watch the fan, and when it stops everybody runs to close the lids.",
+   "via": "text"
+  }
+ ]
+}

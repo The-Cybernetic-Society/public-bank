@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b07",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "flower seller",
+   "team": 1
+  },
+  "answers": [
+   "Same old customers only, new people never see me, I have no place to stand where they pass.",
+   "Small corner near the temple side lane, only the regular aunties come, tourists and wedding people don't even know I am there."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Same old customers only, new people never see me, I have no place to stand where they pass.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where do you sell from at present?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Small corner near the temple side lane, only the regular aunties come, tourists and wedding people don't even know I am there.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the hisaab. We send out about ninety dabbas a day and every bill I am writing by hand in a small notebook, monthly customers on one page, daily ones on another. End of the month I sit till midnight adding it up and still two or three people tell me I charged them wrong. Same with the kitchen, nobody writes down how much rice or dal is left, I just remember it in my head. Last week we ran out of toor dal at 10 in the morning because I was sure there was one more bag. Also our food pictures on Instagram look so dull, the fish curry looks like brown water, people see that and don't order."},
+{"role": "assistant", "text": "What happens at the end of the month when you add up the bills?"},
+{"role": "owner", "text": "See, I have to go page by page and count how many days each person took tiffin, who skipped, who took extra chapati. My handwriting gets bad when I am in a hurry so even I cannot read some of it. Then I write each person's total on a slip and send a photo of it. If somebody argues I have no proof, so I just reduce the amount to keep the customer. I must be losing two-three thousand every month like that, and one full Sunday goes in it. The kitchen side is the same story, I only come to know something is finished when the cook shouts."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the foreigners, baba. My shop is on the beach road so half the people who come with a puncture or a broken chain are tourists, Russians, some Israelis, French also. I know Konkani, Hindi, little English, but they talk fast or they don't know English at all and I cannot explain what is wrong with the cycle or what it will cost. They think I am cheating them, they shake the head and walk off pushing the cycle. I am alone in the shop so there is nobody else to ask. Three or four customers a week I lose like this in season."},
+{"role": "assistant", "text": "Can you tell me about a recent time when that happened?"},
+{"role": "owner", "text": "Just this Tuesday one couple came with two rented cycles, gears not changing properly. I wanted to tell them the cable is rusted, it needs to be replaced, one hour, 350 rupees for both. I showed with my hands, I wrote 350 on paper, but they thought 350 each or I don't know what they thought. The man kept saying something and pointing at the wheel, I could not follow one word. In the end they went away and I saw them next day at the other fellow near the petrol pump. That is 350 gone, and it happens again and again. Apart from that only the GST return gives me headache, two full days I close the shop for that paperwork, but the tourist problem is bigger."}
+], "voiced": ["N1", "N3"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "The biggest loss is people going back on their word. My clay supplier told me one rate on the phone and when the tempo came he was asking 15 percent more, and I had nothing to show him. The landlord is the same, suddenly he says the kiln shed was never part of the rent."},
+{"role": "assistant", "text": "What happened with the landlord and the kiln shed?"},
+{"role": "owner", "text": "When we took the place four years ago he said use the shed, no problem, all just talking over chai. Now he wants 4,000 extra per month for it and says I am remembering wrongly. I spent two weeks arguing with him and in that time some orders also went out late, because all three of us are at the wheel or the kiln and nobody is free to go and drop them."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Packing, without a doubt. We buy the little kraft boxes and paper bags 200 at a time because that is all we can afford and store, and at that quantity the rate is almost double. On a 120 rupee soap nearly 22 rupees is going only on the box."},
+{"role": "assistant", "text": "How do you buy the boxes and bags at the moment?"},
+{"role": "owner", "text": "I go myself to a wholesaler in Mapusa every ten days or so, and from there to another shop for the wax and oils. With the bus and the waiting it takes the whole morning, so no pouring happens till after lunch. The man told me the price drops only if I take 2,000 pieces, and we simply cannot put that much money down at once."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Shop is inside the lane, nobody on the main road knows it is there."},
+{"role": "assistant", "text": "What happens when a new customer tries to come to your shop?"},
+{"role": "owner", "text": "They call three four times asking where, then half of them give up and go to the shop near the bus stand."}
+], "voiced": ["N1"]}
+]}

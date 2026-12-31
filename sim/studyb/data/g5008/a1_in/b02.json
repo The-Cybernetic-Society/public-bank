@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b02",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 3
+  },
+  "answers": [
+   "Delivery. Pots are packed and ready but sitting two three days, nobody free to take them.",
+   "We are three only, watering and potting takes full day. Customer keeps calling where is my plants."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Delivery. Pots are packed and ready but sitting two three days, nobody free to take them.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Why is nobody free to take them?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "We are three only, watering and potting takes full day. Customer keeps calling where is my plants.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b14",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 3
+  },
+  "answers": [
+   "For me it is the bill book and not knowing what is on the shelves. Every sale we write out by hand, and if someone asks for a title I have to remember whether we have it or go and look. Last week I ordered twelve copies of a school guide and then found a full bundle sitting behind the comics.",
+   "Mostly it is in my head, and my nephew's head when I am not there. At the end of the month I go through the carbon copies in the bill book, but the writing is so faint that half I cannot read. Exam season is the worst, there is a queue at the counter and I am still writing out each title and adding up on the calculator."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the bill book and not knowing what is on the shelves. Every sale we write out by hand, and if someone asks for a title I have to remember whether we have it or go and look. Last week I ordered twelve copies of a school guide and then found a full bundle sitting behind the comics.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you keep track of what has been sold and what is left?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly it is in my head, and my nephew's head when I am not there. At the end of the month I go through the carbon copies in the bill book, but the writing is so faint that half I cannot read. Exam season is the worst, there is a queue at the counter and I am still writing out each title and adding up on the calculator.",
+   "via": "text"
+  }
+ ]
+}

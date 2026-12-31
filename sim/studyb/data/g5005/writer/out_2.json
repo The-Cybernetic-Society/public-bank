@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the running around before we even open. Every day I leave at 4.30 for the jetty, then from there to the ice factory, then one more stop for plastic bags and crates, and by the time the tempo is back at the stall it is almost 10 o'clock. Seven of us are there but two boys are with me on the road the whole morning, so the counter is half empty when the early customers come. On top of that we are paying for water cans daily, because the tap water at the market you cannot use for washing fish, it smells. Twelve, fifteen cans some days. So morning is gone and money is gone before first sale only."},
+{"role": "assistant", "text": "Can you tell me more about how that morning run goes, stop by stop?"},
+{"role": "owner", "text": "See, the jetty auction itself is maybe one hour, that part I don't mind, that is the business. The trouble is ice is in one direction, about 9 km, and they make you wait in line behind the big trawler people, sometimes 40 minutes just standing. Then bags and thermocol boxes are from a wholesaler in town who opens only at 8, so we wait again outside his shutter. If the tempo gets stuck near the bridge then finished, fish is sitting and I am sweating. Then the water can fellow comes whenever he likes, so somebody has to stand for that also. And this quarter my GST paper also is pending because who has the time, last time one small mistake and I paid penalty of four thousand."}
+], "voiced": ["N1", "N2", "N3"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Money-wise, it is the orders we are not getting. Besides the cafe we bottle our own kokum syrup, chilli jam and granola, and people who come in love them. But the stickers on the jars are written by my staff with marker pen, date and all, and when I took samples to two supermarkets and one of those fancy gourmet stores in Panjim, they all said the same thing, product is nice but we cannot put this on our shelf. One manager did not even open the jar, just looked at the sticker and gave it back. So the stuff sells only from our own counter, maybe thirty jars a week, when it could be ten times that."},
+{"role": "assistant", "text": "What exactly did the shops say when they turned the jars down?"},
+{"role": "owner", "text": "The supermarket lady was quite polite, she said their customers will not trust a jar where the expiry is written in pen and the ink is smudging. She pointed out that every jar looked slightly different, one sticker crooked, one with different handwriting, because whoever is free on the day writes them. The gourmet store man said there is no proper ingredients list or batch number printed, so his head office will reject it straight away. I told him everything is made fresh in our kitchen, he said that is fine madam but it has to look like it. It is frustrating because two of my girls sit for hours writing these stickers and still it is not good enough for them."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Going to market daily, half the day gone till 11."},
+{"role": "assistant", "text": "What all do you go for on those trips?"},
+{"role": "owner", "text": "Veg, fish, bread, gas, soap, everything is in different place no, and guests waiting for breakfast."}
+], "voiced": ["N1"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Clay and glazes going bad in this heat, room is like oven."},
+{"role": "assistant", "text": "What happens to the clay and glazes when it gets that hot?"},
+{"role": "owner", "text": "Clay bags dry hard and crack, glaze buckets smell and go lumpy, last month threw out some forty kilos."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the bill book and not knowing what is on the shelves. Every sale we write out by hand, and if someone asks for a title I have to remember whether we have it or go and look. Last week I ordered twelve copies of a school guide and then found a full bundle sitting behind the comics."},
+{"role": "assistant", "text": "How do you keep track of what has been sold and what is left?"},
+{"role": "owner", "text": "Mostly it is in my head, and my nephew's head when I am not there. At the end of the month I go through the carbon copies in the bill book, but the writing is so faint that half I cannot read. Exam season is the worst, there is a queue at the counter and I am still writing out each title and adding up on the calculator."}
+], "voiced": ["N1"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b13",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 4
+  },
+  "answers": [
+   "Bookings from the internet, that is where I am losing. Tourists now look on the phone before they even land, and when they see our listing the scooters look like old junk. The pictures were taken by my nephew in the evening, half dark, one has a dog sitting in front and you cannot even see the colour of the bike. Actually our scooters are well kept, serviced every month, new seats. But the fellow down the road with worse bikes has bright shiny pictures and he gets the bookings.",
+   "Walk-in customers tell me directly, baba, they say we saw you online but it looked bad so we came to check first. One couple showed me the listing on their phone and I was ashamed only, the scooter looked rusted because of the light. Those who do not bother to come and check, I never see them at all. And one more thing I will say, I have the small scooters, the bigger 125 ones and three bikes, and I honestly do not know which of them is earning for me and which is just eating service and insurance money. All the cash goes in one drawer, so at month end I see a total and nothing else."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Bookings from the internet, that is where I am losing. Tourists now look on the phone before they even land, and when they see our listing the scooters look like old junk. The pictures were taken by my nephew in the evening, half dark, one has a dog sitting in front and you cannot even see the colour of the bike. Actually our scooters are well kept, serviced every month, new seats. But the fellow down the road with worse bikes has bright shiny pictures and he gets the bookings.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you come to know that people are seeing the pictures and not booking?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Walk-in customers tell me directly, baba, they say we saw you online but it looked bad so we came to check first. One couple showed me the listing on their phone and I was ashamed only, the scooter looked rusted because of the light. Those who do not bother to come and check, I never see them at all. And one more thing I will say, I have the small scooters, the bigger 125 ones and three bikes, and I honestly do not know which of them is earning for me and which is just eating service and insurance money. All the cash goes in one drawer, so at month end I see a total and nothing else.",
+   "via": "text"
+  }
+ ]
+}

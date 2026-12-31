@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b02",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 7
+  },
+  "answers": [
+   "Everybody keeps telling me to put the tiffin on those food delivery apps, my own customers also ask why they cannot find us there. I tried once to register and got stuck halfway, it wanted menu photos, some documents, commission settings, I did not understand half of it. So we are still running only on phone calls and the old monthly customers.",
+   "First it asked for the food licence number and bank details, that much I managed. Then it wanted each dish entered separately with price and photo, but our menu changes daily, Monday is different from Tuesday, so I did not know how to put that. After that nobody called back and I left it, that was four months ago."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Everybody keeps telling me to put the tiffin on those food delivery apps, my own customers also ask why they cannot find us there. I tried once to register and got stuck halfway, it wanted menu photos, some documents, commission settings, I did not understand half of it. So we are still running only on phone calls and the old monthly customers.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where exactly did you get stuck when you tried to register?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First it asked for the food licence number and bank details, that much I managed. Then it wanted each dish entered separately with price and photo, but our menu changes daily, Monday is different from Tuesday, so I did not know how to put that. After that nobody called back and I left it, that was four months ago.",
+   "via": "text"
+  }
+ ]
+}

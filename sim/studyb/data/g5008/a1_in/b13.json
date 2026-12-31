@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b13",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "flower seller",
+   "team": 6
+  },
+  "answers": [
+   "The current keeps going, mostly in the afternoon. Our flowers are kept in the cooler room, and when it stops for a few hours the roses and lilies start opening and drooping. Then I cannot give them for the evening wedding orders and that is straight loss.",
+   "Three or four days a week now, more when it rains. Last week the cooler would not start again after the light came back and the repair man said the voltage had spoiled some part. We lost almost two days of stock that time."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "The current keeps going, mostly in the afternoon. Our flowers are kept in the cooler room, and when it stops for a few hours the roses and lilies start opening and drooping. Then I cannot give them for the evening wedding orders and that is straight loss.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does this happen in a week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Three or four days a week now, more when it rains. Last week the cooler would not start again after the light came back and the repair man said the voltage had spoiled some part. We lost almost two days of stock that time.",
+   "via": "text"
+  }
+ ]
+}

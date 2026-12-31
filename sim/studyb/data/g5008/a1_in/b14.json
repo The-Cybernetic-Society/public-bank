@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b14",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 2
+  },
+  "answers": [
+   "Right now it is people, or rather the lack of them. It is just me and my cousin running the place, which is fine in the monsoon, but from December to February the tourists pour in and the two of us cannot manage the counter, the kitchen and the tables together. Yesterday I had people waiting forty minutes for a sandwich and two tables simply got up and left. I do take on extra boys for the season, but by the time they can make a proper cappuccino or handle the billing on their own, half the season is already gone. And then they go back home in March and next year I start from zero again.",
+   "The coffee machine, first of all. Getting the grind and the milk right takes a good two or three weeks of practice, and in that time they waste a lot of milk and I have to stand next to them instead of cooking. Then the menu, because we change the specials daily and foreigners ask a hundred questions about what is in each thing. Taking an order correctly in English when the place is full is harder than it sounds, they get nervous and mix up the tables. So for the first month a new person is honestly more work for me, not less, and that is exactly the month when I have no time to teach."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Right now it is people, or rather the lack of them. It is just me and my cousin running the place, which is fine in the monsoon, but from December to February the tourists pour in and the two of us cannot manage the counter, the kitchen and the tables together. Yesterday I had people waiting forty minutes for a sandwich and two tables simply got up and left. I do take on extra boys for the season, but by the time they can make a proper cappuccino or handle the billing on their own, half the season is already gone. And then they go back home in March and next year I start from zero again.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What takes the new boys the longest to pick up?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The coffee machine, first of all. Getting the grind and the milk right takes a good two or three weeks of practice, and in that time they waste a lot of milk and I have to stand next to them instead of cooking. Then the menu, because we change the specials daily and foreigners ask a hundred questions about what is in each thing. Taking an order correctly in English when the place is full is harder than it sounds, they get nervous and mix up the tables. So for the first month a new person is honestly more work for me, not less, and that is exactly the month when I have no time to teach.",
+   "via": "text"
+  }
+ ]
+}

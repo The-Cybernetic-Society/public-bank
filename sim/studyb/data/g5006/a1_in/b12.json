@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b12",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 3
+  },
+  "answers": [
+   "Money, definitely, and the sad part is it is money that is supposedly sitting there for people like us. Someone at the handicraft mela told me there is a government scheme for artisans, part of a new kiln cost they give back. I downloaded the form and it was eleven pages, asking for project report, quotations, some registration number I have never heard of. I filled half, got stuck, and it has been lying in my drawer since March. Meanwhile I am still firing in the old kiln that cracks one piece out of every ten.",
+   "First at the part where they want a detailed project report with projected turnover for three years, I am a potter, I don't know how to write that. Then they ask for documents to be uploaded on a portal which kept logging me out, and the certificates had to be in some particular size and format. I went to the office in Panjim once and they sent me back saying one annexure is missing, nobody could tell me which one. There were two more schemes the officer mentioned, for training and for stall rent at exhibitions, but I did not even try after this. People also keep telling me to put my mugs and planters on those shopping apps, but I looked once and did not understand how to put the photos and prices or how the courier part works, so that also is pending."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Money, definitely, and the sad part is it is money that is supposedly sitting there for people like us. Someone at the handicraft mela told me there is a government scheme for artisans, part of a new kiln cost they give back. I downloaded the form and it was eleven pages, asking for project report, quotations, some registration number I have never heard of. I filled half, got stuck, and it has been lying in my drawer since March. Meanwhile I am still firing in the old kiln that cracks one piece out of every ten.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where exactly did you get stuck in the form?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First at the part where they want a detailed project report with projected turnover for three years, I am a potter, I don't know how to write that. Then they ask for documents to be uploaded on a portal which kept logging me out, and the certificates had to be in some particular size and format. I went to the office in Panjim once and they sent me back saying one annexure is missing, nobody could tell me which one. There were two more schemes the officer mentioned, for training and for stall rent at exhibitions, but I did not even try after this. People also keep telling me to put my mugs and planters on those shopping apps, but I looked once and did not understand how to put the photos and prices or how the courier part works, so that also is pending.",
+   "via": "text"
+  }
+ ]
+}

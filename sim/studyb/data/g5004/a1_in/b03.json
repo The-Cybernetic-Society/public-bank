@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b03",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 7
+  },
+  "answers": [
+   "Evenings are dead for us. Our shop is inside a small lane and after six thirty it becomes pitch black there, so people simply do not walk in. Evening used to be our best time, office crowd and students, now we have seven staff standing idle.",
+   "Customers tell us only, especially ladies and parents with children, they say come we will buy in the daytime, at night we don't like to enter that lane. Morning and afternoon sale is fine, it drops only once the light goes. In monsoon when it gets dark by six it is even worse."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Evenings are dead for us. Our shop is inside a small lane and after six thirty it becomes pitch black there, so people simply do not walk in. Evening used to be our best time, office crowd and students, now we have seven staff standing idle.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you know it is the darkness that keeps people away in the evening?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Customers tell us only, especially ladies and parents with children, they say come we will buy in the daytime, at night we don't like to enter that lane. Morning and afternoon sale is fine, it drops only once the light goes. In monsoon when it gets dark by six it is even worse.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is getting the jars to the customer. We are four people and all four are busy cutting, salting and bottling, so parcels sit packed on the table for two-three days before anybody can go drop them. Customers keep messaging asking where is my mango pickle."},
+{"role": "assistant", "text": "What happens on a day when packed orders are waiting and everyone is busy?"},
+{"role": "owner", "text": "Mostly I wait till evening and take them myself on the scooter after the bottling is over, but then only Mapusa side gets covered and the Panjim ones go next day or day after. Last week one lady cancelled a twelve jar order because it reached after her function. My nephew also keeps telling me to put the pickles on those online shopping apps, but none of us has any idea how to put the items there, so that is just lying."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Vegetables and curd going bad before we use, every week throwing."},
+{"role": "assistant", "text": "How does it end up going bad?"},
+{"role": "owner", "text": "Only one small fridge at home, rest all sits outside in this heat no."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For us it is the road coming to the house, I will be frank. After about seven in the evening the whole lane is pitch black, there is not one working light from the main road till our gate, almost three hundred metres. Guests arrive by taxi at night, the driver refuses to come inside, and they are standing there with bags and a phone torch. Two families this season wrote in their review that they felt unsafe walking back from dinner, and after that the enquiries dropped. People see the photos, like the rooms, and then ask is it the place with the dark road."},
+{"role": "assistant", "text": "What do you and your guests do in the evenings because of this?"},
+{"role": "owner", "text": "My husband goes and stands at the corner with a big torch whenever somebody is checking in late, sometimes till eleven at night. Guests who have been here one night mostly stop going out after sunset, they eat early and sit in the balcony, and some have cut their stay short and shifted closer to the beach. We are only two people running the place so that waiting at the corner is a real load. And my mornings are already gone, because I take the bus to the market for milk, bread, eggs, fish, gas cylinder also sometimes, and I am not back before twelve. So rooms get cleaned late and everything in the day shifts."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, everybody around me is getting orders on the phone from those food delivery apps and I am getting zero. I tried once to register the stall, it asked for some licence number and menu photos and then got stuck, I could not understand what to do next. So all that business is going to the next fellow."},
+{"role": "assistant", "text": "Where exactly did it get stuck when you tried to register?"},
+{"role": "owner", "text": "After the licence part it wanted prices for every item with photo and some bank form, and my brother and I both gave up, we are not knowing these things. Meanwhile I am losing fruit also, the cut watermelon and the chikoo go soft by afternoon because I have just one ice box on the cart. If the phone orders were coming at least the fruit would finish faster."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Evening business, madam, that is where the loss is. Our shop is inside a small gully behind the market, and once the sun goes down there is no light there at all, only our own tube light at the door. Ladies used to come after office for fittings and blouse trials, now they say they will not walk in there after six-thirty, and I cannot blame them. Earlier six to nine was our best time, now the eight of us are just sitting at the machines waiting. In wedding season this is hurting badly, because that is when people want trials in the evening."},
+{"role": "assistant", "text": "How has it changed the way your evenings go in the shop?"},
+{"role": "owner", "text": "Now we are shutting by seven-thirty most days, earlier it was nine-thirty, sometimes ten. Customers ask if we can come to their home for the trial, so one of my masters goes with the pieces and that is one machine idle for two hours. Many simply stop coming and go to the shops on the main road where it is bright. I used to use those quiet hours for accounts, but that is another headache, last quarter the GST return took me and my son nearly four full days of sitting with bills, and still there was one wrong entry and we paid a heavy penalty for it. So money is going from both sides, fewer customers in the evening and then fines on top."}
+], "voiced": ["N1", "N2"]}
+]}

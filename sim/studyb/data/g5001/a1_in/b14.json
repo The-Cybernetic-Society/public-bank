@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b14",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 1
+  },
+  "answers": [
+   "My stock is getting spoiled, that is the main loss. Tubes, tyres, the rubber solution tins, all of it sits in my small shop with the sheet roof, and by April it is baking in there. The tubes go sticky and crack at the fold, and the solution dries in the tin before I use half.",
+   "Out of a dozen tubes, two or three I cannot sell, and the customer comes back angry if I fit one and it bursts. Solution, almost every second tin in summer. There is no cooler place for me to shift it, the shop is one shutter only and my house is far."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "My stock is getting spoiled, that is the main loss. Tubes, tyres, the rubber solution tins, all of it sits in my small shop with the sheet roof, and by April it is baking in there. The tubes go sticky and crack at the fold, and the solution dries in the tin before I use half.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much of that stock do you end up throwing away?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Out of a dozen tubes, two or three I cannot sell, and the customer comes back angry if I fit one and it bursts. Solution, almost every second tin in summer. There is no cooler place for me to shift it, the shop is one shutter only and my house is far.",
+   "via": "text"
+  }
+ ]
+}

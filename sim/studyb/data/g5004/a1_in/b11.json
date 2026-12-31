@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b11",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 5
+  },
+  "answers": [
+   "Govt scheme money we are eligible for, but the application I just cannot get through.",
+   "Too many pages, too many documents asked, I get stuck halfway and give up."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Govt scheme money we are eligible for, but the application I just cannot get through.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you try to do the application?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Too many pages, too many documents asked, I get stuck halfway and give up.",
+   "via": "text"
+  }
+ ]
+}

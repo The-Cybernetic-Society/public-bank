@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b14",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 1
+  },
+  "answers": [
+   "Getting the orders to people on time. I make everything myself, so if I leave to drop parcels then nothing gets made that day, and if I stay and make then the parcels sit on the table. Customers have started messaging me asking where is my order.",
+   "Three or four days late is normal now, and before Diwali some candle orders went a full week late. I try to do all the drops on one afternoon but there is always a batch of soap that has to be cut or wrapped just then. It is only me, so something always waits."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Getting the orders to people on time. I make everything myself, so if I leave to drop parcels then nothing gets made that day, and if I stay and make then the parcels sit on the table. Customers have started messaging me asking where is my order.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How late do the orders usually end up going?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Three or four days late is normal now, and before Diwali some candle orders went a full week late. I try to do all the drops on one afternoon but there is always a batch of soap that has to be cut or wrapped just then. It is only me, so something always waits.",
+   "via": "text"
+  }
+ ]
+}

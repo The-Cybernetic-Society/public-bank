@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b02",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 5
+  },
+  "answers": [
+   "Light going, that is the number one. When current goes for three four hours the ice finishes fast and the fish in the freezer starts going soft, then I have to sell cheap or throw. Last month the deep freezer compressor also burnt when the power came back with a jerk.",
+   "Two three times a week at least, and in rains almost daily. Morning time is worst because that is when the boys are cleaning and cutting for the hotel orders, and they just stand around in the dark. The compressor repair alone was nine thousand."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, that is the number one. When current goes for three four hours the ice finishes fast and the fish in the freezer starts going soft, then I have to sell cheap or throw. Last month the deep freezer compressor also burnt when the power came back with a jerk.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often is the current going these days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Two three times a week at least, and in rains almost daily. Morning time is worst because that is when the boys are cleaning and cutting for the hotel orders, and they just stand around in the dark. The compressor repair alone was nine thousand.",
+   "via": "text"
+  }
+ ]
+}

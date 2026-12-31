@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b05",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 8
+  },
+  "answers": [
+   "Honestly it is the fruit wala and the landlord both. Rate for mosambi and pineapple is fixed on phone, then when the tempo comes he says price has gone up, and I have nothing to show him. Same with the stall rent, owner said one figure in April and now he is saying something else.",
+   "Last week only, he had told me 55 a kilo for pineapple and at delivery he said 70, take it or leave it. I had eight boys standing and customers waiting so I paid, what to do. And that same afternoon light went for three hours, the big juicer motor got burnt when it came back, so the whole day was a loss."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the fruit wala and the landlord both. Rate for mosambi and pineapple is fixed on phone, then when the tempo comes he says price has gone up, and I have nothing to show him. Same with the stall rent, owner said one figure in April and now he is saying something else.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened the last time the rate changed on you like that?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last week only, he had told me 55 a kilo for pineapple and at delivery he said 70, take it or leave it. I had eight boys standing and customers waiting so I paid, what to do. And that same afternoon light went for three hours, the big juicer motor got burnt when it came back, so the whole day was a loss.",
+   "via": "text"
+  }
+ ]
+}

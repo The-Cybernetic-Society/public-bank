@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b00",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 5
+  },
+  "answers": [
+   "Space only. Our stall is small and all the crates of mosambi, pineapple, sugarcane bundles are kept right where the boys are working and where customers stand. Every morning half an hour goes just in shifting things here and there to open the counter.",
+   "The boys keep climbing over the crates to reach the juicer, and in the rush fruit at the bottom gets pressed and spoils before we use it. I cannot buy in bulk when the rate is good because there is no place to keep it. Also I honestly do not know if the fancy mixed juices earn me anything or only the plain lime soda is paying, we sell everything and I just see the cash at night."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Space only. Our stall is small and all the crates of mosambi, pineapple, sugarcane bundles are kept right where the boys are working and where customers stand. Every morning half an hour goes just in shifting things here and there to open the counter.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens during the day with all the crates kept in the working area?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The boys keep climbing over the crates to reach the juicer, and in the rush fruit at the bottom gets pressed and spoils before we use it. I cannot buy in bulk when the rate is good because there is no place to keep it. Also I honestly do not know if the fancy mixed juices earn me anything or only the plain lime soda is paying, we sell everything and I just see the cash at night.",
+   "via": "text"
+  }
+ ]
+}

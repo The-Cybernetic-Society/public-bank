@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b11",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 1
+  },
+  "answers": [
+   "For me it is the foreigners, baba. My shop is on the beach road so half the people who come with a puncture or a broken chain are tourists, Russians, some Israelis, French also. I know Konkani, Hindi, little English, but they talk fast or they don't know English at all and I cannot explain what is wrong with the cycle or what it will cost. They think I am cheating them, they shake the head and walk off pushing the cycle. I am alone in the shop so there is nobody else to ask. Three or four customers a week I lose like this in season.",
+   "Just this Tuesday one couple came with two rented cycles, gears not changing properly. I wanted to tell them the cable is rusted, it needs to be replaced, one hour, 350 rupees for both. I showed with my hands, I wrote 350 on paper, but they thought 350 each or I don't know what they thought. The man kept saying something and pointing at the wheel, I could not follow one word. In the end they went away and I saw them next day at the other fellow near the petrol pump. That is 350 gone, and it happens again and again. Apart from that only the GST return gives me headache, two full days I close the shop for that paperwork, but the tourist problem is bigger."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the foreigners, baba. My shop is on the beach road so half the people who come with a puncture or a broken chain are tourists, Russians, some Israelis, French also. I know Konkani, Hindi, little English, but they talk fast or they don't know English at all and I cannot explain what is wrong with the cycle or what it will cost. They think I am cheating them, they shake the head and walk off pushing the cycle. I am alone in the shop so there is nobody else to ask. Three or four customers a week I lose like this in season.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me about a recent time when that happened?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Just this Tuesday one couple came with two rented cycles, gears not changing properly. I wanted to tell them the cable is rusted, it needs to be replaced, one hour, 350 rupees for both. I showed with my hands, I wrote 350 on paper, but they thought 350 each or I don't know what they thought. The man kept saying something and pointing at the wheel, I could not follow one word. In the end they went away and I saw them next day at the other fellow near the petrol pump. That is 350 gone, and it happens again and again. Apart from that only the GST return gives me headache, two full days I close the shop for that paperwork, but the tourist problem is bigger.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b13",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 1
+  },
+  "answers": [
+   "Everybody ordering fish on phone apps now, I am not there on any of them, don't know how to put.",
+   "Downloaded one, it asked for photos, forms, so many things, I got stuck and left it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Everybody ordering fish on phone apps now, I am not there on any of them, don't know how to put.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened when you tried to put your fish on an app?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Downloaded one, it asked for photos, forms, so many things, I got stuck and left it.",
+   "via": "text"
+  }
+ ]
+}

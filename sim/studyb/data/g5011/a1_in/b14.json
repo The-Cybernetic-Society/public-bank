@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b14",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 1
+  },
+  "answers": [
+   "My stall is very small and all the fruit comes in crates, so everything is kept right where I stand and work. Sugarcane bundles, orange crates, tender coconuts, all on the floor in front. Customers have to step over things to reach the counter.",
+   "I keep shifting crates the whole day just to get to the juicer, and fruit at the bottom gets pressed and spoilt before I use it. I cannot buy more when the rate is good in the market because there is simply nowhere to put it. And when the light goes, which is often in the afternoon, the mixer stops and people just walk away."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "My stall is very small and all the fruit comes in crates, so everything is kept right where I stand and work. Sugarcane bundles, orange crates, tender coconuts, all on the floor in front. Customers have to step over things to reach the counter.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does having the crates there affect your working day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I keep shifting crates the whole day just to get to the juicer, and fruit at the bottom gets pressed and spoilt before I use it. I cannot buy more when the rate is good in the market because there is simply nowhere to put it. And when the light goes, which is often in the afternoon, the mixer stops and people just walk away.",
+   "via": "text"
+  }
+ ]
+}

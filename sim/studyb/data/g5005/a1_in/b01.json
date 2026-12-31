@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b01",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 5
+  },
+  "answers": [
+   "Honestly, it is the packing material, I never thought I would say that when I started. We do maybe three or four functions a week plus some office lunch orders, so I only need a few hundred meal boxes and carry bags at a time. At that quantity the wholesaler in Mapusa gives me a rate that is almost retail, and if I ask for a better rate he says take five thousand pieces, which I have neither the cash nor the space for. So on a 120 rupee lunch box I am spending 14, 15 rupees only on the container, the lid and the bag. The other headache is sending the food out, because all five of us are cooking or packing till the last minute and then there is nobody to actually take the order and go.",
+   "Last Saturday is a good example, we had a naming ceremony in Porvorim, sixty plates, to reach by 12:30. Food was ready by 12 but my one boy who rides the scooter was still frying the rissois for another order, so nothing left the kitchen till ten to one. The lady was calling me every five minutes and I had no proper answer for her. In the end I went myself in the car and left the kitchen with nobody in charge, and the second order got delayed because of that. This happens at least once a week, and people remember the lateness more than they remember the taste."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, it is the packing material, I never thought I would say that when I started. We do maybe three or four functions a week plus some office lunch orders, so I only need a few hundred meal boxes and carry bags at a time. At that quantity the wholesaler in Mapusa gives me a rate that is almost retail, and if I ask for a better rate he says take five thousand pieces, which I have neither the cash nor the space for. So on a 120 rupee lunch box I am spending 14, 15 rupees only on the container, the lid and the bag. The other headache is sending the food out, because all five of us are cooking or packing till the last minute and then there is nobody to actually take the order and go.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about what happens when there is nobody to take the order out?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last Saturday is a good example, we had a naming ceremony in Porvorim, sixty plates, to reach by 12:30. Food was ready by 12 but my one boy who rides the scooter was still frying the rissois for another order, so nothing left the kitchen till ten to one. The lady was calling me every five minutes and I had no proper answer for her. In the end I went myself in the car and left the kitchen with nobody in charge, and the second order got delayed because of that. This happens at least once a week, and people remember the lateness more than they remember the taste.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b12",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 1
+  },
+  "answers": [
+   "Night time chori, two times this season already.",
+   "One scooty full gone from outside, second time batteries and helmets, and no place inside to keep bikes also, shop is already full of tyres and spares."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Night time chori, two times this season already.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What was taken those two times?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "One scooty full gone from outside, second time batteries and helmets, and no place inside to keep bikes also, shop is already full of tyres and spares.",
+   "via": "text"
+  }
+ ]
+}

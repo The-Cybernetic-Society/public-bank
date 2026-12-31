@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Kachra only, hair and foils and all sitting in the back for days, nobody comes to take."},
+{"role": "assistant", "text": "How often does someone actually come to take it?"},
+{"role": "owner", "text": "No fixed day, sometimes twice a week, sometimes ten days nothing and the bags are stinking by the back door."}
+], "voiced": ["N1"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the rubbish. Every bale that comes has plastic wrap, cardboard, thread cones, and then there are the cut pieces from the tailoring side, and it all sits in the lane behind the shop because the van comes whenever it feels like. Two of my boys spend half a morning shifting it around so customers don't see it."},
+{"role": "assistant", "text": "What happens on the weeks when the van does not come?"},
+{"role": "owner", "text": "Then it stacks up to the window and the neighbour starts shouting, so I pay a tempo fellow from my pocket to carry it away. Last month that happened three times. In the rains it is worse because the cardboard gets wet and smells."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Same old customers only, new people never see me, I have no place to stand where they pass."},
+{"role": "assistant", "text": "Where do you sell from at present?"},
+{"role": "owner", "text": "Small corner near the temple side lane, only the regular aunties come, tourists and wedding people don't even know I am there."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the packing material. We give packed breakfast for guests going on early trips and we sell our own kokum and pickle, so I need boxes and paper bags, but I buy only fifty or hundred at a time and the rate per piece is mad. The wholesaler in Mapusa gives a good price only if I take a thousand."},
+{"role": "assistant", "text": "How much are you paying for them now?"},
+{"role": "owner", "text": "Around nine rupees for one food box and six for a paper bag, when the big hotels get the same thing for less than half. It adds up to a few thousand every month in season. And my girls at the desk can't explain the pickle and kokum properly to the foreign guests, so many of them just smile and go without buying."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "If you ask me straight, it is the garbage, I am not joking. A bakery throws out a lot every day, flour sacks, egg trays, butter wrappers, burnt trays of pao, and the collection fellow comes maybe two times in a week, maybe not at all. So it sits in drums behind the oven room and by the third day there are flies and dogs tearing the bags open. I have lost count of the mornings I am sweeping the lane myself at five before the first batch goes in. The other thing is all our bills are still written in a book by hand, and how much maida or butter is left, that is only in my head."},
+{"role": "assistant", "text": "Can you tell me more about what happens when the bags sit there for three days?"},
+{"role": "owner", "text": "See, the egg shells and cream waste go bad fast in this heat, so the smell comes right up to the counter and customers make a face. The panchayat man came once and warned me about the dogs, as if I am the one not collecting. One of my five people ends up tying and re-tying bags instead of being at the table shaping dough. Some weeks I just load it in my own scooter and take it to the bin near the market, two or three trips. And because we have only one small fridge, cream and butter that don't fit get spoiled and that also goes into the same drums, so the pile gets even bigger."}
+], "voiced": ["N1", "N2", "N3"]}
+]}

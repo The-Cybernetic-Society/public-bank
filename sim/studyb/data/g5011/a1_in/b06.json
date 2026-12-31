@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b06",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 6
+  },
+  "answers": [
+   "For us it is the packing material. We give packed breakfast for guests leaving early and small paper bags with soap and local sweets in the rooms. We only need maybe hundred pieces at a time and at that quantity the rate per box is crazy.",
+   "Food box comes to around fourteen rupees each when I take a hundred, the same fellow gives it for six or seven if you take two thousand. Where will I keep two thousand boxes, we have five rooms only. And his rate also keeps changing every time I call, it is all on the phone so I cannot hold him to anything."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is the packing material. We give packed breakfast for guests leaving early and small paper bags with soap and local sweets in the rooms. We only need maybe hundred pieces at a time and at that quantity the rate per box is crazy.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much are you paying for these boxes and bags at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Food box comes to around fourteen rupees each when I take a hundred, the same fellow gives it for six or seven if you take two thousand. Where will I keep two thousand boxes, we have five rooms only. And his rate also keeps changing every time I call, it is all on the phone so I cannot hold him to anything.",
+   "via": "text"
+  }
+ ]
+}

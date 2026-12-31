@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b01",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 2
+  },
+  "answers": [
+   "Orders only by phone and known people.. those food apps everybody is on, we two don't know how to get our kitchen on there",
+   "Opened it once, asked for menu photos, papers, prices, some percentage.. got stuck halfway and left it"
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Orders only by phone and known people.. those food apps everybody is on, we two don't know how to get our kitchen on there",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened when you tried to get on them?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Opened it once, asked for menu photos, papers, prices, some percentage.. got stuck halfway and left it",
+   "via": "text"
+  }
+ ]
+}

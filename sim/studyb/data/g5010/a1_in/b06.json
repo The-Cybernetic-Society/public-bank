@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b06",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 3
+  },
+  "answers": [
+   "Honestly it is the talking with guests. My two boys know Konkani and little Hindi, so when a foreigner asks about scooter rent or breakfast or a taxi to the airport, they just smile and say yes yes. The guest then books it all from somewhere else and we lose that money.",
+   "Last week a Russian couple wanted to stay three more nights and asked the boy at the gate, I was in Mapusa that day. He did not understand and they checked out and went to the next lane. Also since two bikes' helmets and one guest's slippers and a gas cylinder went missing from the verandah at night, I am not liking to leave the place only with them."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the talking with guests. My two boys know Konkani and little Hindi, so when a foreigner asks about scooter rent or breakfast or a taxi to the airport, they just smile and say yes yes. The guest then books it all from somewhere else and we lose that money.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me about a recent time this happened?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last week a Russian couple wanted to stay three more nights and asked the boy at the gate, I was in Mapusa that day. He did not understand and they checked out and went to the next lane. Also since two bikes' helmets and one guest's slippers and a gas cylinder went missing from the verandah at night, I am not liking to leave the place only with them.",
+   "via": "text"
+  }
+ ]
+}

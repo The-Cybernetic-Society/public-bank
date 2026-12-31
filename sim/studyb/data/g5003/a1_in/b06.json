@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b06",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 5
+  },
+  "answers": [
+   "For me it is the products going bad. The wax, the hair colour tubes, the facial creams, all are kept on an open shelf in the back room and in this heat they turn. Last month I threw away almost a full carton of colour because it had separated.",
+   "The back room has a tin roof, so by afternoon it is like an oven in there. The creams become watery and smell off, the wax melts and hardens again and then does not spread properly. I cannot use that on a client's face, so it goes in the dustbin and I buy again."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the products going bad. The wax, the hair colour tubes, the facial creams, all are kept on an open shelf in the back room and in this heat they turn. Last month I threw away almost a full carton of colour because it had separated.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to the products when they sit in the back room?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The back room has a tin roof, so by afternoon it is like an oven in there. The creams become watery and smell off, the wax melts and hardens again and then does not spread properly. I cannot use that on a client's face, so it goes in the dustbin and I buy again.",
+   "via": "text"
+  }
+ ]
+}

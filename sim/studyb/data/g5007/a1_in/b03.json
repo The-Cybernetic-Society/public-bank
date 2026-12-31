@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b03",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 4
+  },
+  "answers": [
+   "For us it is getting the books to people on time. We get a good number of orders over WhatsApp from Panjim and Porvorim side, but all four of us are stuck in the shop, so the parcels go out only when someone can be spared, sometimes two or three days later. Also the cartons and paper bags we pack in are quite expensive, because we can only buy fifty or hundred at a time.",
+   "Usually one of the staff takes them on his bike after we close at seven, or I drop them myself on Sunday. During school reopening time it gets really bad, textbook orders pile up behind the counter for a week. Parents keep calling to ask where their books are and I have no proper answer to give."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is getting the books to people on time. We get a good number of orders over WhatsApp from Panjim and Porvorim side, but all four of us are stuck in the shop, so the parcels go out only when someone can be spared, sometimes two or three days later. Also the cartons and paper bags we pack in are quite expensive, because we can only buy fifty or hundred at a time.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do the orders get sent out at the moment, when someone can be spared?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Usually one of the staff takes them on his bike after we close at seven, or I drop them myself on Sunday. During school reopening time it gets really bad, textbook orders pile up behind the counter for a week. Parents keep calling to ask where their books are and I have no proper answer to give.",
+   "via": "text"
+  }
+ ]
+}

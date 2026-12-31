@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b02",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 2
+  },
+  "answers": [
+   "For us it is the road coming to the house, I will be frank. After about seven in the evening the whole lane is pitch black, there is not one working light from the main road till our gate, almost three hundred metres. Guests arrive by taxi at night, the driver refuses to come inside, and they are standing there with bags and a phone torch. Two families this season wrote in their review that they felt unsafe walking back from dinner, and after that the enquiries dropped. People see the photos, like the rooms, and then ask is it the place with the dark road.",
+   "My husband goes and stands at the corner with a big torch whenever somebody is checking in late, sometimes till eleven at night. Guests who have been here one night mostly stop going out after sunset, they eat early and sit in the balcony, and some have cut their stay short and shifted closer to the beach. We are only two people running the place so that waiting at the corner is a real load. And my mornings are already gone, because I take the bus to the market for milk, bread, eggs, fish, gas cylinder also sometimes, and I am not back before twelve. So rooms get cleaned late and everything in the day shifts."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is the road coming to the house, I will be frank. After about seven in the evening the whole lane is pitch black, there is not one working light from the main road till our gate, almost three hundred metres. Guests arrive by taxi at night, the driver refuses to come inside, and they are standing there with bags and a phone torch. Two families this season wrote in their review that they felt unsafe walking back from dinner, and after that the enquiries dropped. People see the photos, like the rooms, and then ask is it the place with the dark road.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do you and your guests do in the evenings because of this?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "My husband goes and stands at the corner with a big torch whenever somebody is checking in late, sometimes till eleven at night. Guests who have been here one night mostly stop going out after sunset, they eat early and sit in the balcony, and some have cut their stay short and shifted closer to the beach. We are only two people running the place so that waiting at the corner is a real load. And my mornings are already gone, because I take the bus to the market for milk, bread, eggs, fish, gas cylinder also sometimes, and I am not back before twelve. So rooms get cleaned late and everything in the day shifts.",
+   "via": "text"
+  }
+ ]
+}

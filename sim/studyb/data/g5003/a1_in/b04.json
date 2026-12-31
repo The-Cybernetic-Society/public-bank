@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b04",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tailoring shop",
+   "team": 8
+  },
+  "answers": [
+   "Evening business, madam, that is where the loss is. Our shop is inside a small gully behind the market, and once the sun goes down there is no light there at all, only our own tube light at the door. Ladies used to come after office for fittings and blouse trials, now they say they will not walk in there after six-thirty, and I cannot blame them. Earlier six to nine was our best time, now the eight of us are just sitting at the machines waiting. In wedding season this is hurting badly, because that is when people want trials in the evening.",
+   "Now we are shutting by seven-thirty most days, earlier it was nine-thirty, sometimes ten. Customers ask if we can come to their home for the trial, so one of my masters goes with the pieces and that is one machine idle for two hours. Many simply stop coming and go to the shops on the main road where it is bright. I used to use those quiet hours for accounts, but that is another headache, last quarter the GST return took me and my son nearly four full days of sitting with bills, and still there was one wrong entry and we paid a heavy penalty for it. So money is going from both sides, fewer customers in the evening and then fines on top."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Evening business, madam, that is where the loss is. Our shop is inside a small gully behind the market, and once the sun goes down there is no light there at all, only our own tube light at the door. Ladies used to come after office for fittings and blouse trials, now they say they will not walk in there after six-thirty, and I cannot blame them. Earlier six to nine was our best time, now the eight of us are just sitting at the machines waiting. In wedding season this is hurting badly, because that is when people want trials in the evening.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How has it changed the way your evenings go in the shop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Now we are shutting by seven-thirty most days, earlier it was nine-thirty, sometimes ten. Customers ask if we can come to their home for the trial, so one of my masters goes with the pieces and that is one machine idle for two hours. Many simply stop coming and go to the shops on the main road where it is bright. I used to use those quiet hours for accounts, but that is another headache, last quarter the GST return took me and my son nearly four full days of sitting with bills, and still there was one wrong entry and we paid a heavy penalty for it. So money is going from both sides, fewer customers in the evening and then fines on top.",
+   "via": "text"
+  }
+ ]
+}

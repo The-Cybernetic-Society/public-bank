@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b07",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 6
+  },
+  "answers": [
+   "After six nobody comes, our lane is full dark no.",
+   "They say they are scared to walk in, dogs and all, so they go to the market side instead."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "After six nobody comes, our lane is full dark no.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do customers tell you about coming in the evening?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They say they are scared to walk in, dogs and all, so they go to the market side instead.",
+   "via": "text"
+  }
+ ]
+}

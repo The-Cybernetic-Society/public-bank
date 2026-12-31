@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b04",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 5
+  },
+  "answers": [
+   "Light, sir, light is the whole story here. In our lane the current goes three, four times a week, sometimes for ten minutes, sometimes till evening. When it goes in the middle of a flex banner job the whole print is spoiled, the ink line comes across it and I have to throw the material and start again. Wedding card orders are the worst because the party is waiting with a date fixed. And when it comes back, it comes with such a jump that my machines suffer.",
+   "The big printer's board went in the monsoon, eighteen thousand for the repair and nine days waiting for the part from Mumbai. Before that the laminating machine's heater stopped working after one such evening. My four boys just sit and drink chai when there is no light, but salary I pay for the full day, no. Customers do not wait either, they simply order visiting cards and banners from those online sites now and get it delivered home. My nephew says we should also be selling there, but I do not understand how to put our work on those apps, who uploads what, how the payment comes, nothing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light, sir, light is the whole story here. In our lane the current goes three, four times a week, sometimes for ten minutes, sometimes till evening. When it goes in the middle of a flex banner job the whole print is spoiled, the ink line comes across it and I have to throw the material and start again. Wedding card orders are the worst because the party is waiting with a date fixed. And when it comes back, it comes with such a jump that my machines suffer.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What has that jump done to your machines so far?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The big printer's board went in the monsoon, eighteen thousand for the repair and nine days waiting for the part from Mumbai. Before that the laminating machine's heater stopped working after one such evening. My four boys just sit and drink chai when there is no light, but salary I pay for the full day, no. Customers do not wait either, they simply order visiting cards and banners from those online sites now and get it delivered home. My nephew says we should also be selling there, but I do not understand how to put our work on those apps, who uploads what, how the payment comes, nothing.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b01",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 6
+  },
+  "answers": [
+   "See, for me the biggest headache is that everybody's word keeps shifting. The man who brings my raw mangoes and tendli agreed one price per kilo at the start of season, and by the third load he was asking twelve rupees more and saying that was always the understanding. The landlady of our shed is the same, last year she said I can use the back verandah for drying, now she says that was never part of it and wants extra. All of this was said over chai, so when I argue it is only my memory against theirs. I lose money on every such change and also half a day fighting about it. On top of that the peels and spoiled lot keep sitting in drums behind the shed because the garbage vehicle comes when it feels like, sometimes not for a week.",
+   "So in March he came home and we settled it, I even told my husband the rate that evening. First two loads he took that amount without a word. Third load, the tempo is already standing outside with 300 kilos and he says rate has gone up, take it or he will give to someone in Mapusa. With six women sitting ready to cut, I cannot send the tempo back, so I paid. Next year he will do the same thing again and again I will have nothing in my hand to show him. And that same week somebody climbed in at night and took two full barnis of oil from the store room, so it was a bad month all around."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, for me the biggest headache is that everybody's word keeps shifting. The man who brings my raw mangoes and tendli agreed one price per kilo at the start of season, and by the third load he was asking twelve rupees more and saying that was always the understanding. The landlady of our shed is the same, last year she said I can use the back verandah for drying, now she says that was never part of it and wants extra. All of this was said over chai, so when I argue it is only my memory against theirs. I lose money on every such change and also half a day fighting about it. On top of that the peels and spoiled lot keep sitting in drums behind the shed because the garbage vehicle comes when it feels like, sometimes not for a week.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about how it went with the mango price this season?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "So in March he came home and we settled it, I even told my husband the rate that evening. First two loads he took that amount without a word. Third load, the tempo is already standing outside with 300 kilos and he says rate has gone up, take it or he will give to someone in Mapusa. With six women sitting ready to cut, I cannot send the tempo back, so I paid. Next year he will do the same thing again and again I will have nothing in my hand to show him. And that same week somebody climbed in at night and took two full barnis of oil from the store room, so it was a bad month all around.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b00",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tailoring shop",
+   "team": 5
+  },
+  "answers": [
+   "Honestly it is that nobody new knows we are here. My daughter made one Instagram page for the shop two years back and I have put maybe four photos on it, because from morning I am on cutting and fittings till we close. So only the old customers and their relatives come, same faces.",
+   "I take a photo of a finished blouse or a kurta, then a customer comes for trial and I forget the phone till night. By then I am too tired to write anything, so it just stays in the gallery. And when foreigners do walk in from the road, my boys cannot explain rates and delivery days properly in English, so many of them just smile and go away."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is that nobody new knows we are here. My daughter made one Instagram page for the shop two years back and I have put maybe four photos on it, because from morning I am on cutting and fittings till we close. So only the old customers and their relatives come, same faces.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on the days you do try to put something up on that page?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I take a photo of a finished blouse or a kurta, then a customer comes for trial and I forget the phone till night. By then I am too tired to write anything, so it just stays in the gallery. And when foreigners do walk in from the road, my boys cannot explain rates and delivery days properly in English, so many of them just smile and go away.",
+   "via": "text"
+  }
+ ]
+}

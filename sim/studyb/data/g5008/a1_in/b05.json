@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b05",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 8
+  },
+  "answers": [
+   "Light going, that is the biggest headache for us. Customer is sitting with half colour on the head or under the dryer and suddenly everything is off, the girls just stand and wait. Last month one hair steamer and a straightener got spoilt when the current came back with a jerk.",
+   "Three four times a week easily, in monsoon it is almost daily, sometimes one hour, sometimes whole afternoon. On those days we send bookings back, and new people anyway struggle to reach us because we are in the back lane and from the main road nobody can make out there is a salon here. They call two three times asking where to turn, some just give up and go."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, that is the biggest headache for us. Customer is sitting with half colour on the head or under the dryer and suddenly everything is off, the girls just stand and wait. Last month one hair steamer and a straightener got spoilt when the current came back with a jerk.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does the light go like that in a normal week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Three four times a week easily, in monsoon it is almost daily, sometimes one hour, sometimes whole afternoon. On those days we send bookings back, and new people anyway struggle to reach us because we are in the back lane and from the main road nobody can make out there is a salon here. They call two three times asking where to turn, some just give up and go.",
+   "via": "text"
+  }
+ ]
+}

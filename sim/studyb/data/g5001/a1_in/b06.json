@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b06",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 5
+  },
+  "answers": [
+   "Honestly, the thing that eats my head is I don't know where the money is actually coming from. We sell maybe forty things, cold coffee, poi sandwiches, bebinca slices, smoothie bowls, the breakfast plates. At month end there is some amount left in the account but I cannot say if the smoothie bowls are earning or if I am paying from my pocket for every one I serve. Fruit prices jump every week and I have never sat down and worked it out item by item. I just keep the menu as it is and hope.",
+   "I start, then I get stuck. The billing machine tells me how many plates went, fine, but what one plate cost me to make, that I have nowhere. Milk, bread, avocado, gas, all bought together on one bill from the market. Last season I pushed the breakfast platter very hard because it was selling well, and later my cousin roughly calculated and said I was hardly making ten rupees on it. And the place itself doesn't help, we have no back room, so the milk crates and the sacks of coffee and the cold drink cases sit in the seating area and I lost one full table to them. So I am never sure what is finished and what is lying under what."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, the thing that eats my head is I don't know where the money is actually coming from. We sell maybe forty things, cold coffee, poi sandwiches, bebinca slices, smoothie bowls, the breakfast plates. At month end there is some amount left in the account but I cannot say if the smoothie bowls are earning or if I am paying from my pocket for every one I serve. Fruit prices jump every week and I have never sat down and worked it out item by item. I just keep the menu as it is and hope.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about what happens when you try to work that out?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I start, then I get stuck. The billing machine tells me how many plates went, fine, but what one plate cost me to make, that I have nowhere. Milk, bread, avocado, gas, all bought together on one bill from the market. Last season I pushed the breakfast platter very hard because it was selling well, and later my cousin roughly calculated and said I was hardly making ten rupees on it. And the place itself doesn't help, we have no back room, so the milk crates and the sacks of coffee and the cold drink cases sit in the seating area and I lost one full table to them. So I am never sure what is finished and what is lying under what.",
+   "via": "text"
+  }
+ ]
+}

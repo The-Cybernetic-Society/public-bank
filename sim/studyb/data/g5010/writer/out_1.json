@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "GST returns, no doubt. Every month I sit three four days with the bills and the CA, and the shop runs without me. Last year one small mismatch in the entries and we paid penalty plus interest."},
+{"role": "assistant", "text": "What happens during those three or four days?"},
+{"role": "owner", "text": "I have to match every purchase bill from the cashew suppliers with what they have uploaded, and half of them upload late or wrong. Then the CA calls ten times asking for this invoice, that invoice. One wrong figure goes in and a notice comes, so I am scared to leave it to the boys."}
+], "voiced": ["N1"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the talking with guests. My two boys know Konkani and little Hindi, so when a foreigner asks about scooter rent or breakfast or a taxi to the airport, they just smile and say yes yes. The guest then books it all from somewhere else and we lose that money."},
+{"role": "assistant", "text": "Can you tell me about a recent time this happened?"},
+{"role": "owner", "text": "Last week a Russian couple wanted to stay three more nights and asked the boy at the gate, I was in Mapusa that day. He did not understand and they checked out and went to the next lane. Also since two bikes' helmets and one guest's slippers and a gas cylinder went missing from the verandah at night, I am not liking to leave the place only with them."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Paperwork, man. The food licence, panchayat trade licence, fire NOC, all come up at different times and each one I have to run for myself. I have been to the panchayat office four times this month and it is still not done."},
+{"role": "assistant", "text": "What happened on those four visits?"},
+{"role": "owner", "text": "First time the person was on leave. Second time they said bring house tax receipt from the landlord, third time some other form which nobody had told me before. Nobody gives you one full list, so every visit I close the kitchen side half day and come back with nothing."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, I run the shop alone, and from November to February that is the whole trouble. Tourists come in groups, three people are asking prices, one wants to see the kunbi sarees from the top shelf, and somebody is waiting to pay. I cannot attend everybody so people simply walk out. I tried keeping a girl last season, but by the time she understood which weave is which and what to say about it, the season was almost over. So the money is there at the door and I am not able to take it."},
+{"role": "assistant", "text": "What was it like with the girl you kept last season?"},
+{"role": "owner", "text": "She was a nice girl, sincere, but handloom is not like selling readymade. She could not tell cotton from cotton-silk by touch, she quoted the wrong price twice, and folding the sarees back properly itself took her two weeks to learn. I was spending more time correcting her than selling, and that too in December. She left in January when the rush got less, so next season I start again from zero with somebody new. And one more thing since you are asking, all the packing cartons and plastic covers from the weavers' parcels are lying behind the shop, because the garbage vehicle comes when it likes, sometimes not for ten days."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Water only, daily cans we are buying."},
+{"role": "assistant", "text": "How many cans do you go through in a day?"},
+{"role": "owner", "text": "Twelve fifteen, more in mango season, well water cannot use for pickle."}
+], "voiced": ["N1"]}
+]}

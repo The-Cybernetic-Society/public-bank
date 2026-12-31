@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b09",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 2
+  },
+  "answers": [
+   "We do up old cycles and sell them also, not only puncture and repair. But the pictures I put on the net look very bad, the cycle looks like scrap even after full servicing and new paint. People see the picture and do not even call.",
+   "Just on my phone, inside the shop, with all the tyres and tools lying behind and one tube light. The red one I finished last week came out looking brown and dull. My helper tried outside once but the sun was too harsh and half the cycle was in shadow."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "We do up old cycles and sell them also, not only puncture and repair. But the pictures I put on the net look very bad, the cycle looks like scrap even after full servicing and new paint. People see the picture and do not even call.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about how you take those pictures?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Just on my phone, inside the shop, with all the tyres and tools lying behind and one tube light. The red one I finished last week came out looking brown and dull. My helper tried outside once but the sun was too harsh and half the cycle was in shadow.",
+   "via": "text"
+  }
+ ]
+}

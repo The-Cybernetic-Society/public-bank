@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the paper and ink people. I agree one rate on the phone for a month's stock, then the bill comes and it is something else, and I have nothing to show them. Same with the shop owner, last year he said rent stays for two years, now he is saying different."},
+{"role": "assistant", "text": "What happened the last time the bill came different from what was agreed?"},
+{"role": "owner", "text": "Last month the A3 sheets, he told me one price per ream and delivery included. Bill came with delivery charged separately and rate higher also. I argued, he said \"I never said that\", so I paid because I had wedding card orders pending. Separately my nephew keeps telling me to put our cards and stickers on those shopping apps, but none of us three have any idea how to even start there."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For us it is the packing material. We give packed breakfast for guests leaving early and small paper bags with soap and local sweets in the rooms. We only need maybe hundred pieces at a time and at that quantity the rate per box is crazy."},
+{"role": "assistant", "text": "How much are you paying for these boxes and bags at the moment?"},
+{"role": "owner", "text": "Food box comes to around fourteen rupees each when I take a hundred, the same fellow gives it for six or seven if you take two thousand. Where will I keep two thousand boxes, we have five rooms only. And his rate also keeps changing every time I call, it is all on the phone so I cannot hold him to anything."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Kitchen owner keeps changing what we agreed, all only by mouth."},
+{"role": "assistant", "text": "What did he change most recently?"},
+{"role": "owner", "text": "Rent up again, and now saying gas is separate, before it was included."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, I run the shop alone, and from November to February it is simply too much for one person. Tourists come in groups, somebody wants a Goa history book, somebody wants maps, somebody wants gift wrapping, and I am also at the counter. Every year I take one boy or girl for the season, but by the time they know which shelf has what and how the second-hand pricing works, half the season is over. A bookshop is not like a general store, you have to know the stock to recommend anything. So I end up doing everything myself anyway and customers walk out because nobody attended them."},
+{"role": "assistant", "text": "How long does it usually take a new person to learn the shop?"},
+{"role": "owner", "text": "Three weeks minimum, more like five if they are not readers themselves. First week they are only learning the sections, Konkani and Marathi on one side, English fiction, the old Portuguese-era titles which I keep separately. Then the pricing, because used books I price by condition and that judgment does not come quickly. Last year the girl I took became really good by mid-January and then she left in March when the crowd went, so this season I am starting from zero again. In the quiet months I manage fine, it is only those four months that break me."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Arre, what to tell you, twice in the last three months somebody has come at night and taken things from the shop. First time two customer cycles that were kept for repair, good geared ones, and I had to pay the owners from my pocket. Second time they broke the side shutter lock and took a box of tools and some new tyres and tubes. We are six people working here and everyone's mood is down, the boys are scared to leave their own cycles also. I am sleeping badly because every morning I come thinking what will be missing today. And on top of that the rental season is starting, when work doubles and we are already short of people."},
+{"role": "assistant", "text": "Can you tell me more about what was taken the second time?"},
+{"role": "owner", "text": "That is the thing, I cannot even tell you exactly. The tool box I know, spanners, the chain tool, one good pump. But tyres and tubes, I only know roughly, maybe ten twelve tyres, because we do not keep any proper record, I just remember what came in and what is on the hook. Even the bills to customers we write on a small pad and half the time the carbon copy is not readable. So when the police asked me for a list with value I was just guessing, and they also understood that I was guessing. It happened sometime after eleven at night, the chai fellow opposite said he shut at eleven and saw nothing."}
+], "voiced": ["N1", "N2", "N3"]}
+]}

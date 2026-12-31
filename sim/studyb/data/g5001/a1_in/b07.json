@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b07",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 7
+  },
+  "answers": [
+   "Space, boss. All our spare parts, display panels, batteries, cover cartons, everything is kept in the same front room where customers stand. Seven of us are working there and we are stepping over boxes the whole day.",
+   "On a busy day two boys are searching for one display for fifteen minutes because it is under some other carton. Last month a full box of screens got cracked because somebody sat on it. And the dead batteries and broken panels also keep collecting in one corner, the fellow who takes them comes when he feels like, sometimes not for three weeks."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Space, boss. All our spare parts, display panels, batteries, cover cartons, everything is kept in the same front room where customers stand. Seven of us are working there and we are stepping over boxes the whole day.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What does that look like on a busy day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "On a busy day two boys are searching for one display for fifteen minutes because it is under some other carton. Last month a full box of screens got cracked because somebody sat on it. And the dead batteries and broken panels also keep collecting in one corner, the fellow who takes them comes when he feels like, sometimes not for three weeks.",
+   "via": "text"
+  }
+ ]
+}

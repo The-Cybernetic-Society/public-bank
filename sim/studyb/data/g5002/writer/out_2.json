@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Delivery only, pots are packed and ready but no one is free to take them so they reach late."},
+{"role": "assistant", "text": "How late do they usually reach?"},
+{"role": "owner", "text": "Two three days sometimes, all five of us stuck with watering and customers."}
+], "voiced": ["N1"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Space is my biggest headache. All the crates and thermocol ice boxes sit in the front where customers stand, because there is no place at the back to keep anything. People have to step over boxes to reach the counter."},
+{"role": "assistant", "text": "What happens on a day when a big load comes in?"},
+{"role": "owner", "text": "Then half the load is lying near the door and we keep shifting boxes the whole morning instead of selling. And honestly I cannot say if it is the prawns, the kingfish or the dry fish that is giving me the earning, everything goes into one galla."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Cold drinks and chocolates we keep for the tourists, going bad in this heat, no cool place to keep."},
+{"role": "assistant", "text": "How much goes bad in a week?"},
+{"role": "owner", "text": "Half the lot some weeks, straight in the dustbin."}
+], "voiced": ["N1"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "We have good reconditioned cycles and spare parts to sell, but only people walking past the shop see them. Everybody tells me to put them on those big shopping apps, but none of us here knows how to put up the photos and prices or how the money comes. My nephew tried once and gave up."},
+{"role": "assistant", "text": "What happened when your nephew tried?"},
+{"role": "owner", "text": "He got stuck at some form asking for documents and category, and after that nobody touched it. And now season is starting, tourists are bringing cycles all day and we are short of hands. The new boys I took still cannot true a wheel properly, it takes them a month to learn."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Harvest time, too much work and not enough people, and new ones are no use for weeks."},
+{"role": "assistant", "text": "What do the new people find hard at first?"},
+{"role": "owner", "text": "Sorting, weighing, billing, all has to be shown again and again."}
+], "voiced": ["N1"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b07",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 7
+  },
+  "answers": [
+   "December rush, phones piling up and not enough boys who can actually open one.",
+   "Takes a month before I can trust them with a display change, till then they only watch... and when current goes even the trained ones sit idle."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "December rush, phones piling up and not enough boys who can actually open one.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you bring in new boys during the rush?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Takes a month before I can trust them with a display change, till then they only watch... and when current goes even the trained ones sit idle.",
+   "via": "text"
+  }
+ ]
+}

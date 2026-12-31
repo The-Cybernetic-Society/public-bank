@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b10",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 4
+  },
+  "answers": [
+   "Our workshop is inside a back lane, so only the same old customers come. New people in the area I never get to meet in person, there is no place where I can stand and show them our work. Four of us are there and some days two are sitting idle.",
+   "See, cycle repair is trust business, people want to see your face and talk before they leave a good cycle with you. The weekly bazaar has no space for someone like me and the cycling groups meet early morning somewhere else, so I have no chance to speak to them. Also I heard there is some government scheme money for small workshops, but I opened the form once and could not understand half of it, so I left it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Our workshop is inside a back lane, so only the same old customers come. New people in the area I never get to meet in person, there is no place where I can stand and show them our work. Four of us are there and some days two are sitting idle.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about not getting to meet new people in person?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, cycle repair is trust business, people want to see your face and talk before they leave a good cycle with you. The weekly bazaar has no space for someone like me and the cycling groups meet early morning somewhere else, so I have no chance to speak to them. Also I heard there is some government scheme money for small workshops, but I opened the form once and could not understand half of it, so I left it.",
+   "via": "text"
+  }
+ ]
+}

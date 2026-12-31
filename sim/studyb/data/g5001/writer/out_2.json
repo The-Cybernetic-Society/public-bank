@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, that is the biggest headache. If current goes when the oven is full of pao, the whole batch comes out flat and hard and I have to throw it. Last month the dough mixer motor also burned after the light came back with a jerk."},
+{"role": "assistant", "text": "How often does the light go in a normal week?"},
+{"role": "owner", "text": "Three four times for sure, more in monsoon, and mostly early morning when we are baking. One more thing, the flour man put up his rate last week just on the phone, and the landlord also says now I must pay the water separately. Everything was only spoken, so I have nothing to show them."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the packing material, not the printing. I do wedding cards, visiting cards, a few custom mugs and tote prints, and every order has to go out in a proper box or carry bag. But I only need maybe fifty or hundred pieces at a time, and at that quantity the fellow in Margao charges me nearly double per piece of what the big shops pay. For a small card order the box sometimes eats half my margin. I am alone here, so I cannot stock five thousand boxes, where will I keep them and where is the money."},
+{"role": "assistant", "text": "Can you tell me a bit more about what happens when you go to buy the boxes and bags?"},
+{"role": "owner", "text": "See, I go and ask for hundred card boxes, he says minimum is one thousand, otherwise it is loose rate, fourteen rupees a piece instead of six or seven. Same story with the paper bags, and if I want my shop name on them it is not even possible below two thousand. So I buy loose, plain ones, and pay the high rate every two weeks. Then the other thing is my Instagram page, I take the pictures on my phone under the tubelight and the cards look yellow and dull, nothing like in the hand. People message, see the photo, and go quiet, but when they come to the shop and touch the sample they order immediately."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the electricity, no doubt about it. I work from one room at home, silver and some brass pieces, and the polishing motor and the small soldering station both need steady current. In our ward the supply drops any time in the afternoon, sometimes for two hours, and I just sit with half-finished earrings on the bench. Worse is when it comes back with a surge, my polishing motor has gone for rewinding twice this year already. I am one person, so a lost afternoon means an order goes late."},
+{"role": "assistant", "text": "What happens to your orders on the days the current goes?"},
+{"role": "owner", "text": "They get pushed, simple as that, and then I am working till midnight to catch up before a customer's function. Last week a set of bangles for an engagement went one day late and I gave a discount out of shame. And to be frank I do not even know what that discount cost me, because I never sit and work out what each design really leaves in my hand after silver, stones and my time. The small studs sell the most, but whether they earn or the heavy necklaces earn, I could not tell you. I just see money coming and going in the same account."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Clay going bad in this heat, half the bags hard like stone before we open."},
+{"role": "assistant", "text": "Where is the clay kept at the moment?"},
+{"role": "owner", "text": "Tin shed at the back, like an oven in there, no cool corner anywhere."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "My stock is getting spoiled, that is the main loss. Tubes, tyres, the rubber solution tins, all of it sits in my small shop with the sheet roof, and by April it is baking in there. The tubes go sticky and crack at the fold, and the solution dries in the tin before I use half."},
+{"role": "assistant", "text": "How much of that stock do you end up throwing away?"},
+{"role": "owner", "text": "Out of a dozen tubes, two or three I cannot sell, and the customer comes back angry if I fit one and it bursts. Solution, almost every second tin in summer. There is no cooler place for me to shift it, the shop is one shutter only and my house is far."}
+], "voiced": ["N1"]}
+]}

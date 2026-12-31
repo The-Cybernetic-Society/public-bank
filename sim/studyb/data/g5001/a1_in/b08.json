@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b08",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 6
+  },
+  "answers": [
+   "Light going, no doubt about it. In season the current goes two three times a day in our lane, sometimes for an hour, sometimes whole afternoon. We have our own small workshop at the back for servicing the scooters, so when it goes the compressor stops, the washing pump stops, my mechanic just sits and drinks chai. Tourists are standing in front wanting the bike at ten o'clock and it is not washed, tyres not filled. And when it comes back it comes with a jerk, already one battery charger and the compressor motor got burnt this year.",
+   "Arre, very badly. The compressor motor rewinding itself was some four thousand, and for six days the boys were pushing scooters to the petrol pump just to fill air. The charger was for the two electric scooters we keep, so those two stood idle for more than a week in peak December, nobody could take them. That is rent lost every single day. And to be frank I cannot even tell you how much I lost, because I do not know properly what each vehicle earns me. I have the small scooters, four big bikes and these two electric ones, all the money goes in one drawer, and whether the big bikes are paying back their servicing or not, I have no idea."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, no doubt about it. In season the current goes two three times a day in our lane, sometimes for an hour, sometimes whole afternoon. We have our own small workshop at the back for servicing the scooters, so when it goes the compressor stops, the washing pump stops, my mechanic just sits and drinks chai. Tourists are standing in front wanting the bike at ten o'clock and it is not washed, tyres not filled. And when it comes back it comes with a jerk, already one battery charger and the compressor motor got burnt this year.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How did the burnt charger and motor affect things for you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Arre, very badly. The compressor motor rewinding itself was some four thousand, and for six days the boys were pushing scooters to the petrol pump just to fill air. The charger was for the two electric scooters we keep, so those two stood idle for more than a week in peak December, nobody could take them. That is rent lost every single day. And to be frank I cannot even tell you how much I lost, because I do not know properly what each vehicle earns me. I have the small scooters, four big bikes and these two electric ones, all the money goes in one drawer, and whether the big bikes are paying back their servicing or not, I have no idea.",
+   "via": "text"
+  }
+ ]
+}

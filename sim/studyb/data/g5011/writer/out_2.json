@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly the biggest headache is all the scrap sitting in my shop. Every day we take out cracked screens, swollen batteries, dead charging boards, back panels, and it all goes into cartons behind the counter. The fellow who is supposed to come and take it away shows up when he feels like it, sometimes twice in a week and then nothing for a whole month. Meanwhile my six boys are working around these cartons and I am scared of the old batteries sitting in this heat. On top of that we had a break-in some months back, somebody forced the shutter at night and took a tray of repaired handsets, so I am not sleeping very peacefully either."},
+{"role": "assistant", "text": "How much of this scrap is sitting in the shop at the moment?"},
+{"role": "owner", "text": "Right now there are seven or eight big cartons, plus two sacks of only batteries which I have kept separate near the back door. One technician has lost half his table because the cartons are stacked next to him, and customers can see the mess from the counter, which does not look good for a repair shop. The panchayat garbage van refuses this type of material, they say it is not their job, so I am fully dependent on that one scrap man. I have called him four times this month and every time it is 'tomorrow, tomorrow'. The other thing is I have some thirty refurbished phones ready to sell and my nephew keeps saying put them on those big shopping apps, but none of us here knows how to make the listing or what papers they ask for, so they are just lying in the drawer."}
+], "voiced": ["N1", "N2", "N3"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Monsoon time I am alone and cannot manage, too many customers too many pots."},
+{"role": "assistant", "text": "What happens when you bring someone in to help during that time?"},
+{"role": "owner", "text": "New boy takes one month to learn watering and potting only, by then rush is over."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Night time chori, two times this season already."},
+{"role": "assistant", "text": "What was taken those two times?"},
+{"role": "owner", "text": "One scooty full gone from outside, second time batteries and helmets, and no place inside to keep bikes also, shop is already full of tyres and spares."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "GST returns, baba, every month two three days gone only in that."},
+{"role": "assistant", "text": "What takes up those two or three days?"},
+{"role": "owner", "text": "Sitting with all the bills and matching, and last time one small mistake and penalty came, big amount for a bakery like ours."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "My stall is very small and all the fruit comes in crates, so everything is kept right where I stand and work. Sugarcane bundles, orange crates, tender coconuts, all on the floor in front. Customers have to step over things to reach the counter."},
+{"role": "assistant", "text": "How does having the crates there affect your working day?"},
+{"role": "owner", "text": "I keep shifting crates the whole day just to get to the juicer, and fruit at the bottom gets pressed and spoilt before I use it. I cannot buy more when the rate is good in the market because there is simply nowhere to put it. And when the light goes, which is often in the afternoon, the mixer stops and people just walk away."}
+], "voiced": ["N1", "N3"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b07",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 1
+  },
+  "answers": [
+   "Besides classes I sell a few things, cotton mats, eye pillows, some incense I get made locally. On my page they look really dull and cheap, I take the pictures myself on the phone in the studio and the colours come out all wrong. People see it and scroll past, and in person the same things sell easily.",
+   "I just put the item on the floor near the window after morning class and click. There is always a shadow or the mat looks grey instead of indigo. I am alone here so between teaching and cleaning I get maybe ten minutes for it, and it shows."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Besides classes I sell a few things, cotton mats, eye pillows, some incense I get made locally. On my page they look really dull and cheap, I take the pictures myself on the phone in the studio and the colours come out all wrong. People see it and scroll past, and in person the same things sell easily.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you take the pictures at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I just put the item on the floor near the window after morning class and click. There is always a shadow or the mat looks grey instead of indigo. I am alone here so between teaching and cleaning I get maybe ten minutes for it, and it shows.",
+   "via": "text"
+  }
+ ]
+}

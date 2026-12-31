@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, that is the biggest headache for us. Customer is sitting with half colour on the head or under the dryer and suddenly everything is off, the girls just stand and wait. Last month one hair steamer and a straightener got spoilt when the current came back with a jerk."},
+{"role": "assistant", "text": "How often does the light go like that in a normal week?"},
+{"role": "owner", "text": "Three four times a week easily, in monsoon it is almost daily, sometimes one hour, sometimes whole afternoon. On those days we send bookings back, and new people anyway struggle to reach us because we are in the back lane and from the main road nobody can make out there is a salon here. They call two three times asking where to turn, some just give up and go."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Current problem, baba. We have the air compressor, the wheel truing stand light, the grinder, all run on electricity, and when supply goes my boys are sitting idle drinking chai. Two times already the compressor motor burned because of the up and down voltage."},
+{"role": "assistant", "text": "What happened with the compressor motor those two times?"},
+{"role": "owner", "text": "Supply went off, then came back very high for some seconds and the motor started smelling and stopped. Rewinding cost me around four thousand each time and for five six days we were filling air by hand pump only. Customers with cycles kept for repair were coming and shouting why it is not ready."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Tourists not reaching us only, we are inside, from the road nothing is seen."},
+{"role": "assistant", "text": "What happens when a tourist tries to come to you?"},
+{"role": "owner", "text": "They call, I explain, they go round and round, then take scooter from the fellow on the corner."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the electricity. I am in the middle of soldering a charging port or the hot air station is on, and power just goes, so the job is half done and sometimes the board is ruined. One time my microscope light and the DC power supply both went dead after the current came back."},
+{"role": "assistant", "text": "When a board gets ruined like that, what do you do about the customer's phone?"},
+{"role": "owner", "text": "I have to put a new board or part from my own pocket, I cannot tell the customer it was the light's fault. So that repair becomes a loss and he also waits two days more. My cousin keeps saying there is some government scheme money for small shops like mine, but I opened the form once and could not understand half of it, so I left it."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light keeps going, machines stop, blouse orders get late."},
+{"role": "assistant", "text": "What do the power cuts do to your machines?"},
+{"role": "owner", "text": "Overlock motor got burnt once when it came back, and that week GST return work also took two days of mine, so full week gone."}
+], "voiced": ["N1", "N2"]}
+]}

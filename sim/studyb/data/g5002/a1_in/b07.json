@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b07",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 3
+  },
+  "answers": [
+   "For me it is people changing their word. My paper supplier told me one rate in June for the art card, and when the bill came for the wedding season lot it was twelve percent more, and he says no no, I told you rates will go up. The owner of my shop is the same story, we shook hands on the rent for three years and now after one year he is saying the deposit must be doubled. I have nothing to show either of them, it was all talk over chai and a phone call. So every time I just pay, because what will I argue with. On top of that, after six thirty our lane goes pitch dark and walk-in customers simply do not come in, so evenings are mostly dead for the three of us.",
+   "Yes, so in June I had asked him on the phone, what will be the rate for 300 gsm card if I take regularly till December. He said a figure, I said fine, and on that figure I quoted to my own customers for wedding cards and the school magazine job. Then in October the delivery comes and the bill is higher, and credit also he has cut from thirty days to fifteen without saying anything. I called him and he said this was always the understanding. I cannot go back to my customers and ask for more, their rate is already printed on my quotation. So the difference came out of my margin, on that one lot I think I worked nearly for free."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is people changing their word. My paper supplier told me one rate in June for the art card, and when the bill came for the wedding season lot it was twelve percent more, and he says no no, I told you rates will go up. The owner of my shop is the same story, we shook hands on the rent for three years and now after one year he is saying the deposit must be doubled. I have nothing to show either of them, it was all talk over chai and a phone call. So every time I just pay, because what will I argue with. On top of that, after six thirty our lane goes pitch dark and walk-in customers simply do not come in, so evenings are mostly dead for the three of us.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about what happened with the paper supplier's rate?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Yes, so in June I had asked him on the phone, what will be the rate for 300 gsm card if I take regularly till December. He said a figure, I said fine, and on that figure I quoted to my own customers for wedding cards and the school magazine job. Then in October the delivery comes and the bill is higher, and credit also he has cut from thirty days to fifteen without saying anything. I called him and he said this was always the understanding. I cannot go back to my customers and ask for more, their rate is already printed on my quotation. So the difference came out of my margin, on that one lot I think I worked nearly for free.",
+   "via": "text"
+  }
+ ]
+}

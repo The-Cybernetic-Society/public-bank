@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is this government scheme business. My brother-in-law told me there is money for small food stalls like ours, for a new juicer and a cold box, and I believe him because the sugarcane fellow near the bus stand got it. But I went to the office twice and came back with a bundle of papers I cannot make head or tail of. Half of it is asking for things I have never heard of, project report and what all. Meanwhile I am closing the stall for half a day each time, and that is my own pocket."},
+{"role": "assistant", "text": "Which part of those papers is stopping you?"},
+{"role": "owner", "text": "See, the first two pages are okay, name, address, Aadhaar, that I can do. After that they want a quotation for the machine, some udyam number, a bank letter, and a page where I have to write how much I will earn for three years. How do I know that, I sell mosambi juice, it depends on the heat! My wife tried filling it online at night and the site threw her out three times. And on top of that the light goes every other afternoon here, so the mixer stops in the middle of an order and the old one already has a burnt smell from the current coming and going. So I need that new machine badly, but the form is sitting in the drawer for two months."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Somebody has been coming into the studio at night. Twice in the last month we opened in the morning and things were gone, once a full shelf of glazed pieces that were packed for an order. I am not sleeping properly because of it."},
+{"role": "assistant", "text": "What exactly was taken those two times?"},
+{"role": "owner", "text": "First time it was the finished stock, around forty mugs and some planters, plus the copper wire and tools from the back shed. Second time they took the small wheel motor and the gas cylinder. The shed side has only a tin door and nobody stays there after seven, so they are taking their own sweet time."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light, baba, light is my biggest headache. We take fish from the jetty at five in the morning and everything goes into the freezers and the ice machine, and then the current goes for three, four hours without any warning. In fish business you cannot wait, once it goes soft nobody will take it, not the hotels, not the ladies in the market. Last month I threw away almost a full day's prawns and kingfish. My boys are just standing there shifting crates from one box to another instead of doing delivery."},
+{"role": "assistant", "text": "What happens to the freezers and the ice machine when the current goes and comes back?"},
+{"role": "owner", "text": "When it comes back it comes with a jerk, very high, and that is what is killing the machines. One deep freezer compressor went in October, I paid eighteen thousand for repair, and the ice machine board has been changed two times this year. Every time the mechanic takes two days to come from Margao, so those two days I am buying ice from outside at double rate. People tell me there is some fisheries department help for cold storage, but I looked at the application and it wants drawings, estimates, licence copies, ten signatures, and I gave up after one evening. So for now we just watch the fan, and when it stops everybody runs to close the lids."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "The current keeps going, mostly in the afternoon. Our flowers are kept in the cooler room, and when it stops for a few hours the roses and lilies start opening and drooping. Then I cannot give them for the evening wedding orders and that is straight loss."},
+{"role": "assistant", "text": "How often does this happen in a week?"},
+{"role": "owner", "text": "Three or four days a week now, more when it rains. Last week the cooler would not start again after the light came back and the repair man said the voltage had spoiled some part. We lost almost two days of stock that time."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Right now it is people, or rather the lack of them. It is just me and my cousin running the place, which is fine in the monsoon, but from December to February the tourists pour in and the two of us cannot manage the counter, the kitchen and the tables together. Yesterday I had people waiting forty minutes for a sandwich and two tables simply got up and left. I do take on extra boys for the season, but by the time they can make a proper cappuccino or handle the billing on their own, half the season is already gone. And then they go back home in March and next year I start from zero again."},
+{"role": "assistant", "text": "What takes the new boys the longest to pick up?"},
+{"role": "owner", "text": "The coffee machine, first of all. Getting the grind and the milk right takes a good two or three weeks of practice, and in that time they waste a lot of milk and I have to stand next to them instead of cooking. Then the menu, because we change the specials daily and foreigners ask a hundred questions about what is in each thing. Taking an order correctly in English when the place is full is harder than it sounds, they get nervous and mix up the tables. So for the first month a new person is honestly more work for me, not less, and that is exactly the month when I have no time to teach."}
+], "voiced": ["N1"]}
+]}

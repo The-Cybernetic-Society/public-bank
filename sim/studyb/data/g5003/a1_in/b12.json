@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b12",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 8
+  },
+  "answers": [
+   "After 6.30 nobody comes, our lane is pitch dark na.",
+   "Empty only. People see the dark gully from the road and turn back, evening used to be our best sale time."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "After 6.30 nobody comes, our lane is pitch dark na.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens at the shop in those evening hours?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Empty only. People see the dark gully from the road and turn back, evening used to be our best sale time.",
+   "via": "text"
+  }
+ ]
+}

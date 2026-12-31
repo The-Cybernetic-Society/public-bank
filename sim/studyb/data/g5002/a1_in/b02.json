@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b02",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tailoring shop",
+   "team": 6
+  },
+  "answers": [
+   "Wedding season, madam. From November orders come double, blouses, sherwanis, everything urgent, and my six people cannot finish. If I take a new boy he spoils cloth for one month before he can do even a proper hem, so I end up refusing orders.",
+   "My master cutter has to sit beside him and check every piece, so his own work goes slow. By the time the new one is useful the season is half over. And on top of that, last year somebody broke the back shutter at night and took two finished lehengas, so that tension is also there now."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Wedding season, madam. From November orders come double, blouses, sherwanis, everything urgent, and my six people cannot finish. If I take a new boy he spoils cloth for one month before he can do even a proper hem, so I end up refusing orders.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens in the shop during that first month with a new person?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "My master cutter has to sit beside him and check every piece, so his own work goes slow. By the time the new one is useful the season is half over. And on top of that, last year somebody broke the back shutter at night and took two finished lehengas, so that tension is also there now.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b05",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 6
+  },
+  "answers": [
+   "Cartons only, colour tubes shampoo cans all lying on the salon floor, no place to keep.",
+   "Behind the wash basin, under the waiting bench, one chair we stopped using because boxes are stacked there."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Cartons only, colour tubes shampoo cans all lying on the salon floor, no place to keep.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where exactly do the cartons end up sitting during the day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Behind the wash basin, under the waiting bench, one chair we stopped using because boxes are stacked there.",
+   "via": "text"
+  }
+ ]
+}

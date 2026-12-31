@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b13",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 3
+  },
+  "answers": [
+   "Clay and glazes going bad in this heat, room is like oven.",
+   "Clay bags dry hard and crack, glaze buckets smell and go lumpy, last month threw out some forty kilos."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Clay and glazes going bad in this heat, room is like oven.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to the clay and glazes when it gets that hot?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Clay bags dry hard and crack, glaze buckets smell and go lumpy, last month threw out some forty kilos.",
+   "via": "text"
+  }
+ ]
+}

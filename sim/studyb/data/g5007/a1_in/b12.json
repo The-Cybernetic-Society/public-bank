@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b12",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 5
+  },
+  "answers": [
+   "Wastage, no doubt about it. We do wedding and feast orders, so I buy fish, chicken, paneer, cream in bulk, and I have only one household fridge and some ice boxes to keep all of it. In this heat, if an order shifts by even one day, or I buy early because the price was good, half of it goes bad and I am throwing money in the bin. Last month I lost almost a full lot of prawns for a communion order and had to run to the market again at five in the morning. And to be frank I never really know what is lying in the store, I go by what I remember and the bills are in a carbon book, so sometimes I buy again what we already had.",
+   "In season almost every week something goes, baba. Fish and prawns are the worst, then the curd and cream, and coriander and greens wilt in a day. Vegetables I manage by buying on the same morning, but for a 300 plate order you cannot buy everything on the same morning, it is not possible. I would say out of every ten thousand I spend on the perishables, fifteen hundred or two thousand is going waste. My boys keep changing the ice in the boxes twice a day, that itself is one man's work gone."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Wastage, no doubt about it. We do wedding and feast orders, so I buy fish, chicken, paneer, cream in bulk, and I have only one household fridge and some ice boxes to keep all of it. In this heat, if an order shifts by even one day, or I buy early because the price was good, half of it goes bad and I am throwing money in the bin. Last month I lost almost a full lot of prawns for a communion order and had to run to the market again at five in the morning. And to be frank I never really know what is lying in the store, I go by what I remember and the bills are in a carbon book, so sometimes I buy again what we already had.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does the stock go bad like that?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "In season almost every week something goes, baba. Fish and prawns are the worst, then the curd and cream, and coriander and greens wilt in a day. Vegetables I manage by buying on the same morning, but for a 300 plate order you cannot buy everything on the same morning, it is not possible. I would say out of every ten thousand I spend on the perishables, fifteen hundred or two thousand is going waste. My boys keep changing the ice in the boxes twice a day, that itself is one man's work gone.",
+   "via": "text"
+  }
+ ]
+}

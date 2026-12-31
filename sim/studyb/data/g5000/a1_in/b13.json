@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b13",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 4
+  },
+  "answers": [
+   "Packing, without a doubt. We buy the little kraft boxes and paper bags 200 at a time because that is all we can afford and store, and at that quantity the rate is almost double. On a 120 rupee soap nearly 22 rupees is going only on the box.",
+   "I go myself to a wholesaler in Mapusa every ten days or so, and from there to another shop for the wax and oils. With the bus and the waiting it takes the whole morning, so no pouring happens till after lunch. The man told me the price drops only if I take 2,000 pieces, and we simply cannot put that much money down at once."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Packing, without a doubt. We buy the little kraft boxes and paper bags 200 at a time because that is all we can afford and store, and at that quantity the rate is almost double. On a 120 rupee soap nearly 22 rupees is going only on the box.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you buy the boxes and bags at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I go myself to a wholesaler in Mapusa every ten days or so, and from there to another shop for the wax and oils. With the bus and the waiting it takes the whole morning, so no pouring happens till after lunch. The man told me the price drops only if I take 2,000 pieces, and we simply cannot put that much money down at once.",
+   "via": "text"
+  }
+ ]
+}

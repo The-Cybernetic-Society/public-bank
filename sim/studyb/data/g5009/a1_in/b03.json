@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b03",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 7
+  },
+  "answers": [
+   "My biggest headache is that people do not stick to what they said. The yarn supplier agreed thirty days credit, now suddenly he wants money in fifteen. The shop owner also put up the rent in between, and it was all only talk, so I cannot argue.",
+   "Last month the yarn man held back a full lot of cotton till I paid the old bill, and two looms sat empty for four days. I told him we had agreed otherwise and he just said he never said that. I paid, what else to do, the weavers still need their wages."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "My biggest headache is that people do not stick to what they said. The yarn supplier agreed thirty days credit, now suddenly he wants money in fifteen. The shop owner also put up the rent in between, and it was all only talk, so I cannot argue.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened the last time one of them changed what was agreed?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last month the yarn man held back a full lot of cotton till I paid the old bill, and two looms sat empty for four days. I told him we had agreed otherwise and he just said he never said that. I paid, what else to do, the weavers still need their wages.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b12",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 4
+  },
+  "answers": [
+   "Honestly, it is what happens at the counter when foreigners walk in. My boys know every masala and every grade of kaju, but the moment a Russian or even a British tourist asks something, they go quiet or just say yes yes and point at the price. The customer wants to know which is the spicy one, how long it keeps, can it go in the flight bag, and nobody can explain properly. So they smile, buy one small packet or nothing, and walk to the next shop. When I am there myself I can manage in English and the bill is three times bigger, but I cannot be in the shop all day.",
+   "Mostly going to the cashew factory side and the wholesale market, that is normal work and I do not mind it. But every quarter the GST returns take me two or three full days sitting with papers and bills, and those days the counter is only the boys. Last year I made one small mistake in the filing and the penalty was more than a week's profit, so now I check everything twice and it takes even longer. And of course those are exactly the days a tour bus stops outside. So the season rush comes and I am in the back room with a calculator."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, it is what happens at the counter when foreigners walk in. My boys know every masala and every grade of kaju, but the moment a Russian or even a British tourist asks something, they go quiet or just say yes yes and point at the price. The customer wants to know which is the spicy one, how long it keeps, can it go in the flight bag, and nobody can explain properly. So they smile, buy one small packet or nothing, and walk to the next shop. When I am there myself I can manage in English and the bill is three times bigger, but I cannot be in the shop all day.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What keeps you away from the shop during the day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly going to the cashew factory side and the wholesale market, that is normal work and I do not mind it. But every quarter the GST returns take me two or three full days sitting with papers and bills, and those days the counter is only the boys. Last year I made one small mistake in the filing and the penalty was more than a week's profit, so now I check everything twice and it takes even longer. And of course those are exactly the days a tour bus stops outside. So the season rush comes and I am in the back room with a calculator.",
+   "via": "text"
+  }
+ ]
+}

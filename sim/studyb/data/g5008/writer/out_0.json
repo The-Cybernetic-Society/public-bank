@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Bill book all by hand, and what stock is there I am keeping in my head only."},
+{"role": "assistant", "text": "What happens in the shop because of that?"},
+{"role": "owner", "text": "Customer asks for the red checked kunbi saree, I say yes we have, then half hour searching and it was sold last week."}
+], "voiced": ["N1"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going. Everything stops, and last month one AC board burnt when it came back."},
+{"role": "assistant", "text": "How often does the light go?"},
+{"role": "owner", "text": "Monsoon time almost daily, sometimes two three hours, guests keep calling down"}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Delivery. Pots are packed and ready but sitting two three days, nobody free to take them."},
+{"role": "assistant", "text": "Why is nobody free to take them?"},
+{"role": "owner", "text": "We are three only, watering and potting takes full day. Customer keeps calling where is my plants."}
+], "voiced": ["N1"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the current. We start the first batch at four in the morning, and if the light goes when the oven is full, that whole lot of pao and bread comes out half raised and we have to throw it or sell cheap. The mixer also stops in the middle and the dough sits there getting sour. Two months back the supply came back with a jerk and the motor of the big mixer burnt, that repair alone was eleven thousand. My boys just stand around waiting, and I am paying them for standing. Water is another daily headache but the current is the big one."},
+{"role": "assistant", "text": "Can you tell me more about the water headache you mentioned?"},
+{"role": "owner", "text": "See, the tap water here comes brownish, specially after rains, I cannot put that in dough. So every morning the can fellow drops eight or ten of those twenty litre cans and I pay him cash on the spot. If he comes late, mixing starts late, simple as that. Some days he does not turn up at all and I send one boy on the scooter to hunt for cans. It adds up to a good amount by month end, and it is money just for water, imagine."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "I will tell you frankly, I do not know where my money is going. We send around ninety dabbas a day, veg thali, fish thali, a small diet box, and on Sundays chicken xacuti special. Cash comes in, cash goes out to the market and gas and the staff, and at month end something is left but I cannot say which dabba gave it to me. Fish rates jump every week and I have a feeling the fish thali is eating up what the veg thali earns, but it is only a feeling. My husband says stop the diet box, I say stop the fish, and both of us are guessing only."},
+{"role": "assistant", "text": "What makes you feel the fish thali is eating up the earnings?"},
+{"role": "owner", "text": "Because the price I charge has been the same since last year, and bangda and surmai have gone up so much in between. On the days we get more fish orders I am pulling extra cash from the drawer for the market, that much I notice. But I never sat and wrote down what goes into one dabba, the oil, the coconut, the gas, the delivery boy's petrol. Same with the diet box, it looks costly to make, sprouts and paneer and all, but maybe it is actually fine, I cannot say. Other small things are also there, like new customers who come for pickup keep phoning that they cannot find our lane from the main road, but that is nothing compared to this."}
+], "voiced": ["N1", "N2"]}
+]}

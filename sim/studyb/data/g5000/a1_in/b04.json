@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b04",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 5
+  },
+  "answers": [
+   "New faces not coming only, we are tucked inside and nobody gets to taste our stuff unless they already know us.",
+   "Same regulars daily, fifteen twenty people, outsiders don't even know we exist."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "New faces not coming only, we are tucked inside and nobody gets to taste our stuff unless they already know us.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Who is coming in these days, then?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Same regulars daily, fifteen twenty people, outsiders don't even know we exist.",
+   "via": "text"
+  }
+ ]
+}

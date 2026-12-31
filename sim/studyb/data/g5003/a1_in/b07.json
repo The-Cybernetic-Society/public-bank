@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b07",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 1
+  },
+  "answers": [
+   "Evening time nobody comes only, my galli is full dark after 6.30.",
+   "Tourists look in from the main road, then turn back."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Evening time nobody comes only, my galli is full dark after 6.30.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do you see happening in the lane once it gets dark?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Tourists look in from the main road, then turn back.",
+   "via": "text"
+  }
+ ]
+}

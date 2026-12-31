@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b08",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 2
+  },
+  "answers": [
+   "No place to keep anything bhai, helmets tyres spare parts all lying in front where customer has to stand.",
+   "Every morning half hour goes shifting boxes just to take one scooter out."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "No place to keep anything bhai, helmets tyres spare parts all lying in front where customer has to stand.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does that affect your day in the shop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Every morning half hour goes shifting boxes just to take one scooter out.",
+   "via": "text"
+  }
+ ]
+}

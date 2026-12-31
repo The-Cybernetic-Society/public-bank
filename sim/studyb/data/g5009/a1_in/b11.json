@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b11",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 5
+  },
+  "answers": [
+   "Things are getting taken from the kitchen when we are closed. Twice this month we opened in the morning and a gas cylinder was gone, and once a full tin of oil and some big vessels. For a catering order I need everything ready by 6, so that morning we were borrowing from neighbours.",
+   "From the back side, I think. There is a small wash area with a grill door and we found the lock broken both times. We all leave by 10 at night and nobody is around till the morning shift, so they have plenty of time."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Things are getting taken from the kitchen when we are closed. Twice this month we opened in the morning and a gas cylinder was gone, and once a full tin of oil and some big vessels. For a catering order I need everything ready by 6, so that morning we were borrowing from neighbours.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do they seem to be getting into the kitchen?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "From the back side, I think. There is a small wash area with a grill door and we found the lock broken both times. We all leave by 10 at night and nobody is around till the morning shift, so they have plenty of time.",
+   "via": "text"
+  }
+ ]
+}

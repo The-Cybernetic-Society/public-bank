@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b13",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 5
+  },
+  "answers": [
+   "Clay going bad in this heat, half the bags hard like stone before we open.",
+   "Tin shed at the back, like an oven in there, no cool corner anywhere."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Clay going bad in this heat, half the bags hard like stone before we open.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where is the clay kept at the moment?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Tin shed at the back, like an oven in there, no cool corner anywhere.",
+   "via": "text"
+  }
+ ]
+}

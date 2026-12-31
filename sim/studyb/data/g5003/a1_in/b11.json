@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b11",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "jewellery maker",
+   "team": 1
+  },
+  "answers": [
+   "New people never get to see my work in person, only the same old customers come.",
+   "Old clients only, or their relatives.. no place where I can sit with my pieces and talk to someone new."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "New people never get to see my work in person, only the same old customers come.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do the customers you have now usually come to you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Old clients only, or their relatives.. no place where I can sit with my pieces and talk to someone new.",
+   "via": "text"
+  }
+ ]
+}

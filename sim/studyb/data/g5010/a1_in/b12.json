@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b12",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 8
+  },
+  "answers": [
+   "Old tyres and tubes and scrap lying everywhere, pickup man not coming on time only.",
+   "No fixed day, sometimes two weeks gap, whole side of the workshop gets blocked."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Old tyres and tubes and scrap lying everywhere, pickup man not coming on time only.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does the pickup man actually come?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "No fixed day, sometimes two weeks gap, whole side of the workshop gets blocked.",
+   "via": "text"
+  }
+ ]
+}

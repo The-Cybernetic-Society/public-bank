@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b12",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "jewellery maker",
+   "team": 7
+  },
+  "answers": [
+   "For me it is the break-ins. Two times in the last few months somebody came into the workshop at night and took silver wire, some finished earrings and my good pliers set. It is not lakhs, but for us it is one week of work gone.",
+   "We lost two days just counting what was missing and remaking pieces for an exhibition order. Now I carry the finished stock home every evening in a bag, which is tiring and also not safe. And the funny thing is thieves can find us but customers cannot, we are inside a lane and people call from the main road saying they went up and down and gave up."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the break-ins. Two times in the last few months somebody came into the workshop at night and took silver wire, some finished earrings and my good pliers set. It is not lakhs, but for us it is one week of work gone.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened in the days after the second time?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "We lost two days just counting what was missing and remaking pieces for an exhibition order. Now I carry the finished stock home every evening in a bag, which is tiring and also not safe. And the funny thing is thieves can find us but customers cannot, we are inside a lane and people call from the main road saying they went up and down and gave up.",
+   "via": "text"
+  }
+ ]
+}

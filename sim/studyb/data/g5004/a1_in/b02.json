@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b02",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 2
+  },
+  "answers": [
+   "GST return, baba, every month two three days gone on that only.",
+   "Matching all the bills, and last time one small wrong entry, penalty came five thousand."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "GST return, baba, every month two three days gone on that only.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What part of it takes those two or three days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Matching all the bills, and last time one small wrong entry, penalty came five thousand.",
+   "via": "text"
+  }
+ ]
+}

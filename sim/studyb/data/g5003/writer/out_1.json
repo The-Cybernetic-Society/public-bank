@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the home orders. We are only four people, and when the lunch crowd is sitting inside there is nobody to take the parcel on the scooter, so it sits on the counter for half an hour. By the time it reaches, the customer is calling and angry and sometimes I have to give the money back."},
+{"role": "assistant", "text": "How often does that happen in a normal week?"},
+{"role": "owner", "text": "Almost every day between 1 and 2.30, and again on Sunday evenings. Yesterday two sandwiches and cold coffee went out forty minutes late, the ice had all melted. On top of that the GST returns took me three full days last month, and one small mistake earlier already cost me a heavy penalty."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the products going bad. The wax, the hair colour tubes, the facial creams, all are kept on an open shelf in the back room and in this heat they turn. Last month I threw away almost a full carton of colour because it had separated."},
+{"role": "assistant", "text": "What happens to the products when they sit in the back room?"},
+{"role": "owner", "text": "The back room has a tin roof, so by afternoon it is like an oven in there. The creams become watery and smell off, the wax melts and hardens again and then does not spread properly. I cannot use that on a client's face, so it goes in the dustbin and I buy again."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Evening time nobody comes only, my galli is full dark after 6.30."},
+{"role": "assistant", "text": "What do you see happening in the lane once it gets dark?"},
+{"role": "owner", "text": "Tourists look in from the main road, then turn back."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Our shop is inside a small lane off the market road, and after sunset there is not one working light on it. Evening is when people actually come out to buy sarees and stoles, but they do not walk in where they cannot see the ground. So from 7 o'clock we four are just sitting and folding."},
+{"role": "assistant", "text": "How do your evenings compare with your mornings in the shop?"},
+{"role": "owner", "text": "Morning we get maybe fifteen, twenty walk-ins, mostly locals and some hotel guests. Evening it drops to three or four, and those are regular customers who already know the way. Ladies coming alone tell me straight that they will come back in daytime, and half of them do not."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "It is the season rush, without any doubt. From November to February the bookings triple, and the eight of us simply cannot cover all the batches, the reception and the retreat groups together. I do hire extra teachers and helpers, but it takes a new person three or four weeks before I can leave them alone with a class, and by then half the season has gone. Meanwhile my senior teachers are doing double shifts and getting tired and irritable. Last December I had to turn away a group of twelve because there was no one to lead the morning session."},
+{"role": "assistant", "text": "What do those first weeks look like for a new person who joins?"},
+{"role": "owner", "text": "First week they only shadow a senior teacher, because our sequence and the way we adjust students is quite particular. Second and third week they assist in class, and somebody experienced has to stand there and watch, so I am actually losing a pair of hands instead of gaining one. Even the front desk person needs time to learn the packages, the drop-in rates and how to handle foreign guests' queries. Only around the fourth week they are really useful, and many of them leave in March anyway. The other thing that pinches is our page online, the pictures of the hall and the mats and props we sell are dark and blurry phone shots, and people message asking if the place is really like that."}
+], "voiced": ["N1", "N2"]}
+]}

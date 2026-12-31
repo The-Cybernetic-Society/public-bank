@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the staff situation from November to February. We are four people and that is fine in the monsoon, but once the tourists come the shop is full from morning and we simply cannot cope. I take on one or two extra boys every year, but a bookshop is not like selling cold drinks, they have to know where the Goan history section is, which author is which, how to do the billing. By the time they learn it properly it is almost February and the season is finishing. Also so many people call me saying they are standing on the main road and cannot see where we are, and half of them give up and go."},
+{"role": "assistant", "text": "What does a busy day look like when you are short of people like that?"},
+{"role": "owner", "text": "See, on a Saturday in December there will be fifteen, twenty people inside and only two of us who can actually answer a question. One customer wants a Konkani cookbook, another is asking for something on Portuguese houses, and the new fellow is just standing there or sending them to the wrong shelf. So I leave the counter to help, and then there is a queue at the billing and people put the books down and walk out. Last year one boy I trained for three weeks left just after Christmas, so all that effort went waste. By evening I am too tired to even do the day's accounts."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "New people never get to see my work in person, only the same old customers come."},
+{"role": "assistant", "text": "How do the customers you have now usually come to you?"},
+{"role": "owner", "text": "Old clients only, or their relatives.. no place where I can sit with my pieces and talk to someone new."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "After 6.30 nobody comes, our lane is pitch dark na."},
+{"role": "assistant", "text": "What happens at the shop in those evening hours?"},
+{"role": "owner", "text": "Empty only. People see the dark gully from the road and turn back, evening used to be our best sale time."}
+], "voiced": ["N1"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Plants are sitting ready but reaching customer two three days late, only two of us here"},
+{"role": "assistant", "text": "What is it that holds the plants up for those two or three days?"},
+{"role": "owner", "text": "One has to water and one has to mind the counter, so who will take the tempo and go... customers get irritated and cancel."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Biggest loss for me is the evening pickup business. My kitchen is at the end of a small lane and there is not one working light on it after sunset. People who order snacks or dinner for a party are supposed to come and collect between 6 and 8, and many of them now tell me straight that they will not come inside that lane at night. Ladies especially, they say bai, we will order from somewhere else. Then if I say okay I will send it, that is another headache, because it is only me and my sister-in-law and both of us are at the stove at that time, so the food goes late."},
+{"role": "assistant", "text": "Can you tell me a bit more about what happens with those evening orders?"},
+{"role": "owner", "text": "Last week only, one family had ordered fifty pieces of cutlet and a pulao for a birthday. The husband came up to the lane on his scooter, called me from the corner and said he cannot see anything, there are dogs, he is not coming in. I had to switch off the gas, pack everything and walk it out to the main road myself with a torch. Meanwhile another order for a housewarming was waiting and that one reached forty minutes late because nobody was free to take it. The lady paid but she has not called again. In the afternoon I get walk-in orders nicely, it is only once it gets dark that everything stops. And on top of that I am paying too much for the packing boxes, because I can only buy a hundred at a time and the shop charges almost double for such small quantity."}
+], "voiced": ["N1", "N2", "N3"]}
+]}

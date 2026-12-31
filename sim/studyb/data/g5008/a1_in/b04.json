@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b04",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 6
+  },
+  "answers": [
+   "I will tell you frankly, I do not know where my money is going. We send around ninety dabbas a day, veg thali, fish thali, a small diet box, and on Sundays chicken xacuti special. Cash comes in, cash goes out to the market and gas and the staff, and at month end something is left but I cannot say which dabba gave it to me. Fish rates jump every week and I have a feeling the fish thali is eating up what the veg thali earns, but it is only a feeling. My husband says stop the diet box, I say stop the fish, and both of us are guessing only.",
+   "Because the price I charge has been the same since last year, and bangda and surmai have gone up so much in between. On the days we get more fish orders I am pulling extra cash from the drawer for the market, that much I notice. But I never sat and wrote down what goes into one dabba, the oil, the coconut, the gas, the delivery boy's petrol. Same with the diet box, it looks costly to make, sprouts and paneer and all, but maybe it is actually fine, I cannot say. Other small things are also there, like new customers who come for pickup keep phoning that they cannot find our lane from the main road, but that is nothing compared to this."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "I will tell you frankly, I do not know where my money is going. We send around ninety dabbas a day, veg thali, fish thali, a small diet box, and on Sundays chicken xacuti special. Cash comes in, cash goes out to the market and gas and the staff, and at month end something is left but I cannot say which dabba gave it to me. Fish rates jump every week and I have a feeling the fish thali is eating up what the veg thali earns, but it is only a feeling. My husband says stop the diet box, I say stop the fish, and both of us are guessing only.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What makes you feel the fish thali is eating up the earnings?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Because the price I charge has been the same since last year, and bangda and surmai have gone up so much in between. On the days we get more fish orders I am pulling extra cash from the drawer for the market, that much I notice. But I never sat and wrote down what goes into one dabba, the oil, the coconut, the gas, the delivery boy's petrol. Same with the diet box, it looks costly to make, sprouts and paneer and all, but maybe it is actually fine, I cannot say. Other small things are also there, like new customers who come for pickup keep phoning that they cannot find our lane from the main road, but that is nothing compared to this.",
+   "via": "text"
+  }
+ ]
+}

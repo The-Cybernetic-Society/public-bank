@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b03",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 6
+  },
+  "answers": [
+   "See, our lunch dabbas go out fine, the trouble is the evening. We also do dinner pickup from the kitchen itself, and our lane goes pitch black by 6.30, there is not one working light from the main road till our gate. People, specially ladies and the old uncles who used to come for their dinner tiffin, have simply stopped coming. They tell me frankly, bai, we are scared to walk in there, some dog will bite or we will fall in the gutter. Dinner orders are almost half of what they were before the monsoon. I am cooking the same food, same rate, and it is just sitting.",
+   "Some call and ask can you send it, but in the evening my boys are already out on the office round, so mostly they just skip. A few come before sunset, at 5.30 or so, when the dal is not even ready, and I have to turn them back. It pains me because these are regular people of ten years. And the day is already short for us, because every morning my husband and one helper go to the market for vegetables and fish and to the other side of town for gas and rice, and they come back only at eleven. So half the morning is gone in buying, and then the evening sale is gone in the dark. In between that we are trying to run a kitchen."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, our lunch dabbas go out fine, the trouble is the evening. We also do dinner pickup from the kitchen itself, and our lane goes pitch black by 6.30, there is not one working light from the main road till our gate. People, specially ladies and the old uncles who used to come for their dinner tiffin, have simply stopped coming. They tell me frankly, bai, we are scared to walk in there, some dog will bite or we will fall in the gutter. Dinner orders are almost half of what they were before the monsoon. I am cooking the same food, same rate, and it is just sitting.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the evening customers do now instead of coming to the kitchen?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Some call and ask can you send it, but in the evening my boys are already out on the office round, so mostly they just skip. A few come before sunset, at 5.30 or so, when the dal is not even ready, and I have to turn them back. It pains me because these are regular people of ten years. And the day is already short for us, because every morning my husband and one helper go to the market for vegetables and fish and to the other side of town for gas and rice, and they come back only at eleven. So half the morning is gone in buying, and then the evening sale is gone in the dark. In between that we are trying to run a kitchen.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b06",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 7
+  },
+  "answers": [
+   "Current problem, baba. We have the air compressor, the wheel truing stand light, the grinder, all run on electricity, and when supply goes my boys are sitting idle drinking chai. Two times already the compressor motor burned because of the up and down voltage.",
+   "Supply went off, then came back very high for some seconds and the motor started smelling and stopped. Rewinding cost me around four thousand each time and for five six days we were filling air by hand pump only. Customers with cycles kept for repair were coming and shouting why it is not ready."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Current problem, baba. We have the air compressor, the wheel truing stand light, the grinder, all run on electricity, and when supply goes my boys are sitting idle drinking chai. Two times already the compressor motor burned because of the up and down voltage.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened with the compressor motor those two times?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Supply went off, then came back very high for some seconds and the motor started smelling and stopped. Rewinding cost me around four thousand each time and for five six days we were filling air by hand pump only. Customers with cycles kept for repair were coming and shouting why it is not ready.",
+   "via": "text"
+  }
+ ]
+}

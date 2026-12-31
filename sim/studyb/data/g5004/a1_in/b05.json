@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b05",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 8
+  },
+  "answers": [
+   "Evenings, honestly. After sunset our lane goes pitch black and people just don't walk in, so from 6.30 onwards the tables are half empty. I am paying eight staff to stand around for the best hours of a cafe.",
+   "There is not one working light from the corner till our gate, so families and girls coming alone turn back, a few have told me straight that it feels unsafe. And tourists on the main road don't even know a cafe is sitting inside here, they call for directions and then give up and go somewhere else. Lunch time is fine, it is only after dark we lose them."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Evenings, honestly. After sunset our lane goes pitch black and people just don't walk in, so from 6.30 onwards the tables are half empty. I am paying eight staff to stand around for the best hours of a cafe.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens in the lane once it gets dark?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "There is not one working light from the corner till our gate, so families and girls coming alone turn back, a few have told me straight that it feels unsafe. And tourists on the main road don't even know a cafe is sitting inside here, they call for directions and then give up and go somewhere else. Lunch time is fine, it is only after dark we lose them.",
+   "via": "text"
+  }
+ ]
+}

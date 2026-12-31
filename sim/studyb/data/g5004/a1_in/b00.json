@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b00",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 7
+  },
+  "answers": [
+   "Trade licence renewal only, four times I went to the panchayat office this month and still not done.",
+   "Every time new paper they ask, one says NOC, other says old receipt, nobody tells full list."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Trade licence renewal only, four times I went to the panchayat office this month and still not done.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you go there?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Every time new paper they ask, one says NOC, other says old receipt, nobody tells full list.",
+   "via": "text"
+  }
+ ]
+}

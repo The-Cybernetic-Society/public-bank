@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b00",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 5
+  },
+  "answers": [
+   "Honestly it is the people I buy from and rent from. My wax supplier told me one rate on the phone in October and when the cartons came the bill was higher, and he says he never said the old rate. Same with the room we work in, the owner keeps adding something new every few months.",
+   "In monsoon he said water charges are now separate, 800 rupees extra, though when we took the place he told me rent includes everything. I have nothing to show him, it was all spoken across the gate. So I paid, what else to do, five people are working there."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the people I buy from and rent from. My wax supplier told me one rate on the phone in October and when the cartons came the bill was higher, and he says he never said the old rate. Same with the room we work in, the owner keeps adding something new every few months.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened the last time the owner of the room added something new?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "In monsoon he said water charges are now separate, 800 rupees extra, though when we took the place he told me rent includes everything. I have nothing to show him, it was all spoken across the gate. So I paid, what else to do, five people are working there.",
+   "via": "text"
+  }
+ ]
+}

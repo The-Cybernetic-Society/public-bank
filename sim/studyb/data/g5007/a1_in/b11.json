@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b11",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 3
+  },
+  "answers": [
+   "See, from November to February we are just drowning. We are only three of us and the wedding parties and tourist walk-ins all come together, so I am sending people away from the door, which hurts to do. Every year I take on one or two new girls for the season, but it takes me a good month before I can trust them with a haircut or even a proper facial, and by then half the season is gone. So I am paying salary and also losing my own time teaching, while the chairs are full. On top of that, would you believe, I have to get water cans delivered every single morning for the hair wash, because the tap water here is not fit for it.",
+   "Mostly they are standing next to me and watching, or doing shampoo and sweeping up. I let them try threading and simple things on staff or on my cousins first, because one bad cut on a bride and the whole family will talk about it. Each one needs me beside her, so my own customers wait longer and get irritated. Last year one girl finally became good by end of January, and then she left in March for a parlour in Panjim. So next season I start again from zero."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, from November to February we are just drowning. We are only three of us and the wedding parties and tourist walk-ins all come together, so I am sending people away from the door, which hurts to do. Every year I take on one or two new girls for the season, but it takes me a good month before I can trust them with a haircut or even a proper facial, and by then half the season is gone. So I am paying salary and also losing my own time teaching, while the chairs are full. On top of that, would you believe, I have to get water cans delivered every single morning for the hair wash, because the tap water here is not fit for it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens with the new girls during that first month?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly they are standing next to me and watching, or doing shampoo and sweeping up. I let them try threading and simple things on staff or on my cousins first, because one bad cut on a bride and the whole family will talk about it. Each one needs me beside her, so my own customers wait longer and get irritated. Last year one girl finally became good by end of January, and then she left in March for a parlour in Panjim. So next season I start again from zero.",
+   "via": "text"
+  }
+ ]
+}

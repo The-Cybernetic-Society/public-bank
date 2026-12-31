@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b00",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 7
+  },
+  "answers": [
+   "Honestly no idea which dabba is giving profit and which one we are losing on, veg thali fish thali all going out same same.",
+   "Month end money is less than expected, cannot say if it is the fish thali or the office lunch packs eating it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly no idea which dabba is giving profit and which one we are losing on, veg thali fish thali all going out same same.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about how that shows up at the end of the month?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Month end money is less than expected, cannot say if it is the fish thali or the office lunch packs eating it.",
+   "via": "text"
+  }
+ ]
+}

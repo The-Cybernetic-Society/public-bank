@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b14",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 4
+  },
+  "answers": [
+   "I think it is that we are invisible online. Tourists and even locals book their classes through those big booking apps, and our studio is not showing on any of them because none of us know how to set it up properly. So we depend on walk-ins and word of mouth, and in season I can see other places full while we have empty mats.",
+   "One of our teachers started filling a profile on one app last year, but it wanted class schedules, pricing packages, payment details and we got confused halfway and it is still lying incomplete. I also don't understand how the commission works or how people would pay us through it. We are four teachers, good at teaching, not at this app business."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "I think it is that we are invisible online. Tourists and even locals book their classes through those big booking apps, and our studio is not showing on any of them because none of us know how to set it up properly. So we depend on walk-ins and word of mouth, and in season I can see other places full while we have empty mats.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What have you tried so far to get the studio onto those apps?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "One of our teachers started filling a profile on one app last year, but it wanted class schedules, pricing packages, payment details and we got confused halfway and it is still lying incomplete. I also don't understand how the commission works or how people would pay us through it. We are four teachers, good at teaching, not at this app business.",
+   "via": "text"
+  }
+ ]
+}

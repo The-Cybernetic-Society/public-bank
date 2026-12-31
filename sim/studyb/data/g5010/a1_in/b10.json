@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b10",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 6
+  },
+  "answers": [
+   "Honestly, evenings. Our bakery is inside a small lane off the main road, and after about 6.30 it goes pitch dark there, no light at all from the corner till our door. Evening used to be our best time, people picking up pao and puffs on the way home from work, but now they just don't turn in. Ladies especially tell me they don't feel like walking in once it is dark. So the second batch we bake at 4 o'clock sits on the shelf half unsold. On top of that the garbage fellow comes when he feels like, so the bags are lying stacked outside the back door for days, but the evening sale is the real loss.",
+   "On a normal weekday I would say close to half, maybe 40 trays go in the oven and 18 or 20 come back. Morning time the same lane is full, we sell out by 9, so I know it is not the product. Some of it we give to the staff, the six of us can only eat so much bread no. Cream items and the chicken patties are the worst because we have only one small fridge and it is already full with butter and eggs, so whatever does not sell by night is finished, I cannot keep it for next day. Bread at least I can make into toast and rusk. In monsoon it is even worse because it gets dark by 6 itself."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, evenings. Our bakery is inside a small lane off the main road, and after about 6.30 it goes pitch dark there, no light at all from the corner till our door. Evening used to be our best time, people picking up pao and puffs on the way home from work, but now they just don't turn in. Ladies especially tell me they don't feel like walking in once it is dark. So the second batch we bake at 4 o'clock sits on the shelf half unsold. On top of that the garbage fellow comes when he feels like, so the bags are lying stacked outside the back door for days, but the evening sale is the real loss.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much of the evening batch is usually left unsold?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "On a normal weekday I would say close to half, maybe 40 trays go in the oven and 18 or 20 come back. Morning time the same lane is full, we sell out by 9, so I know it is not the product. Some of it we give to the staff, the six of us can only eat so much bread no. Cream items and the chicken patties are the worst because we have only one small fridge and it is already full with butter and eggs, so whatever does not sell by night is finished, I cannot keep it for next day. Bread at least I can make into toast and rusk. In monsoon it is even worse because it gets dark by 6 itself.",
+   "via": "text"
+  }
+ ]
+}

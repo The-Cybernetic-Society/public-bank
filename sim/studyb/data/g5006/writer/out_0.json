@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is that nobody new knows we are here. My daughter made one Instagram page for the shop two years back and I have put maybe four photos on it, because from morning I am on cutting and fittings till we close. So only the old customers and their relatives come, same faces."},
+{"role": "assistant", "text": "What happens on the days you do try to put something up on that page?"},
+{"role": "owner", "text": "I take a photo of a finished blouse or a kurta, then a customer comes for trial and I forget the phone till night. By then I am too tired to write anything, so it just stays in the gallery. And when foreigners do walk in from the road, my boys cannot explain rates and delivery days properly in English, so many of them just smile and go away."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the takeaway packing, no question. We are just two people, so I can only buy a hundred or two hundred cups and sandwich boxes at a time, and at that quantity the shop near the market charges me almost double what the big places pay. A paper box for a slice of cake is costing me seven, eight rupees, and I cannot add that to the bill or people will complain. Even the brown carry bags have gone up again this season. And whatever I do buy, there is nowhere to put it, the cartons are sitting under two of my tables and beside the counter because we have no back room at all. Some days I feel I am running a godown with a coffee machine in it."},
+{"role": "assistant", "text": "Can you tell me a bit more about how you buy the cups and boxes at the moment?"},
+{"role": "owner", "text": "Every ten days or so I go myself on the scooter to the wholesaler in Mapusa, after closing, and take whatever he has in loose packets. He has told me straight that the good rate starts only if I take a full carton of a thousand pieces of each size, and that is too much money stuck at one time for a small place like ours. So I pay the loose rate and come back with the bags tied on the footboard. Last month I worked it out and packing was close to what I pay for milk, which is mad for a cafe. I tried asking the bakery next lane where they get theirs but they also buy little little like me."}
+], "voiced": ["N1", "N3"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "GST and all that paperwork, baba. Every month I lose two three full days sitting with bills and the accountant instead of being at the jetty in the morning. And if one figure goes wrong they put penalty, last year I paid a fine bigger than one week's profit."},
+{"role": "assistant", "text": "What exactly takes up those two or three days?"},
+{"role": "owner", "text": "I buy from many boats, some give slip, some give nothing, so I have to sit and match everything with what we sold to the hotels. The accountant keeps sending me back for one missing paper or the other. Those days my boys are alone at the stall, and after six our lane has no light working so people don't come in anyway, so evening sale is also gone."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Everything is in bill book and in my head only, how many marigold, how many rose left, nobody knows properly."},
+{"role": "assistant", "text": "What happens when the count in your head does not match?"},
+{"role": "owner", "text": "Wedding order comes, we say yes, then flowers are short and I am running to market at 5 am."}
+], "voiced": ["N1"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, we are cooking some hundred and twenty dabbas a day and all of it comes by phone call or somebody telling somebody. Everybody tells me, aunty, why are you not on the food delivery apps, the whole of Panjim orders from there now. I tried once to register, it asked for menu photos, some FSSAI upload, commission percentage, bank this and that, and I got stuck in the middle and left it. My nephew also tried one evening and gave up. So the office people who search on their phone at lunchtime simply never see us, and I know we are losing that business every single day. On top of that the dabba containers and covers are costing me too much, because I can only buy a few hundred at a time."},
+{"role": "assistant", "text": "Where exactly did you get stuck when you tried to register?"},
+{"role": "owner", "text": "First it wanted every dish entered one by one with a price and a photo, but our menu changes daily, Monday is one bhaji, Tuesday is another, so I did not know what to put. Then there was a page about their commission and packing charges and I honestly could not understand how much would be left in my hand per thali. After that somebody from the app called, spoke very fast, said a person will visit, and nobody came. I do not even know if the half-filled form is still there or I have to start again. Eight of us are in the kitchen from five in the morning, nobody has the head for this, so it has stayed like that for some six months now."}
+], "voiced": ["N1", "N2"]}
+]}

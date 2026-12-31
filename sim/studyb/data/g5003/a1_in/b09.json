@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b09",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 8
+  },
+  "answers": [
+   "It is the season rush, without any doubt. From November to February the bookings triple, and the eight of us simply cannot cover all the batches, the reception and the retreat groups together. I do hire extra teachers and helpers, but it takes a new person three or four weeks before I can leave them alone with a class, and by then half the season has gone. Meanwhile my senior teachers are doing double shifts and getting tired and irritable. Last December I had to turn away a group of twelve because there was no one to lead the morning session.",
+   "First week they only shadow a senior teacher, because our sequence and the way we adjust students is quite particular. Second and third week they assist in class, and somebody experienced has to stand there and watch, so I am actually losing a pair of hands instead of gaining one. Even the front desk person needs time to learn the packages, the drop-in rates and how to handle foreign guests' queries. Only around the fourth week they are really useful, and many of them leave in March anyway. The other thing that pinches is our page online, the pictures of the hall and the mats and props we sell are dark and blurry phone shots, and people message asking if the place is really like that."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "It is the season rush, without any doubt. From November to February the bookings triple, and the eight of us simply cannot cover all the batches, the reception and the retreat groups together. I do hire extra teachers and helpers, but it takes a new person three or four weeks before I can leave them alone with a class, and by then half the season has gone. Meanwhile my senior teachers are doing double shifts and getting tired and irritable. Last December I had to turn away a group of twelve because there was no one to lead the morning session.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do those first weeks look like for a new person who joins?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First week they only shadow a senior teacher, because our sequence and the way we adjust students is quite particular. Second and third week they assist in class, and somebody experienced has to stand there and watch, so I am actually losing a pair of hands instead of gaining one. Even the front desk person needs time to learn the packages, the drop-in rates and how to handle foreign guests' queries. Only around the fourth week they are really useful, and many of them leave in March anyway. The other thing that pinches is our page online, the pictures of the hall and the mats and props we sell are dark and blurry phone shots, and people message asking if the place is really like that.",
+   "via": "text"
+  }
+ ]
+}

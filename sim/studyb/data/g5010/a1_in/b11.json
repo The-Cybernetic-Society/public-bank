@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b11",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 3
+  },
+  "answers": [
+   "For us it is the kachra, I am telling you frankly. We sell vegetables, coconuts, bananas from our own plot and some from the neighbours, so every day there are leaves, husk, rotten tomatoes, crates that broke. The panchayat vehicle is supposed to come alternate days but some weeks it comes once, some weeks not at all. So it all sits in a heap by the side of the shop, it smells, flies come, and the stray cattle pull it onto the road. One of my boys spends a good hour every morning just cleaning that up instead of serving people. And because he is stuck with that, the home orders we promise for the morning leave only by afternoon.",
+   "Whatever green stuff we can, we carry back to the farm and dump in the pit there, but that is one full trip on the scooter with sacks. The plastic, the thermocol boxes, the broken crates, those nobody takes, so they just keep collecting behind the shop until the vehicle shows its face. Twice I paid a tempo man from my own pocket to take it away. We are only three people, so if one is doing the kachra trip then nobody is free to drop the orders, and customers call me asking where is my sabzi. Last week one aunty cancelled her regular order because it reached at 2 o'clock for a lunch she was cooking."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is the kachra, I am telling you frankly. We sell vegetables, coconuts, bananas from our own plot and some from the neighbours, so every day there are leaves, husk, rotten tomatoes, crates that broke. The panchayat vehicle is supposed to come alternate days but some weeks it comes once, some weeks not at all. So it all sits in a heap by the side of the shop, it smells, flies come, and the stray cattle pull it onto the road. One of my boys spends a good hour every morning just cleaning that up instead of serving people. And because he is stuck with that, the home orders we promise for the morning leave only by afternoon.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do you do with the heap when the vehicle doesn't turn up?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Whatever green stuff we can, we carry back to the farm and dump in the pit there, but that is one full trip on the scooter with sacks. The plastic, the thermocol boxes, the broken crates, those nobody takes, so they just keep collecting behind the shop until the vehicle shows its face. Twice I paid a tempo man from my own pocket to take it away. We are only three people, so if one is doing the kachra trip then nobody is free to drop the orders, and customers call me asking where is my sabzi. Last week one aunty cancelled her regular order because it reached at 2 o'clock for a lunch she was cooking.",
+   "via": "text"
+  }
+ ]
+}

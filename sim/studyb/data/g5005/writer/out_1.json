@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the paperwork at the counter, if you can even call it paperwork. Every bill my girls write out in a bill book with a pen, and on a Saturday with seven of us working and three brides in the chairs, half the slips are unreadable by night. Then I sit till eleven adding it all up on the calculator and it never matches the cash drawer. Same story with the colour tubes and wax and shampoo, nobody writes down what is used, I just keep it in my head. Last week we opened for a hair colour appointment and the shade was finished, I was so sure there were two tubes left."},
+{"role": "assistant", "text": "What happens on the days when the totals do not match?"},
+{"role": "owner", "text": "Mostly I just give up and write off the difference, what else to do. Sometimes it is four hundred short, sometimes six hundred extra, and I cannot tell if somebody forgot to write a threading or wrote a facial twice. The staff feel bad because it looks like I am doubting them, and I am not, it is just that nothing is written properly. And one more thing since you are asking, after six thirty or so our lane goes completely dark, there is no light from the main road side. Ladies tell me straight they will not walk in for an evening appointment, so my last two hours the chairs are sitting empty."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Foreigners come, my boys cannot explain anything, they go away without buying."},
+{"role": "assistant", "text": "Can you tell me a bit more about what happens when they come in?"},
+{"role": "owner", "text": "They ask what is kokum, what is this pickle, boys only know Konkani and little Hindi, so just smiling and finished."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Besides classes I sell a few things, cotton mats, eye pillows, some incense I get made locally. On my page they look really dull and cheap, I take the pictures myself on the phone in the studio and the colours come out all wrong. People see it and scroll past, and in person the same things sell easily."},
+{"role": "assistant", "text": "How do you take the pictures at the moment?"},
+{"role": "owner", "text": "I just put the item on the floor near the window after morning class and click. There is always a shadow or the mat looks grey instead of indigo. I am alone here so between teaching and cleaning I get maybe ten minutes for it, and it shows."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Our kurtas and shirts have size tag written by pen only, the big stores in Panjim send them back."},
+{"role": "assistant", "text": "What do the stores say when they send them back?"},
+{"role": "owner", "text": "They say tag not proper, no printed size or wash details, cannot keep on their rack. And the carry bags also, we take only 200 pieces so rate is too high."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, we grow good plants, that part I am not worried about. The trouble is getting them into the bigger garden centres and the supermarket in Margao. Each pot has a little stick where my workers write the name and price with marker, and after two waterings it is smudged or faded. The buyer at one big store told me plainly that he cannot put this on his shelf, he needs a proper printed tag with name, care details, a code to scan. So we stay selling at the gate and at the Friday market only. On top of that, every Tuesday I lose the full morning driving to Mapusa for cocopeat, fertiliser and pots, and till lunch nobody is supervising the watering."},
+{"role": "assistant", "text": "Could you tell me more about what happened with that big store?"},
+{"role": "owner", "text": "They had actually liked the plants, the fellow came himself and saw our hibiscus and the areca palms. He asked for a sample lot of sixty pots, so we sent, each one with our usual stick written by hand. Two days later he called and said take them back, the staff at billing cannot make out what is what, and customers are asking how much sun, how much water, and there is nothing to read. I felt bad because the plants themselves were healthier than what he is getting from Pune side. We tried once more writing neatly on white cards and tying with thread, but he said it still looks like roadside stock. So that order is gone, and the other two shops I approached said the same thing."}
+], "voiced": ["N1", "N2"]}
+]}

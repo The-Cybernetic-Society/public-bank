@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b02",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 5
+  },
+  "answers": [
+   "Carry bags and courier boxes, we buy little little and pay too much for it.",
+   "Hundred paper bags, fifty boxes maybe, rate is almost double what the big shops get."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Carry bags and courier boxes, we buy little little and pay too much for it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much do you buy at a time, and what does it come to?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Hundred paper bags, fifty boxes maybe, rate is almost double what the big shops get.",
+   "via": "text"
+  }
+ ]
+}

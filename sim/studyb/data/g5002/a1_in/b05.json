@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b05",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "jewellery maker",
+   "team": 8
+  },
+  "answers": [
+   "Honestly, what is eating my sleep is the break-ins. Twice since Diwali somebody has come into the workshop after we lock up, once through the back window and once they simply broke the shutter lock. First time they took silver wire and some finished jhumkas, second time a tray of stones that were kept for a wedding order. I had to buy the stones again from my own pocket and the customer still got her set late. Now I carry the gold home every evening in my bag, which is its own tension. And the worst part is I could not even tell the police exactly what was missing, because we do not keep any proper list of what is lying in the workshop.",
+   "See, we are eight people and everything runs from my head and one bill book. When a customer buys, I write the bill by hand, carbon copy stays in the book, finished. How many pairs of earrings are in the drawer, how many grams of silver are with which karigar, that I just remember, or I think I remember. So after the second theft the inspector asked me for the value and I was sitting there guessing. Even on normal days I find out a design is finished only when a customer asks for it and the drawer is empty. But that I can live with, the night business is what really frightens me."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, what is eating my sleep is the break-ins. Twice since Diwali somebody has come into the workshop after we lock up, once through the back window and once they simply broke the shutter lock. First time they took silver wire and some finished jhumkas, second time a tray of stones that were kept for a wedding order. I had to buy the stones again from my own pocket and the customer still got her set late. Now I carry the gold home every evening in my bag, which is its own tension. And the worst part is I could not even tell the police exactly what was missing, because we do not keep any proper list of what is lying in the workshop.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do you mean when you say there is no proper list of what is in the workshop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, we are eight people and everything runs from my head and one bill book. When a customer buys, I write the bill by hand, carbon copy stays in the book, finished. How many pairs of earrings are in the drawer, how many grams of silver are with which karigar, that I just remember, or I think I remember. So after the second theft the inspector asked me for the value and I was sitting there guessing. Even on normal days I find out a design is finished only when a customer asks for it and the drawer is empty. But that I can live with, the night business is what really frightens me.",
+   "via": "text"
+  }
+ ]
+}

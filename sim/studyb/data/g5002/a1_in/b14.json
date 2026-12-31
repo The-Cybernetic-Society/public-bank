@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b14",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 7
+  },
+  "answers": [
+   "Harvest time, too much work and not enough people, and new ones are no use for weeks.",
+   "Sorting, weighing, billing, all has to be shown again and again."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Harvest time, too much work and not enough people, and new ones are no use for weeks.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the new people find hard at first?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Sorting, weighing, billing, all has to be shown again and again.",
+   "via": "text"
+  }
+ ]
+}

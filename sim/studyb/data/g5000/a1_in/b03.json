@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b03",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 1
+  },
+  "answers": [
+   "See, I cook alone from my home kitchen, tiffins and small party orders, xacuti, pulao, sannas, that type. Food cost I can manage because I know the market, but the containers and carry bags are eating me. I can only buy one or two packets at a time, fifty pieces, because I have no place to store and no money to block, and at that quantity the shopkeeper charges whatever he likes. For a 30 plate order the packing alone comes to nearly four hundred rupees. I cannot put that on the customer, they already say home food should be cheap. And because I am alone, when the food is ready there is nobody to carry it, so sometimes it reaches after the guests have already sat down.",
+   "I go to the plastic shop near Margao market, mostly on the same morning as the order. The 750 ml container with lid he gives me at seven rupees a piece when I take a packet of fifty, and I have heard from a hotel fellow that by the carton it is hardly four. Same story with the paper bags and the small chutney dabbas, loose rate is always higher. Twice I have asked him for a better price and he laughs and says take ten packets then. Ten packets where will I keep, under the bed? So every order I am paying the top rate and my margin just goes into the packing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, I cook alone from my home kitchen, tiffins and small party orders, xacuti, pulao, sannas, that type. Food cost I can manage because I know the market, but the containers and carry bags are eating me. I can only buy one or two packets at a time, fifty pieces, because I have no place to store and no money to block, and at that quantity the shopkeeper charges whatever he likes. For a 30 plate order the packing alone comes to nearly four hundred rupees. I cannot put that on the customer, they already say home food should be cheap. And because I am alone, when the food is ready there is nobody to carry it, so sometimes it reaches after the guests have already sat down.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Could you tell me more about how you buy the containers and what you pay?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I go to the plastic shop near Margao market, mostly on the same morning as the order. The 750 ml container with lid he gives me at seven rupees a piece when I take a packet of fifty, and I have heard from a hotel fellow that by the carton it is hardly four. Same story with the paper bags and the small chutney dabbas, loose rate is always higher. Twice I have asked him for a better price and he laughs and says take ten packets then. Ten packets where will I keep, under the bed? So every order I am paying the top rate and my margin just goes into the packing.",
+   "via": "text"
+  }
+ ]
+}

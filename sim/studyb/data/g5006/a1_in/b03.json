@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b03",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "flower seller",
+   "team": 5
+  },
+  "answers": [
+   "Everything is in bill book and in my head only, how many marigold, how many rose left, nobody knows properly.",
+   "Wedding order comes, we say yes, then flowers are short and I am running to market at 5 am."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Everything is in bill book and in my head only, how many marigold, how many rose left, nobody knows properly.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when the count in your head does not match?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Wedding order comes, we say yes, then flowers are short and I am running to market at 5 am.",
+   "via": "text"
+  }
+ ]
+}

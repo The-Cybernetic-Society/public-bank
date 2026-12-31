@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b04",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 8
+  },
+  "answers": [
+   "See, we are cooking some hundred and twenty dabbas a day and all of it comes by phone call or somebody telling somebody. Everybody tells me, aunty, why are you not on the food delivery apps, the whole of Panjim orders from there now. I tried once to register, it asked for menu photos, some FSSAI upload, commission percentage, bank this and that, and I got stuck in the middle and left it. My nephew also tried one evening and gave up. So the office people who search on their phone at lunchtime simply never see us, and I know we are losing that business every single day. On top of that the dabba containers and covers are costing me too much, because I can only buy a few hundred at a time.",
+   "First it wanted every dish entered one by one with a price and a photo, but our menu changes daily, Monday is one bhaji, Tuesday is another, so I did not know what to put. Then there was a page about their commission and packing charges and I honestly could not understand how much would be left in my hand per thali. After that somebody from the app called, spoke very fast, said a person will visit, and nobody came. I do not even know if the half-filled form is still there or I have to start again. Eight of us are in the kitchen from five in the morning, nobody has the head for this, so it has stayed like that for some six months now."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, we are cooking some hundred and twenty dabbas a day and all of it comes by phone call or somebody telling somebody. Everybody tells me, aunty, why are you not on the food delivery apps, the whole of Panjim orders from there now. I tried once to register, it asked for menu photos, some FSSAI upload, commission percentage, bank this and that, and I got stuck in the middle and left it. My nephew also tried one evening and gave up. So the office people who search on their phone at lunchtime simply never see us, and I know we are losing that business every single day. On top of that the dabba containers and covers are costing me too much, because I can only buy a few hundred at a time.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where exactly did you get stuck when you tried to register?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First it wanted every dish entered one by one with a price and a photo, but our menu changes daily, Monday is one bhaji, Tuesday is another, so I did not know what to put. Then there was a page about their commission and packing charges and I honestly could not understand how much would be left in my hand per thali. After that somebody from the app called, spoke very fast, said a person will visit, and nobody came. I do not even know if the half-filled form is still there or I have to start again. Eight of us are in the kitchen from five in the morning, nobody has the head for this, so it has stayed like that for some six months now.",
+   "via": "text"
+  }
+ ]
+}

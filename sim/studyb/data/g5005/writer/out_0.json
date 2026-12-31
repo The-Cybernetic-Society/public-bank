@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, our masala and kaju are good quality, regular customers know that. But when I go to the supermarkets in Panjim and Margao they look at the packet and say no. We write the name and weight by hand with marker on a sticker, and they don't want to keep that on their shelf."},
+{"role": "assistant", "text": "What exactly do the supermarkets tell you when they see the packet?"},
+{"role": "owner", "text": "They say it does not look like a proper product, no printed date, no ingredients list, nothing they can scan at the counter. One manager told me straight, bring it with proper printed label and then we will talk. And the pouches themselves, I buy only 200 or 300 at a time so the fellow charges me nearly double per piece, that also eats my margin."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, it is the packing material, I never thought I would say that when I started. We do maybe three or four functions a week plus some office lunch orders, so I only need a few hundred meal boxes and carry bags at a time. At that quantity the wholesaler in Mapusa gives me a rate that is almost retail, and if I ask for a better rate he says take five thousand pieces, which I have neither the cash nor the space for. So on a 120 rupee lunch box I am spending 14, 15 rupees only on the container, the lid and the bag. The other headache is sending the food out, because all five of us are cooking or packing till the last minute and then there is nobody to actually take the order and go."},
+{"role": "assistant", "text": "Can you tell me more about what happens when there is nobody to take the order out?"},
+{"role": "owner", "text": "Last Saturday is a good example, we had a naming ceremony in Porvorim, sixty plates, to reach by 12:30. Food was ready by 12 but my one boy who rides the scooter was still frying the rissois for another order, so nothing left the kitchen till ten to one. The lady was calling me every five minutes and I had no proper answer for her. In the end I went myself in the car and left the kitchen with nobody in charge, and the second order got delayed because of that. This happens at least once a week, and people remember the lateness more than they remember the taste."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Everybody keeps telling me to put the tiffin on those food delivery apps, my own customers also ask why they cannot find us there. I tried once to register and got stuck halfway, it wanted menu photos, some documents, commission settings, I did not understand half of it. So we are still running only on phone calls and the old monthly customers."},
+{"role": "assistant", "text": "Where exactly did you get stuck when you tried to register?"},
+{"role": "owner", "text": "First it asked for the food licence number and bank details, that much I managed. Then it wanted each dish entered separately with price and photo, but our menu changes daily, Monday is different from Tuesday, so I did not know how to put that. After that nobody called back and I left it, that was four months ago."}
+], "voiced": ["N1"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Delivery only, cakes ready but all the boys are at the oven so it goes late."},
+{"role": "assistant", "text": "How late do the orders usually reach?"},
+{"role": "owner", "text": "Half hour, one hour sometimes, birthday party already started."}
+], "voiced": ["N1"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, without doubt. In our village the current goes three, four times a week and when it goes in the middle of a batch the wax sets in the melter and the soap mix is wasted. We are also sitting quite far inside, so nobody new really sees our things unless a friend tells them."},
+{"role": "assistant", "text": "What happens to your equipment and the batch when the current goes in the middle?"},
+{"role": "owner", "text": "The batch I have to throw or remelt, and remelted candles never come out the same, the colour goes patchy. Worse is when the current comes back with a jerk, last monsoon it burnt the heating coil of the melter and the stick blender motor also. Repair took nine days and we did nothing in that time."}
+], "voiced": ["N1", "N2"]}
+]}

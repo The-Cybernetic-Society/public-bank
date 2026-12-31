@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b12",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 3
+  },
+  "answers": [
+   "The biggest loss is people going back on their word. My clay supplier told me one rate on the phone and when the tempo came he was asking 15 percent more, and I had nothing to show him. The landlord is the same, suddenly he says the kiln shed was never part of the rent.",
+   "When we took the place four years ago he said use the shed, no problem, all just talking over chai. Now he wants 4,000 extra per month for it and says I am remembering wrongly. I spent two weeks arguing with him and in that time some orders also went out late, because all three of us are at the wheel or the kiln and nobody is free to go and drop them."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "The biggest loss is people going back on their word. My clay supplier told me one rate on the phone and when the tempo came he was asking 15 percent more, and I had nothing to show him. The landlord is the same, suddenly he says the kiln shed was never part of the rent.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened with the landlord and the kiln shed?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "When we took the place four years ago he said use the shed, no problem, all just talking over chai. Now he wants 4,000 extra per month for it and says I am remembering wrongly. I spent two weeks arguing with him and in that time some orders also went out late, because all three of us are at the wheel or the kiln and nobody is free to go and drop them.",
+   "via": "text"
+  }
+ ]
+}

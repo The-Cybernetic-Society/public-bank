@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b12",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 6
+  },
+  "answers": [
+   "Cold drinks and chocolates we keep for the tourists, going bad in this heat, no cool place to keep.",
+   "Half the lot some weeks, straight in the dustbin."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Cold drinks and chocolates we keep for the tourists, going bad in this heat, no cool place to keep.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much goes bad in a week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Half the lot some weeks, straight in the dustbin.",
+   "via": "text"
+  }
+ ]
+}

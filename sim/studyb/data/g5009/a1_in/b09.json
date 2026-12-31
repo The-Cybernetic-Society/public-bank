@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b09",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 1
+  },
+  "answers": [
+   "For me it is things going missing from the studio after dark. I run the place alone and lock up by eight, and twice now I have come in the morning to find the latch forced. It has shaken me a bit, to be honest.",
+   "First time it was the speaker and about a dozen mats, the good cork ones. Second time they took the small cash box and even the brass lamp from the entrance. Replacing all that came to nearly a full month of class fees."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is things going missing from the studio after dark. I run the place alone and lock up by eight, and twice now I have come in the morning to find the latch forced. It has shaken me a bit, to be honest.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What was taken on those two occasions?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First time it was the speaker and about a dozen mats, the good cork ones. Second time they took the small cash box and even the brass lamp from the entrance. Replacing all that came to nearly a full month of class fees.",
+   "via": "text"
+  }
+ ]
+}

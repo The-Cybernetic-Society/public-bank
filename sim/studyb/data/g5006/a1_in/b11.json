@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b11",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 6
+  },
+  "answers": [
+   "See, our cashew and masala are first class, people come from Mumbai and carry back kilos. But the packets, my wife and two girls write the name and weight and date by hand with marker on each one. I took samples to two supermarkets in Panjim and Margao and both managers said the same thing, product is good but we cannot keep this on our shelf looking like this. So we are stuck selling only from our own counter and the Friday market. That is the biggest loss for me, the orders we are not even getting.",
+   "They said there is no proper printed label, no barcode to scan at the billing counter, and the handwriting is different on every packet so it looks like home stuff. One of them showed me another brand's pouch and said bring it like this, then we talk. Even the ingredients and expiry we write by hand and sometimes the ink smudges in the humidity. And on top of it when the current goes, which is every other day in the rains, the grinder and the sealing machine stop and half-roasted batch gets wasted, last year the grinder motor burnt out once when the power came back with a jerk. So some days we cannot even pack what we have, forget supplying big shops."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, our cashew and masala are first class, people come from Mumbai and carry back kilos. But the packets, my wife and two girls write the name and weight and date by hand with marker on each one. I took samples to two supermarkets in Panjim and Margao and both managers said the same thing, product is good but we cannot keep this on our shelf looking like this. So we are stuck selling only from our own counter and the Friday market. That is the biggest loss for me, the orders we are not even getting.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What did the supermarket managers say was wrong with the packets?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They said there is no proper printed label, no barcode to scan at the billing counter, and the handwriting is different on every packet so it looks like home stuff. One of them showed me another brand's pouch and said bring it like this, then we talk. Even the ingredients and expiry we write by hand and sometimes the ink smudges in the humidity. And on top of it when the current goes, which is every other day in the rains, the grinder and the sealing machine stop and half-roasted batch gets wasted, last year the grinder motor burnt out once when the power came back with a jerk. So some days we cannot even pack what we have, forget supplying big shops.",
+   "via": "text"
+  }
+ ]
+}

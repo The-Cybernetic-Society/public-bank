@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the people I buy from and rent from. My wax supplier told me one rate on the phone in October and when the cartons came the bill was higher, and he says he never said the old rate. Same with the room we work in, the owner keeps adding something new every few months."},
+{"role": "assistant", "text": "What happened the last time the owner of the room added something new?"},
+{"role": "owner", "text": "In monsoon he said water charges are now separate, 800 rupees extra, though when we took the place he told me rent includes everything. I have nothing to show him, it was all spoken across the gate. So I paid, what else to do, five people are working there."}
+], "voiced": ["N1"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, for me the biggest headache is that everybody's word keeps shifting. The man who brings my raw mangoes and tendli agreed one price per kilo at the start of season, and by the third load he was asking twelve rupees more and saying that was always the understanding. The landlady of our shed is the same, last year she said I can use the back verandah for drying, now she says that was never part of it and wants extra. All of this was said over chai, so when I argue it is only my memory against theirs. I lose money on every such change and also half a day fighting about it. On top of that the peels and spoiled lot keep sitting in drums behind the shed because the garbage vehicle comes when it feels like, sometimes not for a week."},
+{"role": "assistant", "text": "Can you tell me more about how it went with the mango price this season?"},
+{"role": "owner", "text": "So in March he came home and we settled it, I even told my husband the rate that evening. First two loads he took that amount without a word. Third load, the tempo is already standing outside with 300 kilos and he says rate has gone up, take it or he will give to someone in Mapusa. With six women sitting ready to cut, I cannot send the tempo back, so I paid. Next year he will do the same thing again and again I will have nothing in my hand to show him. And that same week somebody climbed in at night and took two full barnis of oil from the store room, so it was a bad month all around."}
+], "voiced": ["N1", "N2", "N4"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, that is the number one. When current goes for three four hours the ice finishes fast and the fish in the freezer starts going soft, then I have to sell cheap or throw. Last month the deep freezer compressor also burnt when the power came back with a jerk."},
+{"role": "assistant", "text": "How often is the current going these days?"},
+{"role": "owner", "text": "Two three times a week at least, and in rains almost daily. Morning time is worst because that is when the boys are cleaning and cutting for the hotel orders, and they just stand around in the dark. The compressor repair alone was nine thousand."}
+], "voiced": ["N1"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Tourists all buying cashew on phone now, we are not there only, don't know how to put our things."},
+{"role": "assistant", "text": "What have you tried so far to put your things there?"},
+{"role": "owner", "text": "Nephew opened one seller account, it asked for photos, some codes, weight and all, got stuck and left it."}
+], "voiced": ["N1"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Right now, without doubt, it is the break-ins. Twice in the last four months somebody has got into the salon after we close, once through the back window near the wash area and once they simply forced the shutter lock. The first time they took two hair dryers, a straightener and the cash we keep for morning change. Second time it was the costly stuff, the keratin bottles and imported colour tubes from the cupboard. Every time I open the shutter in the morning now my stomach is tight. And the sad part is I could not even tell the police properly how much was gone, because how many tubes were in that cupboard is only in my head."},
+{"role": "assistant", "text": "What did you mean when you said the number of tubes is only in your head?"},
+{"role": "owner", "text": "Means we don't keep any proper list, na. When stock comes I just look at the shelf and I roughly know, okay, some ten boxes of this shade, five of that. The girls take what they need for a client and nobody notes it anywhere. Even the customer bills we write by pen in a small bill book, and half the time the carbon copy is not readable. So after the theft I was standing there guessing, maybe forty thousand worth, maybe sixty. The police fellow asked for a list and I had nothing to hand him, I felt quite foolish."}
+], "voiced": ["N1", "N2"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b13",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 3
+  },
+  "answers": [
+   "GST returns, baba, every month two three days gone only in that.",
+   "Sitting with all the bills and matching, and last time one small mistake and penalty came, big amount for a bakery like ours."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "GST returns, baba, every month two three days gone only in that.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What takes up those two or three days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Sitting with all the bills and matching, and last time one small mistake and penalty came, big amount for a bakery like ours.",
+   "via": "text"
+  }
+ ]
+}

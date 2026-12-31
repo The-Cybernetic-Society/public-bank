@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly the biggest thing is that new people simply never get to see our work in person. We are seven of us making silver and bead pieces in a workshop behind the house, and jewellery is something people want to hold and try on before they pay. The same forty or fifty old customers keep coming back, which is nice, but nobody new walks in. I have no counter anywhere that a stranger would pass by, so I end up carrying trays to friends' houses on Sundays like a hawker. That is a full day gone for maybe two sales."},
+{"role": "assistant", "text": "Can you tell me a bit more about how new people do or don't get to see your pieces at present?"},
+{"role": "owner", "text": "Mostly it is word of mouth, one aunty tells another and they message me for photos. But photos do not show the weight or the finish, so half of them go quiet after asking the price. The few who do want to come to the workshop come after office hours, and our lane has no light at all after seven, it is pitch dark with dogs sitting in the middle. Two ladies last month turned back from the corner and told me they will come some other day, which means never. So even the people who are interested I am not able to meet properly, and the ones who do not know me I have no place to stand in front of them at all."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Printing we finish on time, it is the dropping that gets stuck. We are only three and all three are on the machines or at the counter, so finished jobs sit on the shelf till somebody can take the scooter out. Customers call shouting that their wedding cards or flex was promised yesterday."},
+{"role": "assistant", "text": "What happened the last time a finished job sat waiting like that?"},
+{"role": "owner", "text": "Last week only, 500 menu cards for a restaurant in Mapusa were ready by Tuesday noon. My boy could not leave because a big visiting card job was running, and I was alone at the front, so they reached Thursday evening. The restaurant man cut two hundred rupees and said next time he will go elsewhere."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Carry bags and courier boxes, we buy little little and pay too much for it."},
+{"role": "assistant", "text": "How much do you buy at a time, and what does it come to?"},
+{"role": "owner", "text": "Hundred paper bags, fifty boxes maybe, rate is almost double what the big shops get."}
+], "voiced": ["N1"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, I cook alone from my home kitchen, tiffins and small party orders, xacuti, pulao, sannas, that type. Food cost I can manage because I know the market, but the containers and carry bags are eating me. I can only buy one or two packets at a time, fifty pieces, because I have no place to store and no money to block, and at that quantity the shopkeeper charges whatever he likes. For a 30 plate order the packing alone comes to nearly four hundred rupees. I cannot put that on the customer, they already say home food should be cheap. And because I am alone, when the food is ready there is nobody to carry it, so sometimes it reaches after the guests have already sat down."},
+{"role": "assistant", "text": "Could you tell me more about how you buy the containers and what you pay?"},
+{"role": "owner", "text": "I go to the plastic shop near Margao market, mostly on the same morning as the order. The 750 ml container with lid he gives me at seven rupees a piece when I take a packet of fifty, and I have heard from a hotel fellow that by the carton it is hardly four. Same story with the paper bags and the small chutney dabbas, loose rate is always higher. Twice I have asked him for a better price and he laughs and says take ten packets then. Ten packets where will I keep, under the bed? So every order I am paying the top rate and my margin just goes into the packing."}
+], "voiced": ["N1", "N3"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "New faces not coming only, we are tucked inside and nobody gets to taste our stuff unless they already know us."},
+{"role": "assistant", "text": "Who is coming in these days, then?"},
+{"role": "owner", "text": "Same regulars daily, fifteen twenty people, outsiders don't even know we exist."}
+], "voiced": ["N1"]}
+]}

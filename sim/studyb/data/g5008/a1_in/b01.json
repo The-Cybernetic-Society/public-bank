@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b01",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 6
+  },
+  "answers": [
+   "Light going. Everything stops, and last month one AC board burnt when it came back.",
+   "Monsoon time almost daily, sometimes two three hours, guests keep calling down"
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going. Everything stops, and last month one AC board burnt when it came back.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does the light go?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Monsoon time almost daily, sometimes two three hours, guests keep calling down",
+   "via": "text"
+  }
+ ]
+}

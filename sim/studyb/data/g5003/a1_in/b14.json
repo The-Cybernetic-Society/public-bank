@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b14",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "catering kitchen",
+   "team": 2
+  },
+  "answers": [
+   "Biggest loss for me is the evening pickup business. My kitchen is at the end of a small lane and there is not one working light on it after sunset. People who order snacks or dinner for a party are supposed to come and collect between 6 and 8, and many of them now tell me straight that they will not come inside that lane at night. Ladies especially, they say bai, we will order from somewhere else. Then if I say okay I will send it, that is another headache, because it is only me and my sister-in-law and both of us are at the stove at that time, so the food goes late.",
+   "Last week only, one family had ordered fifty pieces of cutlet and a pulao for a birthday. The husband came up to the lane on his scooter, called me from the corner and said he cannot see anything, there are dogs, he is not coming in. I had to switch off the gas, pack everything and walk it out to the main road myself with a torch. Meanwhile another order for a housewarming was waiting and that one reached forty minutes late because nobody was free to take it. The lady paid but she has not called again. In the afternoon I get walk-in orders nicely, it is only once it gets dark that everything stops. And on top of that I am paying too much for the packing boxes, because I can only buy a hundred at a time and the shop charges almost double for such small quantity."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Biggest loss for me is the evening pickup business. My kitchen is at the end of a small lane and there is not one working light on it after sunset. People who order snacks or dinner for a party are supposed to come and collect between 6 and 8, and many of them now tell me straight that they will not come inside that lane at night. Ladies especially, they say bai, we will order from somewhere else. Then if I say okay I will send it, that is another headache, because it is only me and my sister-in-law and both of us are at the stove at that time, so the food goes late.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about what happens with those evening orders?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last week only, one family had ordered fifty pieces of cutlet and a pulao for a birthday. The husband came up to the lane on his scooter, called me from the corner and said he cannot see anything, there are dogs, he is not coming in. I had to switch off the gas, pack everything and walk it out to the main road myself with a torch. Meanwhile another order for a housewarming was waiting and that one reached forty minutes late because nobody was free to take it. The lady paid but she has not called again. In the afternoon I get walk-in orders nicely, it is only once it gets dark that everything stops. And on top of that I am paying too much for the packing boxes, because I can only buy a hundred at a time and the shop charges almost double for such small quantity.",
+   "via": "text"
+  }
+ ]
+}

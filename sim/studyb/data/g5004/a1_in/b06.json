@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b06",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 2
+  },
+  "answers": [
+   "Food is good but pics I put on WhatsApp and Insta look horrible, nobody orders seeing that.",
+   "Taken on my old phone in kitchen tubelight, dal looks yellow water only, thali looks cold."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Food is good but pics I put on WhatsApp and Insta look horrible, nobody orders seeing that.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What is it about the pictures that looks horrible?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Taken on my old phone in kitchen tubelight, dal looks yellow water only, thali looks cold.",
+   "via": "text"
+  }
+ ]
+}

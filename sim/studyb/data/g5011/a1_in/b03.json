@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b03",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 7
+  },
+  "answers": [
+   "Tourists all buying cashew on phone now, we are not there only, don't know how to put our things.",
+   "Nephew opened one seller account, it asked for photos, some codes, weight and all, got stuck and left it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Tourists all buying cashew on phone now, we are not there only, don't know how to put our things.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What have you tried so far to put your things there?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Nephew opened one seller account, it asked for photos, some codes, weight and all, got stuck and left it.",
+   "via": "text"
+  }
+ ]
+}

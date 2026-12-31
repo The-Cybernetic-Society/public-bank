@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, it is what goes missing after we shut. We keep the buckets and crates in the shed behind the stall, and three times since Diwali I have come at 5 in the morning to find things gone. Last time it was two full crates of marigold and the tuberose I had kept for a wedding order, plus the weighing scale. I had to run to the wholesale market and buy again at whatever price they said, so that whole order made nothing. The boys are also upset because everyone starts looking at each other. Flowers are not like other goods, one night lost and the whole day is lost."},
+{"role": "assistant", "text": "What exactly did you find when you came in that morning?"},
+{"role": "owner", "text": "The latch on the shed door was bent and hanging, and the tarpaulin we tie over the front was cut on one side. Crates were just not there, only some loose petals on the ground going towards the road. Nobody nearby saw anything, it is dark and empty there after ten. Apart from this, my other headache is I only ever get the people who happen to walk past the stall. Hotel people, wedding planners, new families in the colony, I have no place where I can sit with them and show what we do, so they never come to know us. And I tried giving our garlands and puja packets to two of the big stores in Panjim, but they saw my tags written with pen and said they cannot keep it like that on their shelf. That one is smaller, the night business is what is eating me."}
+], "voiced": ["N1", "N2", "N3"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Things are getting taken from the kitchen when we are closed. Twice this month we opened in the morning and a gas cylinder was gone, and once a full tin of oil and some big vessels. For a catering order I need everything ready by 6, so that morning we were borrowing from neighbours."},
+{"role": "assistant", "text": "How do they seem to be getting into the kitchen?"},
+{"role": "owner", "text": "From the back side, I think. There is a small wash area with a grill door and we found the lock broken both times. We all leave by 10 at night and nobody is around till the morning shift, so they have plenty of time."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the break-ins. Two times in the last few months somebody came into the workshop at night and took silver wire, some finished earrings and my good pliers set. It is not lakhs, but for us it is one week of work gone."},
+{"role": "assistant", "text": "What happened in the days after the second time?"},
+{"role": "owner", "text": "We lost two days just counting what was missing and remaking pieces for an exhibition order. Now I carry the finished stock home every evening in a bag, which is tiring and also not safe. And the funny thing is thieves can find us but customers cannot, we are inside a lane and people call from the main road saying they went up and down and gave up."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "People don't reach us only, they go round and round on the highway side and go back."},
+{"role": "assistant", "text": "Where do they usually get lost?"},
+{"role": "owner", "text": "At the turning near the chapel, from there nothing shows that a studio is inside."}
+], "voiced": ["N1"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Water, no question. The borewell water here has turned salty and the seedlings and ferns just burn with it, so every single morning a tempo comes and I pay for twenty, sometimes twenty-five cans of good water. In April and May it goes even higher. One boy spends half his morning only unloading cans and carrying them to the shade house. If the tempo fellow comes late or does not come, I am standing there watching the trays dry out. At the end of the month that water money is more than what I pay as rent for the plot."},
+{"role": "assistant", "text": "How do you manage on a day the tempo does not come?"},
+{"role": "owner", "text": "Then it is full panic, baba. I send someone on the scooter to the shop near the church to bring whatever cans they have, at a higher rate, and we give only to the seedlings and the costly plants like anthurium and orchids. The hardy ones like croton and hibiscus we leave for a day. I have lost full trays of marigold seedlings like this two or three times. And how much I actually spend on water I could not tell you exactly, because I write every bill by hand in a carbon book and the rest is all in my head. Same with the plants, I go by memory for how many pots of what are there, and then a customer asks for fifty arecas and I find we have only thirty."}
+], "voiced": ["N1", "N2"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b03",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 8
+  },
+  "answers": [
+   "Delivery only, cakes ready but all the boys are at the oven so it goes late.",
+   "Half hour, one hour sometimes, birthday party already started."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Delivery only, cakes ready but all the boys are at the oven so it goes late.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How late do the orders usually reach?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Half hour, one hour sometimes, birthday party already started.",
+   "via": "text"
+  }
+ ]
+}

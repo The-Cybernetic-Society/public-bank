@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b08",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 7
+  },
+  "answers": [
+   "Current, baba. In our village the supply goes two, three times a day and each time the whole batch stops in the middle, sealing machine and all. I have seven ladies sitting idle and mango pulp getting spoiled in this heat.",
+   "If jars are half sealed we have to open and redo them, and the pulp in the grinder turns sour if it sits one hour. Also when the supply comes back it comes with a jerk, already one sealer motor and the mixer got burnt this year, repair was nearly nine thousand. Somebody said there is a government scheme for units like ours, but I opened the form and could not make head or tail of it, so it is lying there."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Current, baba. In our village the supply goes two, three times a day and each time the whole batch stops in the middle, sealing machine and all. I have seven ladies sitting idle and mango pulp getting spoiled in this heat.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to a batch when the supply goes in the middle?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "If jars are half sealed we have to open and redo them, and the pulp in the grinder turns sour if it sits one hour. Also when the supply comes back it comes with a jerk, already one sealer motor and the mixer got burnt this year, repair was nearly nine thousand. Somebody said there is a government scheme for units like ours, but I opened the form and could not make head or tail of it, so it is lying there.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b08",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 1
+  },
+  "answers": [
+   "December rush, I am alone at the counter and tables both.",
+   "By the time they learn the machine and the menu properly, three four weeks gone and season is half over."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "December rush, I am alone at the counter and tables both.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you bring someone in to help for the rush?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "By the time they learn the machine and the menu properly, three four weeks gone and season is half over.",
+   "via": "text"
+  }
+ ]
+}

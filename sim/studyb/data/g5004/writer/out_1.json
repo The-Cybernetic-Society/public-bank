@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Evenings, honestly. After sunset our lane goes pitch black and people just don't walk in, so from 6.30 onwards the tables are half empty. I am paying eight staff to stand around for the best hours of a cafe."},
+{"role": "assistant", "text": "What happens in the lane once it gets dark?"},
+{"role": "owner", "text": "There is not one working light from the corner till our gate, so families and girls coming alone turn back, a few have told me straight that it feels unsafe. And tourists on the main road don't even know a cafe is sitting inside here, they call for directions and then give up and go somewhere else. Lunch time is fine, it is only after dark we lose them."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Food is good but pics I put on WhatsApp and Insta look horrible, nobody orders seeing that."},
+{"role": "assistant", "text": "What is it about the pictures that looks horrible?"},
+{"role": "owner", "text": "Taken on my old phone in kitchen tubelight, dal looks yellow water only, thali looks cold."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, every other day, whole shop stuck."},
+{"role": "assistant", "text": "What gets stuck when the light goes?"},
+{"role": "owner", "text": "Chiller, weighing scale, billing, all off... milk and paneer spoil, and last month compressor burned when current came back."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Current, baba. In our village the supply goes two, three times a day and each time the whole batch stops in the middle, sealing machine and all. I have seven ladies sitting idle and mango pulp getting spoiled in this heat."},
+{"role": "assistant", "text": "What happens to a batch when the supply goes in the middle?"},
+{"role": "owner", "text": "If jars are half sealed we have to open and redo them, and the pulp in the grinder turns sour if it sits one hour. Also when the supply comes back it comes with a jerk, already one sealer motor and the mixer got burnt this year, repair was nearly nine thousand. Somebody said there is a government scheme for units like ours, but I opened the form and could not make head or tail of it, so it is lying there."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is the kachra, no question. A juice stall makes a mountain of peels every day, sugarcane fibre, mosambi skins, pineapple tops, coconut shells, and the panchayat vehicle comes when it feels like. Sometimes three days it does not show and the sacks are sitting right behind my counter in the sun. Then flies come, the smell comes, and customers standing for a fresh juice make a face and walk off. I end up paying a tempo fellow from my own pocket to take it away, or one of my boys loses half the morning dragging sacks to the dump point."},
+{"role": "assistant", "text": "How do you manage on the days the vehicle does not come?"},
+{"role": "owner", "text": "First day we just tie the sacks tight and keep them at the back. Second day I start phoning the panchayat office, they say coming-coming, nobody comes. By third day I call the tempo man, he takes 300 to 400 rupees a trip, in season that is easily four or five trips a month. And see, it is not the only thing going out daily, the tap water near the stall is not fit for juice or for washing glasses, so I buy six-seven cans of water every single morning, that is another 250 or so before I have sold one glass. Between the tempo and the cans a good chunk of the day's profit is gone before noon."}
+], "voiced": ["N1", "N2"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b05",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 4
+  },
+  "answers": [
+   "Honestly it is the home orders. We are only four people, and when the lunch crowd is sitting inside there is nobody to take the parcel on the scooter, so it sits on the counter for half an hour. By the time it reaches, the customer is calling and angry and sometimes I have to give the money back.",
+   "Almost every day between 1 and 2.30, and again on Sunday evenings. Yesterday two sandwiches and cold coffee went out forty minutes late, the ice had all melted. On top of that the GST returns took me three full days last month, and one small mistake earlier already cost me a heavy penalty."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the home orders. We are only four people, and when the lunch crowd is sitting inside there is nobody to take the parcel on the scooter, so it sits on the counter for half an hour. By the time it reaches, the customer is calling and angry and sometimes I have to give the money back.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does that happen in a normal week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Almost every day between 1 and 2.30, and again on Sunday evenings. Yesterday two sandwiches and cold coffee went out forty minutes late, the ice had all melted. On top of that the GST returns took me three full days last month, and one small mistake earlier already cost me a heavy penalty.",
+   "via": "text"
+  }
+ ]
+}

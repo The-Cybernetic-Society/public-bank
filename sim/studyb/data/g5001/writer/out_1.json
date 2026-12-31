@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Cartons only, colour tubes shampoo cans all lying on the salon floor, no place to keep."},
+{"role": "assistant", "text": "Where exactly do the cartons end up sitting during the day?"},
+{"role": "owner", "text": "Behind the wash basin, under the waiting bench, one chair we stopped using because boxes are stacked there."}
+], "voiced": ["N1"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, the thing that eats my head is I don't know where the money is actually coming from. We sell maybe forty things, cold coffee, poi sandwiches, bebinca slices, smoothie bowls, the breakfast plates. At month end there is some amount left in the account but I cannot say if the smoothie bowls are earning or if I am paying from my pocket for every one I serve. Fruit prices jump every week and I have never sat down and worked it out item by item. I just keep the menu as it is and hope."},
+{"role": "assistant", "text": "Can you tell me more about what happens when you try to work that out?"},
+{"role": "owner", "text": "I start, then I get stuck. The billing machine tells me how many plates went, fine, but what one plate cost me to make, that I have nowhere. Milk, bread, avocado, gas, all bought together on one bill from the market. Last season I pushed the breakfast platter very hard because it was selling well, and later my cousin roughly calculated and said I was hardly making ten rupees on it. And the place itself doesn't help, we have no back room, so the milk crates and the sacks of coffee and the cold drink cases sit in the seating area and I lost one full table to them. So I am never sure what is finished and what is lying under what."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Space, boss. All our spare parts, display panels, batteries, cover cartons, everything is kept in the same front room where customers stand. Seven of us are working there and we are stepping over boxes the whole day."},
+{"role": "assistant", "text": "What does that look like on a busy day?"},
+{"role": "owner", "text": "On a busy day two boys are searching for one display for fifteen minutes because it is under some other carton. Last month a full box of screens got cracked because somebody sat on it. And the dead batteries and broken panels also keep collecting in one corner, the fellow who takes them comes when he feels like, sometimes not for three weeks."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light going, no doubt about it. In season the current goes two three times a day in our lane, sometimes for an hour, sometimes whole afternoon. We have our own small workshop at the back for servicing the scooters, so when it goes the compressor stops, the washing pump stops, my mechanic just sits and drinks chai. Tourists are standing in front wanting the bike at ten o'clock and it is not washed, tyres not filled. And when it comes back it comes with a jerk, already one battery charger and the compressor motor got burnt this year."},
+{"role": "assistant", "text": "How did the burnt charger and motor affect things for you?"},
+{"role": "owner", "text": "Arre, very badly. The compressor motor rewinding itself was some four thousand, and for six days the boys were pushing scooters to the petrol pump just to fill air. The charger was for the two electric scooters we keep, so those two stood idle for more than a week in peak December, nobody could take them. That is rent lost every single day. And to be frank I cannot even tell you how much I lost, because I do not know properly what each vehicle earns me. I have the small scooters, four big bikes and these two electric ones, all the money goes in one drawer, and whether the big bikes are paying back their servicing or not, I have no idea."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "The thermocol boxes and the plastic bags, that is where my money is going. I buy only twenty, thirty boxes at a time because that is what I need for the hotel orders, and the shop fellow charges me almost double of what the big traders pay. Every week same story."},
+{"role": "assistant", "text": "How much are you paying for them in a usual week?"},
+{"role": "owner", "text": "Around two and a half to three thousand a week, boxes, carry bags and the ice packets together. The big people take five hundred boxes in one go and get a proper rate, I cannot take so many, where is the cash for that. On a kilo of bangda the packing is eating a good part of what I make."}
+], "voiced": ["N1"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b01",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 2
+  },
+  "answers": [
+   "Honestly, it is the stealing at night. Twice in the last two months I came in the morning and found pots missing, once six big ceramic ones and my best adenium plants, the grafted ones that take three years to grow. It is only me and one boy here, and we both go home by seven, so after that the whole place is open to anyone who jumps the fence. I have lost maybe twenty thousand rupees of plants like this. And see, I have no back room at all, so everything, the fertiliser bags, the costly pots, the cocopeat, all sits out in front where customers walk, which makes it easy for anyone to see what is worth taking.",
+   "Both times it was in the middle of the week, not weekend. The first time they came from the back side where the fence is low and carried the pots out, I could see the drag marks in the mud. Second time they took only small costly things, the adeniums and some bonsai, so it is somebody who knows plants, not some drunk fellow. Our lane has no light after dark, so nobody passing on the main road can see anything happening inside. I told the police outpost, they wrote it down and that was that. Now I sleep badly, every morning I count the pots before I even make chai."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, it is the stealing at night. Twice in the last two months I came in the morning and found pots missing, once six big ceramic ones and my best adenium plants, the grafted ones that take three years to grow. It is only me and one boy here, and we both go home by seven, so after that the whole place is open to anyone who jumps the fence. I have lost maybe twenty thousand rupees of plants like this. And see, I have no back room at all, so everything, the fertiliser bags, the costly pots, the cocopeat, all sits out in front where customers walk, which makes it easy for anyone to see what is worth taking.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about how the two thefts happened?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Both times it was in the middle of the week, not weekend. The first time they came from the back side where the fence is low and carried the pots out, I could see the drag marks in the mud. Second time they took only small costly things, the adeniums and some bonsai, so it is somebody who knows plants, not some drunk fellow. Our lane has no light after dark, so nobody passing on the main road can see anything happening inside. I told the police outpost, they wrote it down and that was that. Now I sleep badly, every morning I count the pots before I even make chai.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b08",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 1
+  },
+  "answers": [
+   "See, I run the shop alone, and from November to February it is simply too much for one person. Tourists come in groups, somebody wants a Goa history book, somebody wants maps, somebody wants gift wrapping, and I am also at the counter. Every year I take one boy or girl for the season, but by the time they know which shelf has what and how the second-hand pricing works, half the season is over. A bookshop is not like a general store, you have to know the stock to recommend anything. So I end up doing everything myself anyway and customers walk out because nobody attended them.",
+   "Three weeks minimum, more like five if they are not readers themselves. First week they are only learning the sections, Konkani and Marathi on one side, English fiction, the old Portuguese-era titles which I keep separately. Then the pricing, because used books I price by condition and that judgment does not come quickly. Last year the girl I took became really good by mid-January and then she left in March when the crowd went, so this season I am starting from zero again. In the quiet months I manage fine, it is only those four months that break me."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, I run the shop alone, and from November to February it is simply too much for one person. Tourists come in groups, somebody wants a Goa history book, somebody wants maps, somebody wants gift wrapping, and I am also at the counter. Every year I take one boy or girl for the season, but by the time they know which shelf has what and how the second-hand pricing works, half the season is over. A bookshop is not like a general store, you have to know the stock to recommend anything. So I end up doing everything myself anyway and customers walk out because nobody attended them.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How long does it usually take a new person to learn the shop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Three weeks minimum, more like five if they are not readers themselves. First week they are only learning the sections, Konkani and Marathi on one side, English fiction, the old Portuguese-era titles which I keep separately. Then the pricing, because used books I price by condition and that judgment does not come quickly. Last year the girl I took became really good by mid-January and then she left in March when the crowd went, so this season I am starting from zero again. In the quiet months I manage fine, it is only those four months that break me.",
+   "via": "text"
+  }
+ ]
+}

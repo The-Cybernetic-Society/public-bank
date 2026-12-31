@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b06",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 3
+  },
+  "answers": [
+   "Cups and parcel bags, buying little little every week, rate is killing.",
+   "Shop fellow gives wholesale price only for full carton, I can't take that much so I pay almost double per piece."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Cups and parcel bags, buying little little every week, rate is killing.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you buy them in small amounts?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Shop fellow gives wholesale price only for full carton, I can't take that much so I pay almost double per piece.",
+   "via": "text"
+  }
+ ]
+}

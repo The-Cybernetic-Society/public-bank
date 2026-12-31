@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b04",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 7
+  },
+  "answers": [
+   "So along with repair we also do refurbished handsets and our own packed accessories, chargers, cables, tempered glass, all that. The repair side is fine, the trouble is selling these outside our counter. I took samples to two big electronics showrooms in Panjim and one supermarket chain, and all three sent me back the moment they saw the packets. My boys write the model, the price, the warranty date by hand with marker on a white sticker, and the purchase manager said it looks like duplicate maal, they cannot keep it on their shelf. The goods are good, I give six months warranty on everything, but nobody even opens the box. That is lakhs of business I am not getting every year.",
+   "One fellow held up the charger box and said, sir, where is the barcode, where is the MRP printed, how will my billing counter scan this. Another said the handwriting is different on every piece so the customer will think it is tampered. They were not rude, they just said come back when it looks like a proper product. So for now I sell only from my own counter, and even there it is getting slow in the evening because our lane has no light and people don't like coming in after dark. And in tourist season it is the opposite problem inside the shop, so many phones come for repair that my seven boys cannot cope, and a new boy needs one month before I can trust him with a soldering iron."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "So along with repair we also do refurbished handsets and our own packed accessories, chargers, cables, tempered glass, all that. The repair side is fine, the trouble is selling these outside our counter. I took samples to two big electronics showrooms in Panjim and one supermarket chain, and all three sent me back the moment they saw the packets. My boys write the model, the price, the warranty date by hand with marker on a white sticker, and the purchase manager said it looks like duplicate maal, they cannot keep it on their shelf. The goods are good, I give six months warranty on everything, but nobody even opens the box. That is lakhs of business I am not getting every year.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly did the showroom people say when they looked at the packets?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "One fellow held up the charger box and said, sir, where is the barcode, where is the MRP printed, how will my billing counter scan this. Another said the handwriting is different on every piece so the customer will think it is tampered. They were not rude, they just said come back when it looks like a proper product. So for now I sell only from my own counter, and even there it is getting slow in the evening because our lane has no light and people don't like coming in after dark. And in tourist season it is the opposite problem inside the shop, so many phones come for repair that my seven boys cannot cope, and a new boy needs one month before I can trust him with a soldering iron.",
+   "via": "text"
+  }
+ ]
+}

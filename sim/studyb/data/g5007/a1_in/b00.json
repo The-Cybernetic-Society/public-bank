@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b00",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "flower seller",
+   "team": 2
+  },
+  "answers": [
+   "Honestly it is the flowers dying on me before I can sell them. I pick up marigold, jasmine and roses from the Mapusa market at five in the morning, and by afternoon in this heat half the jasmine has gone brown. I keep everything in buckets of water under a wet gunny cloth at the back of the shop, that is all I have. Whatever does not sell by evening I mostly throw or give to the temple for nothing. On a normal day that is maybe three to four hundred rupees in the dustbin, and before a feast or wedding when I buy extra it is much more.",
+   "Jasmine and the loose rose petals are the worst, by two o'clock they are finished if the day is hot. Marigold lasts better, it can see the next morning, but the garlands made from it start smelling by the second day. The gerbera and orchids I bring for bouquets are costly, so when those droop it really hurts. April and May are the bad months, in the rains it is a little better. The other headache is that it is only me and my sister-in-law, so when someone orders garlands for a house function one of us has to leave the shop and go on the scooter, and many times the order reaches after the pooja has already started. People shout at us for that, and they are not wrong."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the flowers dying on me before I can sell them. I pick up marigold, jasmine and roses from the Mapusa market at five in the morning, and by afternoon in this heat half the jasmine has gone brown. I keep everything in buckets of water under a wet gunny cloth at the back of the shop, that is all I have. Whatever does not sell by evening I mostly throw or give to the temple for nothing. On a normal day that is maybe three to four hundred rupees in the dustbin, and before a feast or wedding when I buy extra it is much more.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Which flowers do you lose the most of, and at what point in the day do they go bad?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Jasmine and the loose rose petals are the worst, by two o'clock they are finished if the day is hot. Marigold lasts better, it can see the next morning, but the garlands made from it start smelling by the second day. The gerbera and orchids I bring for bouquets are costly, so when those droop it really hurts. April and May are the bad months, in the rains it is a little better. The other headache is that it is only me and my sister-in-law, so when someone orders garlands for a house function one of us has to leave the shop and go on the scooter, and many times the order reaches after the pooja has already started. People shout at us for that, and they are not wrong.",
+   "via": "text"
+  }
+ ]
+}

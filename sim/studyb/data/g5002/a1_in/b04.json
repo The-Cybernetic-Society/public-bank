@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b04",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 5
+  },
+  "answers": [
+   "Evening sale is lost, that is the main thing. Tourists finish the beach and come shopping after dark, but our shop is inside a small lane with no lights, so they look in from the corner and walk on to the main road shops. By 7 o'clock my staff are sitting idle.",
+   "Daytime is okay, we do maybe twenty bills before 5. After that two or three only, and season time evening should be the best hours. Other small thing is my cashew supplier, he said one rate on the phone last month and at delivery it was thirty rupees more per kilo, and I have nothing on paper to show him."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Evening sale is lost, that is the main thing. Tourists finish the beach and come shopping after dark, but our shop is inside a small lane with no lights, so they look in from the corner and walk on to the main road shops. By 7 o'clock my staff are sitting idle.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does the evening compare with your daytime business?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Daytime is okay, we do maybe twenty bills before 5. After that two or three only, and season time evening should be the best hours. Other small thing is my cashew supplier, he said one rate on the phone last month and at delivery it was thirty rupees more per kilo, and I have nothing on paper to show him.",
+   "via": "text"
+  }
+ ]
+}

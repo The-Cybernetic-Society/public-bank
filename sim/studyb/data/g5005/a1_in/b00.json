@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b00",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 3
+  },
+  "answers": [
+   "See, our masala and kaju are good quality, regular customers know that. But when I go to the supermarkets in Panjim and Margao they look at the packet and say no. We write the name and weight by hand with marker on a sticker, and they don't want to keep that on their shelf.",
+   "They say it does not look like a proper product, no printed date, no ingredients list, nothing they can scan at the counter. One manager told me straight, bring it with proper printed label and then we will talk. And the pouches themselves, I buy only 200 or 300 at a time so the fellow charges me nearly double per piece, that also eats my margin."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, our masala and kaju are good quality, regular customers know that. But when I go to the supermarkets in Panjim and Margao they look at the packet and say no. We write the name and weight by hand with marker on a sticker, and they don't want to keep that on their shelf.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly do the supermarkets tell you when they see the packet?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They say it does not look like a proper product, no printed date, no ingredients list, nothing they can scan at the counter. One manager told me straight, bring it with proper printed label and then we will talk. And the pouches themselves, I buy only 200 or 300 at a time so the fellow charges me nearly double per piece, that also eats my margin.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b03",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 2
+  },
+  "answers": [
+   "See, everybody around me is getting orders on the phone from those food delivery apps and I am getting zero. I tried once to register the stall, it asked for some licence number and menu photos and then got stuck, I could not understand what to do next. So all that business is going to the next fellow.",
+   "After the licence part it wanted prices for every item with photo and some bank form, and my brother and I both gave up, we are not knowing these things. Meanwhile I am losing fruit also, the cut watermelon and the chikoo go soft by afternoon because I have just one ice box on the cart. If the phone orders were coming at least the fruit would finish faster."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, everybody around me is getting orders on the phone from those food delivery apps and I am getting zero. I tried once to register the stall, it asked for some licence number and menu photos and then got stuck, I could not understand what to do next. So all that business is going to the next fellow.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where exactly did it get stuck when you tried to register?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "After the licence part it wanted prices for every item with photo and some bank form, and my brother and I both gave up, we are not knowing these things. Meanwhile I am losing fruit also, the cut watermelon and the chikoo go soft by afternoon because I have just one ice box on the cart. If the phone orders were coming at least the fruit would finish faster.",
+   "via": "text"
+  }
+ ]
+}

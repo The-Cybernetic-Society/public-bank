@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b04",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 4
+  },
+  "answers": [
+   "For me the biggest drain is water, na. In a salon you cannot wash a client's hair with what comes from our tap, it is hard and has a smell, so I have to order clean water cans daily. On a normal day six cans, on a bridal day double that. The delivery fellow comes when he likes, so sometimes a client is sitting with colour on her head and we are waiting for the cans. Every evening I am paying him cash and it adds up to more than my electricity bill.",
+   "I send one of my girls on the scooty to the shop near the church to carry two cans back herself, which means one chair is empty for half an hour. If it is very bad we push the hair wash appointments to later and do threading and nails first. Clients are patient mostly, but two or three have walked out. And the next morning the same tension starts again, because nothing can be kept over, we finish everything in a day. That is really the only thing I lose sleep over in this business."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me the biggest drain is water, na. In a salon you cannot wash a client's hair with what comes from our tap, it is hard and has a smell, so I have to order clean water cans daily. On a normal day six cans, on a bridal day double that. The delivery fellow comes when he likes, so sometimes a client is sitting with colour on her head and we are waiting for the cans. Every evening I am paying him cash and it adds up to more than my electricity bill.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do you do on the days the cans come late?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I send one of my girls on the scooty to the shop near the church to carry two cans back herself, which means one chair is empty for half an hour. If it is very bad we push the hair wash appointments to later and do threading and nails first. Clients are patient mostly, but two or three have walked out. And the next morning the same tension starts again, because nothing can be kept over, we finish everything in a day. That is really the only thing I lose sleep over in this business.",
+   "via": "text"
+  }
+ ]
+}

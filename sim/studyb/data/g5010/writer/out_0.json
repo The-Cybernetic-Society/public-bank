@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly no idea which dabba is giving profit and which one we are losing on, veg thali fish thali all going out same same."},
+{"role": "assistant", "text": "Can you tell me a bit more about how that shows up at the end of the month?"},
+{"role": "owner", "text": "Month end money is less than expected, cannot say if it is the fish thali or the office lunch packs eating it."}
+], "voiced": ["N1"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Orders only by phone and known people.. those food apps everybody is on, we two don't know how to get our kitchen on there"},
+{"role": "assistant", "text": "What happened when you tried to get on them?"},
+{"role": "owner", "text": "Opened it once, asked for menu photos, papers, prices, some percentage.. got stuck halfway and left it"}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Things are getting stolen from the studio at night. Twice in the last few months we came in the morning and found pieces missing from the display shelf, and once a bag of glaze material also. It is a lot of work gone each time."},
+{"role": "assistant", "text": "What exactly did you find those mornings when you came in?"},
+{"role": "owner", "text": "The back window latch was forced and the big vases near the door were gone, the ones that take me a week each. Nobody stays here after seven so we only know the next day. Also we are a little inside from the main road, so half the people who come looking for us call to say they cannot find the place."}
+], "voiced": ["N1", "N3"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "You will laugh, but it is water. Our line water comes brown, so for washing the scooters properly and for the boys and customers to drink we are buying the twenty litre cans every single day. In season we have thirty-five scooters going out and coming back full of sand and salt, so that is eight or ten cans daily. One boy spends his whole morning just going to fetch them on the pickup. Then on top there is the permit work for the vehicles, which is its own headache, but the water is the daily one."},
+{"role": "assistant", "text": "You mentioned the permit work is a headache too, what happens there?"},
+{"role": "owner", "text": "Arre, every year the rental permission has to be renewed and nobody tells you clearly what is needed. I go to the office in Panjim, they say bring this paper, I go back, then they say that one also, and the officer is on leave. Last time it took me five trips and each trip the shop is without me for half a day. I still do not properly understand which form is for which scooter batch. My brother-in-law has the same story with his bikes."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me the biggest drain is water, na. In a salon you cannot wash a client's hair with what comes from our tap, it is hard and has a smell, so I have to order clean water cans daily. On a normal day six cans, on a bridal day double that. The delivery fellow comes when he likes, so sometimes a client is sitting with colour on her head and we are waiting for the cans. Every evening I am paying him cash and it adds up to more than my electricity bill."},
+{"role": "assistant", "text": "What do you do on the days the cans come late?"},
+{"role": "owner", "text": "I send one of my girls on the scooty to the shop near the church to carry two cans back herself, which means one chair is empty for half an hour. If it is very bad we push the hair wash appointments to later and do threading and nails first. Clients are patient mostly, but two or three have walked out. And the next morning the same tension starts again, because nothing can be kept over, we finish everything in a day. That is really the only thing I lose sleep over in this business."}
+], "voiced": ["N1"]}
+]}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b11",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 4
+  },
+  "answers": [
+   "Space is my biggest headache. All the crates and thermocol ice boxes sit in the front where customers stand, because there is no place at the back to keep anything. People have to step over boxes to reach the counter.",
+   "Then half the load is lying near the door and we keep shifting boxes the whole morning instead of selling. And honestly I cannot say if it is the prawns, the kingfish or the dry fish that is giving me the earning, everything goes into one galla."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Space is my biggest headache. All the crates and thermocol ice boxes sit in the front where customers stand, because there is no place at the back to keep anything. People have to step over boxes to reach the counter.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on a day when a big load comes in?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Then half the load is lying near the door and we keep shifting boxes the whole morning instead of selling. And honestly I cannot say if it is the prawns, the kingfish or the dry fish that is giving me the earning, everything goes into one galla.",
+   "via": "text"
+  }
+ ]
+}

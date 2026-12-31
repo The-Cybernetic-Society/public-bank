@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b00",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 6
+  },
+  "answers": [
+   "Biggest headache is getting repaired phones back to customers on time. We promise by evening, but all six of us are stuck at the counter or on the bench, so the phone sits ready in the drawer and reaches the customer next day. Then they call and shout at me.",
+   "Almost daily, three or four phones at least, more on Mondays. Sometimes I send one of the boys on the scooter, but then his repair work stops for an hour. Also after 7 our lane has no light at all, so walk-in people don't come in the evening, that also is hurting."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Biggest headache is getting repaired phones back to customers on time. We promise by evening, but all six of us are stuck at the counter or on the bench, so the phone sits ready in the drawer and reaches the customer next day. Then they call and shout at me.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does a ready phone end up reaching the customer a day late?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Almost daily, three or four phones at least, more on Mondays. Sometimes I send one of the boys on the scooter, but then his repair work stops for an hour. Also after 7 our lane has no light at all, so walk-in people don't come in the evening, that also is hurting.",
+   "via": "text"
+  }
+ ]
+}

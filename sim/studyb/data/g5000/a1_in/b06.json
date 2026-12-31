@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b06",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 7
+  },
+  "answers": [
+   "Honestly it is the rubbish. Every bale that comes has plastic wrap, cardboard, thread cones, and then there are the cut pieces from the tailoring side, and it all sits in the lane behind the shop because the van comes whenever it feels like. Two of my boys spend half a morning shifting it around so customers don't see it.",
+   "Then it stacks up to the window and the neighbour starts shouting, so I pay a tempo fellow from my pocket to carry it away. Last month that happened three times. In the rains it is worse because the cardboard gets wet and smells."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the rubbish. Every bale that comes has plastic wrap, cardboard, thread cones, and then there are the cut pieces from the tailoring side, and it all sits in the lane behind the shop because the van comes whenever it feels like. Two of my boys spend half a morning shifting it around so customers don't see it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on the weeks when the van does not come?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Then it stacks up to the window and the neighbour starts shouting, so I pay a tempo fellow from my pocket to carry it away. Last month that happened three times. In the rains it is worse because the cardboard gets wet and smells.",
+   "via": "text"
+  }
+ ]
+}

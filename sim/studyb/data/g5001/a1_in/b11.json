@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b11",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 1
+  },
+  "answers": [
+   "Honestly it is the packing material, not the printing. I do wedding cards, visiting cards, a few custom mugs and tote prints, and every order has to go out in a proper box or carry bag. But I only need maybe fifty or hundred pieces at a time, and at that quantity the fellow in Margao charges me nearly double per piece of what the big shops pay. For a small card order the box sometimes eats half my margin. I am alone here, so I cannot stock five thousand boxes, where will I keep them and where is the money.",
+   "See, I go and ask for hundred card boxes, he says minimum is one thousand, otherwise it is loose rate, fourteen rupees a piece instead of six or seven. Same story with the paper bags, and if I want my shop name on them it is not even possible below two thousand. So I buy loose, plain ones, and pay the high rate every two weeks. Then the other thing is my Instagram page, I take the pictures on my phone under the tubelight and the cards look yellow and dull, nothing like in the hand. People message, see the photo, and go quiet, but when they come to the shop and touch the sample they order immediately."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the packing material, not the printing. I do wedding cards, visiting cards, a few custom mugs and tote prints, and every order has to go out in a proper box or carry bag. But I only need maybe fifty or hundred pieces at a time, and at that quantity the fellow in Margao charges me nearly double per piece of what the big shops pay. For a small card order the box sometimes eats half my margin. I am alone here, so I cannot stock five thousand boxes, where will I keep them and where is the money.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about what happens when you go to buy the boxes and bags?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, I go and ask for hundred card boxes, he says minimum is one thousand, otherwise it is loose rate, fourteen rupees a piece instead of six or seven. Same story with the paper bags, and if I want my shop name on them it is not even possible below two thousand. So I buy loose, plain ones, and pay the high rate every two weeks. Then the other thing is my Instagram page, I take the pictures on my phone under the tubelight and the cards look yellow and dull, nothing like in the hand. People message, see the photo, and go quiet, but when they come to the shop and touch the sample they order immediately.",
+   "via": "text"
+  }
+ ]
+}

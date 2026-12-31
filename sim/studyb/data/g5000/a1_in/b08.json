@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b08",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 6
+  },
+  "answers": [
+   "For me it is the packing material. We give packed breakfast for guests going on early trips and we sell our own kokum and pickle, so I need boxes and paper bags, but I buy only fifty or hundred at a time and the rate per piece is mad. The wholesaler in Mapusa gives a good price only if I take a thousand.",
+   "Around nine rupees for one food box and six for a paper bag, when the big hotels get the same thing for less than half. It adds up to a few thousand every month in season. And my girls at the desk can't explain the pickle and kokum properly to the foreign guests, so many of them just smile and go without buying."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the packing material. We give packed breakfast for guests going on early trips and we sell our own kokum and pickle, so I need boxes and paper bags, but I buy only fifty or hundred at a time and the rate per piece is mad. The wholesaler in Mapusa gives a good price only if I take a thousand.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much are you paying for them now?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Around nine rupees for one food box and six for a paper bag, when the big hotels get the same thing for less than half. It adds up to a few thousand every month in season. And my girls at the desk can't explain the pickle and kokum properly to the foreign guests, so many of them just smile and go without buying.",
+   "via": "text"
+  }
+ ]
+}

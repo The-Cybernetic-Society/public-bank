@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b10",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 4
+  },
+  "answers": [
+   "Honestly it is the staff situation from November to February. We are four people and that is fine in the monsoon, but once the tourists come the shop is full from morning and we simply cannot cope. I take on one or two extra boys every year, but a bookshop is not like selling cold drinks, they have to know where the Goan history section is, which author is which, how to do the billing. By the time they learn it properly it is almost February and the season is finishing. Also so many people call me saying they are standing on the main road and cannot see where we are, and half of them give up and go.",
+   "See, on a Saturday in December there will be fifteen, twenty people inside and only two of us who can actually answer a question. One customer wants a Konkani cookbook, another is asking for something on Portuguese houses, and the new fellow is just standing there or sending them to the wrong shelf. So I leave the counter to help, and then there is a queue at the billing and people put the books down and walk out. Last year one boy I trained for three weeks left just after Christmas, so all that effort went waste. By evening I am too tired to even do the day's accounts."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the staff situation from November to February. We are four people and that is fine in the monsoon, but once the tourists come the shop is full from morning and we simply cannot cope. I take on one or two extra boys every year, but a bookshop is not like selling cold drinks, they have to know where the Goan history section is, which author is which, how to do the billing. By the time they learn it properly it is almost February and the season is finishing. Also so many people call me saying they are standing on the main road and cannot see where we are, and half of them give up and go.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What does a busy day look like when you are short of people like that?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, on a Saturday in December there will be fifteen, twenty people inside and only two of us who can actually answer a question. One customer wants a Konkani cookbook, another is asking for something on Portuguese houses, and the new fellow is just standing there or sending them to the wrong shelf. So I leave the counter to help, and then there is a queue at the billing and people put the books down and walk out. Last year one boy I trained for three weeks left just after Christmas, so all that effort went waste. By evening I am too tired to even do the day's accounts.",
+   "via": "text"
+  }
+ ]
+}

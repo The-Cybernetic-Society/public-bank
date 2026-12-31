@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b13",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 8
+  },
+  "answers": [
+   "We have good reconditioned cycles and spare parts to sell, but only people walking past the shop see them. Everybody tells me to put them on those big shopping apps, but none of us here knows how to put up the photos and prices or how the money comes. My nephew tried once and gave up.",
+   "He got stuck at some form asking for documents and category, and after that nobody touched it. And now season is starting, tourists are bringing cycles all day and we are short of hands. The new boys I took still cannot true a wheel properly, it takes them a month to learn."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "We have good reconditioned cycles and spare parts to sell, but only people walking past the shop see them. Everybody tells me to put them on those big shopping apps, but none of us here knows how to put up the photos and prices or how the money comes. My nephew tried once and gave up.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened when your nephew tried?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "He got stuck at some form asking for documents and category, and after that nobody touched it. And now season is starting, tourists are bringing cycles all day and we are short of hands. The new boys I took still cannot true a wheel properly, it takes them a month to learn.",
+   "via": "text"
+  }
+ ]
+}

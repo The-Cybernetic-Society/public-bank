@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b10",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 7
+  },
+  "answers": [
+   "Honestly it is our evening batches. Morning classes are full, but the 6.30 and 7.30 pm ones are half empty, and when I ask people why, they all say the same thing, that the lane coming up to the studio is pitch black after sunset. There is not one working light from the main road till our gate, and ladies especially do not want to walk that stretch alone with a mat under the arm. Evening is when working people are free, so that is the batch that should be earning the most for us. Other small thing, the mats and blocks and the retreat packages we put up online get hardly any enquiries, because the pictures we took on the phone look dull and yellowish.",
+   "Morning we get around eighteen to twenty in each batch, we even have to turn a few away on weekends. Evening it is six, seven, some days only four, and I am still paying two teachers to stand there. In the monsoon it gets worse because the lane is also wet and you cannot see the potholes at all. A few regulars shifted to the morning, but most of the office crowd simply stopped coming. Two people told me straight that they joined another place on the main road only because it is lit up."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is our evening batches. Morning classes are full, but the 6.30 and 7.30 pm ones are half empty, and when I ask people why, they all say the same thing, that the lane coming up to the studio is pitch black after sunset. There is not one working light from the main road till our gate, and ladies especially do not want to walk that stretch alone with a mat under the arm. Evening is when working people are free, so that is the batch that should be earning the most for us. Other small thing, the mats and blocks and the retreat packages we put up online get hardly any enquiries, because the pictures we took on the phone look dull and yellowish.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How many people come to the evening batches now compared with the morning ones?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Morning we get around eighteen to twenty in each batch, we even have to turn a few away on weekends. Evening it is six, seven, some days only four, and I am still paying two teachers to stand there. In the monsoon it gets worse because the lane is also wet and you cannot see the potholes at all. A few regulars shifted to the morning, but most of the office crowd simply stopped coming. Two people told me straight that they joined another place on the main road only because it is lit up.",
+   "via": "text"
+  }
+ ]
+}

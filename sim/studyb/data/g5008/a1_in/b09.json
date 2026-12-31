@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b09",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tailoring shop",
+   "team": 3
+  },
+  "answers": [
+   "Light keeps going, machines stop, blouse orders get late.",
+   "Overlock motor got burnt once when it came back, and that week GST return work also took two days of mine, so full week gone."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light keeps going, machines stop, blouse orders get late.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the power cuts do to your machines?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Overlock motor got burnt once when it came back, and that week GST return work also took two days of mine, so full week gone.",
+   "via": "text"
+  }
+ ]
+}

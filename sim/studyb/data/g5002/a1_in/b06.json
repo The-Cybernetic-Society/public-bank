@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b06",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 8
+  },
+  "answers": [
+   "Time, definitely time, and it goes on the road. Every single morning I leave at six for the market in Mapusa for vegetables and eggs, then the other side for milk and paneer, then the wholesale fellow for coffee and the paper cups. By the time I am back with everything it is nearly eleven and breakfast rush is already over. My boys manage, but the cafe opens without me and if the cook has a doubt he has to phone me while I am on the scooter. Half my working day is gone before I have made one cup of coffee for anybody.",
+   "Because nobody keeps everything, that is the simple answer. The fish and vegetables are good only at the main market, the bakery for our pao and buns is in another direction completely, and the dry goods shop opens only at nine so I have to wait outside for the shutter. Nobody brings anything to our side, we are a little inside from the main road. And I cannot buy for the whole week because the greens and the bread have to be fresh, customers notice immediately. So it is the same round daily, with the petrol also adding up, and on Sundays the traffic near the market makes it even longer."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Time, definitely time, and it goes on the road. Every single morning I leave at six for the market in Mapusa for vegetables and eggs, then the other side for milk and paneer, then the wholesale fellow for coffee and the paper cups. By the time I am back with everything it is nearly eleven and breakfast rush is already over. My boys manage, but the cafe opens without me and if the cook has a doubt he has to phone me while I am on the scooter. Half my working day is gone before I have made one cup of coffee for anybody.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Why does it need so many different stops each morning?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Because nobody keeps everything, that is the simple answer. The fish and vegetables are good only at the main market, the bakery for our pao and buns is in another direction completely, and the dry goods shop opens only at nine so I have to wait outside for the shutter. Nobody brings anything to our side, we are a little inside from the main road. And I cannot buy for the whole week because the greens and the bread have to be fresh, customers notice immediately. So it is the same round daily, with the petrol also adding up, and on Sundays the traffic near the market makes it even longer.",
+   "via": "text"
+  }
+ ]
+}

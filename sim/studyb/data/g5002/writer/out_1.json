@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, what is eating my sleep is the break-ins. Twice since Diwali somebody has come into the workshop after we lock up, once through the back window and once they simply broke the shutter lock. First time they took silver wire and some finished jhumkas, second time a tray of stones that were kept for a wedding order. I had to buy the stones again from my own pocket and the customer still got her set late. Now I carry the gold home every evening in my bag, which is its own tension. And the worst part is I could not even tell the police exactly what was missing, because we do not keep any proper list of what is lying in the workshop."},
+{"role": "assistant", "text": "What do you mean when you say there is no proper list of what is in the workshop?"},
+{"role": "owner", "text": "See, we are eight people and everything runs from my head and one bill book. When a customer buys, I write the bill by hand, carbon copy stays in the book, finished. How many pairs of earrings are in the drawer, how many grams of silver are with which karigar, that I just remember, or I think I remember. So after the second theft the inspector asked me for the value and I was sitting there guessing. Even on normal days I find out a design is finished only when a customer asks for it and the drawer is empty. But that I can live with, the night business is what really frightens me."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Time, definitely time, and it goes on the road. Every single morning I leave at six for the market in Mapusa for vegetables and eggs, then the other side for milk and paneer, then the wholesale fellow for coffee and the paper cups. By the time I am back with everything it is nearly eleven and breakfast rush is already over. My boys manage, but the cafe opens without me and if the cook has a doubt he has to phone me while I am on the scooter. Half my working day is gone before I have made one cup of coffee for anybody."},
+{"role": "assistant", "text": "Why does it need so many different stops each morning?"},
+{"role": "owner", "text": "Because nobody keeps everything, that is the simple answer. The fish and vegetables are good only at the main market, the bakery for our pao and buns is in another direction completely, and the dry goods shop opens only at nine so I have to wait outside for the shutter. Nobody brings anything to our side, we are a little inside from the main road. And I cannot buy for the whole week because the greens and the bread have to be fresh, customers notice immediately. So it is the same round daily, with the petrol also adding up, and on Sundays the traffic near the market makes it even longer."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is people changing their word. My paper supplier told me one rate in June for the art card, and when the bill came for the wedding season lot it was twelve percent more, and he says no no, I told you rates will go up. The owner of my shop is the same story, we shook hands on the rent for three years and now after one year he is saying the deposit must be doubled. I have nothing to show either of them, it was all talk over chai and a phone call. So every time I just pay, because what will I argue with. On top of that, after six thirty our lane goes pitch dark and walk-in customers simply do not come in, so evenings are mostly dead for the three of us."},
+{"role": "assistant", "text": "Can you tell me more about what happened with the paper supplier's rate?"},
+{"role": "owner", "text": "Yes, so in June I had asked him on the phone, what will be the rate for 300 gsm card if I take regularly till December. He said a figure, I said fine, and on that figure I quoted to my own customers for wedding cards and the school magazine job. Then in October the delivery comes and the bill is higher, and credit also he has cut from thirty days to fifteen without saying anything. I called him and he said this was always the understanding. I cannot go back to my customers and ask for more, their rate is already printed on my quotation. So the difference came out of my margin, on that one lot I think I worked nearly for free."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Cream and butter going bad in this heat, half of it thrown by evening."},
+{"role": "assistant", "text": "Where do you keep the cream and butter during the day?"},
+{"role": "owner", "text": "Just on the back shelf, one small home fridge only and that is full with cakes."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Arre, my mornings! Three days in the week I am not even in the salon till lunch because I am running to Panjim for colour tubes, wax, the facial kits, towels from the laundry, everything. The distributor there will not send to our village for small orders, so I take the bus, wait for him to open, carry two heavy bags back. Meanwhile only my one girl is at the salon and she cannot do colour or bridal alone, so those clients I have to push to afternoon or they go somewhere else. In December and January it becomes really bad, because that is when the weddings and the tourists both come and we are only two pairs of hands."},
+{"role": "assistant", "text": "What happens in December and January when it is only the two of you?"},
+{"role": "owner", "text": "We just cannot take everybody, that is what happens. Last season I said no to two bridal parties in the same week because there was nobody to do the mehendi side and the hair together. I did try to bring one new girl in November, but she had only done threading before, and to teach her our way of blow-dry and facials took more than a month. By the time she was any use the season was almost finishing, and then she left for a parlour in Margao. So every year I am short exactly when the money is there to be made, and I am still losing those mornings on the bus on top of it."}
+], "voiced": ["N1", "N2"]}
+]}

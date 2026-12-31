@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b03",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 5
+  },
+  "answers": [
+   "Honestly it is the current. We start the first batch at four in the morning, and if the light goes when the oven is full, that whole lot of pao and bread comes out half raised and we have to throw it or sell cheap. The mixer also stops in the middle and the dough sits there getting sour. Two months back the supply came back with a jerk and the motor of the big mixer burnt, that repair alone was eleven thousand. My boys just stand around waiting, and I am paying them for standing. Water is another daily headache but the current is the big one.",
+   "See, the tap water here comes brownish, specially after rains, I cannot put that in dough. So every morning the can fellow drops eight or ten of those twenty litre cans and I pay him cash on the spot. If he comes late, mixing starts late, simple as that. Some days he does not turn up at all and I send one boy on the scooter to hunt for cans. It adds up to a good amount by month end, and it is money just for water, imagine."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the current. We start the first batch at four in the morning, and if the light goes when the oven is full, that whole lot of pao and bread comes out half raised and we have to throw it or sell cheap. The mixer also stops in the middle and the dough sits there getting sour. Two months back the supply came back with a jerk and the motor of the big mixer burnt, that repair alone was eleven thousand. My boys just stand around waiting, and I am paying them for standing. Water is another daily headache but the current is the big one.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about the water headache you mentioned?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, the tap water here comes brownish, specially after rains, I cannot put that in dough. So every morning the can fellow drops eight or ten of those twenty litre cans and I pay him cash on the spot. If he comes late, mixing starts late, simple as that. Some days he does not turn up at all and I send one boy on the scooter to hunt for cans. It adds up to a good amount by month end, and it is money just for water, imagine.",
+   "via": "text"
+  }
+ ]
+}

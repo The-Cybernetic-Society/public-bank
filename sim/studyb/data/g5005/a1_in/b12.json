@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b12",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 4
+  },
+  "answers": [
+   "Going to market daily, half the day gone till 11.",
+   "Veg, fish, bread, gas, soap, everything is in different place no, and guests waiting for breakfast."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Going to market daily, half the day gone till 11.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What all do you go for on those trips?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Veg, fish, bread, gas, soap, everything is in different place no, and guests waiting for breakfast.",
+   "via": "text"
+  }
+ ]
+}

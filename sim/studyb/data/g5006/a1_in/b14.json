@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b14",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 7
+  },
+  "answers": [
+   "Things going missing at night, two cycles gone last month from the shed.",
+   "Morning boys opened and the chain was cut, one customer's gear cycle also, I had to pay him."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Things going missing at night, two cycles gone last month from the shed.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How did you find out they were gone?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Morning boys opened and the chain was cut, one customer's gear cycle also, I had to pay him.",
+   "via": "text"
+  }
+ ]
+}

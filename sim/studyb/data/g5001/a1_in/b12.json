@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b12",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b12",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "jewellery maker",
+   "team": 1
+  },
+  "answers": [
+   "For me it is the electricity, no doubt about it. I work from one room at home, silver and some brass pieces, and the polishing motor and the small soldering station both need steady current. In our ward the supply drops any time in the afternoon, sometimes for two hours, and I just sit with half-finished earrings on the bench. Worse is when it comes back with a surge, my polishing motor has gone for rewinding twice this year already. I am one person, so a lost afternoon means an order goes late.",
+   "They get pushed, simple as that, and then I am working till midnight to catch up before a customer's function. Last week a set of bangles for an engagement went one day late and I gave a discount out of shame. And to be frank I do not even know what that discount cost me, because I never sit and work out what each design really leaves in my hand after silver, stones and my time. The small studs sell the most, but whether they earn or the heavy necklaces earn, I could not tell you. I just see money coming and going in the same account."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the electricity, no doubt about it. I work from one room at home, silver and some brass pieces, and the polishing motor and the small soldering station both need steady current. In our ward the supply drops any time in the afternoon, sometimes for two hours, and I just sit with half-finished earrings on the bench. Worse is when it comes back with a surge, my polishing motor has gone for rewinding twice this year already. I am one person, so a lost afternoon means an order goes late.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens to your orders on the days the current goes?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They get pushed, simple as that, and then I am working till midnight to catch up before a customer's function. Last week a set of bangles for an engagement went one day late and I gave a discount out of shame. And to be frank I do not even know what that discount cost me, because I never sit and work out what each design really leaves in my hand after silver, stones and my time. The small studs sell the most, but whether they earn or the heavy necklaces earn, I could not tell you. I just see money coming and going in the same account.",
+   "via": "text"
+  }
+ ]
+}

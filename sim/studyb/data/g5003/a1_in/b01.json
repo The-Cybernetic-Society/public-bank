@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b01",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 5
+  },
+  "answers": [
+   "Vegetables and curd going bad before we use, every week throwing.",
+   "Only one small fridge at home, rest all sits outside in this heat no."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Vegetables and curd going bad before we use, every week throwing.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does it end up going bad?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Only one small fridge at home, rest all sits outside in this heat no.",
+   "via": "text"
+  }
+ ]
+}

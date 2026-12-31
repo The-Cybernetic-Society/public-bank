@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b10", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Our workshop is inside a back lane, so only the same old customers come. New people in the area I never get to meet in person, there is no place where I can stand and show them our work. Four of us are there and some days two are sitting idle."},
+{"role": "assistant", "text": "Can you tell me more about not getting to meet new people in person?"},
+{"role": "owner", "text": "See, cycle repair is trust business, people want to see your face and talk before they leave a good cycle with you. The weekly bazaar has no space for someone like me and the cycling groups meet early morning somewhere else, so I have no chance to speak to them. Also I heard there is some government scheme money for small workshops, but I opened the form once and could not understand half of it, so I left it."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b11", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Govt scheme money we are eligible for, but the application I just cannot get through."},
+{"role": "assistant", "text": "What happens when you try to do the application?"},
+{"role": "owner", "text": "Too many pages, too many documents asked, I get stuck halfway and give up."}
+], "voiced": ["N1"]},
+{"biz": "b12", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, it is what happens at the counter when foreigners walk in. My boys know every masala and every grade of kaju, but the moment a Russian or even a British tourist asks something, they go quiet or just say yes yes and point at the price. The customer wants to know which is the spicy one, how long it keeps, can it go in the flight bag, and nobody can explain properly. So they smile, buy one small packet or nothing, and walk to the next shop. When I am there myself I can manage in English and the bill is three times bigger, but I cannot be in the shop all day."},
+{"role": "assistant", "text": "What keeps you away from the shop during the day?"},
+{"role": "owner", "text": "Mostly going to the cashew factory side and the wholesale market, that is normal work and I do not mind it. But every quarter the GST returns take me two or three full days sitting with papers and bills, and those days the counter is only the boys. Last year I made one small mistake in the filing and the penalty was more than a week's profit, so now I check everything twice and it takes even longer. And of course those are exactly the days a tour bus stops outside. So the season rush comes and I am in the back room with a calculator."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b13", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Bookings from the internet, that is where I am losing. Tourists now look on the phone before they even land, and when they see our listing the scooters look like old junk. The pictures were taken by my nephew in the evening, half dark, one has a dog sitting in front and you cannot even see the colour of the bike. Actually our scooters are well kept, serviced every month, new seats. But the fellow down the road with worse bikes has bright shiny pictures and he gets the bookings."},
+{"role": "assistant", "text": "How do you come to know that people are seeing the pictures and not booking?"},
+{"role": "owner", "text": "Walk-in customers tell me directly, baba, they say we saw you online but it looked bad so we came to check first. One couple showed me the listing on their phone and I was ashamed only, the scooter looked rusted because of the light. Those who do not bother to come and check, I never see them at all. And one more thing I will say, I have the small scooters, the bigger 125 ones and three bikes, and I honestly do not know which of them is earning for me and which is just eating service and insurance money. All the cash goes in one drawer, so at month end I see a total and nothing else."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b14", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Getting the orders to people on time. I make everything myself, so if I leave to drop parcels then nothing gets made that day, and if I stay and make then the parcels sit on the table. Customers have started messaging me asking where is my order."},
+{"role": "assistant", "text": "How late do the orders usually end up going?"},
+{"role": "owner", "text": "Three or four days late is normal now, and before Diwali some candle orders went a full week late. I try to do all the drops on one afternoon but there is always a batch of soap that has to be cut or wrapped just then. It is only me, so something always waits."}
+], "voiced": ["N1"]}
+]}

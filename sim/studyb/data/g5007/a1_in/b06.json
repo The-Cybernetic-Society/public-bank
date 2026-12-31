@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b06",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 7
+  },
+  "answers": [
+   "Deliveries going late, pots sitting ready and no one free to take them.",
+   "Two three days sometimes, all the boys are stuck in watering and potting only."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Deliveries going late, pots sitting ready and no one free to take them.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How late do they usually go?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Two three days sometimes, all the boys are stuck in watering and potting only.",
+   "via": "text"
+  }
+ ]
+}

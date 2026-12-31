@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b01",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "soap and candle maker",
+   "team": 4
+  },
+  "answers": [
+   "Going to Mapusa for wax and oils, full morning gone.",
+   "Two, sometimes three, no pouring happens till lunch those days."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Going to Mapusa for wax and oils, full morning gone.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How many mornings in a week does that take?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Two, sometimes three, no pouring happens till lunch those days.",
+   "via": "text"
+  }
+ ]
+}

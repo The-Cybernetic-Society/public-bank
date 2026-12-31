@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is that nobody new knows we exist. We have four rooms and the three of us are busy from morning with breakfast, linen, cleaning, so our Instagram page has not had a post since last monsoon. The guests we get are mostly old ones coming back or their friends."},
+{"role": "assistant", "text": "What happens on the days you do try to put something up on the page?"},
+{"role": "owner", "text": "I take two photos of the verandah in the morning and think I will post at night, then by night I am too tired and it stays in the phone. Also even the guests who book have trouble reaching, we are two turns inside from the main road and they keep calling from the junction saying they cannot see the house. One of us has to leave work and go stand there on the scooter."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Deliveries going late, pots sitting ready and no one free to take them."},
+{"role": "assistant", "text": "How late do they usually go?"},
+{"role": "owner", "text": "Two three days sometimes, all the boys are stuck in watering and potting only."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "After six nobody comes, our lane is full dark no."},
+{"role": "assistant", "text": "What do customers tell you about coming in the evening?"},
+{"role": "owner", "text": "They say they are scared to walk in, dogs and all, so they go to the market side instead."}
+], "voiced": ["N1"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "December rush, I am alone at the counter and tables both."},
+{"role": "assistant", "text": "What happens when you bring someone in to help for the rush?"},
+{"role": "owner", "text": "By the time they learn the machine and the menu properly, three four weeks gone and season is half over."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "We do up old cycles and sell them also, not only puncture and repair. But the pictures I put on the net look very bad, the cycle looks like scrap even after full servicing and new paint. People see the picture and do not even call."},
+{"role": "assistant", "text": "Can you tell me more about how you take those pictures?"},
+{"role": "owner", "text": "Just on my phone, inside the shop, with all the tyres and tools lying behind and one tube light. The red one I finished last week came out looking brown and dull. My helper tried outside once but the sun was too harsh and half the cycle was in shadow."}
+], "voiced": ["N1"]}
+]}

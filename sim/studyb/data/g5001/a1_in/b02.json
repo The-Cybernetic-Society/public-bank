@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b02",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "yoga studio",
+   "team": 2
+  },
+  "answers": [
+   "Hard to say honestly, I run drop-in classes, monthly batches, retreats, sell some mats also, and no idea which one is actually earning.",
+   "The retreats, lot of work and money comes in but after food and hall I can't say what is left... and the mats and blocks are lying stacked in the practice hall itself, eating space."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Hard to say honestly, I run drop-in classes, monthly batches, retreats, sell some mats also, and no idea which one is actually earning.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Which of these do you feel least sure about?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The retreats, lot of work and money comes in but after food and hall I can't say what is left... and the mats and blocks are lying stacked in the practice hall itself, eating space.",
+   "via": "text"
+  }
+ ]
+}

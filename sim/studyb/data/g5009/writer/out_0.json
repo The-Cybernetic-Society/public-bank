@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly, it is space. Our cafe is small, eight tables only, and everything we buy has to sit right there where the customers are. Coffee bean sacks are under the back bench, milk crates next to the counter, cartons of takeaway cups stacked near the washroom door. Last week I removed one table for two just to keep the cold drink crates somewhere. My boys keep climbing over boxes to reach the fridge, and when the delivery tempo comes in the morning we cannot even open properly for half an hour."},
+{"role": "assistant", "text": "How does having all those cartons and crates out front affect a normal working day?"},
+{"role": "owner", "text": "See, mornings go in shifting things from one corner to another. Customers look at the sacks and cartons and I can see it on their face, it does not look like a nice place to sit. I cannot buy in bulk either even when the rate is good, because where will I keep it, so I end up ordering small small quantities three times a week. And this the landlord also does not help, he told me by mouth that I could use the back verandah for keeping things and then two months later said no, his nephew needs it. Nothing was on paper so what can I say to him. Come December when the tourists are here it will be worse, because more stock comes and the same floor has to take it."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Everybody buying cycle parts on phone only, we are not there, don't know how to put."},
+{"role": "assistant", "text": "What happened when you tried to put your items there?"},
+{"role": "owner", "text": "Tried once, it asked photos, codes, this that, left it halfway."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For us it is the mango months, April and May. Raw mango comes all at once, tonnes of it, and we are five people only. I take four or five extra women from the village but by the time they learn the cutting size and how much salt and how to pack the bharni without air, three weeks are gone and half the season is over. Last year one full batch of chepnim tor went bad because a new girl did not dry the pieces properly. So I end up standing there myself from six in the morning, doing the work and watching everybody."},
+{"role": "assistant", "text": "What do the new women find hardest to pick up in those first weeks?"},
+{"role": "owner", "text": "Mostly the judging, baba. When is the mango dry enough, how fine the masala should be ground, how tight to close the jar, these things you learn by hand and it takes time. Then many of them do not come back next year, so again I start from zero with new faces. And on top of that the mango fellow from Bicholim changes his rate in the middle of the season, he says one price on the phone in March and another when the tempo arrives, and I have nothing written to show him. Some days the current also goes for two three hours and the grinder just sits, last June the motor burnt out when the light came back with a jerk. So the season is short and everything lands on it together."}
+], "voiced": ["N1", "N2", "N3"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "My biggest headache is that people do not stick to what they said. The yarn supplier agreed thirty days credit, now suddenly he wants money in fifteen. The shop owner also put up the rent in between, and it was all only talk, so I cannot argue."},
+{"role": "assistant", "text": "What happened the last time one of them changed what was agreed?"},
+{"role": "owner", "text": "Last month the yarn man held back a full lot of cotton till I paid the old bill, and two looms sat empty for four days. I told him we had agreed otherwise and he just said he never said that. I paid, what else to do, the weavers still need their wages."}
+], "voiced": ["N1"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Light, sir, light is the whole story here. In our lane the current goes three, four times a week, sometimes for ten minutes, sometimes till evening. When it goes in the middle of a flex banner job the whole print is spoiled, the ink line comes across it and I have to throw the material and start again. Wedding card orders are the worst because the party is waiting with a date fixed. And when it comes back, it comes with such a jump that my machines suffer."},
+{"role": "assistant", "text": "What has that jump done to your machines so far?"},
+{"role": "owner", "text": "The big printer's board went in the monsoon, eighteen thousand for the repair and nine days waiting for the part from Mumbai. Before that the laminating machine's heater stopped working after one such evening. My four boys just sit and drink chai when there is no light, but salary I pay for the full day, no. Customers do not wait either, they simply order visiting cards and banners from those online sites now and get it delivered home. My nephew says we should also be selling there, but I do not understand how to put our work on those apps, who uploads what, how the payment comes, nothing."}
+], "voiced": ["N1", "N2"]}
+]}

@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is water, which sounds funny for a nursery. Our borewell water is too salty, the ferns and the anthuriums get brown tips if we use it, so every morning I am paying for twenty-litre cans from the supplier. Some days it is eight cans, in May it goes to fifteen. That money goes out daily whether one customer comes or fifty. And then Diwali to Christmas is our rush and it is only me and one helper, so we are running from morning till dark. Any new boy I bring in takes three-four weeks before he stops overwatering the succulents."},
+{"role": "assistant", "text": "Can you tell me more about how the daily water cans work out for you?"},
+{"role": "owner", "text": "The tempo comes around seven and I have to be there to count and pay cash, otherwise he just goes to the next place. If he is late or does not turn up, the seedling trays wait, and in summer they cannot wait long. We tried mixing borewell with the can water half-half but the orchids did not like it at all, lost a full bench. So now the good plants get only can water and the hardy ones like crotons get the well. I have not sat and added the month's total, I am a little scared to. It is the first thing I think about when I wake up, that much I can tell you."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Cups and parcel bags, buying little little every week, rate is killing."},
+{"role": "assistant", "text": "What happens when you buy them in small amounts?"},
+{"role": "owner", "text": "Shop fellow gives wholesale price only for full carton, I can't take that much so I pay almost double per piece."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "The GST returns, without doubt. I bake alone, so when filing time comes I shut the oven for two days and sit with bills, and last year one wrong entry got me a penalty that was more than my week's earning. The cake boxes are also pinching, I can only afford to buy fifty at a time and at that quantity the price is silly."},
+{"role": "assistant", "text": "What exactly takes up those two days when you sit with the bills?"},
+{"role": "owner", "text": "Matching every purchase bill for flour, butter, gas with what I sold, and I keep it all in one notebook so half the time I am hunting for a slip. Then the portal asks something I don't understand and I am afraid to press submit because of the fine. Those two days there is no pao, no cake, nothing going out."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Rooms lying empty, everybody books on those apps and we are not on them, don't know how to put."},
+{"role": "assistant", "text": "What happened when you tried to get on the apps?"},
+{"role": "owner", "text": "Nephew started once, it asked for photos, rates, calendar, so many things, we got stuck halfway and left it."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Same old customers only, no place where new people can come touch the kunbi sarees and see."},
+{"role": "assistant", "text": "Where do your customers see your sarees at present?"},
+{"role": "owner", "text": "Only at the shop, inside lane, and there is no bazaar or exhibition near us where we can sit with the stock."}
+], "voiced": ["N1"]}
+]}

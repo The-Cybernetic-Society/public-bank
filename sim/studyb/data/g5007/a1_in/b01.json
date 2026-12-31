@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b01",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 8
+  },
+  "answers": [
+   "Fruit going bad, every day some crate we are throwing.",
+   "Two three crates easy, cut watermelon and papaya don't last in this heat, ice box is too small only."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Fruit going bad, every day some crate we are throwing.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much fruit do you end up throwing in a day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Two three crates easy, cut watermelon and papaya don't last in this heat, ice box is too small only.",
+   "via": "text"
+  }
+ ]
+}

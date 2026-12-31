@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Biggest headache is getting repaired phones back to customers on time. We promise by evening, but all six of us are stuck at the counter or on the bench, so the phone sits ready in the drawer and reaches the customer next day. Then they call and shout at me."},
+{"role": "assistant", "text": "How often does a ready phone end up reaching the customer a day late?"},
+{"role": "owner", "text": "Almost daily, three or four phones at least, more on Mondays. Sometimes I send one of the boys on the scooter, but then his repair work stops for an hour. Also after 7 our lane has no light at all, so walk-in people don't come in the evening, that also is hurting."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Going to Mapusa for wax and oils, full morning gone."},
+{"role": "assistant", "text": "How many mornings in a week does that take?"},
+{"role": "owner", "text": "Two, sometimes three, no pouring happens till lunch those days."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Wedding season, madam. From November orders come double, blouses, sherwanis, everything urgent, and my six people cannot finish. If I take a new boy he spoils cloth for one month before he can do even a proper hem, so I end up refusing orders."},
+{"role": "assistant", "text": "What happens in the shop during that first month with a new person?"},
+{"role": "owner", "text": "My master cutter has to sit beside him and check every piece, so his own work goes slow. By the time the new one is useful the season is half over. And on top of that, last year somebody broke the back shutter at night and took two finished lehengas, so that tension is also there now."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, our lunch dabbas go out fine, the trouble is the evening. We also do dinner pickup from the kitchen itself, and our lane goes pitch black by 6.30, there is not one working light from the main road till our gate. People, specially ladies and the old uncles who used to come for their dinner tiffin, have simply stopped coming. They tell me frankly, bai, we are scared to walk in there, some dog will bite or we will fall in the gutter. Dinner orders are almost half of what they were before the monsoon. I am cooking the same food, same rate, and it is just sitting."},
+{"role": "assistant", "text": "What do the evening customers do now instead of coming to the kitchen?"},
+{"role": "owner", "text": "Some call and ask can you send it, but in the evening my boys are already out on the office round, so mostly they just skip. A few come before sunset, at 5.30 or so, when the dal is not even ready, and I have to turn them back. It pains me because these are regular people of ten years. And the day is already short for us, because every morning my husband and one helper go to the market for vegetables and fish and to the other side of town for gas and rice, and they come back only at eleven. So half the morning is gone in buying, and then the evening sale is gone in the dark. In between that we are trying to run a kitchen."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Evening sale is lost, that is the main thing. Tourists finish the beach and come shopping after dark, but our shop is inside a small lane with no lights, so they look in from the corner and walk on to the main road shops. By 7 o'clock my staff are sitting idle."},
+{"role": "assistant", "text": "How does the evening compare with your daytime business?"},
+{"role": "owner", "text": "Daytime is okay, we do maybe twenty bills before 5. After that two or three only, and season time evening should be the best hours. Other small thing is my cashew supplier, he said one rate on the phone last month and at delivery it was thirty rupees more per kilo, and I have nothing on paper to show him."}
+], "voiced": ["N1", "N2"]}
+]}

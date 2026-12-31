@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b06",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 3
+  },
+  "answers": [
+   "Foreigners come, my boys cannot explain anything, they go away without buying.",
+   "They ask what is kokum, what is this pickle, boys only know Konkani and little Hindi, so just smiling and finished."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Foreigners come, my boys cannot explain anything, they go away without buying.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about what happens when they come in?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They ask what is kokum, what is this pickle, boys only know Konkani and little Hindi, so just smiling and finished.",
+   "via": "text"
+  }
+ ]
+}

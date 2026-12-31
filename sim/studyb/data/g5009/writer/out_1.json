@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b05", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Honestly it is the fruit wala and the landlord both. Rate for mosambi and pineapple is fixed on phone, then when the tempo comes he says price has gone up, and I have nothing to show him. Same with the stall rent, owner said one figure in April and now he is saying something else."},
+{"role": "assistant", "text": "What happened the last time the rate changed on you like that?"},
+{"role": "owner", "text": "Last week only, he had told me 55 a kilo for pineapple and at delivery he said 70, take it or leave it. I had eight boys standing and customers waiting so I paid, what to do. And that same afternoon light went for three hours, the big juicer motor got burnt when it came back, so the whole day was a loss."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b06", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Kitchen owner and the ration supplier keep changing what was agreed, all only by mouth."},
+{"role": "assistant", "text": "What did they change most recently?"},
+{"role": "owner", "text": "Rent up by two thousand from this month, he says he told me before, no paper nothing."}
+], "voiced": ["N1"]},
+{"biz": "b07", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "December rush, phones piling up and not enough boys who can actually open one."},
+{"role": "assistant", "text": "What happens when you bring in new boys during the rush?"},
+{"role": "owner", "text": "Takes a month before I can trust them with a display change, till then they only watch... and when current goes even the trained ones sit idle."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b08", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "No place to keep anything bhai, helmets tyres spare parts all lying in front where customer has to stand."},
+{"role": "assistant", "text": "How does that affect your day in the shop?"},
+{"role": "owner", "text": "Every morning half hour goes shifting boxes just to take one scooter out."}
+], "voiced": ["N1"]},
+{"biz": "b09", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "For me it is things going missing from the studio after dark. I run the place alone and lock up by eight, and twice now I have come in the morning to find the latch forced. It has shaken me a bit, to be honest."},
+{"role": "assistant", "text": "What was taken on those two occasions?"},
+{"role": "owner", "text": "First time it was the speaker and about a dozen mats, the good cork ones. Second time they took the small cash box and even the brass lamp from the entrance. Replacing all that came to nearly a full month of class fees."}
+], "voiced": ["N1"]}
+]}

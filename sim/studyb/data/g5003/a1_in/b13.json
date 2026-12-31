@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b13",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 2
+  },
+  "answers": [
+   "Plants are sitting ready but reaching customer two three days late, only two of us here",
+   "One has to water and one has to mind the counter, so who will take the tempo and go... customers get irritated and cancel."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Plants are sitting ready but reaching customer two three days late, only two of us here",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What is it that holds the plants up for those two or three days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "One has to water and one has to mind the counter, so who will take the tempo and go... customers get irritated and cancel.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b02",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 6
+  },
+  "answers": [
+   "GST and all that paperwork, baba. Every month I lose two three full days sitting with bills and the accountant instead of being at the jetty in the morning. And if one figure goes wrong they put penalty, last year I paid a fine bigger than one week's profit.",
+   "I buy from many boats, some give slip, some give nothing, so I have to sit and match everything with what we sold to the hotels. The accountant keeps sending me back for one missing paper or the other. Those days my boys are alone at the stall, and after six our lane has no light working so people don't come in anyway, so evening sale is also gone."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "GST and all that paperwork, baba. Every month I lose two three full days sitting with bills and the accountant instead of being at the jetty in the morning. And if one figure goes wrong they put penalty, last year I paid a fine bigger than one week's profit.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly takes up those two or three days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I buy from many boats, some give slip, some give nothing, so I have to sit and match everything with what we sold to the hotels. The accountant keeps sending me back for one missing paper or the other. Those days my boys are alone at the stall, and after six our lane has no light working so people don't come in anyway, so evening sale is also gone.",
+   "via": "text"
+  }
+ ]
+}

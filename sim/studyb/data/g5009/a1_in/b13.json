@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b13",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 8
+  },
+  "answers": [
+   "People don't reach us only, they go round and round on the highway side and go back.",
+   "At the turning near the chapel, from there nothing shows that a studio is inside."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "People don't reach us only, they go round and round on the highway side and go back.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where do they usually get lost?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "At the turning near the chapel, from there nothing shows that a studio is inside.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b05",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "spice and cashew seller",
+   "team": 8
+  },
+  "answers": [
+   "GST returns, no doubt. Every month I sit three four days with the bills and the CA, and the shop runs without me. Last year one small mismatch in the entries and we paid penalty plus interest.",
+   "I have to match every purchase bill from the cashew suppliers with what they have uploaded, and half of them upload late or wrong. Then the CA calls ten times asking for this invoice, that invoice. One wrong figure goes in and a notice comes, so I am scared to leave it to the boys."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "GST returns, no doubt. Every month I sit three four days with the bills and the CA, and the shop runs without me. Last year one small mismatch in the entries and we paid penalty plus interest.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens during those three or four days?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I have to match every purchase bill from the cashew suppliers with what they have uploaded, and half of them upload late or wrong. Then the CA calls ten times asking for this invoice, that invoice. One wrong figure goes in and a notice comes, so I am scared to leave it to the boys.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b04",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b04",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 8
+  },
+  "answers": [
+   "Right now, without doubt, it is the break-ins. Twice in the last four months somebody has got into the salon after we close, once through the back window near the wash area and once they simply forced the shutter lock. The first time they took two hair dryers, a straightener and the cash we keep for morning change. Second time it was the costly stuff, the keratin bottles and imported colour tubes from the cupboard. Every time I open the shutter in the morning now my stomach is tight. And the sad part is I could not even tell the police properly how much was gone, because how many tubes were in that cupboard is only in my head.",
+   "Means we don't keep any proper list, na. When stock comes I just look at the shelf and I roughly know, okay, some ten boxes of this shade, five of that. The girls take what they need for a client and nobody notes it anywhere. Even the customer bills we write by pen in a small bill book, and half the time the carbon copy is not readable. So after the theft I was standing there guessing, maybe forty thousand worth, maybe sixty. The police fellow asked for a list and I had nothing to hand him, I felt quite foolish."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Right now, without doubt, it is the break-ins. Twice in the last four months somebody has got into the salon after we close, once through the back window near the wash area and once they simply forced the shutter lock. The first time they took two hair dryers, a straightener and the cash we keep for morning change. Second time it was the costly stuff, the keratin bottles and imported colour tubes from the cupboard. Every time I open the shutter in the morning now my stomach is tight. And the sad part is I could not even tell the police properly how much was gone, because how many tubes were in that cupboard is only in my head.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What did you mean when you said the number of tubes is only in your head?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Means we don't keep any proper list, na. When stock comes I just look at the shelf and I roughly know, okay, some ten boxes of this shade, five of that. The girls take what they need for a client and nobody notes it anywhere. Even the customer bills we write by pen in a small bill book, and half the time the carbon copy is not readable. So after the theft I was standing there guessing, maybe forty thousand worth, maybe sixty. The police fellow asked for a list and I had nothing to hand him, I felt quite foolish.",
+   "via": "text"
+  }
+ ]
+}

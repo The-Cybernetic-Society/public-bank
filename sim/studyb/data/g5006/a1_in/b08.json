@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b08",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 5
+  },
+  "answers": [
+   "Rooms lying empty, everybody books on those apps and we are not on them, don't know how to put.",
+   "Nephew started once, it asked for photos, rates, calendar, so many things, we got stuck halfway and left it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Rooms lying empty, everybody books on those apps and we are not on them, don't know how to put.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened when you tried to get on the apps?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Nephew started once, it asked for photos, rates, calendar, so many things, we got stuck halfway and left it.",
+   "via": "text"
+  }
+ ]
+}

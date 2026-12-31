@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b09",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 5
+  },
+  "answers": [
+   "The thermocol boxes and the plastic bags, that is where my money is going. I buy only twenty, thirty boxes at a time because that is what I need for the hotel orders, and the shop fellow charges me almost double of what the big traders pay. Every week same story.",
+   "Around two and a half to three thousand a week, boxes, carry bags and the ice packets together. The big people take five hundred boxes in one go and get a proper rate, I cannot take so many, where is the cash for that. On a kilo of bangda the packing is eating a good part of what I make."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "The thermocol boxes and the plastic bags, that is where my money is going. I buy only twenty, thirty boxes at a time because that is what I need for the hotel orders, and the shop fellow charges me almost double of what the big traders pay. Every week same story.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How much are you paying for them in a usual week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Around two and a half to three thousand a week, boxes, carry bags and the ice packets together. The big people take five hundred boxes in one go and get a proper rate, I cannot take so many, where is the cash for that. On a kilo of bangda the packing is eating a good part of what I make.",
+   "via": "text"
+  }
+ ]
+}

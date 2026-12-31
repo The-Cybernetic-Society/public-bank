@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b03",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 6
+  },
+  "answers": [
+   "You will laugh, but it is water. Our line water comes brown, so for washing the scooters properly and for the boys and customers to drink we are buying the twenty litre cans every single day. In season we have thirty-five scooters going out and coming back full of sand and salt, so that is eight or ten cans daily. One boy spends his whole morning just going to fetch them on the pickup. Then on top there is the permit work for the vehicles, which is its own headache, but the water is the daily one.",
+   "Arre, every year the rental permission has to be renewed and nobody tells you clearly what is needed. I go to the office in Panjim, they say bring this paper, I go back, then they say that one also, and the officer is on leave. Last time it took me five trips and each trip the shop is without me for half a day. I still do not properly understand which form is for which scooter batch. My brother-in-law has the same story with his bikes."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "You will laugh, but it is water. Our line water comes brown, so for washing the scooters properly and for the boys and customers to drink we are buying the twenty litre cans every single day. In season we have thirty-five scooters going out and coming back full of sand and salt, so that is eight or ten cans daily. One boy spends his whole morning just going to fetch them on the pickup. Then on top there is the permit work for the vehicles, which is its own headache, but the water is the daily one.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "You mentioned the permit work is a headache too, what happens there?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Arre, every year the rental permission has to be renewed and nobody tells you clearly what is needed. I go to the office in Panjim, they say bring this paper, I go back, then they say that one also, and the officer is on leave. Last time it took me five trips and each trip the shop is without me for half a day. I still do not properly understand which form is for which scooter batch. My brother-in-law has the same story with his bikes.",
+   "via": "text"
+  }
+ ]
+}

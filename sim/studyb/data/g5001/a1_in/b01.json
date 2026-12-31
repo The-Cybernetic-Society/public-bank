@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b01",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b01",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "small farm shop",
+   "team": 8
+  },
+  "answers": [
+   "Everyone is ordering vegetables on the phone apps now and we are not there, don't know how to put our things on it.",
+   "My nephew opened one form, it asked for photos and codes and so many things, we left it halfway."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Everyone is ordering vegetables on the phone apps now and we are not there, don't know how to put our things on it.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened when you tried to put your things on the apps?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "My nephew opened one form, it asked for photos and codes and so many things, we left it halfway.",
+   "via": "text"
+  }
+ ]
+}

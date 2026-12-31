@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b13",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bookshop",
+   "team": 5
+  },
+  "answers": [
+   "Time, mostly. Twice a week I have to go myself to the distributors in Panjim and Mapusa to pick up the books and stationery, and by the time I am back it is lunch. The shop runs without me the whole morning.",
+   "I leave by 8 on the scooter, first the textbook distributor, wait there for them to pull out the order, then the stationery wholesaler who is on the other side of town. Tie the cartons, come back in the traffic, it is 1 o'clock. In school season it is three or four mornings, and customers who came asking for me have already gone."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Time, mostly. Twice a week I have to go myself to the distributors in Panjim and Mapusa to pick up the books and stationery, and by the time I am back it is lunch. The shop runs without me the whole morning.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What does one of those pickup mornings look like?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I leave by 8 on the scooter, first the textbook distributor, wait there for them to pull out the order, then the stationery wholesaler who is on the other side of town. Tie the cartons, come back in the traffic, it is 1 o'clock. In school season it is three or four mornings, and customers who came asking for me have already gone.",
+   "via": "text"
+  }
+ ]
+}

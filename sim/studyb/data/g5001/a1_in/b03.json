@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b03",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b03",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 1
+  },
+  "answers": [
+   "See, I do everything alone from one room at the front of my house, and that room is my kitchen, my packing table and my shop all together. In mango season I make almost four hundred bottles of chepnim and miskut, and then there are the empty jars, the oil tins, the sacks of salt and chillies. All of it sits on the floor and on the counter where customers are supposed to come and look. Last month one aunty nearly tripped over a carton of lids. I spend so much time just moving boxes from one corner to another to make place to cook.",
+   "On a cooking day I first have to shift the packed bottles to my bedroom, then bring them back in the evening when the vessels are washed, so easily one hour is gone morning and night. I cannot make big batches even when raw mango is cheap because there is nowhere to keep the jars while they mature, they need three four weeks sitting quietly. Sometimes I stack them too high and a bottle cracks, and that is oil all over the floor. Customers who come to the door see cartons everywhere and I feel a bit ashamed, it does not look like a proper shop. So I end up making less than what I could sell."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, I do everything alone from one room at the front of my house, and that room is my kitchen, my packing table and my shop all together. In mango season I make almost four hundred bottles of chepnim and miskut, and then there are the empty jars, the oil tins, the sacks of salt and chillies. All of it sits on the floor and on the counter where customers are supposed to come and look. Last month one aunty nearly tripped over a carton of lids. I spend so much time just moving boxes from one corner to another to make place to cook.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does the moving of boxes affect your work on a normal day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "On a cooking day I first have to shift the packed bottles to my bedroom, then bring them back in the evening when the vessels are washed, so easily one hour is gone morning and night. I cannot make big batches even when raw mango is cheap because there is nowhere to keep the jars while they mature, they need three four weeks sitting quietly. Sometimes I stack them too high and a bottle cracks, and that is oil all over the floor. Customers who come to the door see cartons everywhere and I feel a bit ashamed, it does not look like a proper shop. So I end up making less than what I could sell.",
+   "via": "text"
+  }
+ ]
+}

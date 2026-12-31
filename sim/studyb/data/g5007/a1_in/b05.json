@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b05",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "homestay",
+   "team": 3
+  },
+  "answers": [
+   "Honestly it is that nobody new knows we exist. We have four rooms and the three of us are busy from morning with breakfast, linen, cleaning, so our Instagram page has not had a post since last monsoon. The guests we get are mostly old ones coming back or their friends.",
+   "I take two photos of the verandah in the morning and think I will post at night, then by night I am too tired and it stays in the phone. Also even the guests who book have trouble reaching, we are two turns inside from the main road and they keep calling from the junction saying they cannot see the house. One of us has to leave work and go stand there on the scooter."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is that nobody new knows we exist. We have four rooms and the three of us are busy from morning with breakfast, linen, cleaning, so our Instagram page has not had a post since last monsoon. The guests we get are mostly old ones coming back or their friends.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on the days you do try to put something up on the page?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I take two photos of the verandah in the morning and think I will post at night, then by night I am too tired and it stays in the phone. Also even the guests who book have trouble reaching, we are two turns inside from the main road and they keep calling from the junction saying they cannot see the house. One of us has to leave work and go stand there on the scooter.",
+   "via": "text"
+  }
+ ]
+}

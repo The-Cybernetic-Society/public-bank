@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b08",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 4
+  },
+  "answers": [
+   "Our shop is inside a small lane off the market road, and after sunset there is not one working light on it. Evening is when people actually come out to buy sarees and stoles, but they do not walk in where they cannot see the ground. So from 7 o'clock we four are just sitting and folding.",
+   "Morning we get maybe fifteen, twenty walk-ins, mostly locals and some hotel guests. Evening it drops to three or four, and those are regular customers who already know the way. Ladies coming alone tell me straight that they will come back in daytime, and half of them do not."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Our shop is inside a small lane off the market road, and after sunset there is not one working light on it. Evening is when people actually come out to buy sarees and stoles, but they do not walk in where they cannot see the ground. So from 7 o'clock we four are just sitting and folding.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do your evenings compare with your mornings in the shop?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Morning we get maybe fifteen, twenty walk-ins, mostly locals and some hotel guests. Evening it drops to three or four, and those are regular customers who already know the way. Ladies coming alone tell me straight that they will come back in daytime, and half of them do not.",
+   "via": "text"
+  }
+ ]
+}

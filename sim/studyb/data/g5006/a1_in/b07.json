@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b07",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 1
+  },
+  "answers": [
+   "The GST returns, without doubt. I bake alone, so when filing time comes I shut the oven for two days and sit with bills, and last year one wrong entry got me a penalty that was more than my week's earning. The cake boxes are also pinching, I can only afford to buy fifty at a time and at that quantity the price is silly.",
+   "Matching every purchase bill for flour, butter, gas with what I sold, and I keep it all in one notebook so half the time I am hunting for a slip. Then the portal asks something I don't understand and I am afraid to press submit because of the fine. Those two days there is no pao, no cake, nothing going out."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "The GST returns, without doubt. I bake alone, so when filing time comes I shut the oven for two days and sit with bills, and last year one wrong entry got me a penalty that was more than my week's earning. The cake boxes are also pinching, I can only afford to buy fifty at a time and at that quantity the price is silly.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly takes up those two days when you sit with the bills?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Matching every purchase bill for flour, butter, gas with what I sold, and I keep it all in one notebook so half the time I am hunting for a slip. Then the portal asks something I don't understand and I am afraid to press submit because of the fine. Those two days there is no pao, no cake, nothing going out.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5003_b00",
+ "pool_id": "pool_g5003",
+ "node_id": "node_g5003_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 4
+  },
+  "answers": [
+   "Honestly it is getting the jars to the customer. We are four people and all four are busy cutting, salting and bottling, so parcels sit packed on the table for two-three days before anybody can go drop them. Customers keep messaging asking where is my mango pickle.",
+   "Mostly I wait till evening and take them myself on the scooter after the bottling is over, but then only Mapusa side gets covered and the Panjim ones go next day or day after. Last week one lady cancelled a twelve jar order because it reached after her function. My nephew also keeps telling me to put the pickles on those online shopping apps, but none of us has any idea how to put the items there, so that is just lying."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is getting the jars to the customer. We are four people and all four are busy cutting, salting and bottling, so parcels sit packed on the table for two-three days before anybody can go drop them. Customers keep messaging asking where is my mango pickle.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on a day when packed orders are waiting and everyone is busy?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly I wait till evening and take them myself on the scooter after the bottling is over, but then only Mapusa side gets covered and the Panjim ones go next day or day after. Last week one lady cancelled a twelve jar order because it reached after her function. My nephew also keeps telling me to put the pickles on those online shopping apps, but none of us has any idea how to put the items there, so that is just lying.",
+   "via": "text"
+  }
+ ]
+}

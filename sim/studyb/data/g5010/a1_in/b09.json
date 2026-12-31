@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b09",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 7
+  },
+  "answers": [
+   "Water only, daily cans we are buying.",
+   "Twelve fifteen, more in mango season, well water cannot use for pickle."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Water only, daily cans we are buying.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How many cans do you go through in a day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Twelve fifteen, more in mango season, well water cannot use for pickle.",
+   "via": "text"
+  }
+ ]
+}

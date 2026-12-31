@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b02",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pottery studio",
+   "team": 3
+  },
+  "answers": [
+   "Things are getting stolen from the studio at night. Twice in the last few months we came in the morning and found pieces missing from the display shelf, and once a bag of glaze material also. It is a lot of work gone each time.",
+   "The back window latch was forced and the big vases near the door were gone, the ones that take me a week each. Nobody stays here after seven so we only know the next day. Also we are a little inside from the main road, so half the people who come looking for us call to say they cannot find the place."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Things are getting stolen from the studio at night. Twice in the last few months we came in the morning and found pieces missing from the display shelf, and once a bag of glaze material also. It is a lot of work gone each time.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly did you find those mornings when you came in?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The back window latch was forced and the big vases near the door were gone, the ones that take me a week each. Nobody stays here after seven so we only know the next day. Also we are a little inside from the main road, so half the people who come looking for us call to say they cannot find the place.",
+   "via": "text"
+  }
+ ]
+}

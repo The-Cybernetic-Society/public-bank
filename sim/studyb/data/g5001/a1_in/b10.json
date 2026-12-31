@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5001_b10",
+ "pool_id": "pool_g5001",
+ "node_id": "node_g5001_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 2
+  },
+  "answers": [
+   "Light going, that is the biggest headache. If current goes when the oven is full of pao, the whole batch comes out flat and hard and I have to throw it. Last month the dough mixer motor also burned after the light came back with a jerk.",
+   "Three four times for sure, more in monsoon, and mostly early morning when we are baking. One more thing, the flour man put up his rate last week just on the phone, and the landlord also says now I must pay the water separately. Everything was only spoken, so I have nothing to show them."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Light going, that is the biggest headache. If current goes when the oven is full of pao, the whole batch comes out flat and hard and I have to throw it. Last month the dough mixer motor also burned after the light came back with a jerk.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How often does the light go in a normal week?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Three four times for sure, more in monsoon, and mostly early morning when we are baking. One more thing, the flour man put up his rate last week just on the phone, and the landlord also says now I must pay the water separately. Everything was only spoken, so I have nothing to show them.",
+   "via": "text"
+  }
+ ]
+}

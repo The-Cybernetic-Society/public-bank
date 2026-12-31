@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b11",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 6
+  },
+  "answers": [
+   "Money-wise, it is the orders we are not getting. Besides the cafe we bottle our own kokum syrup, chilli jam and granola, and people who come in love them. But the stickers on the jars are written by my staff with marker pen, date and all, and when I took samples to two supermarkets and one of those fancy gourmet stores in Panjim, they all said the same thing, product is nice but we cannot put this on our shelf. One manager did not even open the jar, just looked at the sticker and gave it back. So the stuff sells only from our own counter, maybe thirty jars a week, when it could be ten times that.",
+   "The supermarket lady was quite polite, she said their customers will not trust a jar where the expiry is written in pen and the ink is smudging. She pointed out that every jar looked slightly different, one sticker crooked, one with different handwriting, because whoever is free on the day writes them. The gourmet store man said there is no proper ingredients list or batch number printed, so his head office will reject it straight away. I told him everything is made fresh in our kitchen, he said that is fine madam but it has to look like it. It is frustrating because two of my girls sit for hours writing these stickers and still it is not good enough for them."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Money-wise, it is the orders we are not getting. Besides the cafe we bottle our own kokum syrup, chilli jam and granola, and people who come in love them. But the stickers on the jars are written by my staff with marker pen, date and all, and when I took samples to two supermarkets and one of those fancy gourmet stores in Panjim, they all said the same thing, product is nice but we cannot put this on our shelf. One manager did not even open the jar, just looked at the sticker and gave it back. So the stuff sells only from our own counter, maybe thirty jars a week, when it could be ten times that.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly did the shops say when they turned the jars down?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The supermarket lady was quite polite, she said their customers will not trust a jar where the expiry is written in pen and the ink is smudging. She pointed out that every jar looked slightly different, one sticker crooked, one with different handwriting, because whoever is free on the day writes them. The gourmet store man said there is no proper ingredients list or batch number printed, so his head office will reject it straight away. I told him everything is made fresh in our kitchen, he said that is fine madam but it has to look like it. It is frustrating because two of my girls sit for hours writing these stickers and still it is not good enough for them.",
+   "via": "text"
+  }
+ ]
+}

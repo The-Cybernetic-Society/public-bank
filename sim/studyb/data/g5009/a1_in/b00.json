@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b00",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 7
+  },
+  "answers": [
+   "Honestly, it is space. Our cafe is small, eight tables only, and everything we buy has to sit right there where the customers are. Coffee bean sacks are under the back bench, milk crates next to the counter, cartons of takeaway cups stacked near the washroom door. Last week I removed one table for two just to keep the cold drink crates somewhere. My boys keep climbing over boxes to reach the fridge, and when the delivery tempo comes in the morning we cannot even open properly for half an hour.",
+   "See, mornings go in shifting things from one corner to another. Customers look at the sacks and cartons and I can see it on their face, it does not look like a nice place to sit. I cannot buy in bulk either even when the rate is good, because where will I keep it, so I end up ordering small small quantities three times a week. And this the landlord also does not help, he told me by mouth that I could use the back verandah for keeping things and then two months later said no, his nephew needs it. Nothing was on paper so what can I say to him. Come December when the tourists are here it will be worse, because more stock comes and the same floor has to take it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly, it is space. Our cafe is small, eight tables only, and everything we buy has to sit right there where the customers are. Coffee bean sacks are under the back bench, milk crates next to the counter, cartons of takeaway cups stacked near the washroom door. Last week I removed one table for two just to keep the cold drink crates somewhere. My boys keep climbing over boxes to reach the fridge, and when the delivery tempo comes in the morning we cannot even open properly for half an hour.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How does having all those cartons and crates out front affect a normal working day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, mornings go in shifting things from one corner to another. Customers look at the sacks and cartons and I can see it on their face, it does not look like a nice place to sit. I cannot buy in bulk either even when the rate is good, because where will I keep it, so I end up ordering small small quantities three times a week. And this the landlord also does not help, he told me by mouth that I could use the back verandah for keeping things and then two months later said no, his nephew needs it. Nothing was on paper so what can I say to him. Come December when the tourists are here it will be worse, because more stock comes and the same floor has to take it.",
+   "via": "text"
+  }
+ ]
+}

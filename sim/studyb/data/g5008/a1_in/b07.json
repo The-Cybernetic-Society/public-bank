@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b07",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "scooter rental",
+   "team": 6
+  },
+  "answers": [
+   "Tourists not reaching us only, we are inside, from the road nothing is seen.",
+   "They call, I explain, they go round and round, then take scooter from the fellow on the corner."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Tourists not reaching us only, we are inside, from the road nothing is seen.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when a tourist tries to come to you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They call, I explain, they go round and round, then take scooter from the fellow on the corner.",
+   "via": "text"
+  }
+ ]
+}

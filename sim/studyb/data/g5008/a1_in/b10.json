@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b10",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 2
+  },
+  "answers": [
+   "Honestly it is this government scheme business. My brother-in-law told me there is money for small food stalls like ours, for a new juicer and a cold box, and I believe him because the sugarcane fellow near the bus stand got it. But I went to the office twice and came back with a bundle of papers I cannot make head or tail of. Half of it is asking for things I have never heard of, project report and what all. Meanwhile I am closing the stall for half a day each time, and that is my own pocket.",
+   "See, the first two pages are okay, name, address, Aadhaar, that I can do. After that they want a quotation for the machine, some udyam number, a bank letter, and a page where I have to write how much I will earn for three years. How do I know that, I sell mosambi juice, it depends on the heat! My wife tried filling it online at night and the site threw her out three times. And on top of that the light goes every other afternoon here, so the mixer stops in the middle of an order and the old one already has a burnt smell from the current coming and going. So I need that new machine badly, but the form is sitting in the drawer for two months."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is this government scheme business. My brother-in-law told me there is money for small food stalls like ours, for a new juicer and a cold box, and I believe him because the sugarcane fellow near the bus stand got it. But I went to the office twice and came back with a bundle of papers I cannot make head or tail of. Half of it is asking for things I have never heard of, project report and what all. Meanwhile I am closing the stall for half a day each time, and that is my own pocket.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Which part of those papers is stopping you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, the first two pages are okay, name, address, Aadhaar, that I can do. After that they want a quotation for the machine, some udyam number, a bank letter, and a page where I have to write how much I will earn for three years. How do I know that, I sell mosambi juice, it depends on the heat! My wife tried filling it online at night and the site threw her out three times. And on top of that the light goes every other afternoon here, so the mixer stops in the middle of an order and the old one already has a burnt smell from the current coming and going. So I need that new machine badly, but the form is sitting in the drawer for two months.",
+   "via": "text"
+  }
+ ]
+}

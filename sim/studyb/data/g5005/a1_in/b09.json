@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b09",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 7
+  },
+  "answers": [
+   "See, we grow good plants, that part I am not worried about. The trouble is getting them into the bigger garden centres and the supermarket in Margao. Each pot has a little stick where my workers write the name and price with marker, and after two waterings it is smudged or faded. The buyer at one big store told me plainly that he cannot put this on his shelf, he needs a proper printed tag with name, care details, a code to scan. So we stay selling at the gate and at the Friday market only. On top of that, every Tuesday I lose the full morning driving to Mapusa for cocopeat, fertiliser and pots, and till lunch nobody is supervising the watering.",
+   "They had actually liked the plants, the fellow came himself and saw our hibiscus and the areca palms. He asked for a sample lot of sixty pots, so we sent, each one with our usual stick written by hand. Two days later he called and said take them back, the staff at billing cannot make out what is what, and customers are asking how much sun, how much water, and there is nothing to read. I felt bad because the plants themselves were healthier than what he is getting from Pune side. We tried once more writing neatly on white cards and tying with thread, but he said it still looks like roadside stock. So that order is gone, and the other two shops I approached said the same thing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "See, we grow good plants, that part I am not worried about. The trouble is getting them into the bigger garden centres and the supermarket in Margao. Each pot has a little stick where my workers write the name and price with marker, and after two waterings it is smudged or faded. The buyer at one big store told me plainly that he cannot put this on his shelf, he needs a proper printed tag with name, care details, a code to scan. So we stay selling at the gate and at the Friday market only. On top of that, every Tuesday I lose the full morning driving to Mapusa for cocopeat, fertiliser and pots, and till lunch nobody is supervising the watering.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Could you tell me more about what happened with that big store?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They had actually liked the plants, the fellow came himself and saw our hibiscus and the areca palms. He asked for a sample lot of sixty pots, so we sent, each one with our usual stick written by hand. Two days later he called and said take them back, the staff at billing cannot make out what is what, and customers are asking how much sun, how much water, and there is nothing to read. I felt bad because the plants themselves were healthier than what he is getting from Pune side. We tried once more writing neatly on white cards and tying with thread, but he said it still looks like roadside stock. So that order is gone, and the other two shops I approached said the same thing.",
+   "via": "text"
+  }
+ ]
+}

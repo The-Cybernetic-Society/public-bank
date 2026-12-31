@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b09",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bicycle repair",
+   "team": 6
+  },
+  "answers": [
+   "Arre, what to tell you, twice in the last three months somebody has come at night and taken things from the shop. First time two customer cycles that were kept for repair, good geared ones, and I had to pay the owners from my pocket. Second time they broke the side shutter lock and took a box of tools and some new tyres and tubes. We are six people working here and everyone's mood is down, the boys are scared to leave their own cycles also. I am sleeping badly because every morning I come thinking what will be missing today. And on top of that the rental season is starting, when work doubles and we are already short of people.",
+   "That is the thing, I cannot even tell you exactly. The tool box I know, spanners, the chain tool, one good pump. But tyres and tubes, I only know roughly, maybe ten twelve tyres, because we do not keep any proper record, I just remember what came in and what is on the hook. Even the bills to customers we write on a small pad and half the time the carbon copy is not readable. So when the police asked me for a list with value I was just guessing, and they also understood that I was guessing. It happened sometime after eleven at night, the chai fellow opposite said he shut at eleven and saw nothing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Arre, what to tell you, twice in the last three months somebody has come at night and taken things from the shop. First time two customer cycles that were kept for repair, good geared ones, and I had to pay the owners from my pocket. Second time they broke the side shutter lock and took a box of tools and some new tyres and tubes. We are six people working here and everyone's mood is down, the boys are scared to leave their own cycles also. I am sleeping badly because every morning I come thinking what will be missing today. And on top of that the rental season is starting, when work doubles and we are already short of people.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about what was taken the second time?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "That is the thing, I cannot even tell you exactly. The tool box I know, spanners, the chain tool, one good pump. But tyres and tubes, I only know roughly, maybe ten twelve tyres, because we do not keep any proper record, I just remember what came in and what is on the hook. Even the bills to customers we write on a small pad and half the time the carbon copy is not readable. So when the police asked me for a list with value I was just guessing, and they also understood that I was guessing. It happened sometime after eleven at night, the chai fellow opposite said he shut at eleven and saw nothing.",
+   "via": "text"
+  }
+ ]
+}

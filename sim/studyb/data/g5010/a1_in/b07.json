@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5010_b07",
+ "pool_id": "pool_g5010",
+ "node_id": "node_g5010_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "cafe",
+   "team": 8
+  },
+  "answers": [
+   "Paperwork, man. The food licence, panchayat trade licence, fire NOC, all come up at different times and each one I have to run for myself. I have been to the panchayat office four times this month and it is still not done.",
+   "First time the person was on leave. Second time they said bring house tax receipt from the landlord, third time some other form which nobody had told me before. Nobody gives you one full list, so every visit I close the kitchen side half day and come back with nothing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Paperwork, man. The food licence, panchayat trade licence, fire NOC, all come up at different times and each one I have to run for myself. I have been to the panchayat office four times this month and it is still not done.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened on those four visits?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First time the person was on leave. Second time they said bring house tax receipt from the landlord, third time some other form which nobody had told me before. Nobody gives you one full list, so every visit I close the kitchen side half day and come back with nothing.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b09",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 2
+  },
+  "answers": [
+   "Arre, my mornings! Three days in the week I am not even in the salon till lunch because I am running to Panjim for colour tubes, wax, the facial kits, towels from the laundry, everything. The distributor there will not send to our village for small orders, so I take the bus, wait for him to open, carry two heavy bags back. Meanwhile only my one girl is at the salon and she cannot do colour or bridal alone, so those clients I have to push to afternoon or they go somewhere else. In December and January it becomes really bad, because that is when the weddings and the tourists both come and we are only two pairs of hands.",
+   "We just cannot take everybody, that is what happens. Last season I said no to two bridal parties in the same week because there was nobody to do the mehendi side and the hair together. I did try to bring one new girl in November, but she had only done threading before, and to teach her our way of blow-dry and facials took more than a month. By the time she was any use the season was almost finishing, and then she left for a parlour in Margao. So every year I am short exactly when the money is there to be made, and I am still losing those mornings on the bus on top of it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Arre, my mornings! Three days in the week I am not even in the salon till lunch because I am running to Panjim for colour tubes, wax, the facial kits, towels from the laundry, everything. The distributor there will not send to our village for small orders, so I take the bus, wait for him to open, carry two heavy bags back. Meanwhile only my one girl is at the salon and she cannot do colour or bridal alone, so those clients I have to push to afternoon or they go somewhere else. In December and January it becomes really bad, because that is when the weddings and the tourists both come and we are only two pairs of hands.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens in December and January when it is only the two of you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "We just cannot take everybody, that is what happens. Last season I said no to two bridal parties in the same week because there was nobody to do the mehendi side and the hair together. I did try to bring one new girl in November, but she had only done threading before, and to teach her our way of blow-dry and facials took more than a month. By the time she was any use the season was almost finishing, and then she left for a parlour in Margao. So every year I am short exactly when the money is there to be made, and I am still losing those mornings on the bus on top of it.",
+   "via": "text"
+  }
+ ]
+}

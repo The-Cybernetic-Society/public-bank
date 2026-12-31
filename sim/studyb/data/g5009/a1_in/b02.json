@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b02",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 5
+  },
+  "answers": [
+   "For us it is the mango months, April and May. Raw mango comes all at once, tonnes of it, and we are five people only. I take four or five extra women from the village but by the time they learn the cutting size and how much salt and how to pack the bharni without air, three weeks are gone and half the season is over. Last year one full batch of chepnim tor went bad because a new girl did not dry the pieces properly. So I end up standing there myself from six in the morning, doing the work and watching everybody.",
+   "Mostly the judging, baba. When is the mango dry enough, how fine the masala should be ground, how tight to close the jar, these things you learn by hand and it takes time. Then many of them do not come back next year, so again I start from zero with new faces. And on top of that the mango fellow from Bicholim changes his rate in the middle of the season, he says one price on the phone in March and another when the tempo arrives, and I have nothing written to show him. Some days the current also goes for two three hours and the grinder just sits, last June the motor burnt out when the light came back with a jerk. So the season is short and everything lands on it together."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is the mango months, April and May. Raw mango comes all at once, tonnes of it, and we are five people only. I take four or five extra women from the village but by the time they learn the cutting size and how much salt and how to pack the bharni without air, three weeks are gone and half the season is over. Last year one full batch of chepnim tor went bad because a new girl did not dry the pieces properly. So I end up standing there myself from six in the morning, doing the work and watching everybody.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the new women find hardest to pick up in those first weeks?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly the judging, baba. When is the mango dry enough, how fine the masala should be ground, how tight to close the jar, these things you learn by hand and it takes time. Then many of them do not come back next year, so again I start from zero with new faces. And on top of that the mango fellow from Bicholim changes his rate in the middle of the season, he says one price on the phone in March and another when the tempo arrives, and I have nothing written to show him. Some days the current also goes for two three hours and the grinder just sits, last June the motor burnt out when the light came back with a jerk. So the season is short and everything lands on it together.",
+   "via": "text"
+  }
+ ]
+}

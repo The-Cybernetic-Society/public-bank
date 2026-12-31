@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b14",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 5
+  },
+  "answers": [
+   "Water, no question. The borewell water here has turned salty and the seedlings and ferns just burn with it, so every single morning a tempo comes and I pay for twenty, sometimes twenty-five cans of good water. In April and May it goes even higher. One boy spends half his morning only unloading cans and carrying them to the shade house. If the tempo fellow comes late or does not come, I am standing there watching the trays dry out. At the end of the month that water money is more than what I pay as rent for the plot.",
+   "Then it is full panic, baba. I send someone on the scooter to the shop near the church to bring whatever cans they have, at a higher rate, and we give only to the seedlings and the costly plants like anthurium and orchids. The hardy ones like croton and hibiscus we leave for a day. I have lost full trays of marigold seedlings like this two or three times. And how much I actually spend on water I could not tell you exactly, because I write every bill by hand in a carbon book and the rest is all in my head. Same with the plants, I go by memory for how many pots of what are there, and then a customer asks for fifty arecas and I find we have only thirty."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Water, no question. The borewell water here has turned salty and the seedlings and ferns just burn with it, so every single morning a tempo comes and I pay for twenty, sometimes twenty-five cans of good water. In April and May it goes even higher. One boy spends half his morning only unloading cans and carrying them to the shade house. If the tempo fellow comes late or does not come, I am standing there watching the trays dry out. At the end of the month that water money is more than what I pay as rent for the plot.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you manage on a day the tempo does not come?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Then it is full panic, baba. I send someone on the scooter to the shop near the church to bring whatever cans they have, at a higher rate, and we give only to the seedlings and the costly plants like anthurium and orchids. The hardy ones like croton and hibiscus we leave for a day. I have lost full trays of marigold seedlings like this two or three times. And how much I actually spend on water I could not tell you exactly, because I write every bill by hand in a carbon book and the rest is all in my head. Same with the plants, I go by memory for how many pots of what are there, and then a customer asks for fifty arecas and I find we have only thirty.",
+   "via": "text"
+  }
+ ]
+}

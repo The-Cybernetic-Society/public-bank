@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b02",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b02",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "fish seller",
+   "team": 7
+  },
+  "answers": [
+   "Home orders reaching late, that is my biggest tension. In the morning everybody is busy at the counter cleaning and cutting, so the parcels for the flats and restaurants just sit there waiting. By the time one boy gets free it is eleven, twelve, and the customer wanted fish for lunch.",
+   "Some cancel on the phone itself, some take it but say next time they will go to the market only. One restaurant has stopped ordering from us after it happened three times in a month. We are seven people but mornings nobody can leave the counter, that is the problem."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Home orders reaching late, that is my biggest tension. In the morning everybody is busy at the counter cleaning and cutting, so the parcels for the flats and restaurants just sit there waiting. By the time one boy gets free it is eleven, twelve, and the customer wanted fish for lunch.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens with the customers when the parcel reaches that late?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Some cancel on the phone itself, some take it but say next time they will go to the market only. One restaurant has stopped ordering from us after it happened three times in a month. We are seven people but mornings nobody can leave the counter, that is the problem.",
+   "via": "text"
+  }
+ ]
+}

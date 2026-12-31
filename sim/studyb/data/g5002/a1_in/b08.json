@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5002_b08",
+ "pool_id": "pool_g5002",
+ "node_id": "node_g5002_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "bakery",
+   "team": 4
+  },
+  "answers": [
+   "Cream and butter going bad in this heat, half of it thrown by evening.",
+   "Just on the back shelf, one small home fridge only and that is full with cakes."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Cream and butter going bad in this heat, half of it thrown by evening.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Where do you keep the cream and butter during the day?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Just on the back shelf, one small home fridge only and that is full with cakes.",
+   "via": "text"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b10",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 7
+  },
+  "answers": [
+   "Honestly it is the GST work. Every month I sit two-three days with the bills instead of looking after the presses, and last quarter one wrong entry got us a penalty that wiped out a whole wedding card order. Then the light goes in the middle of a job and everything stops.",
+   "Matching every purchase bill for paper and ink with what the supplier has uploaded, and then our own invoices, we do some 300 small ones a month. If one number does not match the notice comes later with interest and late fee. And when current trips while I am doing this, the digital printer also restarts badly, one board already we had to replace this monsoon."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the GST work. Every month I sit two-three days with the bills instead of looking after the presses, and last quarter one wrong entry got us a penalty that wiped out a whole wedding card order. Then the light goes in the middle of a job and everything stops.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What exactly takes up those two-three days each month?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Matching every purchase bill for paper and ink with what the supplier has uploaded, and then our own invoices, we do some 300 small ones a month. If one number does not match the notice comes later with interest and late fee. And when current trips while I am doing this, the digital printer also restarts badly, one board already we had to replace this monsoon.",
+   "via": "text"
+  }
+ ]
+}

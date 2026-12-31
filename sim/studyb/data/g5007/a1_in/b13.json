@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b13",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b13",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 6
+  },
+  "answers": [
+   "For us it is material getting ruined before we can even use it. People think a print shop only has machines, but paper, vinyl rolls, inks and the lamination film are all sitting in a back room with a tin roof, and that room becomes like an oven by afternoon. The glossy sheets curl and stick to each other, the ink goes thick, and the vinyl adhesive turns gummy, so then the job jams or comes out patchy and we reprint at our own cost. In the wedding card season I keep a lot of stock, so the loss is bigger exactly when I am busiest. I have one more worry also, twice this year somebody got in at night and took things, once a full carton of ink and once the cash drawer.",
+   "The art paper and the photo paper, first of all. One ream that has curled is useless for the digital machine, it will not feed straight, so we end up cutting it down for rough pads. After that the solvent inks, once they thicken the heads clog and then I am paying the technician also. Sticker vinyl is third, the rolls at the bottom of the pile are always the ones that go. April and May are the worst months, and then monsoon brings the damp, so really there is no good time for that room."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For us it is material getting ruined before we can even use it. People think a print shop only has machines, but paper, vinyl rolls, inks and the lamination film are all sitting in a back room with a tin roof, and that room becomes like an oven by afternoon. The glossy sheets curl and stick to each other, the ink goes thick, and the vinyl adhesive turns gummy, so then the job jams or comes out patchy and we reprint at our own cost. In the wedding card season I keep a lot of stock, so the loss is bigger exactly when I am busiest. I have one more worry also, twice this year somebody got in at night and took things, once a full carton of ink and once the cash drawer.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Which materials get ruined the most in that back room?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The art paper and the photo paper, first of all. One ream that has curled is useless for the digital machine, it will not feed straight, so we end up cutting it down for rough pads. After that the solvent inks, once they thicken the heads clog and then I am paying the technician also. Sticker vinyl is third, the rolls at the bottom of the pile are always the ones that go. April and May are the worst months, and then monsoon brings the damp, so really there is no good time for that room.",
+   "via": "text"
+  }
+ ]
+}

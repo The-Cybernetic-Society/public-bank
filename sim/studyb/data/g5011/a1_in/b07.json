@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b07",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b07",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 2
+  },
+  "answers": [
+   "Kitchen owner keeps changing what we agreed, all only by mouth.",
+   "Rent up again, and now saying gas is separate, before it was included."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Kitchen owner keeps changing what we agreed, all only by mouth.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What did he change most recently?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Rent up again, and now saying gas is separate, before it was included.",
+   "via": "text"
+  }
+ ]
+}

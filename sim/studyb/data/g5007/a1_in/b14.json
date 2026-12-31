@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5007_b14",
+ "pool_id": "pool_g5007",
+ "node_id": "node_g5007_b14",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "pickle and preserves maker",
+   "team": 8
+  },
+  "answers": [
+   "Foreigners come to the counter, my girls cannot explain what is in the jar, they walk off.",
+   "How spicy, how long it keeps, what is tendli, all that, girls only know Konkani and little Hindi."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Foreigners come to the counter, my girls cannot explain what is in the jar, they walk off.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the tourists usually ask that your staff cannot answer?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "How spicy, how long it keeps, what is tendli, all that, girls only know Konkani and little Hindi.",
+   "via": "text"
+  }
+ ]
+}

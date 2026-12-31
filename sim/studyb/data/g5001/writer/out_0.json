@@ -1,0 +1,32 @@
+{"interviews": [
+{"biz": "b00", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Space only. Our stall is small and all the crates of mosambi, pineapple, sugarcane bundles are kept right where the boys are working and where customers stand. Every morning half an hour goes just in shifting things here and there to open the counter."},
+{"role": "assistant", "text": "What happens during the day with all the crates kept in the working area?"},
+{"role": "owner", "text": "The boys keep climbing over the crates to reach the juicer, and in the rush fruit at the bottom gets pressed and spoils before we use it. I cannot buy in bulk when the rate is good because there is no place to keep it. Also I honestly do not know if the fancy mixed juices earn me anything or only the plain lime soda is paying, we sell everything and I just see the cash at night."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b01", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Everyone is ordering vegetables on the phone apps now and we are not there, don't know how to put our things on it."},
+{"role": "assistant", "text": "What happened when you tried to put your things on the apps?"},
+{"role": "owner", "text": "My nephew opened one form, it asked for photos and codes and so many things, we left it halfway."}
+], "voiced": ["N1"]},
+{"biz": "b02", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Hard to say honestly, I run drop-in classes, monthly batches, retreats, sell some mats also, and no idea which one is actually earning."},
+{"role": "assistant", "text": "Which of these do you feel least sure about?"},
+{"role": "owner", "text": "The retreats, lot of work and money comes in but after food and hall I can't say what is left... and the mats and blocks are lying stacked in the practice hall itself, eating space."}
+], "voiced": ["N1", "N2"]},
+{"biz": "b03", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "See, I do everything alone from one room at the front of my house, and that room is my kitchen, my packing table and my shop all together. In mango season I make almost four hundred bottles of chepnim and miskut, and then there are the empty jars, the oil tins, the sacks of salt and chillies. All of it sits on the floor and on the counter where customers are supposed to come and look. Last month one aunty nearly tripped over a carton of lids. I spend so much time just moving boxes from one corner to another to make place to cook."},
+{"role": "assistant", "text": "How does the moving of boxes affect your work on a normal day?"},
+{"role": "owner", "text": "On a cooking day I first have to shift the packed bottles to my bedroom, then bring them back in the evening when the vessels are washed, so easily one hour is gone morning and night. I cannot make big batches even when raw mango is cheap because there is nowhere to keep the jars while they mature, they need three four weeks sitting quietly. Sometimes I stack them too high and a bottle cracks, and that is oil all over the floor. Customers who come to the door see cartons everywhere and I feel a bit ashamed, it does not look like a proper shop. So I end up making less than what I could sell."}
+], "voiced": ["N1"]},
+{"biz": "b04", "turns": [
+{"role": "assistant", "text": "What costs your business the most time or money right now?"},
+{"role": "owner", "text": "Money side is foggy, I do tiffins, party orders, some wedding snacks, and can't tell which one is giving me anything."},
+{"role": "assistant", "text": "Can you tell me more about why it is hard to tell?"},
+{"role": "owner", "text": "Same ration goes into all, I buy together, cook together, end of month some cash is there but from which work, no idea."}
+], "voiced": ["N1"]}
+]}

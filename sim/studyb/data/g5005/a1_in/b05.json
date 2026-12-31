@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b05",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "salon",
+   "team": 7
+  },
+  "answers": [
+   "Honestly it is the paperwork at the counter, if you can even call it paperwork. Every bill my girls write out in a bill book with a pen, and on a Saturday with seven of us working and three brides in the chairs, half the slips are unreadable by night. Then I sit till eleven adding it all up on the calculator and it never matches the cash drawer. Same story with the colour tubes and wax and shampoo, nobody writes down what is used, I just keep it in my head. Last week we opened for a hair colour appointment and the shade was finished, I was so sure there were two tubes left.",
+   "Mostly I just give up and write off the difference, what else to do. Sometimes it is four hundred short, sometimes six hundred extra, and I cannot tell if somebody forgot to write a threading or wrote a facial twice. The staff feel bad because it looks like I am doubting them, and I am not, it is just that nothing is written properly. And one more thing since you are asking, after six thirty or so our lane goes completely dark, there is no light from the main road side. Ladies tell me straight they will not walk in for an evening appointment, so my last two hours the chairs are sitting empty."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the paperwork at the counter, if you can even call it paperwork. Every bill my girls write out in a bill book with a pen, and on a Saturday with seven of us working and three brides in the chairs, half the slips are unreadable by night. Then I sit till eleven adding it all up on the calculator and it never matches the cash drawer. Same story with the colour tubes and wax and shampoo, nobody writes down what is used, I just keep it in my head. Last week we opened for a hair colour appointment and the shade was finished, I was so sure there were two tubes left.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens on the days when the totals do not match?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly I just give up and write off the difference, what else to do. Sometimes it is four hundred short, sometimes six hundred extra, and I cannot tell if somebody forgot to write a threading or wrote a facial twice. The staff feel bad because it looks like I am doubting them, and I am not, it is just that nothing is written properly. And one more thing since you are asking, after six thirty or so our lane goes completely dark, there is no light from the main road side. Ladies tell me straight they will not walk in for an evening appointment, so my last two hours the chairs are sitting empty.",
+   "via": "text"
+  }
+ ]
+}

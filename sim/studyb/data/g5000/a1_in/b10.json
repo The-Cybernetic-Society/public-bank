@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b10",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b10",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 4
+  },
+  "answers": [
+   "Honestly it is the hisaab. We send out about ninety dabbas a day and every bill I am writing by hand in a small notebook, monthly customers on one page, daily ones on another. End of the month I sit till midnight adding it up and still two or three people tell me I charged them wrong. Same with the kitchen, nobody writes down how much rice or dal is left, I just remember it in my head. Last week we ran out of toor dal at 10 in the morning because I was sure there was one more bag. Also our food pictures on Instagram look so dull, the fish curry looks like brown water, people see that and don't order.",
+   "See, I have to go page by page and count how many days each person took tiffin, who skipped, who took extra chapati. My handwriting gets bad when I am in a hurry so even I cannot read some of it. Then I write each person's total on a slip and send a photo of it. If somebody argues I have no proof, so I just reduce the amount to keep the customer. I must be losing two-three thousand every month like that, and one full Sunday goes in it. The kitchen side is the same story, I only come to know something is finished when the cook shouts."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the hisaab. We send out about ninety dabbas a day and every bill I am writing by hand in a small notebook, monthly customers on one page, daily ones on another. End of the month I sit till midnight adding it up and still two or three people tell me I charged them wrong. Same with the kitchen, nobody writes down how much rice or dal is left, I just remember it in my head. Last week we ran out of toor dal at 10 in the morning because I was sure there was one more bag. Also our food pictures on Instagram look so dull, the fish curry looks like brown water, people see that and don't order.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens at the end of the month when you add up the bills?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "See, I have to go page by page and count how many days each person took tiffin, who skipped, who took extra chapati. My handwriting gets bad when I am in a hurry so even I cannot read some of it. Then I write each person's total on a slip and send a photo of it. If somebody argues I have no proof, so I just reduce the amount to keep the customer. I must be losing two-three thousand every month like that, and one full Sunday goes in it. The kitchen side is the same story, I only come to know something is finished when the cook shouts.",
+   "via": "text"
+  }
+ ]
+}

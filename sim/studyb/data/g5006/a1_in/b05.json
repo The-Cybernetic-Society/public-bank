@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5006_b05",
+ "pool_id": "pool_g5006",
+ "node_id": "node_g5006_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 2
+  },
+  "answers": [
+   "Honestly it is water, which sounds funny for a nursery. Our borewell water is too salty, the ferns and the anthuriums get brown tips if we use it, so every morning I am paying for twenty-litre cans from the supplier. Some days it is eight cans, in May it goes to fifteen. That money goes out daily whether one customer comes or fifty. And then Diwali to Christmas is our rush and it is only me and one helper, so we are running from morning till dark. Any new boy I bring in takes three-four weeks before he stops overwatering the succulents.",
+   "The tempo comes around seven and I have to be there to count and pay cash, otherwise he just goes to the next place. If he is late or does not turn up, the seedling trays wait, and in summer they cannot wait long. We tried mixing borewell with the can water half-half but the orchids did not like it at all, lost a full bench. So now the good plants get only can water and the hardy ones like crotons get the well. I have not sat and added the month's total, I am a little scared to. It is the first thing I think about when I wake up, that much I can tell you."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is water, which sounds funny for a nursery. Our borewell water is too salty, the ferns and the anthuriums get brown tips if we use it, so every morning I am paying for twenty-litre cans from the supplier. Some days it is eight cans, in May it goes to fifteen. That money goes out daily whether one customer comes or fifty. And then Diwali to Christmas is our rush and it is only me and one helper, so we are running from morning till dark. Any new boy I bring in takes three-four weeks before he stops overwatering the succulents.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me more about how the daily water cans work out for you?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "The tempo comes around seven and I have to be there to count and pay cash, otherwise he just goes to the next place. If he is late or does not turn up, the seedling trays wait, and in summer they cannot wait long. We tried mixing borewell with the can water half-half but the orchids did not like it at all, lost a full bench. So now the good plants get only can water and the hardy ones like crotons get the well. I have not sat and added the month's total, I am a little scared to. It is the first thing I think about when I wake up, that much I can tell you.",
+   "via": "text"
+  }
+ ]
+}

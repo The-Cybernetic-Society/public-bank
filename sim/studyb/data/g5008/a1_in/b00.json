@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b00",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "handloom shop",
+   "team": 2
+  },
+  "answers": [
+   "Bill book all by hand, and what stock is there I am keeping in my head only.",
+   "Customer asks for the red checked kunbi saree, I say yes we have, then half hour searching and it was sold last week."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Bill book all by hand, and what stock is there I am keeping in my head only.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens in the shop because of that?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Customer asks for the red checked kunbi saree, I say yes we have, then half hour searching and it was sold last week.",
+   "via": "text"
+  }
+ ]
+}

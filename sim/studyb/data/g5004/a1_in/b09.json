@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5004_b09",
+ "pool_id": "pool_g5004",
+ "node_id": "node_g5004_b09",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "juice stall",
+   "team": 3
+  },
+  "answers": [
+   "For me it is the kachra, no question. A juice stall makes a mountain of peels every day, sugarcane fibre, mosambi skins, pineapple tops, coconut shells, and the panchayat vehicle comes when it feels like. Sometimes three days it does not show and the sacks are sitting right behind my counter in the sun. Then flies come, the smell comes, and customers standing for a fresh juice make a face and walk off. I end up paying a tempo fellow from my own pocket to take it away, or one of my boys loses half the morning dragging sacks to the dump point.",
+   "First day we just tie the sacks tight and keep them at the back. Second day I start phoning the panchayat office, they say coming-coming, nobody comes. By third day I call the tempo man, he takes 300 to 400 rupees a trip, in season that is easily four or five trips a month. And see, it is not the only thing going out daily, the tap water near the stall is not fit for juice or for washing glasses, so I buy six-seven cans of water every single morning, that is another 250 or so before I have sold one glass. Between the tempo and the cans a good chunk of the day's profit is gone before noon."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "For me it is the kachra, no question. A juice stall makes a mountain of peels every day, sugarcane fibre, mosambi skins, pineapple tops, coconut shells, and the panchayat vehicle comes when it feels like. Sometimes three days it does not show and the sacks are sitting right behind my counter in the sun. Then flies come, the smell comes, and customers standing for a fresh juice make a face and walk off. I end up paying a tempo fellow from my own pocket to take it away, or one of my boys loses half the morning dragging sacks to the dump point.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "How do you manage on the days the vehicle does not come?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "First day we just tie the sacks tight and keep them at the back. Second day I start phoning the panchayat office, they say coming-coming, nobody comes. By third day I call the tempo man, he takes 300 to 400 rupees a trip, in season that is easily four or five trips a month. And see, it is not the only thing going out daily, the tap water near the stall is not fit for juice or for washing glasses, so I buy six-seven cans of water every single morning, that is another 250 or so before I have sold one glass. Between the tempo and the cans a good chunk of the day's profit is gone before noon.",
+   "via": "text"
+  }
+ ]
+}

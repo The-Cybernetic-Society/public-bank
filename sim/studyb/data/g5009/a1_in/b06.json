@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5009_b06",
+ "pool_id": "pool_g5009",
+ "node_id": "node_g5009_b06",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tiffin service",
+   "team": 6
+  },
+  "answers": [
+   "Kitchen owner and the ration supplier keep changing what was agreed, all only by mouth.",
+   "Rent up by two thousand from this month, he says he told me before, no paper nothing."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Kitchen owner and the ration supplier keep changing what was agreed, all only by mouth.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What did they change most recently?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Rent up by two thousand from this month, he says he told me before, no paper nothing.",
+   "via": "text"
+  }
+ ]
+}

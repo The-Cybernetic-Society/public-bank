@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b05",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b05",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "print shop",
+   "team": 3
+  },
+  "answers": [
+   "Honestly it is the paper and ink people. I agree one rate on the phone for a month's stock, then the bill comes and it is something else, and I have nothing to show them. Same with the shop owner, last year he said rent stays for two years, now he is saying different.",
+   "Last month the A3 sheets, he told me one price per ream and delivery included. Bill came with delivery charged separately and rate higher also. I argued, he said \"I never said that\", so I paid because I had wedding card orders pending. Separately my nephew keeps telling me to put our cards and stickers on those shopping apps, but none of us three have any idea how to even start there."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the paper and ink people. I agree one rate on the phone for a month's stock, then the bill comes and it is something else, and I have nothing to show them. Same with the shop owner, last year he said rent stays for two years, now he is saying different.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happened the last time the bill came different from what was agreed?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Last month the A3 sheets, he told me one price per ream and delivery included. Bill came with delivery charged separately and rate higher also. I argued, he said \"I never said that\", so I paid because I had wedding card orders pending. Separately my nephew keeps telling me to put our cards and stickers on those shopping apps, but none of us three have any idea how to even start there.",
+   "via": "text"
+  }
+ ]
+}

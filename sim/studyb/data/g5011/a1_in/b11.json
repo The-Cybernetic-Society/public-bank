@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5011_b11",
+ "pool_id": "pool_g5011",
+ "node_id": "node_g5011_b11",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "nursery for plants",
+   "team": 1
+  },
+  "answers": [
+   "Monsoon time I am alone and cannot manage, too many customers too many pots.",
+   "New boy takes one month to learn watering and potting only, by then rush is over."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Monsoon time I am alone and cannot manage, too many customers too many pots.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What happens when you bring someone in to help during that time?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "New boy takes one month to learn watering and potting only, by then rush is over.",
+   "via": "text"
+  }
+ ]
+}

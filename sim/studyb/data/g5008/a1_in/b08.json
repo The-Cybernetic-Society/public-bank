@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5008_b08",
+ "pool_id": "pool_g5008",
+ "node_id": "node_g5008_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "mobile repair",
+   "team": 3
+  },
+  "answers": [
+   "Honestly it is the electricity. I am in the middle of soldering a charging port or the hot air station is on, and power just goes, so the job is half done and sometimes the board is ruined. One time my microscope light and the DC power supply both went dead after the current came back.",
+   "I have to put a new board or part from my own pocket, I cannot tell the customer it was the light's fault. So that repair becomes a loss and he also waits two days more. My cousin keeps saying there is some government scheme money for small shops like mine, but I opened the form once and could not understand half of it, so I left it."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly it is the electricity. I am in the middle of soldering a charging port or the hot air station is on, and power just goes, so the job is half done and sometimes the board is ruined. One time my microscope light and the DC power supply both went dead after the current came back.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "When a board gets ruined like that, what do you do about the customer's phone?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "I have to put a new board or part from my own pocket, I cannot tell the customer it was the light's fault. So that repair becomes a loss and he also waits two days more. My cousin keeps saying there is some government scheme money for small shops like mine, but I opened the form once and could not understand half of it, so I left it.",
+   "via": "text"
+  }
+ ]
+}

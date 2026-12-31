@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5000_b00",
+ "pool_id": "pool_g5000",
+ "node_id": "node_g5000_b00",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "jewellery maker",
+   "team": 7
+  },
+  "answers": [
+   "Honestly the biggest thing is that new people simply never get to see our work in person. We are seven of us making silver and bead pieces in a workshop behind the house, and jewellery is something people want to hold and try on before they pay. The same forty or fifty old customers keep coming back, which is nice, but nobody new walks in. I have no counter anywhere that a stranger would pass by, so I end up carrying trays to friends' houses on Sundays like a hawker. That is a full day gone for maybe two sales.",
+   "Mostly it is word of mouth, one aunty tells another and they message me for photos. But photos do not show the weight or the finish, so half of them go quiet after asking the price. The few who do want to come to the workshop come after office hours, and our lane has no light at all after seven, it is pitch dark with dogs sitting in the middle. Two ladies last month turned back from the corner and told me they will come some other day, which means never. So even the people who are interested I am not able to meet properly, and the ones who do not know me I have no place to stand in front of them at all."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Honestly the biggest thing is that new people simply never get to see our work in person. We are seven of us making silver and bead pieces in a workshop behind the house, and jewellery is something people want to hold and try on before they pay. The same forty or fifty old customers keep coming back, which is nice, but nobody new walks in. I have no counter anywhere that a stranger would pass by, so I end up carrying trays to friends' houses on Sundays like a hawker. That is a full day gone for maybe two sales.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "Can you tell me a bit more about how new people do or don't get to see your pieces at present?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "Mostly it is word of mouth, one aunty tells another and they message me for photos. But photos do not show the weight or the finish, so half of them go quiet after asking the price. The few who do want to come to the workshop come after office hours, and our lane has no light at all after seven, it is pitch dark with dogs sitting in the middle. Two ladies last month turned back from the corner and told me they will come some other day, which means never. So even the people who are interested I am not able to meet properly, and the ones who do not know me I have no place to stand in front of them at all.",
+   "via": "text"
+  }
+ ]
+}

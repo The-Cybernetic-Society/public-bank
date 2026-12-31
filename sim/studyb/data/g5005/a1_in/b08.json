@@ -1,0 +1,43 @@
+{
+ "interview_id": "iv_g5005_b08",
+ "pool_id": "pool_g5005",
+ "node_id": "node_g5005_b08",
+ "confirmed": {
+  "kind": "three_moves",
+  "profile": {
+   "trade": "tailoring shop",
+   "team": 6
+  },
+  "answers": [
+   "Our kurtas and shirts have size tag written by pen only, the big stores in Panjim send them back.",
+   "They say tag not proper, no printed size or wash details, cannot keep on their rack. And the carry bags also, we take only 200 pieces so rate is too high."
+  ],
+  "probes": []
+ },
+ "turns": [
+  {
+   "n": 0,
+   "role": "assistant",
+   "text": "What costs your business the most time or money right now?",
+   "via": "text"
+  },
+  {
+   "n": 1,
+   "role": "owner",
+   "text": "Our kurtas and shirts have size tag written by pen only, the big stores in Panjim send them back.",
+   "via": "text"
+  },
+  {
+   "n": 2,
+   "role": "assistant",
+   "text": "What do the stores say when they send them back?",
+   "via": "text"
+  },
+  {
+   "n": 3,
+   "role": "owner",
+   "text": "They say tag not proper, no printed size or wash details, cannot keep on their rack. And the carry bags also, we take only 200 pieces so rate is too high.",
+   "via": "text"
+  }
+ ]
+}
