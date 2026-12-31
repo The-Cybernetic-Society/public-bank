@@ -247,7 +247,7 @@ def _og_png(key: tuple) -> bytes:
     y += 20
     for ln in ("A ₹5 lakh common fund for what", "Goan businesses buy and run together.", "Say what you'd share; the businesses", "vote; the fund pays the vendor."):
         dr.text((60, y), ln.replace("₹", "Rs "), font=med, fill=(83, 78, 65)); y += 36
-    dr.text((60, 560), "goa.cyberneticsutra.com", font=small, fill=ink)
+    dr.text((60, 560), "goa.cyberneticsociety.com", font=small, fill=ink)
     buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
     return buf.getvalue()
 

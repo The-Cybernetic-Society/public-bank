@@ -27,7 +27,7 @@ import os
 import re
 from html import escape
 
-BASE_URL = os.environ.get("PB_BASE_URL", "https://goa.cyberneticsutra.com").rstrip("/")
+BASE_URL = os.environ.get("PB_BASE_URL", "https://goa.cyberneticsociety.com").rstrip("/")
 POOL_NAME = os.environ.get("PB_WA_POOL_NAME", "Goa Business Commons")
 FOOTER = f"{POOL_NAME} · reply STOP to stop these messages"
 LINK = BASE_URL + "/l/{{1}}"   # a one-time sign-in token at the end: the page opens already signed in

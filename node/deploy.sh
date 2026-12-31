@@ -15,6 +15,6 @@ for s in ANTHROPIC_API_KEY PB_WA_TOKEN PB_WA_APP_SECRET PB_WA_PROVIDER PB_WA_NUM
 done
 gcloud run deploy publicbank --project "$PROJECT" --source "$HERE" --region="$REGION" --allow-unauthenticated \
   --add-cloudsql-instances="$CONN" --min-instances=1 --max-instances=3 --memory=512Mi \
-  --set-env-vars="PB_BASE_URL=https://goa.cyberneticsutra.com,PB_OLD_HOSTS=bank.cyberneticsutra.com,PB_BOT_USERNAME=cybernetic_society_bot,EDGEOS_API_BASE=https://api.edgeos.world" \
+  --set-env-vars="^|^PB_BASE_URL=https://goa.cyberneticsociety.com|PB_OLD_HOSTS=goa.cyberneticsutra.com,bank.cyberneticsutra.com|PB_BOT_USERNAME=cybernetic_society_bot|EDGEOS_API_BASE=https://api.edgeos.world" \
   --set-secrets="DATABASE_URL=DATABASE_URL:latest,PB_SECRET=PB_SECRET:latest,PB_APP_TOKEN=PB_APP_TOKEN:latest,TELEGRAM_BOT_TOKEN=TELEGRAM_BOT_TOKEN:latest$EXTRA" \
   --quiet

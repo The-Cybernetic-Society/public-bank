@@ -56,6 +56,8 @@ with TestClient(main.app) as c:
     assert r.status_code == 301 and r.headers["location"] == main.BASE_URL + "/apply/goa?for=p_1", (r.status_code, r.headers)
     assert c.get("/health", headers={"host": "old.example"}).status_code == 200
     assert c.post("/tg/wrong", json=update, headers={"host": "old.example"}).status_code == 404
+    assert c.options("/contact", headers={"host": "old.example"}).status_code == 200
+    assert c.get("/commons/none/summary.json", headers={"host": "old.example"}, follow_redirects=False).status_code == 404
     main.OLD_HOSTS.discard("old.example")
     assert c.get("/apply/goa", headers={"host": "old.example"}, follow_redirects=False).status_code != 301, "no old hosts configured: nothing forwards"
 

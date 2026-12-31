@@ -142,7 +142,9 @@ _inner = Starlette(routes=[Route("/tg/{secret}", telegram_hook, methods=["POST"]
 # are answered wherever they arrive: Telegram and Meta post to the URL they were given, and Cloud Run probes the
 # service's own address.
 OLD_HOSTS = {h.strip().lower() for h in os.environ.get("PB_OLD_HOSTS", "").split(",") if h.strip()}
-KEEP_PATHS = ("/health", "/tg/", "/wa")
+# The contact form and the public figures too: a copy of cyberneticsociety.com still open with the old address in it calls
+# them from another origin, and a browser refuses a redirect there.
+KEEP_PATHS = ("/health", "/tg/", "/wa", "/contact", "/commons/")
 
 
 async def app(scope, receive, send):
