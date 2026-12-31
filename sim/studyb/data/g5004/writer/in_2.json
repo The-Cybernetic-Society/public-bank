@@ -1,0 +1,130 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "bicycle repair",
+   "team_size": 4,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "nowhere to meet new customers face to face"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "no time to post online, so new customers never hear of us"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "yoga studio",
+   "team_size": 5,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "spice and cashew seller",
+   "team_size": 4,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "scooter rental",
+   "team_size": 4,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "soap and candle maker",
+   "team_size": 1,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "power cuts stop work and damage machines"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "nursery for plants",
+   "team_size": 5,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "fish seller",
+   "team_size": 4,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "scooter rental",
+   "team_size": 6,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "bicycle repair",
+   "team_size": 8,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "small farm shop",
+   "team_size": 7,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  }
+ ]
+}

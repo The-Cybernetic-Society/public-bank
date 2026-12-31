@@ -1,0 +1,110 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "fish seller",
+   "team_size": 7,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "cafe",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "homestay",
+   "team_size": 4,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "pottery studio",
+   "team_size": 3,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "bookshop",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    }
+   ]
+  }
+ ]
+}

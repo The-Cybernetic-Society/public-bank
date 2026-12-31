@@ -1,0 +1,130 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b05",
+   "trade": "salon",
+   "team_size": 8,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    }
+   ]
+  },
+  {
+   "biz": "b06",
+   "trade": "bicycle repair",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    }
+   ]
+  },
+  {
+   "biz": "b07",
+   "trade": "scooter rental",
+   "team_size": 6,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    }
+   ]
+  },
+  {
+   "biz": "b08",
+   "trade": "mobile repair",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    }
+   ]
+  },
+  {
+   "biz": "b09",
+   "trade": "tailoring shop",
+   "team_size": 3,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    }
+   ]
+  }
+ ]
+}

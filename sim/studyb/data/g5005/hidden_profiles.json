@@ -1,0 +1,395 @@
+[
+ {
+  "biz": "b00",
+  "trade": "spice and cashew seller",
+  "team": 3,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "labels",
+    "strength": "main",
+    "intensity": 0.522
+   },
+   {
+    "label": "N2",
+    "need": "packaging",
+    "strength": "second",
+    "intensity": 0.35
+   },
+   {
+    "label": "N3",
+    "need": "legal",
+    "strength": "minor",
+    "intensity": 0.128
+   }
+  ]
+ },
+ {
+  "biz": "b01",
+  "trade": "catering kitchen",
+  "team": 5,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "packaging",
+    "strength": "main",
+    "intensity": 0.422
+   },
+   {
+    "label": "N2",
+    "need": "delivery",
+    "strength": "second",
+    "intensity": 0.388
+   },
+   {
+    "label": "N3",
+    "need": "digital",
+    "strength": "minor",
+    "intensity": 0.19
+   }
+  ]
+ },
+ {
+  "biz": "b02",
+  "trade": "tiffin service",
+  "team": 7,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "digital",
+    "strength": "main",
+    "intensity": 0.695
+   },
+   {
+    "label": "N2",
+    "need": "labels",
+    "strength": "second",
+    "intensity": 0.305
+   }
+  ]
+ },
+ {
+  "biz": "b03",
+  "trade": "bakery",
+  "team": 8,
+  "style": "terse",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "delivery",
+    "strength": "main",
+    "intensity": 0.417
+   },
+   {
+    "label": "N2",
+    "need": "service",
+    "strength": "second",
+    "intensity": 0.31
+   },
+   {
+    "label": "N3",
+    "need": "labels",
+    "strength": "minor",
+    "intensity": 0.15
+   },
+   {
+    "label": "N4",
+    "need": "coldroom",
+    "strength": "minor",
+    "intensity": 0.124
+   }
+  ]
+ },
+ {
+  "biz": "b04",
+  "trade": "soap and candle maker",
+  "team": 3,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "power",
+    "strength": "main",
+    "intensity": 0.633
+   },
+   {
+    "label": "N2",
+    "need": "market",
+    "strength": "second",
+    "intensity": 0.367
+   }
+  ]
+ },
+ {
+  "biz": "b05",
+  "trade": "salon",
+  "team": 7,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "billing",
+    "strength": "main",
+    "intensity": 0.708
+   },
+   {
+    "label": "N2",
+    "need": "lights",
+    "strength": "second",
+    "intensity": 0.292
+   }
+  ]
+ },
+ {
+  "biz": "b06",
+  "trade": "small farm shop",
+  "team": 3,
+  "style": "terse",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "service",
+    "strength": "main",
+    "intensity": 0.301
+   },
+   {
+    "label": "N2",
+    "need": "social",
+    "strength": "second",
+    "intensity": 0.295
+   },
+   {
+    "label": "N3",
+    "need": "digital",
+    "strength": "minor",
+    "intensity": 0.214
+   },
+   {
+    "label": "N4",
+    "need": "labels",
+    "strength": "minor",
+    "intensity": 0.19
+   }
+  ]
+ },
+ {
+  "biz": "b07",
+  "trade": "yoga studio",
+  "team": 1,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "photos",
+    "strength": "main",
+    "intensity": 0.573
+   },
+   {
+    "label": "N2",
+    "need": "waste",
+    "strength": "second",
+    "intensity": 0.252
+   },
+   {
+    "label": "N3",
+    "need": "labels",
+    "strength": "minor",
+    "intensity": 0.175
+   }
+  ]
+ },
+ {
+  "biz": "b08",
+  "trade": "tailoring shop",
+  "team": 6,
+  "style": "terse",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "labels",
+    "strength": "main",
+    "intensity": 0.537
+   },
+   {
+    "label": "N2",
+    "need": "packaging",
+    "strength": "second",
+    "intensity": 0.244
+   },
+   {
+    "label": "N3",
+    "need": "photos",
+    "strength": "minor",
+    "intensity": 0.22
+   }
+  ]
+ },
+ {
+  "biz": "b09",
+  "trade": "nursery for plants",
+  "team": 7,
+  "style": "fluent",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "labels",
+    "strength": "main",
+    "intensity": 0.388
+   },
+   {
+    "label": "N2",
+    "need": "supplyrun",
+    "strength": "second",
+    "intensity": 0.29
+   },
+   {
+    "label": "N3",
+    "need": "packaging",
+    "strength": "minor",
+    "intensity": 0.167
+   },
+   {
+    "label": "N4",
+    "need": "coldroom",
+    "strength": "minor",
+    "intensity": 0.154
+   }
+  ]
+ },
+ {
+  "biz": "b10",
+  "trade": "fish seller",
+  "team": 7,
+  "style": "fluent",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "supplyrun",
+    "strength": "main",
+    "intensity": 0.643
+   },
+   {
+    "label": "N2",
+    "need": "water",
+    "strength": "second",
+    "intensity": 0.186
+   },
+   {
+    "label": "N3",
+    "need": "accounts",
+    "strength": "minor",
+    "intensity": 0.171
+   }
+  ]
+ },
+ {
+  "biz": "b11",
+  "trade": "cafe",
+  "team": 6,
+  "style": "fluent",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "labels",
+    "strength": "main",
+    "intensity": 0.732
+   },
+   {
+    "label": "N2",
+    "need": "supplyrun",
+    "strength": "second",
+    "intensity": 0.268
+   }
+  ]
+ },
+ {
+  "biz": "b12",
+  "trade": "homestay",
+  "team": 4,
+  "style": "terse",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "supplyrun",
+    "strength": "main",
+    "intensity": 0.733
+   },
+   {
+    "label": "N2",
+    "need": "water",
+    "strength": "second",
+    "intensity": 0.267
+   }
+  ]
+ },
+ {
+  "biz": "b13",
+  "trade": "pottery studio",
+  "team": 3,
+  "style": "terse",
+  "group": 2,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "coldroom",
+    "strength": "main",
+    "intensity": 0.472
+   },
+   {
+    "label": "N2",
+    "need": "billing",
+    "strength": "second",
+    "intensity": 0.338
+   },
+   {
+    "label": "N3",
+    "need": "signage",
+    "strength": "minor",
+    "intensity": 0.19
+   }
+  ]
+ },
+ {
+  "biz": "b14",
+  "trade": "bookshop",
+  "team": 3,
+  "style": "plain",
+  "group": 2,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "billing",
+    "strength": "main",
+    "intensity": 0.47
+   },
+   {
+    "label": "N2",
+    "need": "coldroom",
+    "strength": "second",
+    "intensity": 0.371
+   },
+   {
+    "label": "N3",
+    "need": "photos",
+    "strength": "minor",
+    "intensity": 0.159
+   }
+  ]
+ }
+]

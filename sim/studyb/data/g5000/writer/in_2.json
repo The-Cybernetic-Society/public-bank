@@ -1,0 +1,135 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "tiffin service",
+   "team_size": 4,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "bicycle repair",
+   "team_size": 1,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "pottery studio",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "suppliers and landlords change terms and nothing is in writing"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "nowhere to meet new customers face to face"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "soap and candle maker",
+   "team_size": 4,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "mobile repair",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    }
+   ]
+  }
+ ]
+}

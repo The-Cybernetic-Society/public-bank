@@ -1,0 +1,125 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b05",
+   "trade": "cafe",
+   "team_size": 8,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    }
+   ]
+  },
+  {
+   "biz": "b06",
+   "trade": "tiffin service",
+   "team_size": 2,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "no time to post online, so new customers never hear of us"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "suppliers and landlords change terms and nothing is in writing"
+    }
+   ]
+  },
+  {
+   "biz": "b07",
+   "trade": "small farm shop",
+   "team_size": 7,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    }
+   ]
+  },
+  {
+   "biz": "b08",
+   "trade": "pickle and preserves maker",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b09",
+   "trade": "juice stall",
+   "team_size": 3,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    }
+   ]
+  }
+ ]
+}

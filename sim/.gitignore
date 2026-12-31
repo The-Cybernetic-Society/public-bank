@@ -1,3 +1,4 @@
 results/raw/
 results/dev/
 .venv/
+studyb/data/_tasks_*.json

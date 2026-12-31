@@ -1,0 +1,130 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "bookshop",
+   "team_size": 4,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "jewellery maker",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "nowhere to meet new customers face to face"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "soap and candle maker",
+   "team_size": 8,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "nursery for plants",
+   "team_size": 2,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "catering kitchen",
+   "team_size": 2,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    }
+   ]
+  }
+ ]
+}

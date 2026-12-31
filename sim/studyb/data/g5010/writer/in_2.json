@@ -1,0 +1,120 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "bakery",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "small farm shop",
+   "team_size": 3,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "bicycle repair",
+   "team_size": 8,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "fish seller",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "nowhere to meet new customers face to face"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "yoga studio",
+   "team_size": 4,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    }
+   ]
+  }
+ ]
+}

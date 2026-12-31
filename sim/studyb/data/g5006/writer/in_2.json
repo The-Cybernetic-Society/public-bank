@@ -1,0 +1,110 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "print shop",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we cannot tell which products make money"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "spice and cashew seller",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "pottery studio",
+   "team_size": 3,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there are subsidies we could get but the forms are too hard"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "bookshop",
+   "team_size": 5,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "bicycle repair",
+   "team_size": 7,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    }
+   ]
+  }
+ ]
+}

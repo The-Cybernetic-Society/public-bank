@@ -1,0 +1,115 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b00",
+   "trade": "handloom shop",
+   "team_size": 2,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    }
+   ]
+  },
+  {
+   "biz": "b01",
+   "trade": "homestay",
+   "team_size": 6,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    }
+   ]
+  },
+  {
+   "biz": "b02",
+   "trade": "nursery for plants",
+   "team_size": 3,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "power cuts stop work and damage machines"
+    }
+   ]
+  },
+  {
+   "biz": "b03",
+   "trade": "bakery",
+   "team_size": 5,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b04",
+   "trade": "tiffin service",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "there have been thefts at night"
+    }
+   ]
+  }
+ ]
+}

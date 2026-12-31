@@ -1,0 +1,115 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b00",
+   "trade": "spice and cashew seller",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "suppliers and landlords change terms and nothing is in writing"
+    }
+   ]
+  },
+  {
+   "biz": "b01",
+   "trade": "catering kitchen",
+   "team_size": 5,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    }
+   ]
+  },
+  {
+   "biz": "b02",
+   "trade": "tiffin service",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  },
+  {
+   "biz": "b03",
+   "trade": "bakery",
+   "team_size": 8,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    }
+   ]
+  },
+  {
+   "biz": "b04",
+   "trade": "soap and candle maker",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "nowhere to meet new customers face to face"
+    }
+   ]
+  }
+ ]
+}

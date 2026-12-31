@@ -1,0 +1,125 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b05",
+   "trade": "salon",
+   "team_size": 7,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "the lane is dark in the evening and customers stay away"
+    }
+   ]
+  },
+  {
+   "biz": "b06",
+   "trade": "small farm shop",
+   "team_size": 3,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "no time to post online, so new customers never hear of us"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  },
+  {
+   "biz": "b07",
+   "trade": "yoga studio",
+   "team_size": 1,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  },
+  {
+   "biz": "b08",
+   "trade": "tailoring shop",
+   "team_size": 6,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "the products look poor online because the photos are bad"
+    }
+   ]
+  },
+  {
+   "biz": "b09",
+   "trade": "nursery for plants",
+   "team_size": 7,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "a whole morning goes on fetching supplies"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    }
+   ]
+  }
+ ]
+}

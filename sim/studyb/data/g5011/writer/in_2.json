@@ -1,0 +1,125 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "mobile repair",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "nursery for plants",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "scooter rental",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "bakery",
+   "team_size": 3,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there have been thefts at night"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "juice stall",
+   "team_size": 1,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock fills the shop floor because there is no store room"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "orders go out late because nobody is free to deliver"
+    }
+   ]
+  }
+ ]
+}

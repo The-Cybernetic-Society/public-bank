@@ -1,0 +1,125 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b00",
+   "trade": "tiffin service",
+   "team_size": 7,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    }
+   ]
+  },
+  {
+   "biz": "b01",
+   "trade": "catering kitchen",
+   "team_size": 2,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    }
+   ]
+  },
+  {
+   "biz": "b02",
+   "trade": "pottery studio",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b03",
+   "trade": "scooter rental",
+   "team_size": 6,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    }
+   ]
+  },
+  {
+   "biz": "b04",
+   "trade": "salon",
+   "team_size": 4,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    }
+   ]
+  }
+ ]
+}

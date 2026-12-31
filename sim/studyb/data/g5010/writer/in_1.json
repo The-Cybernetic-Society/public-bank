@@ -1,0 +1,130 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b05",
+   "trade": "spice and cashew seller",
+   "team_size": 8,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "tax filing eats days and the fines for mistakes are high"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    }
+   ]
+  },
+  {
+   "biz": "b06",
+   "trade": "homestay",
+   "team_size": 3,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b07",
+   "trade": "cafe",
+   "team_size": 8,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "licence renewals are confusing and take many visits"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "clean water has to be bought in cans every day"
+    }
+   ]
+  },
+  {
+   "biz": "b08",
+   "trade": "handloom shop",
+   "team_size": 1,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    }
+   ]
+  },
+  {
+   "biz": "b09",
+   "trade": "pickle and preserves maker",
+   "team_size": 7,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    },
+    {
+     "label": "N4",
+     "strength": "minor",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    }
+   ]
+  }
+ ]
+}

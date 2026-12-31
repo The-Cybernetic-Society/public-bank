@@ -1,0 +1,100 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "flower seller",
+   "team_size": 5,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "nowhere to meet new customers face to face"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "catering kitchen",
+   "team_size": 5,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "labels are handwritten and big shops refuse the products"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "jewellery maker",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "there have been thefts at night"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "pottery studio",
+   "team_size": 8,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "visitors cannot find the shop from the main road"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "nursery for plants",
+   "team_size": 5,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "clean water has to be bought in cans every day"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b10",
+   "trade": "bakery",
+   "team_size": 2,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "suppliers and landlords change terms and nothing is in writing"
+    }
+   ]
+  },
+  {
+   "biz": "b11",
+   "trade": "print shop",
+   "team_size": 1,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "the products look poor online because the photos are bad"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "power cuts stop work and damage machines"
+    }
+   ]
+  },
+  {
+   "biz": "b12",
+   "trade": "jewellery maker",
+   "team_size": 1,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "power cuts stop work and damage machines"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "we do not know how to list and sell on the big apps"
+    }
+   ]
+  },
+  {
+   "biz": "b13",
+   "trade": "pottery studio",
+   "team_size": 5,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "we cannot tell which products make money"
+    }
+   ]
+  },
+  {
+   "biz": "b14",
+   "trade": "bicycle repair",
+   "team_size": 1,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    }
+   ]
+  }
+ ]
+}

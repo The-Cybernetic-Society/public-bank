@@ -1,0 +1,389 @@
+[
+ {
+  "biz": "b00",
+  "trade": "mobile repair",
+  "team": 6,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "delivery",
+    "strength": "main",
+    "intensity": 0.45
+   },
+   {
+    "label": "N2",
+    "need": "lights",
+    "strength": "second",
+    "intensity": 0.351
+   },
+   {
+    "label": "N3",
+    "need": "legal",
+    "strength": "minor",
+    "intensity": 0.116
+   },
+   {
+    "label": "N4",
+    "need": "security",
+    "strength": "minor",
+    "intensity": 0.083
+   }
+  ]
+ },
+ {
+  "biz": "b01",
+  "trade": "soap and candle maker",
+  "team": 4,
+  "style": "terse",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "supplyrun",
+    "strength": "main",
+    "intensity": 0.484
+   },
+   {
+    "label": "N2",
+    "need": "lights",
+    "strength": "second",
+    "intensity": 0.33
+   },
+   {
+    "label": "N3",
+    "need": "legal",
+    "strength": "minor",
+    "intensity": 0.187
+   }
+  ]
+ },
+ {
+  "biz": "b02",
+  "trade": "tailoring shop",
+  "team": 6,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "hiring",
+    "strength": "main",
+    "intensity": 0.548
+   },
+   {
+    "label": "N2",
+    "need": "security",
+    "strength": "second",
+    "intensity": 0.307
+   },
+   {
+    "label": "N3",
+    "need": "lights",
+    "strength": "minor",
+    "intensity": 0.145
+   }
+  ]
+ },
+ {
+  "biz": "b03",
+  "trade": "tiffin service",
+  "team": 6,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "lights",
+    "strength": "main",
+    "intensity": 0.549
+   },
+   {
+    "label": "N2",
+    "need": "supplyrun",
+    "strength": "second",
+    "intensity": 0.32
+   },
+   {
+    "label": "N3",
+    "need": "security",
+    "strength": "minor",
+    "intensity": 0.131
+   }
+  ]
+ },
+ {
+  "biz": "b04",
+  "trade": "spice and cashew seller",
+  "team": 5,
+  "style": "plain",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "lights",
+    "strength": "main",
+    "intensity": 0.559
+   },
+   {
+    "label": "N2",
+    "need": "legal",
+    "strength": "second",
+    "intensity": 0.441
+   }
+  ]
+ },
+ {
+  "biz": "b05",
+  "trade": "jewellery maker",
+  "team": 8,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "security",
+    "strength": "main",
+    "intensity": 0.517
+   },
+   {
+    "label": "N2",
+    "need": "billing",
+    "strength": "second",
+    "intensity": 0.483
+   }
+  ]
+ },
+ {
+  "biz": "b06",
+  "trade": "cafe",
+  "team": 8,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "supplyrun",
+    "strength": "main",
+    "intensity": 0.53
+   },
+   {
+    "label": "N2",
+    "need": "security",
+    "strength": "second",
+    "intensity": 0.47
+   }
+  ]
+ },
+ {
+  "biz": "b07",
+  "trade": "print shop",
+  "team": 3,
+  "style": "fluent",
+  "group": 0,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "legal",
+    "strength": "main",
+    "intensity": 0.449
+   },
+   {
+    "label": "N2",
+    "need": "lights",
+    "strength": "second",
+    "intensity": 0.358
+   },
+   {
+    "label": "N3",
+    "need": "labels",
+    "strength": "minor",
+    "intensity": 0.193
+   }
+  ]
+ },
+ {
+  "biz": "b08",
+  "trade": "bakery",
+  "team": 4,
+  "style": "terse",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "coldroom",
+    "strength": "main",
+    "intensity": 0.383
+   },
+   {
+    "label": "N2",
+    "need": "supplyrun",
+    "strength": "second",
+    "intensity": 0.265
+   },
+   {
+    "label": "N3",
+    "need": "water",
+    "strength": "minor",
+    "intensity": 0.218
+   },
+   {
+    "label": "N4",
+    "need": "lights",
+    "strength": "minor",
+    "intensity": 0.134
+   }
+  ]
+ },
+ {
+  "biz": "b09",
+  "trade": "salon",
+  "team": 2,
+  "style": "fluent",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "supplyrun",
+    "strength": "main",
+    "intensity": 0.524
+   },
+   {
+    "label": "N2",
+    "need": "hiring",
+    "strength": "second",
+    "intensity": 0.476
+   }
+  ]
+ },
+ {
+  "biz": "b10",
+  "trade": "nursery for plants",
+  "team": 5,
+  "style": "terse",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "delivery",
+    "strength": "main",
+    "intensity": 0.555
+   },
+   {
+    "label": "N2",
+    "need": "storage",
+    "strength": "second",
+    "intensity": 0.445
+   }
+  ]
+ },
+ {
+  "biz": "b11",
+  "trade": "fish seller",
+  "team": 4,
+  "style": "plain",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "storage",
+    "strength": "main",
+    "intensity": 0.606
+   },
+   {
+    "label": "N2",
+    "need": "bookkeep",
+    "strength": "second",
+    "intensity": 0.208
+   },
+   {
+    "label": "N3",
+    "need": "delivery",
+    "strength": "minor",
+    "intensity": 0.186
+   }
+  ]
+ },
+ {
+  "biz": "b12",
+  "trade": "scooter rental",
+  "team": 6,
+  "style": "terse",
+  "group": 1,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "coldroom",
+    "strength": "main",
+    "intensity": 0.476
+   },
+   {
+    "label": "N2",
+    "need": "storage",
+    "strength": "second",
+    "intensity": 0.375
+   },
+   {
+    "label": "N3",
+    "need": "supplyrun",
+    "strength": "minor",
+    "intensity": 0.149
+   }
+  ]
+ },
+ {
+  "biz": "b13",
+  "trade": "bicycle repair",
+  "team": 8,
+  "style": "plain",
+  "group": 2,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "digital",
+    "strength": "main",
+    "intensity": 0.423
+   },
+   {
+    "label": "N2",
+    "need": "hiring",
+    "strength": "second",
+    "intensity": 0.38
+   },
+   {
+    "label": "N3",
+    "need": "water",
+    "strength": "minor",
+    "intensity": 0.115
+   },
+   {
+    "label": "N4",
+    "need": "supplyrun",
+    "strength": "minor",
+    "intensity": 0.081
+   }
+  ]
+ },
+ {
+  "biz": "b14",
+  "trade": "small farm shop",
+  "team": 7,
+  "style": "terse",
+  "group": 2,
+  "needs": [
+   {
+    "label": "N1",
+    "need": "hiring",
+    "strength": "main",
+    "intensity": 0.637
+   },
+   {
+    "label": "N2",
+    "need": "labels",
+    "strength": "second",
+    "intensity": 0.363
+   }
+  ]
+ }
+]

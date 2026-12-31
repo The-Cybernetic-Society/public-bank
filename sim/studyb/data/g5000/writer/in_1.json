@@ -1,0 +1,110 @@
+{
+ "opening_question": "What costs your business the most time or money right now?",
+ "businesses": [
+  {
+   "biz": "b05",
+   "trade": "salon",
+   "team_size": 2,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    }
+   ]
+  },
+  {
+   "biz": "b06",
+   "trade": "handloom shop",
+   "team_size": 7,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "nowhere to meet new customers face to face"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "in season there are not enough hands and new people take weeks to train"
+    }
+   ]
+  },
+  {
+   "biz": "b07",
+   "trade": "flower seller",
+   "team_size": 1,
+   "speaking_style": "terse",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "nowhere to meet new customers face to face"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    }
+   ]
+  },
+  {
+   "biz": "b08",
+   "trade": "homestay",
+   "team_size": 6,
+   "speaking_style": "plain",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "boxes and bags cost too much in small lots"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "staff struggle to talk with tourists and lose sales"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "nowhere to meet new customers face to face"
+    }
+   ]
+  },
+  {
+   "biz": "b09",
+   "trade": "bakery",
+   "team_size": 5,
+   "speaking_style": "fluent",
+   "problems": [
+    {
+     "label": "N1",
+     "strength": "main",
+     "what_it_is": "waste piles up and the pickup is irregular"
+    },
+    {
+     "label": "N2",
+     "strength": "second",
+     "what_it_is": "bills are written by hand and stock is counted from memory"
+    },
+    {
+     "label": "N3",
+     "strength": "minor",
+     "what_it_is": "stock spoils because there is nowhere cold to keep it"
+    }
+   ]
+  }
+ ]
+}
