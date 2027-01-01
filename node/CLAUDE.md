@@ -151,6 +151,18 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   fails it is our fault: say sorry, never count their mistakes or tell them their message was too long. Do not repeat the privacy
   policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Any prompt that has a model
   write to an owner must carry the same instruction. `TRY AS <business name>` (treasurer) shows exactly what that owner would see.
+  The first message (1 Jan; `invite.py`, WhatsApp `INVITE`, treasurer or coordinator). One approved line to every business, inside the
+  notice template (`PB_WA_TEMPLATE`), asking it to reply TALK. The line is `invite.FIRST_MESSAGE` and nowhere else; `invite.WRAP` repeats
+  what the template puts around it, only so the preview can show the whole message (keep it in step with the registered template).
+  `INVITE` previews (who, who is left out and why, the exact words, a code) and sends nothing; `INVITE VERIFIED` and `INVITE ONLY a, b`
+  narrow it; `INVITE TEST` goes to the sender's own number; `INVITE SEND <code>` sends, and refuses if the wording or the list changed
+  since the preview or while `PB_TALK` is off. Each business is claimed in `invite_log` before its message is handed over, so nobody
+  is messaged twice; a refusal is `failed` (tried again by the next send), a timeout or 5xx is `unknown` (never sent again by itself:
+  `INVITE RESOLVE <name> SENT|RETRY` after a look at the provider's log). `sent` means the provider accepted it, not that a phone
+  showed it: delivery receipts are not wired. A business that said STOP, has no number, or has had its conversation is left out.
+  Unverified businesses ARE included. After the first message any answer with nothing else open (ok, yes, hi, a sentence) starts
+  the conversation instead of the menu (`whatsapp._invited`). `INVITE STATUS`: sent, wrote back, started, finished, by business name.
+  `tests/test_invite.py`. The Postgres cursor now carries `rowcount` (the claim needs it).
   The conversation (20 Dec; `rehearse.py`, WhatsApp `TALK`, on for businesses only with `PB_TALK=1`). Three moves: the business's
   profile from its registration form shown back and corrected, two open questions, then yes or no with a reason on up to three
   proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your
@@ -324,7 +336,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
 - `publicbank/setup_village.py` — seed: pool + residencies + rounds + treasurer + join links.
 - `manifest.json`, `skills/publicbank/SKILL.md` — mini-app manifest v2 and the agent skill (sha256 pinned
   in the manifest; re-pin if SKILL.md changes).
-- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates,intake,talk}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
+- `tests/test_{db,round,web,bot,webhook,whatsapp,pool,apply,twin,summary,contact,app,templates,intake,talk,invite}.py` — plain scripts, `python tests/test_x.py`; each prints `… OK`.
   Run all fifteen before any deploy. They also run against Postgres with `DATABASE_URL` set (`test_db` stubs psycopg
   to exercise the shim's reconnect).
 

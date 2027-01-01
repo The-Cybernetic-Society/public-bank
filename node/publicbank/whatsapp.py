@@ -29,6 +29,9 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 only then does it count. Needs ANTHROPIC_API_KEY and PB_TALK=1; without them QUESTIONS runs the fixed script instead
   TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
                 heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
+  INVITE        pool treasurer or coordinator: the first message to every business (invite.py). INVITE shows who would get
+                it and the exact words, and sends nothing; INVITE TEST sends it to their own number; INVITE SEND <code> sends;
+                INVITE STATUS says who was sent it, who wrote back and who has had the conversation
   COSTS         pool treasurer or coordinator: what the AI has cost this month, by purpose, against the budget (aicost.py)
   NO QUOTES     the business's words are never quoted and its answers not passed on one by one; QUOTES undoes it
   FLAG <words>  something is wrong: recorded and sent straight to whoever audits the Commons and those who run it
@@ -58,7 +61,7 @@ import urllib.parse
 
 import httpx
 
-from . import aicost, convo, core, db, intake, interview, rehearse, stt, templates, twin
+from . import aicost, convo, core, db, intake, interview, invite, rehearse, stt, templates, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -453,6 +456,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     plain = " ".join(text.lower().split()).strip(" .!")
     if plain in ("no quotes", "no quote", "noquotes", "quotes"):
         return quotes(phone, m, plain == "quotes")     # works mid-conversation too, and leaves the conversation where it was
+    if w == "invite" and m and _pool_run_by(m):
+        return invite_cmd(phone, m, rest.strip())      # before anything else: whoever runs the pool may be mid-rehearsal
     if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "al_text", "p16"):
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if w == "join":
@@ -466,6 +471,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         touch(m); sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
         clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
+    if w in ("hi", "hello", "hey", "namaste", "namaskar") and _invited(m) and not get_state(phone)[0]:
+        return start_talk(phone, m)                    # a greeting in answer to the first message starts the conversation
     if w in ("menu", "help", "hi", "hello", "start", "?"):
         return menu(phone, m)
     if w == "status":
@@ -488,6 +495,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return start_intake(phone, m)
     if w in ("talk", "interview", "chat"):
         return start_talk(phone, m)
+    if w == "invite":
+        return invite_cmd(phone, m, rest.strip())
     if w == "askall":
         return ask_all(phone, m, rest.strip())
     if w == "pressure":
@@ -509,6 +518,8 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     """Free text (typed, or a voice note's transcript) as the answer to whatever question is open."""
     state, d = get_state(phone)
     if not state:
+        if _invited(m):
+            return start_talk(phone, m)                # "ok", "yes", a sentence: any answer to the first message starts the conversation
         return menu(phone, m)
     if state == "j_name":
         return finish_self_join(phone, name, m, text)
@@ -1235,6 +1246,111 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
     sender.text(phone, "Test mode. Send a voice note (under 30 seconds) and I'll show what I heard. Nothing is saved and no business is "
                        "messaged. Reply TRY TEMPLATE to have both templates sent to this number, TRY TALK to rehearse the conversation, "
                        "TRY 16 to rehearse as a sixteenth business (add FIRST, MIDDLE or LAST), TRY AS and a business's name to see what its owner would see, CANCEL to stop.")
+
+
+# ----------------------------------------------------------------------------
+# the first message to every business (invite.py)
+# ----------------------------------------------------------------------------
+def _invited(m: dict | None) -> bool:
+    """A business that was sent the first message, has not had its conversation, and can have it now."""
+    if not m or not interview.enabled(con):
+        return False
+    b = intake.business_of(con, m["id"])
+    return bool(b and invite.waiting(con, b[0]["id"]))
+
+
+def _invite_deliver(phone: str, line: str) -> None:
+    if not TEMPLATE:
+        raise LookupError("no notice template (PB_WA_TEMPLATE)")
+    sender.template(phone, TEMPLATE, [line])
+
+
+def _invite_scope(words: str) -> tuple[str, list[str]]:
+    w = words.strip()
+    if w.lower().startswith("verified"):
+        return "verified", []
+    if w.lower().startswith("only"):
+        return "only", [x for x in re.split(r"[,;\n]", w[4:]) if x.strip()]
+    return "all", []
+
+
+def invite_cmd(phone: str, m: dict | None, rest: str) -> None:
+    """INVITE: preview. INVITE VERIFIED / INVITE ONLY <names, by comma>: a narrower preview. INVITE TEST: the message to
+    this number only. INVITE SEND <code>: send what the last preview showed. INVITE STATUS. INVITE RESOLVE <name> SENT|RETRY."""
+    pool = _pool_run_by(m) if m else None
+    if not pool:
+        sender.text(phone, "INVITE is for the Commons' treasurer or coordinator."); return
+    sub, _, more = rest.partition(" ")
+    sub = sub.lower()
+    if sub == "test":
+        line = invite.line_for("Your Business")
+        try:
+            _invite_deliver(phone, line)
+        except httpx.HTTPStatusError as e:
+            sender.text(phone, f"Test not sent. WhatsApp refused it: {e.response.status_code} {e.response.text[:160]}"); return
+        except Exception as e:
+            sender.text(phone, f"Test not sent: {type(e).__name__}: {str(e)[:120]}"); return
+        sender.text(phone, "Test sent to this number only. It should arrive as its own message. No business was messaged."); return
+    if sub == "status":
+        st = invite.status(con, pool["id"])["rows"]
+        by: dict[str, list[str]] = {}
+        for r in st:
+            by.setdefault(r["status"], []).append(r["name"])
+        lines = [f"{k} ({len(v)}): " + ", ".join(v) for k, v in by.items()]
+        replied = [r["name"] for r in st if r["replied"]]
+        talked = [r["name"] for r in st if r["talk"] == "confirmed"]
+        started = [r["name"] for r in st if r["talk"] == "open"]
+        sender.text(phone, "First message.\n" + "\n".join(lines) + f"\n\nWrote back since ({len(replied)}): " + (", ".join(replied) or "none")
+                    + f"\nConversation started ({len(started)}): " + (", ".join(started) or "none")
+                    + f"\nConversation finished ({len(talked)}): " + (", ".join(talked) or "none")
+                    + ("\n\nSent means WhatsApp accepted it, not that a phone showed it. For not confirmed ones, look at the provider's log, "
+                       "then reply INVITE RESOLVE <name> SENT or INVITE RESOLVE <name> RETRY." if by.get("unknown") or by.get("sending") else "")); return
+    if sub == "resolve":
+        name, _, outcome = more.strip().rpartition(" ")
+        try:
+            r = invite.resolve(con, pool["id"], m["id"], name, outcome.lower())
+        except core.PBError as e:
+            sender.text(phone, {"invite_not_found": "I need one business whose send is not confirmed. Reply INVITE STATUS to see them.",
+                                "bad_outcome": "Reply INVITE RESOLVE <name> SENT or INVITE RESOLVE <name> RETRY.",
+                                "send_in_flight": "That send started less than 2 minutes ago. Wait, then try again."}.get(e.code, err_text(e))); return
+        sender.text(phone, f"{r['name']}: marked {'sent' if outcome.lower() == 'sent' else 'to send again'}."); return
+    if sub == "send":
+        state, d = get_state(phone)
+        if state != "invite":
+            sender.text(phone, "Reply INVITE first, to see who would get the message and the exact words."); return
+        if not interview.enabled(con):
+            sender.text(phone, "Not sent. The message says Reply TALK, and the conversation is switched off (PB_TALK). Switch it on first."); return
+        try:
+            out = invite.send(con, pool["id"], m["id"], more.strip(), d.get("scope", "all"), d.get("names"), _invite_deliver)
+        except core.PBError as e:
+            sender.text(phone, "Not sent. The code does not match: the wording or the list changed since the preview. Reply INVITE to see it again."
+                        if e.code == "invite_changed" else err_text(e)); return
+        clear_state(phone)
+        say = [f"Sent to {len(out['sent'])}: " + (", ".join(out["sent"]) or "none")]
+        if out["failed"]: say.append(f"Refused, nothing went ({len(out['failed'])}): " + ", ".join(out["failed"]) + ". INVITE shows them again.")
+        if out["unknown"]: say.append(f"Not confirmed ({len(out['unknown'])}): " + ", ".join(out["unknown"]) + ". These are NOT sent again by themselves. Reply INVITE STATUS.")
+        if out["skipped"]: say.append(f"Left alone, another send had them ({len(out['skipped'])}): " + ", ".join(out["skipped"]))
+        sender.text(phone, "\n".join(say) + "\n\nSent means WhatsApp accepted it. Reply INVITE STATUS later to see who wrote back."); return
+    scope, names = _invite_scope(rest)
+    p = invite.plan(con, pool["id"], scope, names)
+    if p["unmatched"]:
+        sender.text(phone, "No business matches: " + ", ".join(p["unmatched"]) + ". Reply INVITE to see every name."); return
+    set_state(phone, "invite", {"scope": scope, "names": names, "code": p["code"]})
+    say = [f"First message: {len(p['to'])} business{'es' if len(p['to']) != 1 else ''} would get it. Nothing is sent yet."]
+    if p["to"]:
+        say.append("To: " + ", ".join(t["name"] + ("" if t["verified"] else " (not verified)") for t in p["to"]))
+    if p["skipped"]:
+        say.append("Left out: " + ", ".join(f"{x['name']} ({x['why']})" for x in p["skipped"]))
+    if p["to"]:
+        say.append("Exactly what " + p["to"][0]["name"] + " would read:\n\n" + invite.WRAP.replace("{line}", p["to"][0]["line"]))
+    if not TEMPLATE:
+        say.append("WARNING: no notice template is set (PB_WA_TEMPLATE). Nothing can be sent.")
+    if not interview.enabled(con):
+        say.append("WARNING: the conversation is switched off (PB_TALK). INVITE SEND will refuse until it is on.")
+    if p["to"]:
+        say.append(f"To send to these {len(p['to'])}, reply:\nINVITE SEND {p['code']}\n\nINVITE TEST sends it to your number only. "
+                   "INVITE ONLY <names, with commas> or INVITE VERIFIED narrows the list.")
+    sender.text(phone, "\n\n".join(say))
 
 
 # ----------------------------------------------------------------------------
