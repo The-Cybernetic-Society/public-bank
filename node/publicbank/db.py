@@ -411,6 +411,7 @@ MIGRATIONS = [
     "ALTER TABLE applications ADD COLUMN age_band TEXT",
     "ALTER TABLE proposals ADD COLUMN scheme_json TEXT",
     "ALTER TABLE applications ADD COLUMN pin TEXT",
+    "ALTER TABLE members ADD COLUMN sessions_from BIGINT",      # browser sessions made before this moment no longer count (core.sign_in_by_phone)
 ]
 
 

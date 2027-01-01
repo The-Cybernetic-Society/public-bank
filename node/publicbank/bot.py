@@ -127,7 +127,7 @@ async def payouts(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     m = member_for(update)
     if not m or not db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (m["id"],)).fetchone()):
         await update.message.reply_text("Treasurer only."); return
-    q = core.payout_queue(con)
+    q = core.payout_queue_for(con, m["id"])
     if not q:
         await update.message.reply_text("Nothing to pay."); return
     for x in q:
@@ -431,6 +431,10 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text("Try /status, /propose, /ballot, /rank or /approve."); return
     if state == "t_ref":
         clear_state(tg)
+        try:
+            core.require_payer(con, d["payout_id"], m["id"])
+        except core.PBError:
+            await update.message.reply_text("That payout is not one of yours."); return
         core.mark_paid(con, d["payout_id"], text)
         await update.message.reply_text("Recorded. It's on the ledger.")
     elif state.startswith("p_") and state not in ("p_lead", "p_confirm"):
