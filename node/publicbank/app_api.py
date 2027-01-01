@@ -31,7 +31,7 @@ from fastapi.responses import JSONResponse, Response
 from . import auth, businesses, commonsmap, core, db, intake, twin, whatsapp
 from .convo import CHARTER_LINES, RULE_NAMES
 from .twin import tags_for
-from .web import ALIASES, HOME_POOL, LAUNCH, TIMELINE, _budget, _member, _resolve, app, con
+from .web import ALIASES, HOME_POOL, _budget, _member, _resolve, app, con
 
 ORIGINS = {o.strip().rstrip("/") for o in os.environ.get(
     "PB_APP_ORIGINS", "https://cyberneticsociety.com,https://www.cyberneticsociety.com,http://localhost:8031,http://127.0.0.1:8031").split(",") if o.strip()}
@@ -153,10 +153,11 @@ def _pick_node(m: dict, want: str | None) -> dict | None:
 
 def _timeline(today: _date | None = None) -> list[dict]:
     today = today or _date.today()
-    marks = [(LAUNCH + _timedelta(days=d), label, note) for d, label, note in TIMELINE]
-    now = next((i for i, (d, _, _) in enumerate(marks) if d >= today), len(marks))
-    return [{"date": d.isoformat(), "label": label, "note": note, "state": "done" if i < now else "next" if i == now else "later"}
-            for i, (d, label, note) in enumerate(marks)]
+    from . import web
+    marks = web._marks()
+    now = next((i for i, m in enumerate(marks) if m[0] >= today), len(marks))
+    return [{"date": d.isoformat(), "when": when, "label": label, "note": note, "state": "done" if i < now else "next" if i == now else "later"}
+            for i, (d, when, label, note) in enumerate(marks)]
 
 
 def _proposals(node: dict, pool: dict, rnd: dict, m: dict) -> list[dict]:

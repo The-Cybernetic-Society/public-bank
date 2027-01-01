@@ -121,7 +121,7 @@
     if(!facts.children.length){[['pot','in the fund'],['shops','businesses in'],['ideas','ideas on the table'],['backed','backed by you']].forEach(function(x){facts.appendChild(h('div',{},[h('b',{id:'fact-'+x[0],text:'0'}),x[1]]));});}
     countUp($('fact-pot'),f.pot||0,'₹',true);countUp($('fact-shops'),hm.pool?hm.pool.shops:0);countUp($('fact-ideas'),hm.proposals.length);countUp($('fact-backed'),hm.proposals.filter(function(p){return p.backed_by_me||p.lead_is_me;}).length);
     var tl=$('tl');tl.textContent='';hm.timeline.forEach(function(t){var d=new Date(t.date+'T00:00:00');
-      tl.appendChild(h('li',{class:t.state==='done'?'done':t.state==='next'?'now':''},[h('time',{text:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}),h('div',{},[h('b',{text:t.label}),t.state==='next'?h('em',{text:'next'}):null,h('span',{text:t.note})])]));});
+      tl.appendChild(h('li',{class:t.state==='done'?'done':t.state==='next'?'now':''},[h('time',{text:t.when||d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}),h('div',{},[h('b',{text:t.label}),t.state==='next'?h('em',{text:'next'}):null,h('span',{text:t.note})])]));});
   }
 
   // ---------------------------------------------------------------- the twin asks
