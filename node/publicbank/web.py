@@ -1669,8 +1669,8 @@ def _steps_strip(stage: str | None, anyone_in: bool) -> str:
 
 
 LAUNCH = _date(2026, 11, 2)   # the day the Commons opened for registration; the timeline counts from it
-TIMELINE = ((30, "First round closes", "Proposals in, votes cast, the budget approved and paid out."),
-            (60, "Second round closes", "If money remains after the first. Same steps, shorter."),
+TIMELINE = ((59, "First round closes", "Proposals in, votes cast, the budget approved and paid out."),
+            (90, "Second round closes", "If money remains after the first. Same steps, shorter."),
             (182, "Final report", "Every rupee on the public board, with a final outcomes report from the businesses."))
 
 
