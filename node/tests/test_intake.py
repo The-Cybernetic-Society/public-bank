@@ -149,10 +149,10 @@ say("919000000001", "cancel")
 assert "Reply TALK to start" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
 say("919000000002", "questions")
 stt.transcriber = lambda audio, mime: None
-assert "could not understand that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
+assert "couldn't understand that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
 # a media link that is not Twilio's is never fetched (the account's credentials would go with it)
 n_f = len(fetched)
-assert "could not understand that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
+assert "couldn't understand that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
 say("919000000002", "Rent for the godown we share with the tailor")
 say("919000000002", "cancel")
 

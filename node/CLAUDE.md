@@ -146,10 +146,13 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
   HOW WE SPEAK TO BUSINESSES (20 Dec; a rule for every message a business can receive, fixed or written by a model). Many owners
   do not have English as a first language, and they owe us nothing. So: short sentences, one idea each. Common words; no idioms
-  ("has its say", "spoken for", "back it"), no contractions, no internal words (node, round, pool, vector, twin, ballot where "vote"
+  ("has its say", "spoken for", "back it"), no internal words (node, round, pool, vector, twin, ballot where "vote"
   will do; "idea" not "proposal"). Digits for numbers. Say what to do next in plain words ("Reply TALK to start"). When something
   fails it is our fault: say sorry, never count their mistakes or tell them their message was too long. Do not repeat the privacy
-  policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Any prompt that has a model
+  policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Since 1 Jan, a little more like a person talking: "Hi" not "Hello", "Thanks", and the common short forms
+  (I'm, I've, I'll, it's, don't, isn't, here's) where they read naturally; no slang, and not in every sentence. The three main
+  questions of the conversation and the lines approved for their content (the grant and free answers, the languages line, the line
+  about other businesses) keep their words. Any prompt that has a model
   write to an owner must carry the same instruction. `TRY AS <business name>` (treasurer) shows exactly what that owner would see.
   The first message (1 Jan; `invite.py`, WhatsApp `INVITE`, treasurer or coordinator). One approved line to every business, inside the
   notice template (`PB_WA_TEMPLATE`), asking it to reply TALK. The line is `invite.FIRST_MESSAGE` and nowhere else; `invite.WRAP` repeats
@@ -217,6 +220,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   marked. `tests/test_talk.py` also checks that nothing said in the conversation appears on the front page, the board, the summary,
   the map, the answers feed or another business's own page. Older and unchanged: the need from the SIGN-UP form is public under the
   business's name on the map, and an AI-written idea on the board names the business whose need it came from.
+  Ideas from the board are NOT shown in the conversation since 1 Jan (`rehearse.SHOW_IDEAS`, off unless `PB_TALK_IDEAS=1`): the vote
+  will show every idea, from a business or written by AI, unlabelled and for the first time, and an owner who had already said yes or
+  no to some would not be voting fresh. The conversation ends after the owner's own idea and the recap; the first message
+  (`whatsapp.talk_intro()`) no longer promises a look at ideas; the model is not asked to choose any; the record has `probes: []` and
+  `ideas_shown: false`. The yes-or-no step and everything under it is still in the code and its tests run with the switch on.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
   (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed side by side and joined in order (`stt._long`); over

@@ -27,6 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from publicbank import aicost, core, db, intake, interview, main, rehearse, stt, whatsapp  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 
+rehearse.SHOW_IDEAS = True      # most of this file walks the whole conversation, ideas and all; the live setting (off) has its own part below
+
 con = whatsapp.con
 posts: list[dict] = []
 
@@ -127,8 +129,8 @@ assert b["businesses"] == 3 and b["share"] == b["pot"] // 3 and [p["id"] for p i
 vecs = lambda: db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors").fetchone())["c"]      # noqa: E731
 vecs_before, n = vecs(), len(calls)
 out = say("919000000001", "TALK")
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "I will ask you 3 short questions" in out and "NO QUOTES" not in out and "study" not in out
-assert "this is what you told us when you registered" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "I've got 3 short questions for you" in out and "NO QUOTES" not in out and "study" not in out
+assert "here's what you told us when you signed up" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
 assert "Owner Asha Naik" not in out and "919000000001" not in out and len(calls) == n
 # the first two questions start from what the owner told us when registering, in its own words; no general question is asked again
 assert say("919000000001", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?'
@@ -174,16 +176,16 @@ assert "Would your business use this? Reply YES or NO. If you can, tell me why."
 assert "Is that a yes or a no for now?" in say("919000000001", "depends who runs it")
 out = say("919000000001", "Yes, if someone local runs it")
 share = b["share"]
-assert "Here is what I wrote for Cafe Bodega" in out and "- The power trips every evening" in out and "- About ten" in out and "Earn more" not in out
+assert "Here's what I wrote down for Cafe Bodega" in out and "- The power trips every evening" in out and "- About ten" in out and "Earn more" not in out
 assert "Your idea:\n- A generator we can all book" in out
 assert f"Your share of the fund is {rehearse._rupees(share)}. Here is how your answers would use it:" in out
 assert f'- Delivery scooter: yes. This uses about {rehearse._rupees(60000)} of your share.' in out and 'Your reason: "depends who runs it / Yes, if someone local runs it"' in out
-assert "This is not the vote." in out
+assert "This isn't the vote." in out
 
 # --- a correction at the end is taken in the owner's words; the record is kept whole and no vector is written ----
 os.environ["PB_TALK_GOAL"] = "3"
 out = say("919000000001", "We are five people now, not three")
-assert out.startswith("Thank you. I added that in your words.") and rehearse.DONE in out and out.endswith("1 of 3 businesses have had their conversation. The vote opens at 3.")
+assert out.startswith("Thanks. I've added that in your words.") and rehearse.DONE in out and out.endswith("1 of 3 businesses have had their conversation. The vote opens at 3.")
 assert whatsapp.get_state("919000000001")[0] is None and vecs() == vecs_before and interview.done(con, CAFE) and interview.progress(con, POOL) == (1, 3)
 d = interview.dataset(con, POOL)
 assert d[0]["record"]["idea"] == "A generator we can all book" and d[0]["record"]["idea_when"] == "before_ideas"
@@ -264,7 +266,7 @@ assert "Reply TRY AS and one of these names" in out and "- Anjuna Bakes" in out 
 assert say("919000000200", "TRY anjuna").startswith("Rehearsal as Anjuna Bakes.")          # the name alone is enough
 say("919000000200", "cancel")
 out = say("919000000200", "TRY AS mapusa")
-assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
+assert out.startswith("Rehearsal as Mapusa Print.") and "Hi! I'm the AI assistant for the Goa Business Commons." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
 assert say("919000000200", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?' + V
 say("919000000200", "Paper prices"); say("919000000200", "Every week"); out = say("919000000200", "A paper order")
 assert "Idea 1 of 2" in out                                               # Mapusa Print backs neither, so both the model chose are asked
@@ -285,7 +287,7 @@ for _ in range(len(old["probes"])):
     out = say("919000000002", "yes")
 assert out == "One more question.\n\n" + rehearse.IDEA_ASK and whatsapp.get_state("919000000002")[1]["idea_when"] == "after_ideas"
 out = say("919000000002", "One paper order for everyone")
-assert "Here is what I wrote for Mapusa Print" in out and "Your idea:\n- One paper order for everyone" in out
+assert "Here's what I wrote down for Mapusa Print" in out and "Your idea:\n- One paper order for everyone" in out
 say("919000000002", "yes")
 rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Mapusa Print"][0])["record"]
 assert rec["idea"] == "One paper order for everyone" and rec["idea_when"] == "after_ideas"
@@ -297,7 +299,7 @@ out = say("919000000003", "Every month")
 assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V and whatsapp.get_state("919000000003")[1]["idea_when"] == "before_ideas"
 # (c) already at the recap with a state from the earlier code: not asked, and the record says nothing about when
 out = say("919000000003", "A shared oven")
-while "Is this correct? Reply YES" not in out:
+while "Did I get that right? Reply YES" not in out:
     out = say("919000000003", "yes")
 st, dd = whatsapp.get_state("919000000003")
 whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not in ("idea", "idea_when", "answers")})
@@ -336,7 +338,7 @@ assert "Mandrem" not in _q and "Suggested" not in _q and "Nobody owns" not in _q
 say("919000000001", "TALK")
 _turns = db.row(con.execute("SELECT COUNT(*) AS c FROM interview_turns").fetchone())["c"]
 out = say("919000000001", "CANCEL")
-assert out == "Okay, I stopped. Your answers so far are kept. To go on, reply TALK. If you want them deleted, reply FLAG and tell us."
+assert out == "Okay, I've stopped. Your answers so far are saved. To carry on, reply TALK. If you want them deleted, reply FLAG and tell us."
 assert db.row(con.execute("SELECT COUNT(*) AS c FROM interview_turns").fetchone())["c"] == _turns and whatsapp.get_state("919000000001")[0] is None
 say("919000000200", "TRY 16")                                                              # a rehearsal keeps nothing, and says so
 assert say("919000000200", "CANCEL") == "Okay, I stopped. Nothing was saved. To start again, reply TALK."
@@ -360,30 +362,30 @@ assert FOLLOW_SEEN[-1]["stage"] == "need" and FOLLOW_SEEN[-1]["owner_latest_mess
 assert say(S4, "every week, maybe two hundred labels") == "What have you tried so far?"
 assert say(S4, "we borrowed one from a cafe once but it is far") == "Question 2 of 3\n\nYou said you could share equipment and space. What exactly, and when is it free?" + V
 # the owner asks a question back: one line from the facts, then what was missing; the model is given the facts and nothing else to answer from
-FOLLOW[:] = [{"ask": "When is the drying rack free?", "reply": "This chat is not the vote. The vote comes later.", "belongs_to": "share", "cost": 2}]
-assert say(S4, "a drying rack. is this the vote?") == "This chat is not the vote. The vote comes later.\n\nWhen is the drying rack free?"
-assert any("not the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
+FOLLOW[:] = [{"ask": "When is the drying rack free?", "reply": "This chat isn't the vote. The vote comes later.", "belongs_to": "share", "cost": 2}]
+assert say(S4, "a drying rack. is this the vote?") == "This chat isn't the vote. The vote comes later.\n\nWhen is the drying rack free?"
+assert any("isn't the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
 # the facts cover what owners ask first; each names where it comes from; a thing not decided is said to be not decided; none breaks the plain-words rule
 fx = " ".join(FOLLOW_SEEN[-1]["facts"])
-assert FOLLOW_SEEN[-1]["facts"][1] == "This is a grant. It is not a loan. Nobody has to pay it back." and FOLLOW_SEEN[-1]["facts"][2] == "You do not have to pay anything to take part." and "does not give money" in FOLLOW_SEEN[-1]["facts"][3]
-for must in ("does not give money to a business", "not a bank", "Each business has one vote", "never decides anything", "The date of the vote is not decided yet.",
-             "remove the names of people and businesses", "The Cybernetic Society runs", "I am not a person", "reply CANCEL", "reply STOP", "reply FLAG", "not keep the recording"):
+assert FOLLOW_SEEN[-1]["facts"][1] == "This is a grant. It is not a loan. Nobody has to pay it back." and FOLLOW_SEEN[-1]["facts"][2] == "You do not have to pay anything to take part." and "doesn't give money" in FOLLOW_SEEN[-1]["facts"][3]
+for must in ("doesn't give money to a business", "isn't a bank", "Each business has one vote", "never decides anything", "The date of the vote isn't decided yet.",
+             "remove the names of people and businesses", "The Cybernetic Society runs", "I'm not a person", "reply CANCEL", "reply STOP", "reply FLAG", "don't keep the recording"):
     assert must in fx, must
-assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("n't", "node", "pool", "ballot", "twin", "proposal"))
-assert "That is not decided yet." in rehearse.FOLLOW_SYSTEM and "I do not know that. Reply FLAG and a person will answer." in rehearse.FOLLOW_SYSTEM
+assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("node", "pool", "ballot", "twin", "proposal"))
+assert "That's not decided yet." in rehearse.FOLLOW_SYSTEM and "I don't know that one. Reply FLAG and a person will answer." in rehearse.FOLLOW_SYSTEM
 # the model decides when it has enough: nothing more to ask, so the next fixed question comes
 assert say(S4, "evenings") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
 assert FOLLOW_SEEN[-1]["points_left"] == rehearse.BUDGET - 2 - 3 - 2 and FOLLOW_SEEN[-1]["follow_ups_left_at_this_stage"] == 2
 # the rest of an earlier answer arrives as its own message after the next question has gone out: it is filed where it
 # belongs and the question is asked again, once
 FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "share"}, {"ask": None, "reply": None, "belongs_to": "share"}]
-assert say(S4, "also we have a spare table on Sundays") == "Thank you. I added that.\n\n" + rehearse.IDEA_ASK
+assert say(S4, "also we have a spare table on Sundays") == "Thanks, I've added that.\n\n" + rehearse.IDEA_ASK
 # at the idea question: at most one follow-up, and a link or an empty answer from the model is never passed on
 FOLLOW[:] = [{"ask": "What would the shared thing be?", "reply": None, "belongs_to": "idea"}, {"ask": "And one more?", "reply": None, "belongs_to": "idea"}]
 assert say(S4, "something for packaging") == "What would the shared thing be?"
 out = say(S4, "one machine that seals pouches, for all the food makers")
 assert "And one more?" not in out and ("ideas for the fund" in out or "idea for the fund" in out)
-while "Is this correct? Reply YES" not in out:
+while "Did I get that right? Reply YES" not in out:
     out = say(S4, "yes")
 # the recap shows every point, under the question it was about
 assert "About what you need, you said:\n- handwriting\n- every week, maybe two hundred labels\n- we borrowed one from a cafe once but it is far" in out
@@ -418,11 +420,11 @@ FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need"
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
 # --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
-assert "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages." in whatsapp.TALK_INTRO and "in any language" not in whatsapp.TALK_INTRO
-assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
+assert "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages." in whatsapp.talk_intro() and "in any language" not in whatsapp.talk_intro()
+assert whatsapp.talk_intro().endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
 assert any("without your name" in f for f, _ in rehearse.FACTS)
 # nothing an owner can be sent promises that something will be kept private: a model reads the answers, and that cannot be promised
-assert rehearse.KEPT == "Okay. I have noted that." and not any(re.search(r"(keep|kept|stay)\w* (that |it |this )?(private|secret)|will not tell", x.lower()) for x in [rehearse.PROMISE, rehearse.KEPT, whatsapp.TALK_INTRO] + [f for f, _ in rehearse.FACTS])
+assert rehearse.KEPT == "Okay, I've noted that." and not any(re.search(r"(keep|kept|stay)\w* (that |it |this )?(private|secret)|will not tell", x.lower()) for x in [rehearse.PROMISE, rehearse.KEPT, whatsapp.talk_intro()] + [f for f, _ in rehearse.FACTS])
 # an owner asks for something to be kept private: it is marked on the answer, said back, left out of what is kept for finding swaps,
 # and carried onto what was learned from it. By the model's reading, and by plain words when the model is down.
 dp = {"step": "open2", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": "space"}, "open": ["by hand"], "probes": [], "q1": "q", "q2": "What exactly, and when is it free?",
@@ -479,6 +481,25 @@ dl, _ = rehearse._step(con, "x", dl, long_said)
 assert dl["answers"][-1]["said"] == long_said and len(long_said) > 8000
 rc = rehearse._recap(dict(dl, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
 assert "word0 word1" in rc and "word1199" not in rc and "…" in rc
+
+# --- ideas are not shown (the live setting): the conversation ends after the owner's own idea and the recap -------------
+assert os.environ.get("PB_TALK_IDEAS", "") != "1"
+rehearse.SHOW_IDEAS = False
+a5 = core.apply(con, POOL, business="Anjuna Threads", applicant="Owner Five", role="owner", phone="919000000005", about="tailoring", need="a second machine", share="space")
+biz["Anjuna Threads"] = (a5["node_id"], core.sign_in_by_phone(con, "919000000005"))
+S5 = "919000000005"
+FOLLOW.clear(); n_choose = len([c for c in calls if c[1].startswith("You help a fund")])
+out = say(S5, "TALK")
+assert "I've got 3 short questions for you. You can type" in out and "show you a few ideas" not in out and out.count(rehearse.PROMISE) == 1
+say(S5, "ok"); say(S5, "we send work to Panjim"); say(S5, "the back room, mornings")
+out = say(S5, "one cutting table for all the tailors")
+assert out.startswith("Here's what I wrote down for Anjuna Threads") and "Idea 1 of" not in out and "ideas for the fund" not in out and "Delivery scooter" not in out
+assert "Your idea:\n- one cutting table for all the tailors" in out and "Your share of the fund" not in out and "Did I get that right? Reply YES" in out
+assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose          # the model is not asked to pick ideas either
+assert say(S5, "yes").startswith("Thanks! I've saved your answers.")
+rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"])["record"]
+assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
+rehearse.SHOW_IDEAS = True
 
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read
