@@ -500,7 +500,7 @@ assert _row["served_model"] is None and _row["fallback"] is None      # nothing 
 
 # --- what it costs: every call counted, COSTS for whoever runs the pool, and nothing called past the budget ---------
 assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("claude-fable-5-2") == (8.0, 40.0) and aicost.price("some-new-model") == (8.0, 40.0)
-assert interview._turn_model() == "claude-fable-5-2" and interview.ROOM >= 2000      # it thinks before it answers, and that must not eat the answer
+assert interview._turn_model() == "claude-opus-5-6" and aicost.price(interview._turn_model()) == (4.0, 20.0) and interview.ROOM >= 2000      # it thinks before it answers, and that must not eat the answer
 r0 = db.row(con.execute("SELECT COUNT(*) AS c, SUM(micros) AS m, SUM(estimated) AS e, MIN(tokens_in) AS i FROM ai_calls").fetchone())
 assert r0["c"] > 8 and r0["m"] > 0 and r0["e"] == r0["c"] and r0["i"] > 0             # the scripted model reports no tokens, so all are estimated
 aicost.record(con, "ask", "m_x", "claude-opus-5-5", "{}", "ok", 5, True, (1_000_000, 100_000))

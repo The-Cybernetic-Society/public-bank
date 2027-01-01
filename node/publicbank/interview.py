@@ -35,7 +35,8 @@ class Unavailable(Exception):
     """The model could not be asked, or declined, or answered something unusable. The conversation stays where it was."""
 
 
-TURN_MODEL = "claude-fable-5-2"       # the most capable model, at low effort because each reply is one someone is waiting for on WhatsApp.
+TURN_MODEL = "claude-opus-5-6"        # chosen on 1 Jan after a test on made-up groups of businesses, where it found more than the larger model
+                                      # at the same number of questions. Low effort, because each reply is one someone is waiting for on WhatsApp.
                                       # It always thinks before it answers and the thinking counts against max_tokens, hence ROOM below.
 ROOM = 4000                           # tokens a call may use at least: a small limit would be spent on thinking and cut the answer off
 

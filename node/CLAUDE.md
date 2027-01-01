@@ -198,11 +198,12 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   from); it can be made again from the answers. The recap groups what was said under need, share and idea. The loop that goes back to a
   business with a new question, and the matching of swaps, are NOT built; `learned.open_questions` and `answers` are what they would start from.
   The model for every step of the owner conversation (follow-ups, what was learned, reading a correction, choosing ideas) is
-  `interview.TURN_MODEL` = `claude-fable-5-2` since 1 Jan, chosen by the person who runs the fund; `PB_TALK_MODEL` overrides it. Effort is
+  `interview.TURN_MODEL` = `claude-opus-5-6` since 1 Jan, chosen by the person who runs the fund after a test on made-up groups of
+  businesses in which it found more than `claude-fable-5-2` at the same number of questions; `PB_TALK_MODEL` overrides it. Effort is
   low, no thinking setting is sent (this model always thinks), no tool choice is forced, a refusal falls back server-side and, if that
   declines too, the conversation goes on without. Thinking counts against max_tokens, so every call gets at least `interview.ROOM` (4000).
   A follow-up and the learned note keep which model wrote them and whether it was a fallback (`asked_by`, `learned.by`; null when the
-  provider did not say). `aicost.PRICES` has its price (8 / 40 dollars a million); an unknown model is costed at the dearest known.
+  provider did not say). `aicost.PRICES` has its price (4 / 20 dollars a million); an unknown model is costed at the dearest known.
   This model needs the API account to keep data 30 days; an account set to keep nothing is refused, and the conversation then runs
   with no follow-ups, so look at `ai_calls` after the first real conversation. Reply time on WhatsApp has not been measured.
   What owners are told about other businesses (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may tell other
