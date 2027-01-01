@@ -569,7 +569,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         wa_say_msg(str(base_num + 12), s2, "CHECKIN")
         assert whatsapp.get_state(str(base_num + 12))[0] == "checkin"
         r_need_exit = wa_say(str(base_num + 12), s2, "NEED a freezer for fish")
-        assert "Noted." in r_need_exit, r_need_exit
+        assert "Thank you, saved." in r_need_exit, r_need_exit
         assert whatsapp.get_state(str(base_num + 12)) == (None, {})
         assert con.execute("SELECT text FROM needs WHERE node_id=? ORDER BY created_at DESC LIMIT 1", (s2_app["node_id"],)).fetchone()["text"] == "a freezer for fish"
 
@@ -580,7 +580,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
             ("VOTE", "Nothing to vote"),
             ("PROPOSE", "Nothing to propose"),
             ("RECEIPT", "received"),
-            ("NO QUOTES", "will be quoted"),
+            ("NO QUOTES", "will not quote"),
         ):
             wa_say_msg(str(base_num + 12), s2, "CHECKIN")
             wa_say_msg(str(base_num + 12), s2, "halfway done")  # even with a pending note, commands exit cleanly!
@@ -590,7 +590,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
             if cmd_txt == "RECEIPT":
                 assert "No tick-vote receipt" in msg_cmd[2] or "Shared solar dryer" in msg_cmd[2], msg_cmd
             elif cmd_txt == "NO QUOTES":
-                assert "Nothing Coastal Bakery says will be quoted" in msg_cmd[2], msg_cmd
+                assert "We will not quote anything Coastal Bakery says" in msg_cmd[2], msg_cmd
             else:
                 assert expect_substr in msg_cmd[2], (cmd_txt, msg_cmd)
 

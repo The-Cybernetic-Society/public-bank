@@ -307,11 +307,11 @@ def fake_llm(model_name, system, messages, max_tokens):
 try:
     interview.model = fake_llm
     s0 = shops[0]
-    assert "anything wrong" in say(s0["phone"], "TALK", name=s0["owner"]).lower()
+    assert "is this correct" in say(s0["phone"], "TALK", name=s0["owner"]).lower()
     assert rehearse.OPEN_1 in say(s0["phone"], "ok", name=s0["owner"])
     assert "How many hours a week" in say(s0["phone"], s0["transcript"], name=s0["owner"])
     recap_msg = say(s0["phone"], "About 12 hours a week", name=s0["owner"])
-    assert "Is this right?" in recap_msg
+    assert "Is this correct? Reply YES" in recap_msg
     # Confirming recap finishes rehearse.reply (nd is None, iv is set) -> auto-triggers offer_summary_consent!
     consent_msg = say(s0["phone"], "YES", name=s0["owner"])
     assert "May we share this anonymous summary with the group" in consent_msg
@@ -611,15 +611,15 @@ with db.tx(con):
     con.execute("UPDATE nodes SET charter_at=? WHERE id=?", (db.now(), app_unv_talk["node_id"]))
 try:
     interview.model = fake_llm
-    assert "anything wrong" in say(PH_UNV_TALK, "TALK", name="Unverified Talk Owner").lower()
+    assert "is this correct" in say(PH_UNV_TALK, "TALK", name="Unverified Talk Owner").lower()
     assert rehearse.OPEN_1 in say(PH_UNV_TALK, "ok", name="Unverified Talk Owner")
     assert "How many hours a week" in say(PH_UNV_TALK, "We need a shared cold room", name="Unverified Talk Owner")
     unv_msg = say(PH_UNV_TALK, "About 8 hours a week", name="Unverified Talk Owner")
     for _ in range(5):
-        if "Is this right?" in unv_msg:
+        if "Is this correct? Reply YES" in unv_msg:
             break
         unv_msg = say(PH_UNV_TALK, "Yes, we would use that", name="Unverified Talk Owner")
-    assert "Is this right?" in unv_msg
+    assert "Is this correct? Reply YES" in unv_msg
     unv_done_msg = say(PH_UNV_TALK, "YES", name="Unverified Talk Owner")
     assert "May we share this anonymous summary" not in unv_done_msg
     assert whatsapp.get_state(PH_UNV_TALK) == (None, {})
@@ -746,7 +746,7 @@ with db.tx(con):
     con.execute("UPDATE nodes SET charter_at=? WHERE id=?", (db.now(), app_t2["node_id"]))
 try:
     interview.model = fake_llm
-    assert "anything wrong" in say(PH_TALK2, "TALK", name="Talk Guard Owner").lower()
+    assert "is this correct" in say(PH_TALK2, "TALK", name="Talk Guard Owner").lower()
     assert rehearse.OPEN_1 in say(PH_TALK2, "ok", name="Talk Guard Owner")
     assert whatsapp.get_state(PH_TALK2)[0] == "p16"
     t2_r1 = say(PH_TALK2, "Draft ideas for the lane come from my cousin", name="Talk Guard Owner")
