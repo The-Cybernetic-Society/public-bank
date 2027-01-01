@@ -547,6 +547,10 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         return need(phone, m, text, d.get("node_id"))
     if state == "t_ref":
         clear_state(phone)
+        try:
+            core.require_payer(con, d["payout_id"], m["id"])
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
         core.mark_paid(con, d["payout_id"], text)
         sender.text(phone, "Recorded. It's on the ledger.")
     elif state.startswith("p_") and state not in ("p_lead", "p_confirm"):
@@ -583,7 +587,10 @@ def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
         plan_id, _, verdict = val.partition(":")
         return approve_button(phone, m, plan_id, verdict)
     if key == "paid":
-        if not is_treasurer(m): return
+        try:
+            core.require_payer(con, val, m["id"])           # treasurer over THIS payout's round, not a treasurer somewhere
+        except core.PBError:
+            return
         set_state(phone, "t_ref", {"payout_id": val})
         sender.text(phone, "Reply with the UPI/IMPS reference number."); return
     if key == "cs":
@@ -1038,7 +1045,7 @@ def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
 def payouts(phone: str, m: dict | None) -> None:
     if not m or not is_treasurer(m):
         sender.text(phone, "Treasurer only."); return
-    q = core.payout_queue(con)
+    q = core.payout_queue_for(con, m["id"])
     if not q:
         sender.text(phone, "Nothing to pay."); return
     for x in q:
