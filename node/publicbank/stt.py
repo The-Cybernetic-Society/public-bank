@@ -189,17 +189,28 @@ def transcribe(audio: bytes, mime: str = "audio/ogg") -> str | None:
     if transcriber is _http and not configured():
         last_error = "no transcription service is configured (PB_STT_URL)"
         return None
+    import time
+    t0 = time.time()
     try:
         text = _long(audio, mime) if secs and secs > PIECE_SECONDS + 3 else transcriber(audio, mime)
     except httpx.HTTPStatusError as e:
         last_error = f"the transcription service answered {e.response.status_code}: {e.response.text[:200]}"
-        log.info("transcription failed: %s", e.response.status_code)
+        _note(secs, t0, f"failed {e.response.status_code}")
         return None
     except Exception as e:
         last_error = f"the transcription service could not be reached ({type(e).__name__})"
-        log.info("transcription failed: %s", type(e).__name__)
+        _note(secs, t0, f"failed {type(e).__name__}")
         return None
     out = " ".join((text or "").split()) or None
     if not out:
         last_error = "the transcription service heard no words"
+    _note(secs, t0, f"{len(out or '')} characters")
     return out
+
+
+def _note(secs, t0: float, result: str) -> None:
+    """One line in the service log for each voice note: how long it was, how long it took to hear, and how much text came
+    back. Never the words. It goes through the server's own logger, which is the one that prints at this level."""
+    import time
+    logging.getLogger("uvicorn.error").info("voice note: %s seconds of sound, heard in %.1f s, %s",
+                                            int(secs) if secs else "unknown", time.time() - t0, result)
