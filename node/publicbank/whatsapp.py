@@ -1257,7 +1257,7 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
         if len(hits) != 1:
             sender.text(phone, ("More than one business matches. " if len(hits) > 1 else "") + "Reply TRY AS and one of these names:\n"
                         + "\n".join(f"- {k['name']}" for k in (hits or kids))); return
-        d, say = rehearse.start_as(con, pool["id"], hits[0], TALK_INTRO)
+        d, say = rehearse.start_as(con, pool["id"], hits[0], talk_intro())
         set_state(phone, "p16", d)
         sender.text(phone, say); return
     if what.startswith("16"):
@@ -1453,9 +1453,11 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 # by itself, mixed speech such as Hindi with English handled) and the ones most spoken by owners in Goa. A typed answer in any
 # language is read by the AI, which writes its follow-up in the owner's language. The three main questions are in English.
 LANGUAGES = "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages."
-TALK_INTRO = ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
-              "I will ask you 3 short questions. Then I will show you a few ideas and ask if your business would use them. "
-              "You can type or send a voice note. " + LANGUAGES + "\n\n" + rehearse.PROMISE)
+def talk_intro() -> str:
+    """The first message of the conversation. It promises a look at other ideas only when the conversation shows them."""
+    return ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
+            "I will ask you 3 short questions. " + ("Then I will show you a few ideas and ask if your business would use them. " if rehearse.SHOW_IDEAS else "")
+            + "You can type or send a voice note. " + LANGUAGES + "\n\n" + rehearse.PROMISE)
 
 
 def start_talk(phone: str, m: dict | None) -> None:
@@ -1473,4 +1475,4 @@ def start_talk(phone: str, m: dict | None) -> None:
     d, say = rehearse.open_real(con, m["id"], node, pool)
     set_state(phone, "p16", d)
     fresh = not (prior and prior["status"] == "open")
-    sender.text(phone, (TALK_INTRO + "\n\n" if fresh else "") + say)
+    sender.text(phone, (talk_intro() + "\n\n" if fresh else "") + say)

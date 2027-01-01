@@ -37,6 +37,11 @@ from .db import j, new_id, now, row, rows, tx
 POSITIONS = ("first", "middle", "last")
 DONE = ("Thank you. I have saved your answers. They help decide what goes to the vote. When all businesses have answered, "
         "everyone votes together. To add something later, reply TALK. If something is wrong, reply FLAG and tell me.")
+# Are ideas from the board shown to an owner in this conversation, for a yes or no on each? Off since 1 Jan: the vote will
+# show every idea, from a business or written by AI, unlabelled and for the first time, and an owner who has already seen
+# some and said yes or no to them would not be voting fresh. With it off the conversation ends after the owner's own idea
+# and the recap. PB_TALK_IDEAS=1 turns it back on; nothing else was removed.
+SHOW_IDEAS = os.environ.get("PB_TALK_IDEAS", "") == "1"
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What costs your business the most time or money right now?"      # the first question until 1 Jan; kept for records made with it
 # The first two questions start from what the owner already told us when registering: what the business needs, and what it
@@ -530,7 +535,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         return d, lead + "Question 3 of 3\n\n" + (FIRST_ASK if d["pos"] == "first" else IDEA_ASK) + _voice()
     if step == "idea":
         d["learned"] = _learned(con, who, d)            # the questions are over: what was learned, written down once, before any idea is shown
-        if d["pos"] == "first" or d.get("idea_when") == "after_ideas":
+        if not SHOW_IDEAS or d["pos"] == "first" or d.get("idea_when") == "after_ideas":
             d["step"] = "recap"
             return d, lead + _recap(d, b)
         d["probes"], d["i"] = _choose(con, who, d, b), 0
@@ -623,7 +628,7 @@ def record(d: dict) -> dict:
             # written by the AI (follow_up), or came late as its own message (late), the exact question, and the owner's words
             "answers": d.get("answers", []),
             # what those answers say, as lists to match and to ask from next time (None when the model could not be asked)
-            "learned": d.get("learned"), "private_all": bool(d.get("private_all")), "follow_up_points": d.get("fu_pts", 0), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
+            "learned": d.get("learned"), "private_all": bool(d.get("private_all")), "follow_up_points": d.get("fu_pts", 0), "ideas_shown": bool(d.get("probes")), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "saw_count": p.get("saw_count", True), "source": p.get("source"),
                         "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}

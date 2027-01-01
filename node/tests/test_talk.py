@@ -27,6 +27,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from publicbank import aicost, core, db, intake, interview, main, rehearse, stt, whatsapp  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 
+rehearse.SHOW_IDEAS = True      # most of this file walks the whole conversation, ideas and all; the live setting (off) has its own part below
+
 con = whatsapp.con
 posts: list[dict] = []
 
@@ -418,11 +420,11 @@ FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need"
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
 # --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
-assert "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages." in whatsapp.TALK_INTRO and "in any language" not in whatsapp.TALK_INTRO
-assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
+assert "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages." in whatsapp.talk_intro() and "in any language" not in whatsapp.talk_intro()
+assert whatsapp.talk_intro().endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
 assert any("without your name" in f for f, _ in rehearse.FACTS)
 # nothing an owner can be sent promises that something will be kept private: a model reads the answers, and that cannot be promised
-assert rehearse.KEPT == "Okay. I have noted that." and not any(re.search(r"(keep|kept|stay)\w* (that |it |this )?(private|secret)|will not tell", x.lower()) for x in [rehearse.PROMISE, rehearse.KEPT, whatsapp.TALK_INTRO] + [f for f, _ in rehearse.FACTS])
+assert rehearse.KEPT == "Okay. I have noted that." and not any(re.search(r"(keep|kept|stay)\w* (that |it |this )?(private|secret)|will not tell", x.lower()) for x in [rehearse.PROMISE, rehearse.KEPT, whatsapp.talk_intro()] + [f for f, _ in rehearse.FACTS])
 # an owner asks for something to be kept private: it is marked on the answer, said back, left out of what is kept for finding swaps,
 # and carried onto what was learned from it. By the model's reading, and by plain words when the model is down.
 dp = {"step": "open2", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": "space"}, "open": ["by hand"], "probes": [], "q1": "q", "q2": "What exactly, and when is it free?",
@@ -479,6 +481,25 @@ dl, _ = rehearse._step(con, "x", dl, long_said)
 assert dl["answers"][-1]["said"] == long_said and len(long_said) > 8000
 rc = rehearse._recap(dict(dl, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
 assert "word0 word1" in rc and "word1199" not in rc and "…" in rc
+
+# --- ideas are not shown (the live setting): the conversation ends after the owner's own idea and the recap -------------
+assert os.environ.get("PB_TALK_IDEAS", "") != "1"
+rehearse.SHOW_IDEAS = False
+a5 = core.apply(con, POOL, business="Anjuna Threads", applicant="Owner Five", role="owner", phone="919000000005", about="tailoring", need="a second machine", share="space")
+biz["Anjuna Threads"] = (a5["node_id"], core.sign_in_by_phone(con, "919000000005"))
+S5 = "919000000005"
+FOLLOW.clear(); n_choose = len([c for c in calls if c[1].startswith("You help a fund")])
+out = say(S5, "TALK")
+assert "I will ask you 3 short questions. You can type" in out and "show you a few ideas" not in out and out.count(rehearse.PROMISE) == 1
+say(S5, "ok"); say(S5, "we send work to Panjim"); say(S5, "the back room, mornings")
+out = say(S5, "one cutting table for all the tailors")
+assert out.startswith("Here is what I wrote for Anjuna Threads") and "Idea 1 of" not in out and "ideas for the fund" not in out and "Delivery scooter" not in out
+assert "Your idea:\n- one cutting table for all the tailors" in out and "Your share of the fund" not in out and "Is this correct? Reply YES" in out
+assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose          # the model is not asked to pick ideas either
+assert say(S5, "yes").startswith("Thank you. I have saved your answers.")
+rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"])["record"]
+assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
+rehearse.SHOW_IDEAS = True
 
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read

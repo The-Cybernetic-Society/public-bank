@@ -217,6 +217,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   marked. `tests/test_talk.py` also checks that nothing said in the conversation appears on the front page, the board, the summary,
   the map, the answers feed or another business's own page. Older and unchanged: the need from the SIGN-UP form is public under the
   business's name on the map, and an AI-written idea on the board names the business whose need it came from.
+  Ideas from the board are NOT shown in the conversation since 1 Jan (`rehearse.SHOW_IDEAS`, off unless `PB_TALK_IDEAS=1`): the vote
+  will show every idea, from a business or written by AI, unlabelled and for the first time, and an owner who had already said yes or
+  no to some would not be voting fresh. The conversation ends after the owner's own idea and the recap; the first message
+  (`whatsapp.talk_intro()`) no longer promises a look at ideas; the model is not asked to choose any; the record has `probes: []` and
+  `ideas_shown: false`. The yes-or-no step and everything under it is still in the code and its tests run with the switch on.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
   (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed side by side and joined in order (`stt._long`); over
