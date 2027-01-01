@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "is_5009_b00", "serves": [{"need": "storage", "how_well": 1}]},
+{"item_id": "is_5009_b01", "serves": [{"need": "digital", "how_well": 1}, {"need": "photos", "how_well": 1}]},
+{"item_id": "is_5009_b02", "serves": [{"need": "hiring", "how_well": 1}, {"need": "legal", "how_well": 0.5}, {"need": "power", "how_well": 1}]},
+{"item_id": "is_5009_b03", "serves": [{"need": "legal", "how_well": 1}]},
+{"item_id": "is_5009_b04", "serves": [{"need": "power", "how_well": 1}, {"need": "digital", "how_well": 1}]},
+{"item_id": "is_5009_b05", "serves": [{"need": "legal", "how_well": 1}, {"need": "power", "how_well": 0.5}]},
+{"item_id": "is_5009_b06", "serves": [{"need": "legal", "how_well": 1}]},
+{"item_id": "is_5009_b07", "serves": [{"need": "hiring", "how_well": 0.5}, {"need": "power", "how_well": 1}]},
+{"item_id": "is_5009_b08", "serves": [{"need": "storage", "how_well": 1}]},
+{"item_id": "is_5009_b09", "serves": [{"need": "security", "how_well": 1}]},
+{"item_id": "is_5009_b10", "serves": [{"need": "security", "how_well": 1}, {"need": "storage", "how_well": 0.5}]},
+{"item_id": "is_5009_b11", "serves": [{"need": "security", "how_well": 1}]},
+{"item_id": "is_5009_b12", "serves": [{"need": "security", "how_well": 1}, {"need": "signage", "how_well": 1}]},
+{"item_id": "is_5009_b13", "serves": [{"need": "signage", "how_well": 1}]},
+{"item_id": "is_5009_b14", "serves": [{"need": "water", "how_well": 1}]}
+]}

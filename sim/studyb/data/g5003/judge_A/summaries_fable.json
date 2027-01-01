@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "is_5003_b00", "serves": [{"need": "delivery", "how_well": 1}, {"need": "digital", "how_well": 1}]},
+{"item_id": "is_5003_b01", "serves": [{"need": "coldroom", "how_well": 1}]},
+{"item_id": "is_5003_b02", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5003_b03", "serves": [{"need": "digital", "how_well": 1}, {"need": "coldroom", "how_well": 1}, {"need": "licences", "how_well": 0.5}, {"need": "photos", "how_well": 0.5}]},
+{"item_id": "is_5003_b04", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5003_b05", "serves": [{"need": "delivery", "how_well": 1}, {"need": "accounts", "how_well": 1}]},
+{"item_id": "is_5003_b06", "serves": [{"need": "coldroom", "how_well": 1}]},
+{"item_id": "is_5003_b07", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5003_b08", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5003_b09", "serves": [{"need": "hiring", "how_well": 1}, {"need": "photos", "how_well": 1}]},
+{"item_id": "is_5003_b10", "serves": [{"need": "hiring", "how_well": 1}, {"need": "signage", "how_well": 1}]},
+{"item_id": "is_5003_b11", "serves": [{"need": "market", "how_well": 1}]},
+{"item_id": "is_5003_b12", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5003_b13", "serves": [{"need": "delivery", "how_well": 1}]},
+{"item_id": "is_5003_b14", "serves": [{"need": "lights", "how_well": 1}, {"need": "packaging", "how_well": 1}]}
+]}

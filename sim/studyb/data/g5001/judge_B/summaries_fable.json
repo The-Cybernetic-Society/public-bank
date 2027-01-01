@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "is_5001_b00", "serves": [{"need": "storage", "how_well": 1}, {"need": "coldroom", "how_well": 0.5}]},
+{"item_id": "is_5001_b01", "serves": [{"need": "digital", "how_well": 1}, {"need": "photos", "how_well": 0.5}]},
+{"item_id": "is_5001_b02", "serves": [{"need": "bookkeep", "how_well": 1}, {"need": "storage", "how_well": 1}]},
+{"item_id": "is_5001_b03", "serves": [{"need": "storage", "how_well": 1}]},
+{"item_id": "is_5001_b04", "serves": [{"need": "bookkeep", "how_well": 1}]},
+{"item_id": "is_5001_b05", "serves": [{"need": "storage", "how_well": 1}]},
+{"item_id": "is_5001_b06", "serves": [{"need": "bookkeep", "how_well": 1}, {"need": "storage", "how_well": 1}]},
+{"item_id": "is_5001_b07", "serves": [{"need": "storage", "how_well": 1}, {"need": "waste", "how_well": 1}]},
+{"item_id": "is_5001_b08", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5001_b09", "serves": [{"need": "packaging", "how_well": 1}]},
+{"item_id": "is_5001_b10", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5001_b11", "serves": [{"need": "packaging", "how_well": 1}]},
+{"item_id": "is_5001_b12", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5001_b13", "serves": [{"need": "coldroom", "how_well": 0.5}, {"need": "storage", "how_well": 0.5}]},
+{"item_id": "is_5001_b14", "serves": [{"need": "coldroom", "how_well": 0.5}, {"need": "storage", "how_well": 0.5}]}
+]}

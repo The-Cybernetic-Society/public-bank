@@ -1,0 +1,9 @@
+{"items": [
+{"item_id": "idea_0", "serves": [{"need": "storage", "how_well": 1}]},
+{"item_id": "idea_1", "serves": [{"need": "coldroom", "how_well": 1}, {"need": "storage", "how_well": 0.5}]},
+{"item_id": "idea_2", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "idea_3", "serves": [{"need": "bookkeep", "how_well": 1}]},
+{"item_id": "idea_4", "serves": [{"need": "packaging", "how_well": 1}]},
+{"item_id": "idea_5", "serves": [{"need": "digital", "how_well": 1}, {"need": "photos", "how_well": 1}]},
+{"item_id": "idea_6", "serves": [{"need": "waste", "how_well": 0.5}]}
+]}

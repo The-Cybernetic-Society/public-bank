@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "is_5008_b00", "serves": [{"need": "billing", "how_well": 1}]},
+{"item_id": "is_5008_b01", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5008_b02", "serves": [{"need": "delivery", "how_well": 1}]},
+{"item_id": "is_5008_b03", "serves": [{"need": "power", "how_well": 1}, {"need": "water", "how_well": 1}]},
+{"item_id": "is_5008_b04", "serves": [{"need": "bookkeep", "how_well": 1}]},
+{"item_id": "is_5008_b05", "serves": [{"need": "power", "how_well": 1}, {"need": "signage", "how_well": 1}]},
+{"item_id": "is_5008_b06", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5008_b07", "serves": [{"need": "signage", "how_well": 1}]},
+{"item_id": "is_5008_b08", "serves": [{"need": "power", "how_well": 1}, {"need": "schemes", "how_well": 1}]},
+{"item_id": "is_5008_b09", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5008_b10", "serves": [{"need": "schemes", "how_well": 1}, {"need": "power", "how_well": 1}]},
+{"item_id": "is_5008_b11", "serves": [{"need": "security", "how_well": 1}]},
+{"item_id": "is_5008_b12", "serves": [{"need": "power", "how_well": 1}, {"need": "schemes", "how_well": 1}]},
+{"item_id": "is_5008_b13", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "is_5008_b14", "serves": [{"need": "hiring", "how_well": 1}, {"need": "service", "how_well": 1}]}
+]}

@@ -1,0 +1,12 @@
+{"items": [
+{"item_id": "idea_0", "serves": [{"need": "power", "how_well": 1}, {"need": "coldroom", "how_well": 0.5}]},
+{"item_id": "idea_1", "serves": [{"need": "power", "how_well": 0.5}]},
+{"item_id": "idea_2", "serves": [{"need": "coldroom", "how_well": 1}]},
+{"item_id": "idea_3", "serves": [{"need": "schemes", "how_well": 1}, {"need": "accounts", "how_well": 1}]},
+{"item_id": "idea_4", "serves": [{"need": "signage", "how_well": 1}]},
+{"item_id": "idea_5", "serves": [{"need": "security", "how_well": 1}]},
+{"item_id": "idea_6", "serves": [{"need": "delivery", "how_well": 1}]},
+{"item_id": "idea_7", "serves": [{"need": "billing", "how_well": 1}, {"need": "bookkeep", "how_well": 0.5}]},
+{"item_id": "idea_8", "serves": [{"need": "hiring", "how_well": 0.5}, {"need": "service", "how_well": 0.5}]},
+{"item_id": "idea_9", "serves": [{"need": "water", "how_well": 1}]}
+]}

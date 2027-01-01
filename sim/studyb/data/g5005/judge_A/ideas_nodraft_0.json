@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "idea_0", "serves": [{"need": "labels", "how_well": 1}, {"need": "packaging", "how_well": 1}]},
+{"item_id": "idea_1", "serves": [{"need": "packaging", "how_well": 1}, {"need": "delivery", "how_well": 1}]},
+{"item_id": "idea_2", "serves": [{"need": "digital", "how_well": 1}]},
+{"item_id": "idea_3", "serves": [{"need": "delivery", "how_well": 1}]},
+{"item_id": "idea_4", "serves": [{"need": "power", "how_well": 1}]},
+{"item_id": "idea_5", "serves": [{"need": "billing", "how_well": 1}]},
+{"item_id": "idea_6", "serves": [{"need": "service", "how_well": 1}]},
+{"item_id": "idea_7", "serves": [{"need": "photos", "how_well": 1}]},
+{"item_id": "idea_8", "serves": [{"need": "labels", "how_well": 1}, {"need": "packaging", "how_well": 0.5}]},
+{"item_id": "idea_9", "serves": [{"need": "labels", "how_well": 1}]},
+{"item_id": "idea_10", "serves": [{"need": "supplyrun", "how_well": 1}, {"need": "water", "how_well": 0.5}]},
+{"item_id": "idea_11", "serves": [{"need": "labels", "how_well": 1}]},
+{"item_id": "idea_12", "serves": [{"need": "supplyrun", "how_well": 1}]},
+{"item_id": "idea_13", "serves": [{"need": "coldroom", "how_well": 1}]},
+{"item_id": "idea_14", "serves": [{"need": "billing", "how_well": 1}]}
+]}
