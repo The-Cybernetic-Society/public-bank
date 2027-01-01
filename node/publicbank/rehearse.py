@@ -104,14 +104,30 @@ def _profile_text(p: dict) -> str:
     return "\n".join(f"{label}: {p.get(k) or 'not said'}" for k, label in FIELDS)
 
 
+_NOT_A_DESCRIPTION = re.compile(r"^(suggested from |nobody owns it yet|- )", re.I)
+
+
+def describe_for_owner(text: str) -> str:
+    """The one sentence of an idea's stored text that says what the thing is, for an owner being asked about it; '' when
+    there is none. A draft written from needs carries lines that are not a description and must not be shown in its
+    place: "Suggested from what <business> said it needs…" (names another business, and gives away that AI wrote it),
+    "Nobody owns it yet: lead it…" (an instruction for another page), and "- <business>: <its need>" (another business's
+    own words under its name). The stored text is not changed; this is only what the conversation shows."""
+    for sent in re.split(r"(?<=[.!?])\s+|\n", (text or "").strip()):
+        sent = sent.strip()
+        if sent and not _NOT_A_DESCRIPTION.match(sent):
+            return sent[:260]
+    return ""
+
+
 def _probe_text(d: dict, b: dict) -> str:
     pr = d["probes"][d["i"]]
-    first = re.split(r"(?<=[.!?])\s+|\n", pr["text"].strip())[0][:260]
+    first = describe_for_owner(pr["text"])
     # How many businesses have said yes so far is NOT shown with the question: an owner told "4 businesses have said yes" is
     # swayed by it, and the answer is meant to be about its own business. The count is still kept (`backers_then`), and the
     # record says for each idea whether this owner was shown it before answering (`saw_count`: false from here on).
     pr["saw_count"] = False
-    return (f"Idea {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n{first}\n\nCost: {_rupees(pr['cost'])}.\n\n"
+    return (f"Idea {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n" + (first + "\n" if first else "") + f"\nCost: {_rupees(pr['cost'])}.\n\n"
             "Would your business use this? Reply YES or NO. If you can, tell me why.")
 
 

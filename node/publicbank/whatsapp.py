@@ -500,7 +500,12 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=? WHERE id=?", (db.now(), m["id"]))
         sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
-        clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
+        st_c, d_c = get_state(phone)
+        clear_state(phone)
+        if (st_c == "p16" and d_c.get("iv")) or st_c in ("iq", "iq_end"):
+            # a real conversation keeps each answer as it is given, so "Nothing was saved" would not be true here
+            sender.text(phone, "Okay, I stopped. Your answers so far are kept. To go on, reply TALK. If you want them deleted, reply FLAG and tell us."); return
+        sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
     if w in ("hi", "hello", "hey", "namaste", "namaskar") and _invited(m) and not get_state(phone)[0]:
         return start_talk(phone, m)                    # a greeting in answer to the first message starts the conversation
     if w in ("hi", "hello", "hey", "namaste", "namaskar", "start") and _reask(phone):

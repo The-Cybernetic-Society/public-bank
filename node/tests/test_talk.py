@@ -288,6 +288,25 @@ assert rehearse.DONE in say("919000000003", "yes")
 rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Anjuna Bakes"][0])["record"]
 assert rec["idea"] is None and rec["idea_when"] is None
 
+# --- an idea is described to an owner by what it is, never by the lines a draft carries about where it came from ---------
+_draft = ("Suggested from what Mandrem Tailors said it needs, as something businesses could share. Nobody owns it yet: lead it if you'll "
+          "organise it, back it if your business wants it too.\n- Mandrem Tailors: a scooter for deliveries")
+assert rehearse.describe_for_owner(_draft) == ""                                           # nothing usable: title and cost only
+assert rehearse.describe_for_owner("The fund buys one scooter for deliveries. Shops book it by the hour.\n\n" + _draft) == "The fund buys one scooter for deliveries."
+assert rehearse.describe_for_owner("Suggested from 3 needs across 2 businesses. Nobody owns it yet: lead it.\n- A: x\n- B: y\nOne bulk order of boxes.") == "One bulk order of boxes."
+_q = rehearse._probe_text({"i": 0, "probes": [{"title": "Shared: scooter, delivery", "text": _draft, "cost": 10000, "backers": 0}]}, {})
+assert _q == "Idea 1 of 1\n\n*Shared: scooter, delivery*\n\nCost: ₹10,000.\n\nWould your business use this? Reply YES or NO. If you can, tell me why."
+assert "Mandrem" not in _q and "Suggested" not in _q and "Nobody owns" not in _q
+
+# --- CANCEL partway through a real conversation says what is true: the answers so far are kept ------------------------
+say("919000000001", "TALK")
+_turns = db.row(con.execute("SELECT COUNT(*) AS c FROM interview_turns").fetchone())["c"]
+out = say("919000000001", "CANCEL")
+assert out == "Okay, I stopped. Your answers so far are kept. To go on, reply TALK. If you want them deleted, reply FLAG and tell us."
+assert db.row(con.execute("SELECT COUNT(*) AS c FROM interview_turns").fetchone())["c"] == _turns and whatsapp.get_state("919000000001")[0] is None
+say("919000000200", "TRY 16")                                                              # a rehearsal keeps nothing, and says so
+assert say("919000000200", "CANCEL") == "Okay, I stopped. Nothing was saved. To start again, reply TALK."
+
 # --- what each owner saw is recorded: an idea put to it by the earlier code, count and all, is marked as seen -----------
 assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4}]})["probes"][0]["saw_count"] is True
 assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4, "saw_count": False}]})["probes"][0]["saw_count"] is False
