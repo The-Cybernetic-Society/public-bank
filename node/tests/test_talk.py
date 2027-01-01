@@ -470,6 +470,15 @@ d1, said = rehearse._step(con, "x", dict(d0, open=[]), "we use the neighbour's f
 FAIL["on"] = False
 assert said.startswith("Question 2 of 3") and d1["open"] == ["we use the neighbour's fan"]
 
+# a long answer (a voice note of several minutes) is kept whole; the recap shows its start
+long_said = " ".join(f"word{n}" for n in range(1200))                    # about 9,000 characters
+dl = {"step": "open1", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": [], "probes": [], "q1": "q"}
+FOLLOW.clear()
+dl, _ = rehearse._step(con, "x", dl, long_said)
+assert dl["answers"][-1]["said"] == long_said and len(long_said) > 8000
+rc = rehearse._recap(dict(dl, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
+assert "word0 word1" in rc and "word1199" not in rc and "…" in rc
+
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read
     def __init__(self, model, iterations=None): self.model, self.usage = model, type("U", (), {"iterations": iterations})()
