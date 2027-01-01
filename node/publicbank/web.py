@@ -1244,8 +1244,8 @@ PROPOSE_NOTE = "You're here to put a proposal of your own on the table. Register
 
 
 _APPLY_SEEN: dict[str, list[float]] = {}
-APPLY_PER_HOUR = int(os.environ.get("PB_APPLY_PER_HOUR", "6") or 6)        # per address; a shared connection at a session may register several shops
-APPLY_PER_HOUR_ALL = int(os.environ.get("PB_APPLY_PER_HOUR_ALL", "40") or 40)
+APPLY_PER_HOUR = int(os.environ.get("PB_APPLY_PER_HOUR", "20") or 20)      # per address: a room of owners on one wifi at a session must all get through
+APPLY_PER_HOUR_ALL = int(os.environ.get("PB_APPLY_PER_HOUR_ALL", "60") or 60)
 
 
 def _apply_allowed(request: Request, count: bool = False) -> bool:
