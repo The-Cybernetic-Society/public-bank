@@ -205,6 +205,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   model is not called and everything falls back to what a service with no key does. `PB_ASK_PER_DAY` (default 20) caps one person's
   free-form questions. WhatsApp `COSTS` (treasurer) shows the month; `whatsapp.cost_watch` tells `PB_WA_TREASURERS` once at 80%, once at
   100%, and one line a week from Friday while anything was spent. The provider's console is the bill; this is the service's own count.
+  Which model answered (1 Jan; `aicost.served`, `ai_calls.served_model`, `ai_calls.fallback`). Every call allows a server-side fallback,
+  so the model asked for (`ai_calls.model`) is not always the one that wrote the reply. Each logged call now also keeps the model
+  the provider says produced the message (the response's top-level `model`) and whether a fallback model ran (a `fallback_message`
+  entry in `usage.iterations`): 1, 0, or NULL when the response did not say (the scripted model in tests, a call that failed before an
+  answer). Rows written before this are NULL in both and cannot be filled in afterwards. Cost is still worked out from the model asked for.
   Sarvam for voice notes (19 Dec): with `PB_STT_URL=https://api.sarvam.ai/speech-to-text`, `stt._sarvam` sends the `api-subscription-key`
   header, `model` (default `saaras:v4`), `language_code` (default `unknown` = detect) and optional `mode` (`PB_STT_MODE`), and reads
   `transcript`. Chosen because it lists Konkani and code-mixed speech; its REST endpoint is for notes of about thirty seconds.
