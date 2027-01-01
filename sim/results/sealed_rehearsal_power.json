@@ -1,0 +1,87 @@
+{
+ "note": "stand-in predictors of known skill on made-up businesses; no language model",
+ "trials": 300,
+ "turnout": 0.8,
+ "table": [
+  {
+   "skill": 0.0,
+   "brier_listened": 0.22853492416794513,
+   "brier_own_words": 0.20298054742220714,
+   "brier_base": 0.22853492416794513,
+   "passes": 0.0,
+   "fails": 0.8266666666666667,
+   "inconclusive": 0.17333333333333334,
+   "listening_adds_yes": 0.0
+  },
+  {
+   "skill": 0.05,
+   "brier_listened": 0.21189088284251678,
+   "brier_own_words": 0.20352820881965936,
+   "brier_base": 0.22841664770795234,
+   "passes": 0.0033333333333333335,
+   "fails": 0.4533333333333333,
+   "inconclusive": 0.5433333333333333,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 0.1,
+   "brier_listened": 0.19682055267765583,
+   "brier_own_words": 0.20375870607392713,
+   "brier_base": 0.2290299900750414,
+   "passes": 0.29333333333333333,
+   "fails": 0.17666666666666667,
+   "inconclusive": 0.53,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 0.15,
+   "brier_listened": 0.1813120805810046,
+   "brier_own_words": 0.20328320622061818,
+   "brier_base": 0.22853305510635238,
+   "passes": 0.7733333333333333,
+   "fails": 0.02,
+   "inconclusive": 0.20666666666666667,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 0.2,
+   "brier_listened": 0.16746223986292455,
+   "brier_own_words": 0.20294976681788587,
+   "brier_base": 0.2285606285387851,
+   "passes": 0.9166666666666666,
+   "fails": 0.0,
+   "inconclusive": 0.08333333333333333,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 0.25,
+   "brier_listened": 0.1548508358561201,
+   "brier_own_words": 0.2033376873402903,
+   "brier_base": 0.22939731511849032,
+   "passes": 0.98,
+   "fails": 0.0,
+   "inconclusive": 0.02,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 0.5,
+   "brier_listened": 0.10156570937981771,
+   "brier_own_words": 0.20336312665080272,
+   "brier_base": 0.22916475982868648,
+   "passes": 1.0,
+   "fails": 0.0,
+   "inconclusive": 0.0,
+   "listening_adds_yes": 1.0
+  },
+  {
+   "skill": 1.0,
+   "brier_listened": 0.05977879234830091,
+   "brier_own_words": 0.20327081472573855,
+   "brier_base": 0.22853024092163982,
+   "passes": 1.0,
+   "fails": 0.0,
+   "inconclusive": 0.0,
+   "listening_adds_yes": 0.9466666666666667
+  }
+ ]
+}
