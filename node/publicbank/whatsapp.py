@@ -570,7 +570,7 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         clear_state(phone)
         return alarm(phone, m, text, via)
     if state == "p16":
-        heard = f'I heard: "{text[:900]}"\n\n' if via == "voice" else ""
+        heard = f'I heard: "{rehearse._clip(text, 900)}"\n\n' if via == "voice" else ""      # a long note is shown by its start; all of it is kept
         try:
             nd, say = rehearse.reply(con, m["id"], d, text, via)
         except interview.Unavailable as e:
@@ -1282,7 +1282,7 @@ def try_out(phone: str, m: dict | None, what: str) -> None:
                 lines.append(f"{label} ({name}): failed, {type(e).__name__}: {str(e)[:120]}")
         sender.text(phone, "Template test.\n" + "\n".join(lines)); return
     set_state(phone, "try", {})
-    sender.text(phone, "Test mode. Send a voice note (under 30 seconds) and I'll show what I heard. Nothing is saved and no business is "
+    sender.text(phone, "Test mode. Send a voice note (up to 10 minutes) and I'll show what I heard. Nothing is saved and no business is "
                        "messaged. Reply TRY TEMPLATE to have both templates sent to this number, TRY TALK to rehearse the conversation, "
                        "TRY 16 to rehearse as a sixteenth business (add FIRST, MIDDLE or LAST), TRY AS and a business's name to see what its owner would see, CANCEL to stop.")
 

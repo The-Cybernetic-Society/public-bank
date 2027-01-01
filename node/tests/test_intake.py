@@ -329,6 +329,18 @@ assert stt.transcribe(note) == "part0 part1 part2 part3 part4 part5 part6"
 short = _note(20)
 stt.transcriber = lambda audio, mime: "whole" if audio == short else "cut"
 assert stt.transcribe(short) == "whole"                                    # a short note goes as it came
+ten = _note(600)                                                           # ten minutes: taken, in 24 pieces, joined in order
+order10 = {x: n for n, x in enumerate(stt.split_ogg_opus(ten))}
+stt.transcriber = lambda audio, mime: f"p{order10[audio]}"
+assert stt.MAX_SECONDS == 600 and len(order10) == 24 and stt.transcribe(ten) == " ".join(f"p{n}" for n in range(24)) and not stt.too_long
+flaky = {"n": 0}
+def _once_bad(audio, mime):                                                # one piece failing once does not lose the note: it is tried again
+    if order10[audio] == 7 and not flaky["n"]:
+        flaky["n"] += 1
+        raise RuntimeError("timeout")
+    return f"p{order10[audio]}"
+stt.transcriber = _once_bad
+assert stt.transcribe(ten) == " ".join(f"p{n}" for n in range(24)) and flaky["n"] == 1
 stt.transcriber = lambda audio, mime: (_ for _ in ()).throw(AssertionError("a note over the limit must not be sent anywhere"))
 assert stt.transcribe(_note(stt.MAX_SECONDS + 30, 5.0)) is None and stt.too_long and "seconds" in stt.last_error
 stt.transcriber = lambda audio, mime: "ok"

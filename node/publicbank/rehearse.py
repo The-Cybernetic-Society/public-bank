@@ -50,6 +50,9 @@ SHARE_ASK = "You said you could share {words}. What exactly, and when is it free
 SHARE_BLANK = "What does your business have that sits unused part of the week? For example a vehicle, a machine, a room or a skill. When is it free?"
 
 
+SAID_MAX = 12000      # characters of one answer that are kept: a ten-minute voice note is about 8,000; it was 2,000, about two minutes of speech
+
+
 def _clip(words: str, n: int = 160) -> str:
     """Someone's own words for quoting back: one line, and cut at a word with … when long (a need may be several joined)."""
     words = " ".join(str(words or "").split())
@@ -423,7 +426,7 @@ def _recap(d: dict, b: dict) -> str:
     if d.get("answers"):
         # every point the owner made, under the question it was about, whether it came as an answer, after a follow-up, or late
         for key, head in (("need", "About what you need, you said:"), ("share", "About what you could share, you said:"), ("idea", "Your idea:")):
-            pts = [f"- {a['said']}" for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
+            pts = [f"- {_clip(a['said'], 400)}" for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
             if pts:
                 lines.append(head + "\n" + "\n".join(pts))
     else:                                                 # a conversation begun before answers were kept one by one
@@ -458,7 +461,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     """Take what was said and return (the state to keep, or None when the rehearsal is over; what to say). Raises
     interview.Unavailable when the model was needed and could not be asked; the state is unchanged, so saying it again
     carries on."""
-    text = " ".join(text.split())[:2000]
+    text = " ".join(text.split())[:SAID_MAX]
     b = board(con, d["pool"], d["pos"], d.get("node"))
     step = d["step"]
     if step in ("describe", "confirm"):
@@ -634,7 +637,7 @@ def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | 
     nd, say = _step(con, who, d, text)
     if not iv:
         return nd, say
-    interview._add(con, iv, "owner", " ".join(text.split())[:2000], via)
+    interview._add(con, iv, "owner", " ".join(text.split())[:SAID_MAX], via)
     if nd is None:
         rec = record(d)
         interview._set(con, iv, status="confirmed", confirmed=json.dumps(rec, ensure_ascii=False), reading=None)
