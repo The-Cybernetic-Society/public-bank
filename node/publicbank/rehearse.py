@@ -162,6 +162,8 @@ FACTS = [
     # is it a loan, do I get money
     ("This is a grant. It is not a loan. Nobody has to pay it back.",
      "the person who runs the fund, in writing, 1 Jan 2027: 'this is a pure grant. It's not a loan.'"),
+    ("You do not have to pay anything to take part.",
+     "the person who runs the fund, in writing, 1 Jan 2027: 'taking part is free.'"),
     ("The fund does not give money to a business. It buys things that several businesses share, and it pays the seller directly.",
      "front page: 'A ₹5 lakh common fund for what Goan businesses buy and run together ... the businesses vote; the fund pays the vendor.'"),
     ("This is not a bank and not a government scheme.",

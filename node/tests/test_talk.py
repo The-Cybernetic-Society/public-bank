@@ -364,7 +364,7 @@ assert say(S4, "a drying rack. is this the vote?") == "This chat is not the vote
 assert any("not the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
 # the facts cover what owners ask first; each names where it comes from; a thing not decided is said to be not decided; none breaks the plain-words rule
 fx = " ".join(FOLLOW_SEEN[-1]["facts"])
-assert FOLLOW_SEEN[-1]["facts"][1] == "This is a grant. It is not a loan. Nobody has to pay it back." and "does not give money" in FOLLOW_SEEN[-1]["facts"][2]
+assert FOLLOW_SEEN[-1]["facts"][1] == "This is a grant. It is not a loan. Nobody has to pay it back." and FOLLOW_SEEN[-1]["facts"][2] == "You do not have to pay anything to take part." and "does not give money" in FOLLOW_SEEN[-1]["facts"][3]
 for must in ("does not give money to a business", "not a bank", "Each business has one vote", "never decides anything", "The date of the vote is not decided yet.",
              "remove the names of people and businesses", "The Cybernetic Society runs", "I am not a person", "reply CANCEL", "reply STOP", "reply FLAG", "not keep the recording"):
     assert must in fx, must
