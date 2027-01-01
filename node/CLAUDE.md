@@ -180,8 +180,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   `idea` and `idea_when` ("before_ideas"; "after_ideas" for an owner who was already being shown ideas when this came in and was asked
   after them; null for one already at the recap, who is not asked). Also since 1 Jan the first two questions start from what the owner
   told us when registering, shown back in its own words (`rehearse.need_question`, `share_question`; clipped at a word past 160
-  characters): "You told us you need: … How do you manage without it today?" and "You told us you could share: … When is it free, and
-  what would you like in return?", with a plain question for a blank (`NEED_BLANK`, `SHARE_BLANK`). The general first question
+  characters): "You told us you need: … How do you manage without it today?" and "You said you could share equipment and space. What exactly, and when is it free?" (the form
+  asked this as tick boxes, so what is on file is a kind of thing, not a thing), with a plain question for a blank (`NEED_BLANK`, `SHARE_BLANK`). The general first question
   (`OPEN_1`) and the AI-written follow-up are gone, so no model is called for the questions; it is still called to read a profile
   correction and to pick which ideas to ask about. The record keeps `questions` (the two as asked; `OPEN_1` for a conversation begun
   before this) and `share_answer`, which is also written to `twin_answers` (kind `share`, key the business) for finding swaps. No vector is written: the five sliders stay as the owner set

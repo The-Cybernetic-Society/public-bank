@@ -43,8 +43,11 @@ OPEN_1 = "What costs your business the most time or money right now?"      # the
 # could share. Asking a general question again ignored those answers. The owner's own words are shown back, clipped if long.
 NEED_ASK = 'You told us you need:\n"{words}"\n\nHow do you manage without it today?'
 NEED_BLANK = "What would help your business most right now?"
-SHARE_ASK = 'You told us you could share:\n"{words}"\n\nWhen is it free, and what would you like in return?'
-SHARE_BLANK = "What do you have that another business could use sometimes? For example space, a tool, a vehicle, a skill or spare stock."
+# The form asked what a business could share as tick boxes (equipment, space, staff time, a skill or training, co-marketing,
+# contacts), so the answer on file is a kind of thing, not a thing. The second question asks what it actually is and when
+# it is free: that is what can be matched with another business's need.
+SHARE_ASK = "You said you could share {words}. What exactly, and when is it free?"
+SHARE_BLANK = "What does your business have that sits unused part of the week? For example a vehicle, a machine, a room or a skill. When is it free?"
 
 
 def _clip(words: str, n: int = 160) -> str:
@@ -61,8 +64,11 @@ def need_question(profile: dict) -> str:
 
 
 def share_question(profile: dict) -> str:
-    words = _clip(profile.get("offer"))
-    return SHARE_ASK.replace("{words}", words) if words else SHARE_BLANK
+    parts = [x.strip(" .") for x in re.split(r"[;,\n]+", str(profile.get("offer") or "")) if x.strip(" .")]      # the form stores its ticks joined by commas
+    if not parts:
+        return SHARE_BLANK
+    words = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]      # equipment, space and staff time
+    return SHARE_ASK.replace("{words}", _clip(words))
 IDEA_ASK = "The fund can pay for one thing that you and other businesses share. What should it be?"
 FIRST_ASK = "You are the first to answer, so you start the list. " + IDEA_ASK
 # Every owner is asked IDEA_ASK, and before any idea from another business is shown: an answer given after seeing others'

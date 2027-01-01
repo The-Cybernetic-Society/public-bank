@@ -130,7 +130,7 @@ say("919000000001", "quotes")
 FAIL["on"] = True
 n_calls = len(calls)
 out = say("919000000001", "About ten")
-assert out == 'Question 2 of 3\n\nWhat do you have that another business could use sometimes? For example space, a tool, a vehicle, a skill or spare stock.'   # nothing to share was given on the form
+assert out == 'Question 2 of 3\n\nWhat does your business have that sits unused part of the week? For example a vehicle, a machine, a room or a skill. When is it free?'   # nothing to share was given on the form
 assert len(calls) == n_calls
 FAIL["on"] = False
 iv = interview.of_node(con, CAFE)
@@ -183,7 +183,7 @@ assert rec["probes"] == [{"proposal": "p16_2", "title": "Delivery scooter", "ans
 assert [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"] and d[0]["turns"][-1]["text"] == out and "name" not in d[0]
 kinds = [x["purpose"] for x in db.rows(con.execute("SELECT purpose FROM ai_calls WHERE ok=1").fetchall())]
 assert kinds.count("rehearse_follow") == 0 and kinds.count("rehearse_choose") == 1           # no AI follow-up question any more
-assert rec["questions"][0].startswith("You told us you need:") and rec["questions"][1].startswith("What do you have that another business could use")
+assert rec["questions"][0].startswith("You told us you need:") and rec["questions"][1].startswith("What does your business have that sits unused part of the week?")
 assert rec["share_answer"] == "The power trips every evening"                               # whatever was said to the sharing question, kept by itself
 assert core.twin_answers_of(con, biz["Cafe Bodega"][1]["id"]).get("share:" + CAFE) or db.row(con.execute("SELECT answer FROM twin_answers WHERE kind='share' AND node_id=?", (CAFE,)).fetchone())["answer"] == "The power trips every evening"
 
@@ -226,7 +226,7 @@ out = say("919000000200", "Kokum Press in Aldona, we print menus and labels, thr
 assert "Name: Kokum Press" in out and "Needs: not said" in out and "Could share: a spare room" in out and "Reply OK" in out
 assert "Needs: a cutter" in say("919000000200", "we need a cutter")
 assert say("919000000200", "ok") == 'Question 1 of 3\n\nYou told us you need:\n"a cutter"\n\nHow do you manage without it today?'
-assert say("919000000200", "Cutting by hand takes all day") == 'Question 2 of 3\n\nYou told us you could share:\n"a spare room"\n\nWhen is it free, and what would you like in return?'
+assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nYou said you could share a spare room. What exactly, and when is it free?"
 assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
 out = say("919000000200", "A shared cutter")
 assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "said yes" not in out
@@ -299,7 +299,11 @@ _q = rehearse.need_question({"need": _long})
 assert _q.startswith('You told us you need:\n"equipment; marketing; a bigger oven') and _q.endswith('…"\n\nHow do you manage without it today?') and len(_q) < 260 and "  " not in _q
 assert rehearse.need_question({"need": "AC\n\nand   a fan"}) == 'You told us you need:\n"AC and a fan"\n\nHow do you manage without it today?'
 assert rehearse.need_question({"need": None}) == rehearse.NEED_BLANK == "What would help your business most right now?"
-assert rehearse.share_question({"offer": "space; staff time"}) == 'You told us you could share:\n"space; staff time"\n\nWhen is it free, and what would you like in return?'
+assert rehearse.share_question({"offer": "equipment"}) == "You said you could share equipment. What exactly, and when is it free?"
+assert rehearse.share_question({"offer": "space; staff time"}) == "You said you could share space and staff time. What exactly, and when is it free?"
+assert rehearse.share_question({"offer": "equipment; space; a skill or training; contacts"}) == "You said you could share equipment, space, a skill or training and contacts. What exactly, and when is it free?"
+assert rehearse.share_question({"offer": "equipment, space, staff time"}) == "You said you could share equipment, space and staff time. What exactly, and when is it free?"   # as the form stores it
+assert rehearse.share_question({"offer": " ; "}) == rehearse.SHARE_BLANK
 assert rehearse.share_question({}) == rehearse.SHARE_BLANK
 assert rehearse.need_question({"need": "एक बड़ा ओवन"}) == 'You told us you need:\n"एक बड़ा ओवन"\n\nHow do you manage without it today?'     # their words, in their language
 # a conversation begun with the earlier first question keeps saying so in its record
