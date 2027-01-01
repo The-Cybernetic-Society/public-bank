@@ -501,6 +501,20 @@ rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"
 assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
 rehearse.SHOW_IDEAS = True
 
+# --- an owner who passes on the idea question is asked once more, in other words; a second pass is taken ---------------
+di = {"step": "idea", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": ["a", "b"], "probes": [], "q1": "q", "q2": "q2",
+      "idea_when": "before_ideas", "answers": [{"q": "need", "kind": "main", "asked": "q", "said": "a"}, {"q": "share", "kind": "main", "asked": "q2", "said": "b"}]}
+FOLLOW.clear(); rehearse.SHOW_IDEAS = False
+d1, said = rehearse._step(con, "x", json.loads(json.dumps(di)), "nothing")
+assert said == rehearse.IDEA_AGAIN and d1["step"] == "idea" and d1["answers"][-1]["skipped"] is True and not d1.get("idea")
+d2, said = rehearse._step(con, "x", json.loads(json.dumps(d1)), "a shared van for deliveries")
+assert d2["idea"] == "a shared van for deliveries" and d2["answers"][-1]["asked"] == rehearse.IDEA_AGAIN and d2["step"] == "recap" and "Your idea:" in said
+d3, said = rehearse._step(con, "x", json.loads(json.dumps(d1)), "no")                      # a second pass: not asked a third time
+assert d3["idea"] is None and d3["step"] == "recap" and rehearse.IDEA_AGAIN not in said
+d4, said = rehearse._step(con, "x", json.loads(json.dumps(di)), "one cold room for the lane")   # an owner who answers is not asked again
+assert d4["idea"] == "one cold room for the lane" and rehearse.IDEA_AGAIN not in said
+rehearse.SHOW_IDEAS = True
+
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read
     def __init__(self, model, iterations=None): self.model, self.usage = model, type("U", (), {"iterations": iterations})()
