@@ -1449,9 +1449,13 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 # What the study and the AI do with someone's words is in the privacy policy every business agreed to when it registered.
 # It is not repeated here: the first message is about the business, not about us.
 # Plain words, short sentences, no idioms: many owners do not have English as a first language.
+# The languages named are ones the transcription model lists (Saaras: 22 Indian languages and English, the language found
+# by itself, mixed speech such as Hindi with English handled) and the ones most spoken by owners in Goa. A typed answer in any
+# language is read by the AI, which writes its follow-up in the owner's language. The three main questions are in English.
+LANGUAGES = "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages."
 TALK_INTRO = ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
               "I will ask you 3 short questions. Then I will show you a few ideas and ask if your business would use them. "
-              "You can type or send a voice note, in any language.\n\n" + rehearse.PROMISE)
+              "You can type or send a voice note. " + LANGUAGES + "\n\n" + rehearse.PROMISE)
 
 
 def start_talk(phone: str, m: dict | None) -> None:

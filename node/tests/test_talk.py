@@ -418,6 +418,7 @@ FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need"
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
 # --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
+assert "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages." in whatsapp.TALK_INTRO and "in any language" not in whatsapp.TALK_INTRO
 assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
 assert any("without your name" in f for f, _ in rehearse.FACTS)
 # nothing an owner can be sent promises that something will be kept private: a model reads the answers, and that cannot be promised
