@@ -496,7 +496,9 @@ out = say(S5, "one cutting table for all the tailors")
 assert out.startswith("Here's what I wrote down for Anjuna Threads") and "Idea 1 of" not in out and "ideas for the fund" not in out and "Delivery scooter" not in out
 assert "Your idea:\n- one cutting table for all the tailors" in out and "Your share of the fund" not in out and "Did I get that right? Reply YES" in out
 assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose          # the model is not asked to pick ideas either
-assert say(S5, "yes").startswith("Thanks! I've saved your answers.")
+out = say(S5, "yes")
+assert out.startswith("Thanks! I've saved your answers.") and "In the vote, ideas from businesses will be mixed with the same number of ideas written by AI." in out
+assert any(f == rehearse.MIXED for f, _ in rehearse.FACTS)
 rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"])["record"]
 assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
 rehearse.SHOW_IDEAS = True
