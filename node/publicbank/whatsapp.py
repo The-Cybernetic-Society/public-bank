@@ -1214,6 +1214,16 @@ def rank_button(phone: str, m: dict, key: str, val: str, d: dict) -> None:
 # --- approve ----------------------------------------------------------------
 def start_approve(phone: str, m: dict, node: dict, rnd: dict) -> None:
     plan = db.row(con.execute("SELECT * FROM plans WHERE id=?", (rnd["winner_plan_id"],)).fetchone())
+    if rnd.get("ballot_kind") == "ticks" and core.children(con, node["id"]):
+        # a pool's tick vote, in plain words and with the rule as it really is: businesses decide, and silence is neither yes nor no
+        spent = sum(int(v or 0) for v in db.j(plan["amounts"], {}).values())
+        fund = core.spendable_budget(con, rnd)
+        rule = ("It goes ahead if more than half of the businesses that answer say yes." if node.get("pool_ratify") == "majority"
+                else "It goes ahead only if every business says yes.")
+        text = (f"The votes are counted at the {node['name']}. This is what the fund would pay for:\n" + "\n".join(plan_lines(con, rnd, plan))
+                + (f"\n\n{rupees(fund - spent)} of {rupees(fund)} is not used in this plan." if fund > spent else "")
+                + f"\n\nDoes your business agree? {rule}")
+        sender.buttons(phone, text, [(f"ra:{plan['id']}:approve", "Approve"), (f"ra:{plan['id']}:reject", "Reject")]); return
     eligible = len(core.active_members(con, node["id"]))
     need = -(-node["ratify_pct"] * eligible // 100)
     text = (f"{node['name']}: the winning plan is {RULE_NAMES.get(plan['rule'], plan['rule'])}.\n" + "\n".join(plan_lines(con, rnd, plan))

@@ -7,6 +7,7 @@ shops first, then cheaper cost, then alphabetical title, then proposal ID.
 from __future__ import annotations
 
 import json
+import os
 import re
 from fractions import Fraction
 from typing import Iterable
@@ -139,6 +140,42 @@ def _pure_equal_shares(
     return amounts, clean_receipts, unspent, notes
 
 
+COMPLETION_STEP_PAISE = 500_00      # each round of raising, every voter's share goes up by ₹500
+
+
+def _equal_shares_add1u(proposals: list[dict], ballots: list[dict], budget_paise: int) -> tuple[dict[str, int], dict[str, dict[str, int]], int, list[str]]:
+    """Equal Shares with the completion used where it runs for real (Add1U). Plain Equal Shares stops when no idea's
+    own supporters can pay for it from their shares, and in groups this small that leaves about half the fund unspent.
+    Add1U runs it again with every voter's share raised a step at a time, keeps the last result that fits the real
+    fund, and then adds the most-ticked ideas that what is left can still pay for. Off unless PB_TICK_COMPLETION=add1u.
+    The same steps as sim/smallgroup/rules.py (mes_add1u), so the study and the service count alike."""
+    amounts, receipts, unspent, _ = _pure_equal_shares(proposals, ballots, budget_paise)
+    plain = sum(amounts.values())
+    n = len(ballots)
+    ticked = {p["id"] for p in proposals for b in ballots if p["id"] in (db.j(b["picks"], []) if isinstance(b["picks"], str) else b["picks"])}
+    reachable = sum(_prop_cost(p) for p in proposals if p["id"] in ticked)
+    virtual, raised = budget_paise, 0
+    while n and sum(amounts.values()) < min(budget_paise, reachable) and virtual <= 50 * budget_paise:
+        virtual += COMPLETION_STEP_PAISE * n
+        nxt = _pure_equal_shares(proposals, ballots, virtual)
+        if sum(nxt[0].values()) > budget_paise:
+            break
+        if nxt[0] != amounts:
+            raised = (virtual - budget_paise) // n
+        amounts, receipts = nxt[0], nxt[1]
+    count = {p["id"]: sum(1 for b in ballots if p["id"] in (db.j(b["picks"], []) if isinstance(b["picks"], str) else b["picks"])) for p in proposals}
+    left, filled = budget_paise - sum(amounts.values()), []
+    for p in sorted(proposals, key=lambda p: (-count[p["id"]], _prop_cost(p), p.get("title", p["id"]).lower(), p["id"])):
+        if not amounts[p["id"]] and count[p["id"]] and 0 < _prop_cost(p) <= left:
+            amounts[p["id"]] = _prop_cost(p); left -= _prop_cost(p); filled.append(p.get("title", p["id"]))
+    funded_n = sum(1 for v in amounts.values() if v > 0)
+    notes = [f"Equal Shares with completion (Add1U) funded {funded_n} of {len(proposals)} ideas; {convo.rupees(left)} unspent. "
+             f"Plain Equal Shares alone would have spent {convo.rupees(plain)}."
+             + (f" Shares were raised by {convo.rupees(raised)} each to reach this." if raised else "")
+             + (f" Added from what was left, most ticked first: {', '.join(filled)}." if filled else "")]
+    return amounts, receipts, left, notes
+
+
 def _is_valid_tick_voter(con, rnd: dict, member_id: str) -> bool:
     """Defense-in-depth: ignore ballots from removed or unverified shops (or non-coordinators in nodes pools)."""
     try:
@@ -163,7 +200,8 @@ def tally_equal_shares(con, round_id: str) -> dict:
     props = core.eligible_proposals(con, round_id)
     ballots = [b for b in tick_ballots_of(con, round_id) if _is_valid_tick_voter(con, rnd, b["member_id"])]
     budget = core.spendable_budget(con, rnd)
-    amounts, receipts, _, notes = _pure_equal_shares(props, ballots, budget)
+    rule = _equal_shares_add1u if os.environ.get("PB_TICK_COMPLETION", "").strip().lower() == "add1u" else _pure_equal_shares
+    amounts, receipts, _, notes = rule(props, ballots, budget)
     with db.tx(con):
         con.execute("DELETE FROM plans WHERE round_id=?", (round_id,))
         plid = db.new_id("pl_")

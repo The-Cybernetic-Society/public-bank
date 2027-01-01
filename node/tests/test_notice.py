@@ -100,7 +100,7 @@ assert out.startswith("Notice (result): 3 businesses") and "The votes are counte
 assert say(BOSS, "NOTICE SEND " + out.split("NOTICE SEND ")[1].split()[0]).startswith("Sent to 3")
 assert len(templates_to()) == 6
 out = say("919000000003", "ok")
-assert "the winning plan is" in out and "Approve" in out
+assert "This is what the fund would pay for" in out and "is not used in this plan" in out and "more than half of the businesses that answer" in out and "Approve" in out
 assert "Approved" in say("919000000003", "1")
 out = say(BOSS, "NOTICE RESULT")
 assert out.startswith("Notice (result): 0 businesses") and "Chorao Cycles (has answered)" in out

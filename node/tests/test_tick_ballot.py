@@ -524,4 +524,25 @@ _b = [{"member_id": v, "picks": ["p_big"] if i < 6 else (["p_small"] if i < 11 e
 _amt, _, _, _ = tick_ballot._pure_equal_shares(_three, _b, 500000_00)
 assert _amt == {"p_big": 200000_00, "p_small": 150000_00}, _amt   # 6 hold ₹2,00,000 and 5 hold ₹1,66,666: both are paid for
 
+
+# --- completion (Add1U), off unless switched on: the same votes, more of the fund used, never more than the fund ---------
+_ideas = [{"id": "p_scoot", "title": "Scooter", "ideal_paise": 120000_00}, {"id": "p_book", "title": "Bookkeeper", "ideal_paise": 90000_00},
+          {"id": "p_cold", "title": "Cold room", "ideal_paise": 180000_00}, {"id": "p_pack", "title": "Packaging", "ideal_paise": 75000_00}]
+_t = [["p_scoot", "p_book"], ["p_book"], ["p_scoot", "p_book", "p_cold", "p_pack"], ["p_scoot", "p_cold"], ["p_cold"],
+      ["p_scoot", "p_book", "p_cold", "p_pack"], [], ["p_scoot", "p_cold"], ["p_scoot"], ["p_scoot"]]
+_b = [{"member_id": f"m_{i}", "picks": t} for i, t in enumerate(_t)]
+_plain = tick_ballot._pure_equal_shares(_ideas, _b, 500000_00)
+assert _plain[0] == {"p_scoot": 120000_00, "p_book": 90000_00, "p_cold": 0, "p_pack": 0} and _plain[2] == 290000_00      # ₹2,90,000 left, the cold room (5 of 10) unpaid
+_full = tick_ballot._equal_shares_add1u(_ideas, _b, 500000_00)
+assert _full[0]["p_cold"] == 180000_00 and _full[0]["p_scoot"] and _full[0]["p_book"], _full[0]
+assert sum(_full[0].values()) <= 500000_00 and _full[2] == 500000_00 - sum(_full[0].values()) and "Add1U" in _full[3][0]
+for _trial in range(60):
+    _r = random.Random(9000 + _trial)
+    _ps = [{"id": f"p{j}", "title": f"Idea {j}", "ideal_paise": _r.randrange(1, 21) * 10000_00} for j in range(_r.randrange(5, 13))]
+    _bs = [{"member_id": f"m{i:02d}", "picks": [p["id"] for p in _ps if _r.random() < 0.35]} for i in range(_r.randrange(8, 16))]
+    _a0, _a1 = tick_ballot._pure_equal_shares(_ps, _bs, 500000_00), tick_ballot._equal_shares_add1u(_ps, _bs, 500000_00)
+    assert sum(_a1[0].values()) <= 500000_00 and sum(_a1[0].values()) >= sum(_a0[0].values()), _trial
+    assert all(v in (0, p["ideal_paise"]) for p in _ps for v in [_a1[0][p["id"]]])
+    assert all(not _a1[0][p["id"]] or any(p["id"] in b["picks"] for b in _bs) for p in _ps)          # nothing nobody ticked
+
 print("TICK BALLOT OK · 300 random rounds · 3x60 tie-breaks · guards · parser · full journey · hash preserved")
