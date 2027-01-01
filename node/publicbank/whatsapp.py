@@ -159,6 +159,8 @@ if PROVIDER == "twilio":
 def send(phone: str, text: str) -> bool:
     """A notification: free text inside the member's 24-hour window, else the template. False if nothing could go."""
     m = member_for(phone)
+    if opted_out(m):
+        return False                                   # said STOP: no notification goes, by text or by template
     inside = bool(m and m.get("wa_last_in_at") and m["wa_last_in_at"] > db.now() - WINDOW)
     try:
         if inside or not TEMPLATE:
@@ -311,6 +313,10 @@ def handle_twilio(form: dict) -> None:
         handle_message(phone, name, msg)
     except Exception:
         log.exception("wa twilio message %s", mid)
+        try:            # never silence: the owner would wait for an answer that is not coming
+            sender.text(phone, "Sorry, something went wrong on our side. Please send that again.")
+        except Exception:
+            log.exception("wa twilio apology %s", mid)
     try:
         cost_watch()
     except Exception:
@@ -386,7 +392,7 @@ def handle_message(phone: str, name: str | None, msg: dict) -> None:
     elif t == "button":   # a quick-reply button on a template: the payload we set when sending, else the button's words
         b = msg.get("button") or {}
         on_button(phone, name, m, b.get("payload") or b.get("text") or "")
-    else:
+    elif not _reask(phone):
         menu(phone, m)
 
 
@@ -399,7 +405,25 @@ def member_for(phone: str) -> dict | None:
 
 def touch(m: dict) -> None:
     with db.tx(con):
-        con.execute("UPDATE members SET wa_last_in_at=?, wa_opt_in_at=COALESCE(wa_opt_in_at,?) WHERE id=?", (db.now(), db.now(), m["id"]))
+        # opted in by writing to us the FIRST time only: after STOP a later "thanks" must not quietly opt the owner back in
+        con.execute("UPDATE members SET wa_opt_in_at=CASE WHEN wa_last_in_at IS NULL THEN COALESCE(wa_opt_in_at,?) ELSE wa_opt_in_at END, wa_last_in_at=? WHERE id=?",
+                    (db.now(), db.now(), m["id"]))
+
+
+def opted_out(m: dict | None) -> bool:
+    """Said STOP and has not said START since."""
+    return bool(m and m.get("wa_last_in_at") and not m.get("wa_opt_in_at"))
+
+
+STOP_WORDS = {"stop", "stop please", "please stop", "pls stop", "stop pls", "unsubscribe", "stop messages", "stop messaging me", "stop it"}
+
+
+def _reask(phone: str) -> bool:
+    """With a conversation open, say its open question again (for a greeting, a photo, a sticker). False when none is open."""
+    state, d = get_state(phone)
+    if state == "p16" and d.get("last"):
+        sender.text(phone, d["last"]); return True
+    return False
 
 
 def ensure_member(phone: str, name: str | None, m: dict | None) -> dict:
@@ -483,6 +507,11 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     word, _, rest = text.partition(" ")
     w = word.lower().strip()
     plain = " ".join(text.lower().split()).strip(" .!")
+    if " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split()) in STOP_WORDS:     # "Stop.", "STOP!", "please stop": in any state, before anything else
+        clear_state(phone)
+        if m:
+            with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
+        sender.text(phone, templates.REPLIES["stop"]); return
     low_norm = " ".join(text.lower().split())
     tokens = text.split()
     low_tokens = [t.lower() for t in tokens]
@@ -594,10 +623,13 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         sender.text(phone, templates.REPLIES["stop"]); return
     if w == "start" and m and not m.get("wa_opt_in_at"):
         if st == "checkin": clear_state(phone)
-        touch(m); sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
+        with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=? WHERE id=?", (db.now(), m["id"]))
+        sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
         clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
     if w in ("hi", "hello", "start", "hey", "namaste", "namaskar"):
+        if _reask(phone):
+            return                                     # mid-conversation a greeting gets the open question again, not a menu of commands
         if not st or st == "checkin":
             ci = _pending_checkin_for(m)
             if ci:
@@ -1438,7 +1470,7 @@ def put_question(pool: dict, q: dict) -> int:
     for k in core.children(con, pool["id"]):
         for c in coordinators(k["id"]):
             ph = c.get("wa_phone")
-            if not ph or ph in seen:
+            if not ph or ph in seen or opted_out(c):
                 continue
             seen.add(ph)
             inside = bool(c.get("wa_last_in_at") and c["wa_last_in_at"] > db.now() - WINDOW)

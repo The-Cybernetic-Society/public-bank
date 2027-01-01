@@ -178,6 +178,30 @@ assert "What would you like to do?" in say(BOSS, "hello")                       
 st = say(BOSS, "INVITE STATUS")
 assert "Wrote back since (3): Aldona Print, Betim Bakes, Ella Looms" in st and "Conversation started (3)" in st
 
+# --- STOP holds: with a full stop, with please; a later "thanks" does not opt the owner back in; nothing more is sent ----
+say("919000000003", "ok")                                                                # Chorao Cycles is mid-conversation
+assert say("919000000003", "Hello") .startswith("First, this is what you told us") or "Is this correct?" in say("919000000003", "hi")   # a greeting re-asks, no menu
+for words in ("Stop.", "please stop", "STOP!"):
+    say("919000000003", "START"); say("919000000003", words)
+    assert whatsapp.opted_out(whatsapp.member_for("919000000003")), words
+say("919000000003", "thanks")
+assert whatsapp.opted_out(whatsapp.member_for("919000000003"))
+n = len(posts)
+assert whatsapp.send("919000000003", "news") is False and len(posts) == n
+assert "Chorao Cycles (said STOP)" in say(BOSS, "INVITE")
+say("919000000003", "START")
+assert not whatsapp.opted_out(whatsapp.member_for("919000000003"))
+
+# --- a need of two letters on the form does not break the owner's first message --------------------------------------
+a = core.apply(con, POOL, business="Goltim Glass", applicant="Owner Person", role="owner", phone="919000000007", about="glass", need="AC")
+out = say("919000000007", "talk")
+assert out.startswith("Hello. I am the Commons' AI assistant.") and "Name: Goltim Glass" in out
+
+# --- a bare no to the recap asks what to change, and does not close the conversation ---------------------------------
+from publicbank import rehearse
+d, said = rehearse._step(con, "x", {"step": "recap", "pool": POOL, "pos": "last", "node": node["Aldona Print"], "open": [], "probes": [], "profile": {}}, "No")
+assert d is not None and d["step"] == "recap" and "What should I change?" in said
+
 # --- mid-rehearsal, INVITE is still a command for whoever runs the pool --------------------------------------------
 say(BOSS, "TRY 16")
 assert say(BOSS, "INVITE STATUS").startswith("First message.")

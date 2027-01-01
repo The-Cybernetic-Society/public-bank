@@ -168,7 +168,7 @@ assert "A question for every business" in direct and "shared delivery rider" in 
 assert "Noted." in say("919000000002", "Yes, Saturdays especially")
 # outside the window: one line through the content template, and QUESTIONS to answer
 with db.tx(con):
-    con.execute("UPDATE members SET wa_last_in_at=? WHERE wa_phone=?", (db.now() - 3 * 86400, "919000000003"))
+    con.execute("UPDATE members SET wa_last_in_at=?, wa_opt_in_at=? WHERE wa_phone=?", (db.now() - 3 * 86400, db.now() - 3 * 86400, "919000000003"))   # wrote to us three days ago
 posts.clear()
 say(TRE, "ASKALL Which month is worst for sales?")
 t = [p for p in posts if p["To"] == "whatsapp:+919000000003"]
