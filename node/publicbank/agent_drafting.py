@@ -18,6 +18,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 import hashlib
 import json
+import re
 from typing import Any, Callable
 import unicodedata
 
@@ -90,9 +91,22 @@ def _has_devanagari(s: str) -> bool:
 
 def _build_consent_question(public_summary: str, *, owner_devanagari: bool = False) -> str:
     """Build the shop's consent question directly from the exact public_summary in code."""
+    # The words to reply with (SHARE, PRIVATE, EDIT) are the same in both languages. The Hindi has not been read by a speaker yet.
     if owner_devanagari or _has_devanagari(public_summary):
-        return f'क्या हम यह गुमनाम बात समूह के साथ साझा कर सकते हैं: "{public_summary}"? YES भेजें या बताएं कि क्या बदलना है।'
-    return f'May we share this anonymous summary with the group: "{public_summary}"? Reply YES or tell me what to change.'
+        return ("एक और बात। हम आपके व्यवसाय के बारे में यह वाक्य फंड के लिए विचार लिखने में इस्तेमाल करना चाहते हैं। "
+                f'दूसरे व्यवसाय इसे पढ़ सकते हैं। इस पर आपका नाम नहीं है।\n\n"{public_summary}"\n\n'
+                "ठीक है तो SHARE भेजें। निजी रखना है तो PRIVATE भेजें। वाक्य बदलना है तो EDIT और अपने शब्द भेजें।")
+    return ('One more thing. We would like to use this sentence about your business to write ideas for the fund. '
+            f'Other businesses may read it. Your name is not on it.\n\n"{public_summary}"\n\n'
+            "Reply SHARE if that is fine. Reply PRIVATE to keep it private. To change the sentence, reply EDIT and your own words.")
+
+
+_CONTACT = re.compile(r"(\d[\s\-]?){7,}|https?://|www\.|wa\.me|\b[\w.+-]+@[\w-]+", re.I)
+
+
+def has_contact_details(text: str) -> bool:
+    """A phone number, a link, an email address or a UPI id in a sentence meant to be shared without a name."""
+    return bool(_CONTACT.search(text or ""))
 
 
 def _lead_consent_hash(title: str, text: str, cost_paise: int, usage_rule: str) -> str:
@@ -270,6 +284,8 @@ def confirm_public_summary(
             _require_non_placeholder(edited_text, field="edited_text", max_len=500, single_line=True)
             if edited_text is not None else None
         )
+        if edited_clean is not None and has_contact_details(edited_clean):
+            raise core.PBError("contact_in_summary")      # the sentence goes to other businesses: no numbers, links or addresses
         with tx(con):
             cur_s = row(con.execute(
                 "SELECT interview_id, status, public_summary, consent_question FROM interview_summaries WHERE id=?",

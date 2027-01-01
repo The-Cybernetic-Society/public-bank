@@ -982,7 +982,7 @@ def run_suite(con, *, prefix: str, make_con=None) -> None:
         iv5_bound,
         ask_fn=lambda _: {"public_summary": "Shared \u0900 cold store"},
     )
-    assert sm5_bound["consent_question"].startswith("क्या")
+    assert sm5_bound["consent_question"].startswith("एक और बात") and "SHARE" in sm5_bound["consent_question"]
     with db.tx(con):
         con.execute("DELETE FROM interview_summaries WHERE id=?", (sm5_bound["id"],))
         con.execute("DELETE FROM interview_turns WHERE interview_id=?", (iv5_bound,))

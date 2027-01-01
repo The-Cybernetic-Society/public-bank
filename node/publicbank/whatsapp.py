@@ -475,7 +475,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16", "summary_consent", "lead_confirm", "checkin")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16", "checkin")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -592,10 +592,10 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
                 with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
             sender.text(phone, templates.REPLIES["stop"]); return
         if w == "cancel":
-            clear_state(phone); sender.text(phone, "Okay, stopped. Nothing was saved. Reply TALK whenever you like."); return
+            clear_state(phone); sender.text(phone, "Okay. We will keep it private." if st == "summary_consent" else "Okay, I stopped."); return
         if w == "flag":
             return alarm(phone, m, rest.strip())
-        if m:
+        if m and not (not rest.strip() and w in ("status", "talk", "questions", "login", "menu", "help", "vote", "approve", "receipt", "checkin")):
             if st == "summary_consent":
                 return summary_consent_reply(phone, m, sd, text)
             return lead_confirm_reply(phone, m, text, sd)
@@ -2076,9 +2076,14 @@ def start_talk(phone: str, m: dict | None) -> None:
 # ----------------------------------------------------------------------------
 # 2-agent drafting: shop summary consent, synthesis, lead consent (agent_drafting.py)
 # ----------------------------------------------------------------------------
-_CONSENT_YES = {"yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय"}
-_CONSENT_NO = {"skip", "no", "n", "nope", "nahi", "nahin", "na", "nako", "nakko", "नाही", "नहीं", "नको"}
+# Sharing the sentence needs its own word. A bare yes or ok is not enough: the question stays open for a day, and a "yes"
+# meant for anything else we sent in that time (a question to everyone, the recap just before) must not become consent.
+_CONSENT_YES = {"share", "yes share", "share it", "ok share", "yes, share", "share yes"}
+_CONSENT_NO = {"private", "skip", "no", "n", "nope", "nahi", "nahin", "na", "nako", "nakko", "नाही", "नहीं", "नको", "keep private", "keep it private"}
+_CONSENT_VAGUE = {"yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय", "sure", "fine"}
+_LEAD_YES = {"yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय"}
 _LEAD_NO = {"no", "n", "nope", "nahi", "nahin", "na", "nako", "nakko", "नाही", "नहीं", "नको", "cancel"}
+_CONSENT_HOW = "To share the sentence, reply SHARE. To keep it private, reply PRIVATE. To change it, reply EDIT and your own words."
 
 
 def offer_summary_consent(phone: str, m: dict, iv_id: str, ask_fn=None) -> dict:
@@ -2086,12 +2091,8 @@ def offer_summary_consent(phone: str, m: dict, iv_id: str, ask_fn=None) -> dict:
     s = agent_drafting.propose_public_summary(con, iv_id, ask_fn=ask_fn)
     if s["status"] != "pending_consent":
         return s
-    q = s["consent_question"].strip()
-    if "EDIT" not in q or "SKIP" not in q:
-        q = f"{q}\n\nReply YES, EDIT <your words>, or SKIP."
-    q = f"{q}\n\nSummary ID: {s['id']} (reply SKIP SUMMARY anytime to withdraw it)."
     set_state(phone, "summary_consent", {"summary_id": s["id"], "public_summary": s["public_summary"]})
-    sender.text(phone, q)
+    sender.text(phone, s["consent_question"].strip())
     return s
 
 
@@ -2102,23 +2103,19 @@ def summary_consent_reply(phone: str, m: dict, d: dict, text: str) -> None:
     if norm in _CONSENT_YES:
         clear_state(phone)
         try:
-            s = agent_drafting.confirm_public_summary(
+            agent_drafting.confirm_public_summary(
                 con, sid, m["id"], expected_summary=d.get("public_summary")
             )
         except core.PBError as e:
             sender.text(phone, err_text(e)); return
-        sender.text(
-            phone,
-            f"Saved. Your anonymous summary can be used to draft shared ideas. "
-            f"Summary ID: {s['id']}. Reply SKIP SUMMARY anytime to withdraw it.",
-        ); return
+        sender.text(phone, "Thank you. We will use the sentence, without your name. To take it back later, reply SKIP SUMMARY."); return
     if norm in _CONSENT_NO:
         clear_state(phone)
         try:
             agent_drafting.decline_public_summary(con, sid, m["id"])
         except core.PBError as e:
             sender.text(phone, err_text(e)); return
-        sender.text(phone, "Understood. Your words will not be shared or used in drafts."); return
+        sender.text(phone, "Okay. We will keep it private. We will not share the sentence."); return
     em = re.match(r"^edit\b[\s:]*(.*)$", raw, re.I)
     if em:
         edited = em.group(1).strip()
@@ -2126,16 +2123,16 @@ def summary_consent_reply(phone: str, m: dict, d: dict, text: str) -> None:
             s = agent_drafting.confirm_public_summary(con, sid, m["id"], edited_text=edited)
         except core.PBError as e:
             if e.code == "bad_text":
-                sender.text(phone, "Send EDIT followed by your 1-sentence summary, or reply YES or SKIP."); return
+                sender.text(phone, "Please reply EDIT and then the sentence in your own words."); return
+            if e.code == "contact_in_summary":
+                sender.text(phone, "Other businesses may read this sentence. Please send it again without a phone number, a link or an address."); return
             clear_state(phone)
             sender.text(phone, err_text(e)); return
         clear_state(phone)
-        sender.text(
-            phone,
-            f'Saved your updated summary: "{s["public_summary"]}". It can be used to draft shared ideas. '
-            f"Summary ID: {s['id']}. Reply SKIP SUMMARY anytime to withdraw it.",
-        ); return
-    sender.text(phone, "Reply YES to approve, EDIT <your words> to change it, or SKIP to keep it private.")
+        sender.text(phone, f'Thank you. We will use your sentence, without your name:\n\n"{s["public_summary"]}"\n\nTo take it back later, reply SKIP SUMMARY.'); return
+    if norm in _CONSENT_VAGUE:
+        sender.text(phone, "I want to be sure. " + _CONSENT_HOW); return
+    sender.text(phone, _CONSENT_HOW)
 
 
 def skip_summary(phone: str, m: dict | None, rest: str = "") -> None:
@@ -2156,7 +2153,7 @@ def skip_summary(phone: str, m: dict | None, rest: str = "") -> None:
             ).fetchall())
         ] if b else []
         if not target_ids:
-            sender.text(phone, "You don't have an active shared summary to withdraw."); return
+            sender.text(phone, "There is no shared sentence from your business right now."); return
     for target_id in target_ids:
         try:
             agent_drafting.decline_public_summary(con, target_id, m["id"])
@@ -2164,7 +2161,7 @@ def skip_summary(phone: str, m: dict | None, rest: str = "") -> None:
             sender.text(phone, err_text(e)); return
     if st == "summary_consent" and sd.get("summary_id") in target_ids:
         clear_state(phone)
-    sender.text(phone, "Understood. Your words will not be shared or used in drafts, and any pending drafts using it have been withdrawn.")
+    sender.text(phone, "Okay. We will not use your sentence from now on.")
 
 
 def _treasurer_pool(m: dict) -> dict | None:
@@ -2241,7 +2238,7 @@ def lead_confirm_reply(phone: str, m: dict, text: str, d: dict) -> None:
     if norm in _LEAD_NO:
         clear_state(phone)
         sender.text(phone, "Understood. You were not recorded as lead for this draft."); return
-    if norm in _CONSENT_YES:
+    if norm in _LEAD_YES:
         clear_state(phone)
         try:
             cur = agent_drafting.get_draft(con, draft_id)

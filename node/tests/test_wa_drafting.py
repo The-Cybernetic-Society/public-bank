@@ -132,29 +132,29 @@ with db.tx(con):
 SHOPS_SPEC = [
     # (name, owner, secret_phone, upi, family_debt, clean_summary, reply_cmd)
     ("Mapusa Fish & Ice", "Ramesh Naik", "9822100101", "ramesh.fish@okaxis", "owed 85000 to cousin Vikram",
-     "Shared solar cold storage near Mapusa market.", "YES"),
+     "Shared solar cold storage near Mapusa market.", "SHARE"),
     ("Morjim Artisan Bakery", "Dona Fernandes", "9822100102", "dona.bakes@upi", "brother medical debt 42000",
-     "Shared insulated morning delivery van for North Goa shops.", "OK"),
+     "Shared insulated morning delivery van for North Goa shops.", "share"),
     ("Siolim Spice & Pickle", "Suresh Sawant", "9822100103", "suresh.spice@ybl", "personal loan 110000 Mapusa Coop",
-     "Bulk eco packaging and glass jar co-purchase.", "हाँ"),
+     "Bulk eco packaging and glass jar co-purchase.", "Share."),
     ("Anjuna Cold Drinks", "Mario DSouza", "9822100104", "mario.anjuna@okicici", "mother hospital bill 55000",
-     "Shared deep freezer space at Anjuna junction.", "होय"),
+     "Shared deep freezer space at Anjuna junction.", "yes share"),
     ("Assagao Organic Grocer", "Meera Kamat", "9822100105", "meera.grocer@okhdfc", "mortgaged family gold 90000",
-     "Shared refrigerated produce van for morning market runs.", "YES"),
+     "Shared refrigerated produce van for morning market runs.", "SHARE"),
     ("Calangute Express Wash", "Vijay Dessai", "9822100106", "vijay.wash@ybl", "uncle debt 60000",
-     "Shared greywater filter and solar water heater.", "OK"),
+     "Shared greywater filter and solar water heater.", "share"),
     ("Aldona Print & Labels", "Sunita Prabhu", "9822100107", "sunita.print@okaxis", "college fee loan 75000",
-     "Shared waterproof label printer for local food makers.", "हाँ"),
+     "Shared waterproof label printer for local food makers.", "Share."),
     ("Saligao Tailors", "Rekha Shirodkar", "9822100108", "rekha.stitch@upi", "owed 35000 to neighbour Bosco",
-     "Shared heavy-duty sewing and embroidery station.", "होय"),
+     "Shared heavy-duty sewing and embroidery station.", "yes share"),
     ("Parra Coconut Oil Mill", "Prakash Parsekar", "9822100109", "prakash.oil@ybl", "father surgery 140000",
-     "Shared solar backup battery for mill and cold room.", "YES"),
+     "Shared solar backup battery for mill and cold room.", "SHARE"),
     ("Porvorim Tiffin Kitchen", "Asha Verenkar", "9822100110", "asha.tiffin@okaxis", "sister wedding debt 150000",
-     "Shared insulated tiffin dispatch scooter for office lunches.", "OK"),
+     "Shared insulated tiffin dispatch scooter for office lunches.", "share"),
     ("Panjim Bookbinders", "Nitin Lotlikar", "9822100111", "nitin.bind@upi", "chit fund loss 48000",
-     "Shared bulk paper and cardboard carton order.", "हाँ"),
+     "Shared bulk paper and cardboard carton order.", "Share."),
     ("Candolim Seafood Shack", "Joao Mascarenhas", "9822100112", "joao.shack@ybl", "mortgage arrears 210000",
-     "Shared ice-flaker machine near Candolim beach road.", "होय"),  # withdraws post-synthesis via SKIP SUMMARY!
+     "Shared ice-flaker machine near Candolim beach road.", "yes share"),  # withdraws post-synthesis via SKIP SUMMARY!
     ("Arpora E-Bike Rentals", "Kiran Tendulkar", "9822100113", "kiran.bikes@okicici", "garage rent arrears 28000",
      "Shared bike rack by Arpora night market.", "EDIT Shared electric cargo trike and solar charging bay for market deliveries."),
     ("Vagator Pottery Studio", "Leela Mandrekar", "9822100114", "leela.clay@upi", "kiln debt 64000",
@@ -314,11 +314,10 @@ try:
     assert "Is this correct? Reply YES" in recap_msg
     # Confirming recap finishes rehearse.reply (nd is None, iv is set) -> auto-triggers offer_summary_consent!
     consent_msg = say(s0["phone"], "YES", name=s0["owner"])
-    assert "May we share this anonymous summary with the group" in consent_msg
-    assert "Reply YES, EDIT <your words>, or SKIP" in consent_msg
+    assert "We would like to use this sentence about your business" in consent_msg and "Your name is not on it." in consent_msg
+    assert "Reply SHARE if that is fine. Reply PRIVATE to keep it private." in consent_msg and "is_" not in consent_msg
     st, sd = whatsapp.get_state(s0["phone"])
     assert st == "summary_consent" and sd.get("summary_id")
-    assert sd["summary_id"] in consent_msg and "SKIP SUMMARY" in consent_msg
     s0["iv_id"] = interview.of_node(con, s0["node_id"])["id"]
     s0["summary"] = agent_drafting.get_summary(con, sd["summary_id"])
 finally:
@@ -347,17 +346,27 @@ for sh in shops[1:]:
 # Test unverified shop refused on summary_consent YES
 iv_unv = _make_confirmed_interview(POOL, app_unv["node_id"], m_unv["id"], "Unverified secret 99999")
 sm_unv = whatsapp.offer_summary_consent(PH_UNVERIFIED, m_unv, iv_unv, ask_fn=lambda _: {"public_summary": "Shared awning"})
-assert "verified" in say(PH_UNVERIFIED, "YES").lower()
+assert "verified" in say(PH_UNVERIFIED, "SHARE").lower()
 assert agent_drafting.get_summary(con, sm_unv["id"])["status"] == "pending_consent"
 
 # Test bad/empty EDIT, unrecognized reply, and "Need ..." on Shop 13 keep summary_consent state alive (Bug #5)
 s13 = shops[12]
-assert "Send EDIT followed by" in say(s13["phone"], "EDIT   \u200b ")
+assert "Please reply EDIT and then the sentence" in say(s13["phone"], "EDIT   \u200b ")
 assert whatsapp.get_state(s13["phone"])[0] == "summary_consent"
-assert "Reply YES to approve, EDIT" in say(s13["phone"], "maybe later")
+assert say(s13["phone"], "maybe later") == whatsapp._CONSENT_HOW
+# a bare yes or ok is not consent: the question stays open a day, and that word may be meant for something else we sent
+for vague in ("yes", "OK.", "haan", "हाँ", "होय"):
+    assert say(s13["phone"], vague).startswith("I want to be sure. To share the sentence, reply SHARE.")
+    assert agent_drafting.get_summary(con, s13["summary"]["id"])["status"] == "pending_consent"
+# the sentence goes to other businesses: an edit with a number, a link or an address is not taken
+for bad in ("EDIT Call Asha on 98221 00199 for flour", "EDIT see https://wa.me/919822100199", "EDIT pay kiran.bikes@okicici"):
+    assert "without a phone number, a link or an address" in say(s13["phone"], bad)
+    assert agent_drafting.get_summary(con, s13["summary"]["id"])["status"] == "pending_consent"
+# an ordinary command is answered, and the question stays open
+assert say(s13["phone"], "STATUS") != whatsapp._CONSENT_HOW and whatsapp.get_state(s13["phone"])[0] == "summary_consent"
 assert whatsapp.get_state(s13["phone"])[0] == "summary_consent"
 needs_before_s13 = con.execute("SELECT COUNT(*) AS c FROM needs WHERE node_id=?", (s13["node_id"],)).fetchone()["c"]
-assert "Reply YES to approve, EDIT" in say(s13["phone"], "Need cold storage")
+assert say(s13["phone"], "Need cold storage") == whatsapp._CONSENT_HOW
 assert whatsapp.get_state(s13["phone"])[0] == "summary_consent"
 assert con.execute("SELECT COUNT(*) AS c FROM needs WHERE node_id=?", (s13["node_id"],)).fetchone()["c"] == needs_before_s13
 
@@ -370,15 +379,13 @@ for sh in shops:
     if sh["reply_cmd"].startswith("EDIT "):
         expected_edit = sh["reply_cmd"][5:].strip()
         assert latest["status"] == "approved" and latest["public_summary"] == expected_edit
-        assert expected_edit in reply_text
-        assert sh["summary"]["id"] in reply_text and "SKIP SUMMARY" in reply_text
+        assert expected_edit in reply_text and "SKIP SUMMARY" in reply_text and "is_" not in reply_text
     elif sh["reply_cmd"] in ("SKIP", "NO"):
         assert latest["status"] == "declined"
-        assert reply_text == "Understood. Your words will not be shared or used in drafts."
+        assert reply_text == "Okay. We will keep it private. We will not share the sentence."
     else:
         assert latest["status"] == "approved"
-        assert reply_text.startswith("Saved. Your anonymous summary can be used to draft shared ideas.")
-        assert sh["summary"]["id"] in reply_text and "SKIP SUMMARY" in reply_text
+        assert reply_text.startswith("Thank you. We will use the sentence, without your name.") and "SKIP SUMMARY" in reply_text
 
 # Also verify Hindi/Konkani decline keywords (`नहीं` and `नको`) over WhatsApp summary_consent
 for k_idx, decline_word in enumerate(("नहीं", "नको"), 1):
@@ -388,7 +395,7 @@ for k_idx, decline_word in enumerate(("नहीं", "नको"), 1):
     core.verify_application(con, app_k["id"], tre["id"])
     iv_k = _make_confirmed_interview(POOL, app_k["node_id"], m_k["id"], f"Private decline {k_idx} 98229900{k_idx}")
     sm_k = whatsapp.offer_summary_consent(ph_k, m_k, iv_k, ask_fn=lambda _, _k=k_idx: {"public_summary": f"Hidden idea {_k}"})
-    assert say(ph_k, decline_word) == "Understood. Your words will not be shared or used in drafts."
+    assert say(ph_k, decline_word) == "Okay. We will keep it private. We will not share the sentence."
     assert agent_drafting.get_summary(con, sm_k["id"])["status"] == "declined"
     assert whatsapp.get_state(ph_k) == (None, {})
 
@@ -435,7 +442,7 @@ assert agent_drafting.get_summary(con, s12["summary"]["id"])["status"] == "appro
 
 # Shop 12 withdraws via SKIP SUMMARY
 withdraw_reply = say(s12["phone"], f"SKIP SUMMARY {s12['summary']['id']}")
-assert "withdrawn" in withdraw_reply.lower()
+assert "will not use your sentence" in withdraw_reply.lower()
 assert agent_drafting.get_summary(con, s12["summary"]["id"])["status"] == "declined"
 
 # All pending drafts from that synthesis run saw Shop 12's summary in input_summary_ids -> all withdrawn!
@@ -635,7 +642,7 @@ core.verify_application(con, app_b1["id"], tre["id"])
 iv_b1 = _make_confirmed_interview(POOL, app_b1["node_id"], m_b1["id"], "Need shared awning")
 sm_b1 = whatsapp.offer_summary_consent(PH_BARE1, m_b1, iv_b1, ask_fn=lambda _: {"public_summary": "Shared awning for Chapora."})
 assert whatsapp.get_state(PH_BARE1)[0] == "summary_consent"
-assert "withdrawn" in say(PH_BARE1, "SKIP SUMMARY").lower()
+assert "will not use your sentence" in say(PH_BARE1, "SKIP SUMMARY").lower()
 assert agent_drafting.get_summary(con, sm_b1["id"])["status"] == "declined"
 assert whatsapp.get_state(PH_BARE1) == (None, {})
 
@@ -687,7 +694,7 @@ assert agent_drafting.get_draft(con, cargo_draft["id"])["lead_consented_by"] == 
 # Shop 1 sends bare SKIP SUMMARY (no ID) while in `iq` -> must withdraw Shop 1's summary, NOT record in intake_answers
 ans_before = con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[0]["node_id"],)).fetchone()["c"]
 bare_iq_reply = say(shops[0]["phone"], "SKIP SUMMARY")
-assert "withdrawn" in bare_iq_reply.lower()
+assert "will not use your sentence" in bare_iq_reply.lower()
 assert agent_drafting.get_summary(con, shops[0]["summary"]["id"])["status"] == "declined"
 assert con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[0]["node_id"],)).fetchone()["c"] == ans_before
 # Repeating bare SKIP SUMMARY when none active replies cleanly
@@ -696,7 +703,7 @@ assert "no" in say(shops[0]["phone"], "SKIP SUMMARY").lower() or "active" in say
 # Shop 4 sends `SKIP SUMMARY <id>` while in `iq` -> withdraws Shop 4's summary, NOT recorded in intake_answers
 ans_before_4 = con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[3]["node_id"],)).fetchone()["c"]
 id_iq_reply = say(shops[3]["phone"], f"SKIP SUMMARY {shops[3]['summary']['id']}")
-assert "withdrawn" in id_iq_reply.lower()
+assert "will not use your sentence" in id_iq_reply.lower()
 assert agent_drafting.get_summary(con, shops[3]["summary"]["id"])["status"] == "declined"
 assert con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[3]["node_id"],)).fetchone()["c"] == ans_before_4
 
@@ -781,7 +788,7 @@ with db.tx(con):
         "UPDATE interview_summaries SET public_summary=? WHERE id=?",
         ("Changed public summary without shop seeing it.", sm_sc["id"]),
     )
-sc_reply = say(PH_SUM_CHG, "YES", name="Summary Guard Owner")
+sc_reply = say(PH_SUM_CHG, "SHARE", name="Summary Guard Owner")
 assert "changed since you saw it" in sc_reply.lower()
 assert agent_drafting.get_summary(con, sm_sc["id"])["status"] == "pending_consent"
 assert whatsapp.get_state(PH_SUM_CHG) == (None, {})

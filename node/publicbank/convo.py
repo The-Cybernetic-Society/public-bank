@@ -45,6 +45,7 @@ ERRORS = {
     "bad_ballot_kind": "That kind of vote isn't supported.",
     "summary_not_found": "I couldn't find that summary.",
     "summary_declined": "That summary was already declined.",
+    "contact_in_summary": "Other businesses may read this sentence. Please send it again without a phone number, a link or an address.",
     "summary_changed": "That summary changed since you saw it. Please check the new wording and reply again.",
     "draft_not_found": "I couldn't find that draft.",
     "already_decided": "That draft has already been decided or withdrawn.",

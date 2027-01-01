@@ -829,12 +829,12 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         needs_before_sc = con.execute("SELECT COUNT(*) FROM needs WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0]
         for mixed in ("yes, not yet", "haan nahi", "NEED shared awning"):
             r_sc = wa_say(str(base_num + 11), s1, mixed)
-            assert "Reply YES to approve" in r_sc, r_sc
+            assert "reply SHARE" in r_sc, r_sc
             assert whatsapp.get_state(str(base_num + 11))[0] == "summary_consent"
             assert agent_drafting.get_summary(con, sm_sib["id"])["status"] == "pending_consent"
         assert con.execute("SELECT COUNT(*) FROM needs WHERE node_id=?", (s1_app["node_id"],)).fetchone()[0] == needs_before_sc
         # SKIP declines summary cleanly; approve a fresh summary for lead_confirm check
-        assert "not be shared" in wa_say(str(base_num + 11), s1, "SKIP")
+        assert "keep it private" in wa_say(str(base_num + 11), s1, "SKIP")
         assert agent_drafting.get_summary(con, sm_sib["id"])["status"] == "declined"
         assert whatsapp.get_state(str(base_num + 11)) == (None, {})
         iv_sib2 = db.new_id("iv_")
@@ -857,7 +857,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         sm_sib2 = whatsapp.offer_summary_consent(
             str(base_num + 11), s1, iv_sib2, ask_fn=lambda _: {"public_summary": "Shared spice packaging room."}
         )
-        assert "Saved" in wa_say(str(base_num + 11), s1, "yes")
+        assert "We will use the sentence" in wa_say(str(base_num + 11), s1, "share")
 
         rnd_sib = core.open_round(con, pool_id, 100_000)
         made_sib = agent_drafting.synthesize_drafts(
@@ -884,7 +884,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         whatsapp.clear_state(str(base_num + 11))
         wa_say_msg(str(base_num + 11), s1, "CHECKIN")
         assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
-        assert "withdrawn" in wa_say(str(base_num + 11), s1, f"SKIP SUMMARY {sm_sib2['id']}").lower()
+        assert "will not use your sentence" in wa_say(str(base_num + 11), s1, f"SKIP SUMMARY {sm_sib2['id']}").lower()
         assert whatsapp.get_state(str(base_num + 11)) == (None, {})
         # TALK exits checkin state cleanly
         orig_talk_model = interview.model
