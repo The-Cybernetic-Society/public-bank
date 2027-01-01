@@ -1,0 +1,17 @@
+{"items": [
+{"item_id": "is_5010_b00", "serves": [{"need": "bookkeep", "how_well": 1}]},
+{"item_id": "is_5010_b01", "serves": [{"need": "digital", "how_well": 1}, {"need": "photos", "how_well": 0.5}]},
+{"item_id": "is_5010_b02", "serves": [{"need": "security", "how_well": 1}]},
+{"item_id": "is_5010_b03", "serves": [{"need": "water", "how_well": 1}]},
+{"item_id": "is_5010_b04", "serves": [{"need": "water", "how_well": 1}]},
+{"item_id": "is_5010_b05", "serves": [{"need": "accounts", "how_well": 1}]},
+{"item_id": "is_5010_b06", "serves": [{"need": "service", "how_well": 1}]},
+{"item_id": "is_5010_b07", "serves": [{"need": "licences", "how_well": 1}]},
+{"item_id": "is_5010_b08", "serves": [{"need": "hiring", "how_well": 1}]},
+{"item_id": "is_5010_b09", "serves": [{"need": "water", "how_well": 1}]},
+{"item_id": "is_5010_b10", "serves": [{"need": "lights", "how_well": 1}]},
+{"item_id": "is_5010_b11", "serves": [{"need": "waste", "how_well": 1}]},
+{"item_id": "is_5010_b12", "serves": [{"need": "waste", "how_well": 1}]},
+{"item_id": "is_5010_b13", "serves": [{"need": "digital", "how_well": 1}]},
+{"item_id": "is_5010_b14", "serves": [{"need": "digital", "how_well": 1}]}
+]}

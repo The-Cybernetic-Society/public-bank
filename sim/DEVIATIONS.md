@@ -24,3 +24,9 @@ Anything that differs from `PREREGISTRATION.md` as committed in df51030, with th
    Opus-class model, so their agreement is across two models and not two runs of one. Model calls ran at low
    reasoning effort for the two drafting agents and medium for the judges. A usage limit stopped the Agent 1 calls
    part-way; they were restarted and the 149 finished calls were kept.
+6. **Study B, exploratory additions after seeing its first tables.** (a) Every language-model arm is also scored
+   with correct prices (`+trueprice` rows), to separate what drafting loses through which ideas it makes from
+   what it loses through the prices it writes. (b) "In an idea" in the need audit means some idea on the list
+   serves that kind of need, whoever voiced it; the frozen text did not say which. (c) The prices a model writes are
+   compared with the made-up catalogue's prices, which the model cannot know, so a gap between them is not a model
+   error by itself. What is informative is how far two models, or two runs, disagree with each other.

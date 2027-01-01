@@ -37,7 +37,7 @@ def judged(w: int, judge: str, name: str) -> dict[str, dict[int, float]]:
     return out
 
 
-def projects_for(world, w: int, run: str, judge: str = "A"):
+def projects_for(world, w: int, run: str, judge: str = "A", true_price: bool = False):
     """A run's ideas as projects, plus counts for the run table."""
     ideas = sb.ideas(w, run)
     J = judged(w, judge, f"ideas_{run}")
@@ -58,8 +58,8 @@ def projects_for(world, w: int, run: str, judge: str = "A"):
         else:
             multi += 1
             true = ag._round(0.75 * sum(world.true_cost[k] for k in types))
-        if shown <= 0:
-            unpriced += 1
+        if shown <= 0 or true_price:
+            unpriced += shown <= 0
             shown = true                      # an unpriced idea is priced correctly by a person (favours those arms)
         backers = tuple(sorted({int(s.rsplit("_b", 1)[1]) for s in c["source_summary_ids"]}))
         out.append(Project(types, float(np.mean(list(serves.values()))) if serves else 0.0, true, ag._round(shown),
@@ -72,6 +72,7 @@ def projects_for(world, w: int, run: str, judge: str = "A"):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    overlap_rows = []
     need_rows, run_rows, agree = [], [], {"cells": 0, "both": 0, "a_only": 0, "b_only": 0, "items": 0, "jaccard_sum": 0.0}
     for w in sb.WORLDS:
         world = wd.make_world(w, WorldParams())
@@ -104,6 +105,26 @@ def main():
                     for k in ("welfare_ratio", "agenda_eff", "floor", "zero_share", "u_minority", "u_majority", "spent_share", "waste_share"):
                         row[f"{rname}:{k}"] = sc[k]
             run_rows.append(row)
+            if run not in ref and run.split("_")[0] in sb.ARMS:
+                # exploratory, added after the freeze (DEVIATIONS.md item 6): the same ideas with correct prices,
+                # to separate what the drafting loses through coverage and merging from what it loses through prices
+                projects2, _ = projects_for(world, w, run, true_price=True)
+                row2 = {"world": w, "run": run + "+trueprice", "arm": row["arm"] + "+trueprice", "m": len(projects2)}
+                S = wd.standalone(world, projects2)
+                T = bl.ticks(world, S, wd.rng_for(wd.BASE_SEED, w, "ticks" + run), bl.BallotParams())
+                best = wd.best_sets(world, projects2, world.p.budget)
+                costs = [p.shown_cost for p in projects2]
+                for rname in RULES:
+                    sc = score(world, projects2, rules.TICK_RULES[rname](costs, T, world.p.budget), T, voters, oracle, best)
+                    for k in ("welfare_ratio", "agenda_eff", "floor", "zero_share", "u_minority", "u_majority", "spent_share", "waste_share"):
+                        row2[f"{rname}:{k}"] = sc[k]
+                run_rows.append(row2)
+        for arm in sb.ARMS:
+            sets = [covered.get(f"{arm}_{r}") for r in range(3)]
+            if all(x is not None for x in sets):
+                jac = [len(a & b) / max(1, len(a | b)) for a, b in ((sets[0], sets[1]), (sets[0], sets[2]), (sets[1], sets[2]))]
+                overlap_rows.append({"world": w, "arm": arm, "jaccard_needs_between_orders": float(np.mean(jac)),
+                                     "n_ideas": [len(sb.ideas(w, f"{arm}_{r}")) for r in range(3)]})
         # the audit, need by need
         for arm in sb.ARMS:
             sj = os.path.join(sb.gdir(w), "judge_A", f"summaries_{arm}.json")
@@ -155,6 +176,8 @@ def main():
         agree.update({"kappa": (po - pe) / (1 - pe) if pe < 1 else 1.0, "mean_jaccard": agree["jaccard_sum"] / agree["items"]})
     with open(os.path.join(OUT, "studyb_judges.json"), "w") as f:
         json.dump(agree, f, indent=1)
+    with open(os.path.join(OUT, "studyb_overlap.json"), "w") as f:
+        json.dump(overlap_rows, f, indent=1)
     print(len(need_rows), "need rows;", len(run_rows), "run rows; judges:", {k: round(v, 3) for k, v in agree.items() if k in ("kappa", "mean_jaccard", "items")})
 
 
