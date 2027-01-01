@@ -212,6 +212,18 @@ FACTS = [
     # who decides
     ("The businesses decide by vote. Each business has one vote.",
      "front page: 'the businesses vote'; privacy page: 'to count one vote per business'"),
+    # how the vote will work (said to everyone in the group by the person who runs the fund, 1 Jan 2027)
+    # worded so nobody reads it as money owed to a business: it is voting weight, and no business is paid
+    ("In the vote, each business has an equal say. Its yes votes steer about ₹33,000 of the fund.",
+     "the person who runs the fund, 1 Jan 2027: 'they all have 33,000 rupees essentially each'"),
+    ("That ₹33,000 is not money for the business, and no business is owed it. The fund buys what wins and pays the seller.",
+     "the person who runs the fund, 1 Jan 2027: no impression of a claim on ₹33,000; front page: 'the fund pays the vendor'"),
+    ("In the vote, you say yes to every idea your business would use.",
+     "the person who runs the fund, 1 Jan 2027, the message to the group on how the vote works"),
+    ("An idea is paid for when enough businesses say yes to cover its cost between them. Your say only counts toward ideas you said yes to.",
+     "the person who runs the fund, 1 Jan 2027, the message to the group on how the vote works"),
+    ("In the vote, half the ideas come from businesses and half were written by AI. We say which is which after the vote.",
+     "the person who runs the fund, 1 Jan 2027: 'half the ideas will be AI written'"),
     ("The AI writes ideas from what businesses need. It never decides anything.",
      "front page: 'An AI drafts proposals from the needs ... It never decides anything.'"),
     ("This chat isn't the vote. The vote comes later.",
