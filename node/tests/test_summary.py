@@ -29,7 +29,6 @@ for i, (nid, name, place, status) in enumerate((("a", NAME, "torxem", "verified"
     core.create_node(con, f"{POOL}/{nid}", name, parent_id=POOL)
     con.execute("""INSERT INTO applications (id,pool_id,node_id,business,applicant,role,phone,consent,place_id,status,created_at,updated_at)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""", (f"ap{i}", POOL, f"{POOL}/{nid}", name, "Secret Applicant", "owner", "919800000000", 1, place, status, db.now(), db.now()))
-con.commit()
 core.join_node(con, POOL, owner["id"], role="coordinator", auto_active=True)
 rnd = core.open_round(con, POOL, 500000 * 100)
 
@@ -37,7 +36,6 @@ core.add_twin_draft(con, rnd["id"], title="Twin, unbacked", text="x", ideal_pais
 d2 = core.add_twin_draft(con, rnd["id"], title="Twin, backed", text="x", ideal_paise=20000 * 100)
 core.add_proposal(con, rnd["id"], owner["id"], title="By a person <b>", text="x", ideal_paise=30000 * 100, lead_id=owner["id"])
 con.execute("UPDATE proposals SET cosign_nodes=? WHERE id=?", (f'["{POOL}/a","{POOL}/b"]', d2["id"]))
-con.commit()
 
 r = c.get("/commons/goa/summary.json")
 assert r.status_code == 200
@@ -69,11 +67,9 @@ assert m.text.count("<line") == 2 and '<text' in m.text
 
 # once voting starts nothing more is being asked for, but the list stands; when the round ends the board empties
 con.execute("UPDATE rounds SET status='ballots' WHERE id=?", (rnd["id"],))
-con.commit()
 v = c.get("/commons/goa/summary.json").json()
 assert v["stage"] == "ballots" and v["asked"] == 0 and len(v["board"]) == 3
 con.execute("UPDATE rounds SET status='closed' WHERE id=?", (rnd["id"],))
-con.commit()
 v = c.get("/commons/goa/summary.json").json()
 assert v["board"] == [] and v["proposals"] == 0
 print("ok")

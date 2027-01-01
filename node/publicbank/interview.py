@@ -47,9 +47,10 @@ def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -
     client = anthropic.Anthropic()
     r = client.beta.messages.create(model=model_name, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                                     output_config={"effort": "low"}, system=system, messages=messages)
-    global last_usage
+    global last_usage, last_served
     u = getattr(r, "usage", None)
     last_usage = (getattr(u, "input_tokens", None), getattr(u, "output_tokens", None)) if u else None
+    last_served = aicost.served(r)
     if r.stop_reason == "refusal":
         raise Unavailable("declined")
     return "".join(b.text for b in r.content if b.type == "text")
@@ -57,6 +58,7 @@ def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -
 
 model = _call
 last_usage: tuple | None = None      # the token counts of the call just made, for the cost log
+last_served: tuple | None = None     # (the model that answered, 1 if it was a fallback) for the call just made, for the same log
 
 
 def available() -> bool:
@@ -111,8 +113,8 @@ def _ask(con, purpose: str, ref: str, model_name: str, system: str, messages: li
 
 
 def _ask_once(con, purpose: str, ref: str, model_name: str, system: str, messages: list[dict], max_tokens: int) -> dict:
-    global last_usage
-    t0, out, ok, last_usage = time.time(), "", 0, None
+    global last_usage, last_served
+    t0, out, ok, last_usage, last_served = time.time(), "", 0, None, None
     if aicost.over(con):
         raise Unavailable("budget")
     try:
@@ -129,7 +131,7 @@ def _ask_once(con, purpose: str, ref: str, model_name: str, system: str, message
         raise Unavailable(type(e).__name__) from e
     finally:
         try:
-            aicost.record(con, purpose, ref, model_name, {"system": system, "messages": messages}, out, int((time.time() - t0) * 1000), bool(ok), last_usage)
+            aicost.record(con, purpose, ref, model_name, {"system": system, "messages": messages}, out, int((time.time() - t0) * 1000), bool(ok), last_usage, last_served)
         except Exception:
             log.exception("interview: could not log the call")
 
