@@ -176,7 +176,7 @@ assert len(d) == 1 and d[0]["node"] == CAFE and d[0]["status"] == "confirmed" an
 rec = d[0]["record"]
 assert rec["kind"] == "three_moves" and rec["open"] == ["The power trips every evening", "About ten"] and rec["changes"] == ["We are five people now, not three"]
 assert rec["probes"] == [{"proposal": "p16_2", "title": "Delivery scooter", "answer": "yes", "said": "depends who runs it / Yes, if someone local runs it",
-                          "share_rupees": 60000, "backers_then": 0, "chosen_because": "delivers orders"}]
+                          "share_rupees": 60000, "backers_then": 0, "source": "twin", "chosen_because": "delivers orders"}]
 assert [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"] and d[0]["turns"][-1]["text"] == out and "name" not in d[0]
 kinds = [x["purpose"] for x in db.rows(con.execute("SELECT purpose FROM ai_calls WHERE ok=1").fetchall())]
 assert kinds.count("rehearse_follow") == 1 and kinds.count("rehearse_choose") == 1
