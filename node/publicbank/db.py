@@ -369,6 +369,16 @@ CREATE TABLE IF NOT EXISTS intake_answers (
   created_at    BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS invite_log (           -- the first message to each business (invite.py): one row per business per campaign
+  campaign      TEXT NOT NULL,
+  node_id       TEXT NOT NULL REFERENCES nodes(id),
+  phone         TEXT NOT NULL,
+  status        TEXT NOT NULL,                  -- sending | sent | failed | unknown
+  detail        TEXT,
+  by_member     TEXT,
+  at            BIGINT NOT NULL,
+  PRIMARY KEY (campaign, node_id)
+);
 CREATE TABLE IF NOT EXISTS idempotency (
   key           TEXT PRIMARY KEY,
   response      TEXT NOT NULL,
@@ -516,6 +526,7 @@ class _PgCursor:
     def __init__(self, cur):
         self._c = cur
         self._names = [d.name for d in cur.description] if cur.description else []
+        self.rowcount = getattr(cur, "rowcount", -1)      # how many rows a write touched, as sqlite3's cursor gives it
 
     def fetchone(self):
         r = self._c.fetchone()

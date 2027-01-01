@@ -80,7 +80,7 @@ card = core.mint_token(con, "join_coord", node_id="goa-biz/tailors", ttl=core.TO
 
 # a stranger gets the menu, not an error
 r = say(STRANGER, "hello")
-assert r[1] == "text" and "join link" in r[2], r
+assert r[1] == "text" and "To join, tap the link" in r[2], r
 
 # the owner scans the card: coordinator, then the charter
 r = say(OWNER, f"JOIN {card}", name="Rekha")
@@ -100,12 +100,12 @@ link_msg = [x for x in sent if x[0] == OWNER and "wa.me/911234567890?text=JOIN%2
 assert core.get_node(con, "goa-biz/tailors")["charter_at"]
 staff_tok = link_msg[2].split("JOIN%20", 1)[1].split()[0]
 r = say(OWNER, "A scooter for deliveries, customers keep asking")
-assert "Noted" in r[2], r
+assert "Thank you, saved" in r[2], r
 assert core.needs_of(con, "goa-biz")[0]["text"].startswith("A scooter") and core.needs_of(con, "goa-biz")[0]["node_name"] == "Mandrem Tailors"
 
 # staff tap the forwarded link: active at once; the owner is told
 r = say(STAFF1, f"JOIN {staff_tok}", name="Sunil")
-assert "You're in: Mandrem Tailors" in r[2], r
+assert "You have joined Mandrem Tailors" in r[2], r
 assert [s for s in sent if s[0] == OWNER][-1][2] == "Sunil joined Mandrem Tailors."
 say(STAFF2, f"join {staff_tok}", name="Meena")
 assert len(core.active_members(con, "goa-biz/tailors")) == 4   # treasurer, owner, two staff
@@ -113,7 +113,7 @@ assert len(core.active_members(con, "goa-biz/tailors")) == 4   # treasurer, owne
 say(OWNER, f"JOIN {staff_tok}")
 assert core.is_role(con, "goa-biz/tailors", owner["id"], ("coordinator",))
 # an expired/unknown code
-assert "expired" in say(STAFF1, "JOIN nope")[2]
+assert "too old" in say(STAFF1, "JOIN nope")[2]
 
 # --- self-registration under the pool --------------------------------------------------------------------
 r = say(CAFE, "JOIN", name="Joao")
@@ -126,7 +126,7 @@ assert core.is_role(con, cafe["id"], whatsapp.member_for(CAFE)["id"], ("coordina
 tap(CAFE, f"ch:{cafe['id']}:y")
 assert core.get_node(con, cafe["id"])["charter_at"]
 say(CAFE, "skip")
-assert "NEED and a line" in last(CAFE)[2]
+assert "reply NEED and what your business needs" in last(CAFE)[2]
 say(CAFE, "NEED Someone to deliver lunch orders to customers on the lane")
 assert len(core.needs_of(con, "goa-biz")) == 2
 # a second business with the same name gets a distinct id
@@ -165,7 +165,7 @@ assert ids(r[3]) == ["pc:y", "pc:n"]
 tap(OWNER, "pc:y")
 assert len(core.eligible_proposals(con, rnd["id"])) == 2
 # a stale button
-assert "expired" in tap(OWNER, "pc:y")[2]
+assert "too old" in tap(OWNER, "pc:y")[2]
 
 # the coordinator freezes (core, as the web page does); ballots
 core.freeze_proposals(con, rnd["id"])
