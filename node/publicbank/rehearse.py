@@ -218,6 +218,8 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         return d, _recap(d, b)
     if step == "recap":
         ok = text.lower().strip(" .!") in interview.YES
+        if text.lower().strip(" .!") in {"no", "n", "nahi", "nahin", "na", "nako", "nope", "wrong", "नहीं", "नाही", "नको"}:
+            return d, "Sorry. What should I change? Tell me in your own words."      # a bare no is not a correction: ask for one
         if not ok:
             d.setdefault("changes", []).append(text)
         if d.get("iv"):

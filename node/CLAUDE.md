@@ -163,6 +163,12 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   Unverified businesses ARE included. After the first message any answer with nothing else open (ok, yes, hi, a sentence) starts
   the conversation instead of the menu (`whatsapp._invited`). `INVITE STATUS`: sent, wrote back, started, finished, by business name.
   `tests/test_invite.py`. The Postgres cursor now carries `rowcount` (the claim needs it).
+  With it (1 Jan, from a test of what owners really type): STOP is matched on the whole message without punctuation ("Stop.",
+  "please stop", "unsubscribe") in every state; `touch` opts a number in on its FIRST message only, so a "thanks" after STOP no
+  longer opts it back in (START does); `send` and `put_question` skip a number that said STOP (`whatsapp.opted_out`). A greeting,
+  photo or sticker mid-conversation gets the open question again, not the menu (`_reask`). A bare "no" at the recap asks what to
+  change instead of closing the conversation. A one- or two-letter need on the form no longer breaks the owner's first message
+  (`core.claim_application`). An error while handling a message answers "Sorry, something went wrong on our side".
   The conversation (20 Dec; `rehearse.py`, WhatsApp `TALK`, on for businesses only with `PB_TALK=1`). Three moves: the business's
   profile from its registration form shown back and corrected, two open questions, then yes or no with a reason on up to three
   proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your

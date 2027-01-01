@@ -908,7 +908,10 @@ def claim_application(con, node_id: str, member_id: str) -> dict | None:
             con.execute("UPDATE applications SET status='joined', updated_at=? WHERE id=?", (now(), a["id"]))
             con.execute("UPDATE members SET display=COALESCE(display,?) WHERE id=?", (a["applicant"], member_id))
         if a["need"]:
-            add_need(con, node_id, member_id, a["need"])
+            try:
+                add_need(con, node_id, member_id, a["need"])
+            except PBError:       # a need of one or two letters on the form ("AC", "no"): not worth losing the owner's first message over
+                pass
     return row(con.execute("SELECT * FROM applications WHERE id=?", (a["id"],)).fetchone())
 
 
