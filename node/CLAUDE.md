@@ -205,6 +205,14 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   provider did not say). `aicost.PRICES` has its price (8 / 40 dollars a million); an unknown model is costed at the dearest known.
   This model needs the API account to keep data 30 days; an account set to keep nothing is refused, and the conversation then runs
   with no follow-ups, so look at `ai_calls` after the first real conversation. Reply time on WhatsApp has not been measured.
+  The promise (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may use what you tell me here to look for ways
+  businesses can help each other. I will not tell another business what you said here unless you say yes." It is true of the
+  conversation as built, and `tests/test_talk.py` holds it: nothing said there appears on the front page, the board, the summary, the
+  map, the answers feed or another business's own page. Anything built later that passes one business's words to another (a swap, an
+  introduction, an idea drafted from these answers) must ask that business first. It says "here" on purpose: what a business wrote
+  on the SIGN-UP form (its need) is public under its name on the map, and an AI-written idea on the board says which business's need
+  it came from. The privacy page also says verified businesses can read each other's answers to QUESTIONS/ASKALL, and that numbers
+  may be used to put businesses in touch; both are older than the promise and are not changed here.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
   (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed four at a time and joined in order (`stt._long`); over

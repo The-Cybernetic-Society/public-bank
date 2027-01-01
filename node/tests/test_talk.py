@@ -416,7 +416,19 @@ assert said == "Is it every day?" and d1["fu_pts"] == rehearse.BUDGET and d1["fu
 FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need", "cost": 40}]
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
-# skip, and a model that is down or says something unusable: the conversation goes on with the fixed questions
+# --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
+assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and "unless you say yes" in rehearse.PROMISE and any(f in rehearse.PROMISE and "unless you say yes" in f for f, _ in rehearse.FACTS)
+from publicbank import auth  # noqa: E402
+other = {"Authorization": "Bearer " + auth.mint(biz["Cafe Bodega"][1]["id"])}                   # another business's owner, signed in
+seen = ""
+for url, h in (("/", {}), (f"/b/{POOL}", {}), (f"/commons/{POOL}/summary.json", {}), (f"/commons/{POOL}/map.json", {}), (f"/commons/{POOL}/map.svg", {}),
+               (f"/commons/{POOL}/voices.json", {}), ("/me/home.json", other), ("/me/voices.json", other)):
+    r = client.get(url, headers=h)
+    assert r.status_code in (200, 403), (url, r.status_code)
+    seen += r.text
+assert "Siolim Soaps" in seen and "Cafe Bodega" in seen                                   # the pages were really read: names of businesses are public
+for words in ("handwriting", "two hundred labels", "borrowed one from a cafe", "drying rack", "spare table", "seals pouches", "something for packaging"):
+    assert words not in seen, words                                                       # what Siolim Soaps said in its conversation is on none of them
 assert rehearse._line("see https://x.example") == "" and rehearse._line("null") == "" and rehearse._line("  When   is it free? ") == "When is it free?"
 d0 = {"step": "open1", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": [], "probes": [], "q1": "q"}
 FOLLOW[:] = [{"ask": "Should never be asked?", "reply": None, "belongs_to": "need"}]

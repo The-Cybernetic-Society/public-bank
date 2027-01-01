@@ -155,6 +155,15 @@ def _voice() -> str:
     return "\n\n" + VOICE_LINE if (stt.configured() or stt.transcriber is not stt._http) else ""
 
 
+# What an owner is promised at the start of the conversation about what it says here and the other businesses. It is true
+# because of how the conversation is built, and tests/test_talk.py holds it to that: nothing said here is written anywhere
+# another business or the public can read (the board, the map, the summary, the answers feed, another business's own page);
+# the model is told never to mention another business; and an idea from elsewhere is shown without the business it came from.
+# Anything built later that passes one business's words to another (a swap, an introduction, an idea drafted from these
+# answers) must ask that business first, or this line must change before it ships.
+PROMISE = ("I may use what you tell me here to look for ways businesses can help each other. "
+           "I will not tell another business what you said here unless you say yes.")
+
 # What the model may use to answer an owner's question about how this works, and nothing else. Each line is taken from
 # something already public or already agreed, named beside it. A thing not decided is said to be not decided. A question
 # these do not cover gets "I do not know that. Reply FLAG and a person will answer."
@@ -184,6 +193,7 @@ FACTS = [
     # who sees my answers
     ("The people who run the Commons read your answers, and software does too. We study them to learn how a shared fund works.",
      "privacy page, Research: 'conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software'"),
+    ("I will not tell another business what you said here unless you say yes.", "rehearse.PROMISE, said at the start of this conversation"),
     ("If we publish what we learn, we remove the names of people and businesses.",
      "privacy page, Research: 'In any research publication we remove names of people and businesses.'"),
     ("We do not sell what you tell us. We do not use it for advertising.",
