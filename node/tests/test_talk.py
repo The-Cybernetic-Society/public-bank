@@ -237,6 +237,26 @@ assert "Idea 1 of 2" in out                                               # Mapu
 say("919000000200", "cancel")
 assert real() == rows_before and not interview.of_node(con, biz["Mapusa Print"][0])
 
+# --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
+class _R:      # a provider response, as much of it as is read
+    def __init__(self, model, iterations=None): self.model, self.usage = model, type("U", (), {"iterations": iterations})()
+assert aicost.served(_R("claude-sonnet-5-5")) == ("claude-sonnet-5-5", 0)
+assert aicost.served(_R("claude-sonnet-5", [{"type": "message"}, {"type": "fallback_message"}])) == ("claude-sonnet-5", 1)
+assert aicost.served(_R("claude-sonnet-5", [type("E", (), {"type": "fallback_message"})()])) == ("claude-sonnet-5", 1)      # sticky turns carry only this
+assert aicost.served(object()) == (None, None) and aicost.served(_R("")) == (None, None)
+assert db.row(con.execute("SELECT COUNT(*) AS c FROM ai_calls WHERE served_model IS NOT NULL OR fallback IS NOT NULL").fetchone())["c"] == 0   # the scripted model says nothing: not recorded, not guessed
+def _answered_by_fallback(model_name, system, messages, max_tokens):
+    interview.last_served = aicost.served(_R("claude-sonnet-5", [{"type": "fallback_message"}]))
+    return json.dumps({"say": "How often?"})
+_keep, interview.model = interview.model, _answered_by_fallback
+interview._ask(con, "rehearse_follow", "m_served", "claude-sonnet-5-5", "You are talking with the owner", [{"role": "user", "content": "x"}], 50)
+interview.model = _keep
+_row = db.row(con.execute("SELECT model, served_model, fallback, ok FROM ai_calls WHERE ref='m_served'").fetchone())
+assert (_row["model"], _row["served_model"], int(_row["fallback"]), int(_row["ok"])) == ("claude-sonnet-5-5", "claude-sonnet-5", 1, 1), dict(_row)
+interview._ask(con, "rehearse_follow", "m_served2", "claude-sonnet-5-5", "You are talking with the owner", [{"role": "user", "content": "x"}], 50)
+_row = db.row(con.execute("SELECT served_model, fallback FROM ai_calls WHERE ref='m_served2'").fetchone())
+assert _row["served_model"] is None and _row["fallback"] is None      # nothing carried over from the call before
+
 # --- what it costs: every call counted, COSTS for whoever runs the pool, and nothing called past the budget ---------
 assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("some-new-model") == (4.0, 20.0)
 r0 = db.row(con.execute("SELECT COUNT(*) AS c, SUM(micros) AS m, SUM(estimated) AS e, MIN(tokens_in) AS i FROM ai_calls").fetchone())

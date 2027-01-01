@@ -39,8 +39,24 @@ def price(model: str) -> tuple[float, float]:
     return max(PRICES.values())
 
 
-def record(con, purpose: str, ref: str | None, model: str, request, response: str, ms: int, ok: bool, usage=None) -> None:
-    """One call into the log. `usage` is (input tokens, output tokens) as the provider reported them, or None."""
+def served(r) -> tuple[str | None, int | None]:
+    """Which model really answered, read off a provider response: (its name, 1 if a fallback model ran, else 0). Every call
+    allows a server-side fallback, so the model asked for is not always the model that wrote the reply, and for a study
+    that cannot be worked out afterwards. The top-level `model` names the model that produced the message; a
+    `fallback_message` entry in `usage.iterations` says a fallback model ran (a turn served by a fallback that was chosen
+    on an earlier turn carries no other sign). (None, None) when the response says neither."""
+    name = getattr(r, "model", None)
+    if not isinstance(name, str) or not name:
+        return None, None
+    its = getattr(getattr(r, "usage", None), "iterations", None) or []
+    kind = lambda e: e.get("type") if isinstance(e, dict) else getattr(e, "type", None)      # noqa: E731
+    return name, 1 if any(kind(e) == "fallback_message" for e in its) else 0
+
+
+def record(con, purpose: str, ref: str | None, model: str, request, response: str, ms: int, ok: bool, usage=None, served=None) -> None:
+    """One call into the log. `usage` is (input tokens, output tokens) as the provider reported them, or None. `served` is
+    what `served()` read off the response: the model that answered and whether it was a fallback; None = not known. `model`
+    stays the model that was asked for, and the cost is still worked out from it."""
     req = request if isinstance(request, str) else json.dumps(request, ensure_ascii=False)
     est = 0
     if not usage or usage[0] is None:
@@ -48,8 +64,9 @@ def record(con, purpose: str, ref: str | None, model: str, request, response: st
     pin, pout = price(model)
     micros = int(round(usage[0] * pin + usage[1] * pout))                # dollars per million tokens = micro-dollars per token
     with tx(con):
-        con.execute("INSERT INTO ai_calls (id,purpose,ref,model,request,response,ms,ok,tokens_in,tokens_out,micros,estimated,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (new_id("ai_"), purpose, ref, model, req, response or "", int(ms), 1 if ok else 0, int(usage[0]), int(usage[1]), micros, est, now()))
+        con.execute("INSERT INTO ai_calls (id,purpose,ref,model,request,response,ms,ok,tokens_in,tokens_out,micros,estimated,created_at,served_model,fallback) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (new_id("ai_"), purpose, ref, model, req, response or "", int(ms), 1 if ok else 0, int(usage[0]), int(usage[1]), micros, est, now(),
+                     (served or (None, None))[0], (served or (None, None))[1]))
 
 
 def _month_start(t: float | None = None) -> int:

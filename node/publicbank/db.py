@@ -348,7 +348,9 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   tokens_out    BIGINT NOT NULL DEFAULT 0,
   micros        BIGINT NOT NULL DEFAULT 0,     -- what the call cost, in millionths of a US dollar, at the published price (aicost.py)
   estimated     BIGINT NOT NULL DEFAULT 0,     -- 1: the provider gave no token counts, so they were estimated from length
-  created_at    BIGINT NOT NULL
+  created_at    BIGINT NOT NULL,
+  served_model  TEXT,                          -- the model that actually wrote the reply, as the provider named it; NULL = not recorded
+  fallback      BIGINT                         -- 1: the asked-for model declined and another answered; 0: it did not; NULL = not recorded
 );
 
 CREATE TABLE IF NOT EXISTS wa_choices (
@@ -526,6 +528,8 @@ MIGRATIONS = [
       UNIQUE(checkin_id, node_id)
     )""",
     "ALTER TABLE members ADD COLUMN sessions_from BIGINT",      # browser sessions made before this moment no longer count (core.sign_in_by_phone)
+    "ALTER TABLE ai_calls ADD COLUMN served_model TEXT",
+    "ALTER TABLE ai_calls ADD COLUMN fallback BIGINT",
 ]
 
 

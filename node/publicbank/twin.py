@@ -130,7 +130,7 @@ def _cost(con, purpose: str, ref: str | None, system: str, r, t0: float) -> None
         u = getattr(r, "usage", None)
         text = "".join(b.text for b in r.content if b.type == "text")
         aicost.record(con, purpose, ref, MODEL, {"system": system[:400]}, text[:2000], int((time.time() - t0) * 1000), r.stop_reason != "refusal",
-                      (u.input_tokens, u.output_tokens) if u else None)
+                      (u.input_tokens, u.output_tokens) if u else None, aicost.served(r))
     except Exception:
         log.exception("twin: could not log the call")
 
