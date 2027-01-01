@@ -154,7 +154,8 @@ assert rehearse._ideas_intro(_mk("human", "human")) == "Thank you. Now here are 
 assert rehearse._ideas_intro(_mk("human")) == "Thank you. Now here is 1 idea for the fund. It came from a business."
 assert rehearse._ideas_intro(_mk("twin", "agent")) == "Thank you. Now here are 2 ideas for the fund. They were written by AI from what businesses said they need."
 assert rehearse._ideas_intro([{"title": "no source kept"}, {"source": "twin"}]) == "Thank you. Now here are 2 ideas for the fund."
-assert "Now here is 1 idea for the fund" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "No business has said yes yet" in out
+assert "Now here is 1 idea for the fund" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "Cost: ₹60,000.\n\nWould your business use this?" in out
+assert "said yes" not in out                       # how many others said yes is not shown with the question: it sways the answer
 assert "Would your business use this? Reply YES or NO. If you can, tell me why." in out and "your share" not in out and "delivers orders" not in out
 assert "Is that a yes or a no for now?" in say("919000000001", "depends who runs it")
 out = say("919000000001", "Yes, if someone local runs it")
@@ -176,7 +177,7 @@ assert len(d) == 1 and d[0]["node"] == CAFE and d[0]["status"] == "confirmed" an
 rec = d[0]["record"]
 assert rec["kind"] == "three_moves" and rec["open"] == ["The power trips every evening", "About ten"] and rec["changes"] == ["We are five people now, not three"]
 assert rec["probes"] == [{"proposal": "p16_2", "title": "Delivery scooter", "answer": "yes", "said": "depends who runs it / Yes, if someone local runs it",
-                          "share_rupees": 60000, "backers_then": 0, "source": "twin", "chosen_because": "delivers orders"}]
+                          "share_rupees": 60000, "backers_then": 0, "saw_count": False, "source": "twin", "chosen_because": "delivers orders"}]
 assert [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"] and d[0]["turns"][-1]["text"] == out and "name" not in d[0]
 kinds = [x["purpose"] for x in db.rows(con.execute("SELECT purpose FROM ai_calls WHERE ok=1").fetchall())]
 assert kinds.count("rehearse_follow") == 1 and kinds.count("rehearse_choose") == 1
@@ -223,7 +224,7 @@ assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
 assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nHow many orders a week does that cost you?"
 assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
 out = say("919000000200", "A shared cutter")
-assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "2 businesses have said yes" in out
+assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "said yes" not in out
 out = say("919000000200", "yes")
 assert "Idea 2 of 2" in out and "*Delivery scooter*" in out
 out = say("919000000200", "No, we walk our orders over")
@@ -286,6 +287,10 @@ whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not 
 assert rehearse.DONE in say("919000000003", "yes")
 rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Anjuna Bakes"][0])["record"]
 assert rec["idea"] is None and rec["idea_when"] is None
+
+# --- what each owner saw is recorded: an idea put to it by the earlier code, count and all, is marked as seen -----------
+assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4}]})["probes"][0]["saw_count"] is True
+assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4, "saw_count": False}]})["probes"][0]["saw_count"] is False
 
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read

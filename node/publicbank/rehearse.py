@@ -107,8 +107,11 @@ def _profile_text(p: dict) -> str:
 def _probe_text(d: dict, b: dict) -> str:
     pr = d["probes"][d["i"]]
     first = re.split(r"(?<=[.!?])\s+|\n", pr["text"].strip())[0][:260]
-    back = {0: "No business has said yes yet", 1: "1 business has said yes"}.get(pr["backers"], f"{pr['backers']} businesses have said yes")
-    return (f"Idea {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n{first}\n\nCost: {_rupees(pr['cost'])}. {back}.\n\n"
+    # How many businesses have said yes so far is NOT shown with the question: an owner told "4 businesses have said yes" is
+    # swayed by it, and the answer is meant to be about its own business. The count is still kept (`backers_then`), and the
+    # record says for each idea whether this owner was shown it before answering (`saw_count`: false from here on).
+    pr["saw_count"] = False
+    return (f"Idea {d['i'] + 1} of {len(d['probes'])}\n\n*{pr['title']}*\n{first}\n\nCost: {_rupees(pr['cost'])}.\n\n"
             "Would your business use this? Reply YES or NO. If you can, tell me why.")
 
 
@@ -301,7 +304,8 @@ def record(d: dict) -> dict:
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
     return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
-                        "backers_then": p["backers"], "source": p.get("source"), "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
+                        "backers_then": p["backers"], "saw_count": p.get("saw_count", True), "source": p.get("source"),
+                        "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
 
 
 def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | None, str]:
