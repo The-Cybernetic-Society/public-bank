@@ -160,6 +160,8 @@ def _voice() -> str:
 # these do not cover gets "I do not know that. Reply FLAG and a person will answer."
 FACTS = [
     # is it a loan, do I get money
+    ("This is a grant. It is not a loan. Nobody has to pay it back.",
+     "the person who runs the fund, in writing, 1 Jan 2027: 'this is a pure grant. It's not a loan.'"),
     ("The fund does not give money to a business. It buys things that several businesses share, and it pays the seller directly.",
      "front page: 'A ₹5 lakh common fund for what Goan businesses buy and run together ... the businesses vote; the fund pays the vendor.'"),
     ("This is not a bank and not a government scheme.",
@@ -229,7 +231,13 @@ def _learned(con, who: str, d: dict) -> dict | None:
     except interview.Unavailable:
         return None
     keys = ("haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions")
-    return {k: (out.get(k) if isinstance(out.get(k), list) else []) for k in keys}
+    return {k: (out.get(k) if isinstance(out.get(k), list) else []) for k in keys} | {"by": _by()}
+
+
+def _by() -> dict | None:
+    """Which model wrote the answer just received, and whether it was a fallback for the one asked for. None when the provider did not say."""
+    m, fb = interview.last_served or (None, None)
+    return {"model": m, "fallback": fb} if m else None
 
 
 def _follow(con, who: str, d: dict, b: dict, stage: str, asked: str, text: str) -> dict:
@@ -247,7 +255,7 @@ def _follow(con, who: str, d: dict, b: dict, stage: str, asked: str, text: str) 
     except (TypeError, ValueError):
         cost = 2
     return {"ask": _line(out.get("ask")), "reply": _line(out.get("reply")), "belongs_to": str(out.get("belongs_to") or "").strip().lower(),
-            "cost": cost, "want": _line(out.get("want"), 200), "changes": _line(out.get("changes"), 200)}
+            "cost": cost, "want": _line(out.get("want"), 200), "changes": _line(out.get("changes"), 200), "by": _by()}
 
 
 CHOOSE_SYSTEM = ("You help a fund shared by small businesses in Goa, India, decide what to ask one business about. You get the business's "
@@ -447,7 +455,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         ans = {"q": stage, "kind": "follow_up" if was_follow_up else "main", "asked": asked, "said": text}
         if was_follow_up:      # what the question cost, why it was asked, and how the owner took it: to fit the costs to real owners later
             meta = d.get("fu_meta") or {}
-            ans.update({"cost": meta.get("cost"), "want": meta.get("want"), "changes": meta.get("changes"), "reply_seconds": max(0, now() - int(meta.get("at") or now())),
+            ans.update({"cost": meta.get("cost"), "want": meta.get("want"), "changes": meta.get("changes"), "asked_by": meta.get("by"), "reply_seconds": max(0, now() - int(meta.get("at") or now())),
                         "reply_words": len(text.split()), "skipped": bool(moving_on)})
         answers.append(ans)
         if not was_follow_up:
@@ -458,7 +466,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         lead = f["reply"] + "\n\n" if f.get("reply") else ""
         if f.get("ask") and not moving_on and d.get("fu_n", 0) < MAX_IN_A_ROW[stage] and d.get("fu_pts", 0) + f["cost"] <= BUDGET:
             d["fu_q"], d["fu_n"], d["fu_pts"] = f["ask"], d.get("fu_n", 0) + 1, d.get("fu_pts", 0) + f["cost"]
-            d["fu_meta"] = {"cost": f["cost"], "want": f.get("want"), "changes": f.get("changes"), "at": now()}
+            d["fu_meta"] = {"cost": f["cost"], "want": f.get("want"), "changes": f.get("changes"), "at": now(), "by": f.get("by")}
             return d, lead + f["ask"]
         d["fu_q"], d["fu_n"], d["fu_meta"] = None, 0, None
     if step == "open1":

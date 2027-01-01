@@ -364,10 +364,11 @@ assert say(S4, "a drying rack. is this the vote?") == "This chat is not the vote
 assert any("not the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
 # the facts cover what owners ask first; each names where it comes from; a thing not decided is said to be not decided; none breaks the plain-words rule
 fx = " ".join(FOLLOW_SEEN[-1]["facts"])
+assert FOLLOW_SEEN[-1]["facts"][1] == "This is a grant. It is not a loan. Nobody has to pay it back." and "does not give money" in FOLLOW_SEEN[-1]["facts"][2]
 for must in ("does not give money to a business", "not a bank", "Each business has one vote", "never decides anything", "The date of the vote is not decided yet.",
              "remove the names of people and businesses", "The Cybernetic Society runs", "I am not a person", "reply CANCEL", "reply STOP", "reply FLAG", "not keep the recording"):
     assert must in fx, must
-assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("n't", "node", "pool", "ballot", "twin", "proposal", "loan"))
+assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("n't", "node", "pool", "ballot", "twin", "proposal"))
 assert "That is not decided yet." in rehearse.FOLLOW_SYSTEM and "I do not know that. Reply FLAG and a person will answer." in rehearse.FOLLOW_SYSTEM
 # the model decides when it has enough: nothing more to ask, so the next fixed question comes
 assert say(S4, "evenings") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
@@ -402,7 +403,8 @@ assert "point" not in json.dumps([t["text"] for t in interview.turns(con, interv
 # what was learned is written once, before any idea from another business is shown, as lists that point at the owner's own answers
 assert len(LEARNED_SEEN) == 1 and [x["about"] for x in LEARNED_SEEN[0]["answers"]][:4] == ["need", "need", "need", "share"] and "Owner Person" not in json.dumps(LEARNED_SEEN[0])
 assert rec["learned"]["haves"] == [{"what": "a drying rack", "when_free": "evenings", "from": [4, 5]}] and rec["learned"]["open_questions"] == ["How big is the drying rack?"]
-assert "extra" not in rec["learned"] and set(rec["learned"]) == {"haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions"}
+assert "extra" not in rec["learned"] and set(rec["learned"]) == {"haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions", "by"}
+assert rec["learned"]["by"] is None and fu["asked_by"] is None          # the scripted model does not say which model it is: not guessed
 # the budget is counted here, not left to the model: a question that costs more than what is left is not asked
 d9 = {"step": "open1", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": [], "probes": [], "q1": "q", "fu_pts": rehearse.BUDGET - 1}
 FOLLOW[:] = [{"ask": "What does it cost you each month?", "reply": None, "belongs_to": "need", "cost": 3}]
@@ -436,6 +438,14 @@ assert db.row(con.execute("SELECT COUNT(*) AS c FROM ai_calls WHERE served_model
 def _answered_by_fallback(model_name, system, messages, max_tokens):
     interview.last_served = aicost.served(_R("claude-sonnet-5", [{"type": "fallback_message"}]))
     return json.dumps({"say": "How often?"})
+def _follow_by_fallback(model_name, system, messages, max_tokens):
+    interview.last_served = aicost.served(_R("claude-opus-5-6", [{"type": "fallback_message"}]))
+    return json.dumps({"ask": "Is it every day?", "reply": None, "belongs_to": "need", "cost": 1})
+_keep, interview.model = interview.model, _follow_by_fallback      # a follow-up written by a fallback model is marked so in the owner's record
+d1, said = rehearse._step(con, "x", dict(d0), "we use the neighbour's fan")
+d1, _ = rehearse._step(con, "x", d1, "yes")
+assert said == "Is it every day?" and d1["answers"][-1]["asked_by"] == {"model": "claude-opus-5-6", "fallback": 1}
+interview.model = _keep
 _keep, interview.model = interview.model, _answered_by_fallback
 interview._ask(con, "rehearse_follow", "m_served", "claude-sonnet-5-5", "You are talking with the owner", [{"role": "user", "content": "x"}], 50)
 interview.model = _keep
@@ -446,7 +456,8 @@ _row = db.row(con.execute("SELECT served_model, fallback FROM ai_calls WHERE ref
 assert _row["served_model"] is None and _row["fallback"] is None      # nothing carried over from the call before
 
 # --- what it costs: every call counted, COSTS for whoever runs the pool, and nothing called past the budget ---------
-assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("some-new-model") == (4.0, 20.0)
+assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("claude-fable-5-2") == (8.0, 40.0) and aicost.price("some-new-model") == (8.0, 40.0)
+assert interview._turn_model() == "claude-fable-5-2" and interview.ROOM >= 2000      # it thinks before it answers, and that must not eat the answer
 r0 = db.row(con.execute("SELECT COUNT(*) AS c, SUM(micros) AS m, SUM(estimated) AS e, MIN(tokens_in) AS i FROM ai_calls").fetchone())
 assert r0["c"] > 8 and r0["m"] > 0 and r0["e"] == r0["c"] and r0["i"] > 0             # the scripted model reports no tokens, so all are estimated
 aicost.record(con, "ask", "m_x", "claude-opus-5-5", "{}", "ok", 5, True, (1_000_000, 100_000))

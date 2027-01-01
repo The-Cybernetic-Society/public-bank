@@ -35,7 +35,9 @@ class Unavailable(Exception):
     """The model could not be asked, or declined, or answered something unusable. The conversation stays where it was."""
 
 
-TURN_MODEL = "claude-sonnet-5-5"      # the questions: each one is a reply someone is waiting for on WhatsApp, so the quicker model
+TURN_MODEL = "claude-fable-5-2"       # the most capable model, at low effort because each reply is one someone is waiting for on WhatsApp.
+                                      # It always thinks before it answers and the thinking counts against max_tokens, hence ROOM below.
+ROOM = 4000                           # tokens a call may use at least: a small limit would be spent on thinking and cut the answer off
 
 
 def _turn_model() -> str:
@@ -45,13 +47,13 @@ def _turn_model() -> str:
 def _call(model_name: str, system: str, messages: list[dict], max_tokens: int) -> str:
     import anthropic
     client = anthropic.Anthropic()
-    r = client.beta.messages.create(model=model_name, max_tokens=max_tokens, betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+    r = client.beta.messages.create(model=model_name, max_tokens=max(max_tokens, ROOM), betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                                     output_config={"effort": "low"}, system=system, messages=messages)
     global last_usage, last_served
     u = getattr(r, "usage", None)
     last_usage = (getattr(u, "input_tokens", None), getattr(u, "output_tokens", None)) if u else None
     last_served = aicost.served(r)
-    if r.stop_reason == "refusal":
+    if r.stop_reason == "refusal":      # the fallback model declined too: nothing usable, and the conversation goes on without
         raise Unavailable("declined")
     return "".join(b.text for b in r.content if b.type == "text")
 
