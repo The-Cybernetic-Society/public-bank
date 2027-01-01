@@ -184,6 +184,9 @@ assert "Wrote back since (3): Aldona Print, Betim Bakes, Ella Looms" in st and "
 # an owner whose first answer to the invitation is a voice note: the conversation starts, it is not told to type TALK first
 out = say("919000000003", "", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM9/Media/ME9")
 assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Chorao Cycles" in out and "Reply TALK to start" not in out
+# whoever runs the fund is told, by name only, that the business has started; the business is sent nothing extra
+told = [str(p.get("Body") or p.get("ContentVariables")) for p in posts if p["To"] == f"whatsapp:+{BOSS}"]
+assert "Chorao Cycles started the chat." in told[-1] and not any("started the chat" in str(p.get("Body")) for p in posts if p["To"] == "whatsapp:+919000000003")
 assert say("919000000003", "Hello") .startswith("First, here's what you told us") or "Did I get that right?" in say("919000000003", "hi")   # a greeting re-asks, no menu
 for words in ("Stop.", "please stop", "STOP!"):
     say("919000000003", "START"); say("919000000003", words)

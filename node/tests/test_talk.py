@@ -497,6 +497,8 @@ assert out.startswith("Here's what I wrote down for Anjuna Threads") and "Idea 1
 assert "Your idea:\n- one cutting table for all the tailors" in out and "Your share of the fund" not in out and "Did I get that right? Reply YES" in out
 assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose          # the model is not asked to pick ideas either
 out = say(S5, "yes")
+told = [str(p.get("Body") or p.get("ContentVariables")) for p in posts if p["To"] == "whatsapp:+919000000200"]      # the treasurer hears of it, with the count and no words of the owner's
+assert "Anjuna Threads finished the chat." in told[-1] and " done." in told[-1] and "cutting table" not in told[-1] and any("Anjuna Threads started the chat." in x for x in told)
 assert out.startswith("Thanks! I've saved your answers.") and "written by AI" not in out          # the closing message is unchanged
 fl = [f for f, _ in rehearse.FACTS]                                                                # how the vote works is a fact the assistant may answer from
 assert any("equal say. Its yes votes steer about ₹33,000" in f for f in fl) and any("say yes to every idea your business would use" in f for f in fl)
