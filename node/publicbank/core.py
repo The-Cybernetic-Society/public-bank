@@ -762,6 +762,31 @@ def payout_queue(con, round_id: str | None = None) -> list[dict]:
     return rows(con.execute(q + " ORDER BY p.created_at", args).fetchall())
 
 
+def treasury_nodes(con, member_id: str) -> set[str]:
+    """The nodes whose payouts this member may see and mark paid: those they are treasurer of, and everything under them."""
+    out = {r["node_id"] for r in rows(con.execute("SELECT node_id FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (member_id,)).fetchall())}
+    todo = list(out)
+    while todo:
+        for k in children(con, todo.pop()):
+            if k["id"] not in out:
+                out.add(k["id"]); todo.append(k["id"])
+    return out
+
+
+def payout_queue_for(con, member_id: str) -> list[dict]:
+    """The payout queue as one treasurer sees it. A treasurer of one pool is not the treasurer of another."""
+    mine = treasury_nodes(con, member_id)
+    return [x for x in payout_queue(con) if get_round(con, x["round_id"])["node_id"] in mine]
+
+
+def require_payer(con, payout_id: str, member_id: str) -> dict:
+    """The payout, if this member is treasurer over the round it belongs to. `payout_not_found` otherwise, either way."""
+    x = row(con.execute("SELECT * FROM payouts WHERE id=?", (payout_id,)).fetchone())
+    if not x or get_round(con, x["round_id"])["node_id"] not in treasury_nodes(con, member_id):
+        raise PBError("payout_not_found")
+    return x
+
+
 def upi_link(pa: str, amount_paise: int, note: str, pn: str = "") -> str:
     from urllib.parse import quote
     am = f"{amount_paise // 100}.{amount_paise % 100:02d}"
@@ -912,12 +937,8 @@ def apply(con, pool_id: str, *, business: str, applicant: str, role: str, phone:
                         (business, applicant, role, *fields, address, place_id, registrations, owner_tags, age_band, pin or None, now(), cur["id"]))
             con.execute("UPDATE nodes SET name=?, place_id=? WHERE id=?", (business, place_id, cur["node_id"]))
         return row(con.execute("SELECT * FROM applications WHERE id=?", (cur["id"],)).fetchone())
-    if cur:   # already joined: a second form from the same phone is a new need at most, not a new business
-        if need.strip():
-            m = row(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND role='coordinator' AND status='active' LIMIT 1", (cur["node_id"],)).fetchone())
-            if m:
-                add_need(con, cur["node_id"], m["member_id"], need.strip()[:500])
-        return cur
+    if cur:   # already joined: the form changes nothing. Whoever sends it has not shown the number is theirs, and a need
+        return cur   # written this way went onto the public board under the business's name. The owner adds a need signed in.
     nid = unique_node_id(con, f"{pool['id']}/{slugify(business)}")
     create_node(con, nid, business, kind="group", parent_id=pool["id"], ratify_pct=51)
     tok = mint_token(con, "join_coord", node_id=nid, ttl=token_ttl)

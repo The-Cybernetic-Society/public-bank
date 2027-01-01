@@ -42,7 +42,24 @@ BOT_USERNAME = os.environ.get("PB_BOT_USERNAME", "")
 BASE_URL = os.environ.get("PB_BASE_URL", "http://localhost:8000").rstrip("/")
 
 signer = URLSafeSerializer(SECRET, salt="pb-session")
-app = FastAPI(title="Public Bank node")
+app = FastAPI(title="Public Bank node", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def _same_origin(request: Request, call_next):
+    """A POST that carries the session cookie must come from this site's own pages. SameSite=Lax already stops other
+    sites in current browsers; this also stops a page on a sibling subdomain. Bearer calls and webhooks carry no cookie."""
+    if request.method == "POST" and request.cookies.get("pb"):
+        origin = request.headers.get("origin")
+        if origin and origin not in ("null",):
+            own = {os.environ.get("PB_BASE_URL", "").rstrip("/"), f"{request.url.scheme}://{request.headers.get('host', '')}"}
+            own |= {f"https://{h.strip()}" for h in os.environ.get("PB_OLD_HOSTS", "").split(",") if h.strip()}
+            own |= {o.strip().rstrip("/") for o in os.environ.get("PB_APP_ORIGINS", "").split(",") if o.strip()}
+            if origin.rstrip("/") not in own:
+                return JSONResponse({"detail": "cross-site request refused"}, status_code=403)
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    return resp
 con = db.connect()
 
 
@@ -56,7 +73,8 @@ async def _pb_error(_request: Request, e: core.PBError):
 # session
 # ----------------------------------------------------------------------------
 def _set_session(resp, member_id: str):
-    resp.set_cookie("pb", signer.dumps({"m": member_id}), httponly=True, samesite="lax", max_age=30 * 24 * 3600)
+    resp.set_cookie("pb", signer.dumps({"m": member_id}), httponly=True, samesite="lax", max_age=30 * 24 * 3600,
+                    secure=os.environ.get("PB_BASE_URL", "").startswith("https://"))
     return resp
 
 
@@ -1132,7 +1150,7 @@ def _send_all(node_id: str, tg_text: str, wa_text: str) -> None:
 def treasury(request: Request):
     m = _require(request)
     if not db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (m["id"],)).fetchone()): raise HTTPException(403)
-    q = core.payout_queue(con)
+    q = core.payout_queue_for(con, m["id"])
     body = "<table><tr><th>Round</th><th>Item</th><th>Amount</th><th>Pay to</th><th></th></tr>"
     for x in q:
         pa = x["payee_upi"] or x["lead_upi"] or ""
@@ -1148,7 +1166,7 @@ def pay(payout_id: str, request: Request):
     Chat apps refuse upi:// on buttons, so the bots link here instead."""
     m = _require(request)
     if not db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (m["id"],)).fetchone()): raise HTTPException(403)
-    x = next((q for q in core.payout_queue(con) if q["id"] == payout_id), None)
+    x = next((q for q in core.payout_queue_for(con, m["id"]) if q["id"] == payout_id), None)
     if not x: raise HTTPException(404)
     pa = x["payee_upi"] or x["lead_upi"]
     if not pa:
@@ -1166,6 +1184,10 @@ def pay(payout_id: str, request: Request):
 def paid(request: Request, payout_id: str = Form(...), reference: str = Form(...)):
     m = _require(request)
     if not db.row(con.execute("SELECT 1 FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (m["id"],)).fetchone()): raise HTTPException(403)
+    try:
+        core.require_payer(con, payout_id, m["id"])
+    except core.PBError:
+        raise HTTPException(404)
     core.mark_paid(con, payout_id, reference)
     return RedirectResponse("/treasury", status_code=303)
 
@@ -1410,6 +1432,26 @@ def _pool_or_404(pool_id: str) -> dict:
 PROPOSE_NOTE = "You're here to put a proposal of your own on the table. Register your business first; the proposal form is on the page after this one."
 
 
+_APPLY_SEEN: dict[str, list[float]] = {}
+APPLY_PER_HOUR = int(os.environ.get("PB_APPLY_PER_HOUR", "6") or 6)        # per address; a shared connection at a session may register several shops
+APPLY_PER_HOUR_ALL = int(os.environ.get("PB_APPLY_PER_HOUR_ALL", "40") or 40)
+
+
+def _apply_allowed(request: Request, count: bool = False) -> bool:
+    """A cap on registrations: every one puts a name on the public board and sends the treasurers a notice. Per instance, in
+    memory, like the contact form's: enough to stop a script, not a determined person."""
+    import time
+    ip = (request.headers.get("x-forwarded-for", "") or (request.client.host if request.client else "")).split(",")[0].strip()
+    now = time.time()
+    for k in list(_APPLY_SEEN):
+        _APPLY_SEEN[k] = [x for x in _APPLY_SEEN[k] if now - x < 3600]
+    if len(_APPLY_SEEN.get(ip, [])) >= APPLY_PER_HOUR or sum(len(x) for x in _APPLY_SEEN.values()) >= APPLY_PER_HOUR_ALL:
+        return False
+    if count:
+        _APPLY_SEEN.setdefault(ip, []).append(now)
+    return True
+
+
 @app.get("/apply/{pool_id:path}")
 def apply_get(pool_id: str, request: Request):
     return _apply_form(_pool_or_404(pool_id), path=pool_id, note=PROPOSE_NOTE if request.query_params.get("propose") else "")
@@ -1436,6 +1478,8 @@ def apply_post(pool_id: str, request: Request, business: str = Form(""), applica
     place_id = pl["id"] if pl and pl["kind"] not in places.ROLLUPS else ""
     if website:   # a bot filled the hidden field: say thanks, keep nothing
         return page("Thank you", "<p>We'll be in touch.</p>")
+    if not _apply_allowed(request):
+        return _apply_form(pool, v, "Sorry, too many registrations came from this connection in the last hour. Please try again later, or write to us.", path=pool_id)
     challenge = _joined(challenge, challenge_other, HELP_OPTIONS); share = _joined(share, share_other, SHARE_OPTIONS)
     if not challenge or not share:
         return _apply_form(pool, v, "Tick at least one box under 'help with' and under 'share'.", path=pool_id)
@@ -1445,20 +1489,27 @@ def apply_post(pool_id: str, request: Request, business: str = Form(""), applica
         return _apply_form(pool, v, "That doesn't look like a WhatsApp number. The number without the country code; the code is in the box next to it.", path=pool_id)
     try:
         a = core.apply(con, pool["id"], business=business, applicant=applicant, role=role, phone=phone, dial=DIAL[cc], about=about, challenge=challenge,
-                       team_size=int(team_size or 1) if (team_size or "1").isdigit() else 1, need=need, share=share, contribute=contribute, consent=bool(consent),
+                       team_size=int(team_size or 1) if (team_size or "1").isascii() and (team_size or "1").isdigit() else 1, need=need, share=share, contribute=contribute, consent=bool(consent),
                        address=address, place_id=place_id or None, registrations=",".join(registrations), age_band=age_band, pin=pin)
     except core.PBError:
         return _apply_form(pool, v, "Check the business name and your name.", path=pool_id)
     if a["status"] == "new":
+        _apply_allowed(request, count=True)             # only a registration that made a business counts toward the cap
         m = core.enter_from_application(con, a["id"])
         _notify_treasurers(pool["id"], _business_notice("New business on", pool, a), open_path=f"/c/{pool['id']}", label="Verify")
         return _set_session(RedirectResponse(f"/start/{a['node_id']}/values", status_code=303), m["id"])
     # the same number again, after already joining: back into that business's flow if this browser runs it
     m = _member(request)
     if m and core.is_role(con, a["node_id"], m["id"], ("coordinator",)):
+        if need.strip():      # the owner, signed in, sending the form again: a new need at most
+            try:
+                core.add_need(con, a["node_id"], m["id"], need.strip()[:500])
+            except core.PBError:
+                pass
         return page("Already registered", f"<p><b>{esc(a['business'])}</b> is already set up on this phone.</p>"
                                           f"<form method=get action='/start/{esc(a['node_id'])}/done'><button>Continue where you left off</button></form>")
-    return page("Already registered", f"<p><b>{esc(a['business'])}</b> is already set up. Open the link we sent you, or ask in the group.</p>")
+    # the same words whoever asks: a stranger typing a number must not learn which business it belongs to
+    return page("Already registered", "<p>A business is already registered with this number. To open it, send STATUS to the Commons on WhatsApp from that phone and tap the link.</p>")
 
 
 GROUP = os.environ.get("PB_WA_GROUP", "https://chat.whatsapp.com/Bmvu9ldoM8jIr1QZ3Qkmgu")   # the WhatsApp group where the Commons talks

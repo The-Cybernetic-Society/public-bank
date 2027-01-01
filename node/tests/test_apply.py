@@ -6,6 +6,7 @@ import sys
 import tempfile
 
 os.environ["PB_DB"] = os.path.join(tempfile.mkdtemp(), "a.sqlite")
+os.environ["PB_APPLY_PER_HOUR"] = "1000"
 os.environ["PB_SECRET"] = "test"
 os.environ["PB_TWIN_INLINE"] = "1"
 os.environ.pop("ANTHROPIC_API_KEY", None)
@@ -88,10 +89,20 @@ team = re.search(r"/j/([A-Za-z0-9_-]+)", r.text).group(1)
 S = client(); r = S.get(f"/j/{team}"); assert r.status_code == 200 and "You're in" in r.text
 assert len(core.active_members(con, a["node_id"])) == 2   # owner, staff
 assert client(tre["id"]).get(f"/c/{a['node_id']}").status_code == 200   # the pool's treasurer can still open each business's page
-# the same phone again: already registered, the new need is kept, no second business
-r = anon.post("/apply/commons", data=dict(form, need="A bigger shop sign"))
+# the same phone again from a stranger: nothing changes, nothing is added under the business's name, and its name is not told
+r = anon.post("/apply/commons", data=dict(form, need="INJECTED: buy cheap pills"))
+assert r.status_code == 200 and "Already registered" in r.text and "Mandrem Tailors" not in r.text and len(core.applications_of(con, "commons")) == 1
+assert [n["text"] for n in core.needs_of(con, a["node_id"], include_children=False)] == ["A scooter for deliveries, customers keep asking"]
+# from the owner, signed in: the new need is kept, no second business
+r = R.post("/apply/commons", data=dict(form, need="A bigger shop sign"))
 assert r.status_code == 200 and "Already registered" in r.text and len(core.applications_of(con, "commons")) == 1
 assert [n["text"] for n in core.needs_of(con, a["node_id"], include_children=False)] == ["A scooter for deliveries, customers keep asking", "A bigger shop sign"]
+# a cap on registrations from one connection in an hour: a script cannot fill the public board
+from publicbank import web as _web  # noqa: E402
+_keep, _web.APPLY_PER_HOUR = _web.APPLY_PER_HOUR, len(_web._APPLY_SEEN.get("testclient", []))
+r = client().post("/apply/commons", data=dict(form, business="One Too Many", phone="+91 90000 33333"))
+assert r.status_code == 200 and "too many registrations" in r.text and not any(x["business"] == "One Too Many" for x in core.applications_of(con, "commons"))
+_web.APPLY_PER_HOUR = 1000
 # the shop's location is required: no lane line, or no place anywhere, and the form comes back
 r = client().post("/apply/commons", data=dict(form, business="No Address Co", phone="+91 90000 22222", address="", place=""))
 assert r.status_code == 200 and "Tell us where the shop is" in r.text and not any(x["business"] == "No Address Co" for x in core.applications_of(con, "commons"))
