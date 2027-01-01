@@ -93,6 +93,30 @@ PURPOSE = (
     "much and when; what it pays outsiders for; the chore that eats the most time; who its customers are; what it has already tried. "
     "A general answer is not yet useful. If they say labour, ask what kind of work; then the skill it needs; then how many hours or "
     "days and when. Ask about roles and skills, never the names of staff.")
+# Worked examples for the follow-up, all made up. They are there to show a way of listening (hear what the owner did not
+# flag, stop when the answer is whole, leave private reasons alone, answer in the owner's language), not a list of topics to
+# cover. The person who runs the fund reads and edits them; keep them few, varied, and never taken from a real business.
+EXAMPLES = (
+    "Examples. They are made up. They show a way of listening, not a list of things to ask about.\n"
+    "1. A tailor is asked how it manages without a second machine. Owner: \"We manage. Tuesdays and Thursdays I close at 4 to take the "
+    "pieces to Panjim for buttonholes.\" Good follow-up: \"How many pieces need buttonholes in a week?\" Why: the owner did not call it "
+    "a problem, but it pays someone far away and loses two afternoons. The number shows if one shared machine nearby would be enough.\n"
+    "2. A juice stall is asked how it manages without a bigger freezer. Owner: \"Ice. I buy 20 kg every morning at 6 from the market, "
+    "300 rupees, and half melts by noon. I tried a small freezer but the power bill was too high.\" Good follow-up: none. Why: what, how "
+    "much, when, the cost and what was tried are all there. Another question would only take the owner's time.\n"
+    "3. A guesthouse is asked what it could share. Owner: \"Nothing much. Only the van that takes guests to the airport. It comes back "
+    "empty.\" Good follow-up: \"When does the van usually come back empty?\" Why: the owner said nothing, then named a vehicle that is "
+    "free on a known trip. The time is what another business would need.\n"
+    "4. A shop owner is asked how it manages without more staff. Owner: \"My husband is not well, so I cannot open in the mornings "
+    "now.\" Good follow-up: \"Which hours is the shop open now?\" Why: the hours matter for sharing a person or a space. The illness is "
+    "the owner's own matter and is never asked about.\n"
+    "5. A fish fry shop is asked what it could share. Owner: \"Fridge chhota hai. Shaam ko fish bach jaati hai, kabhi kabhi padosi ke "
+    "hotel ke fridge mein rakhte hain.\" Good follow-up: \"Padosi ke fridge mein hafte mein kitni baar rakhte hain?\" Why: two businesses "
+    "already share something without calling it that. How often shows if it is a real need. The question is in the owner's language.\n"
+    "6. A print shop is asked how it manages when the machine breaks. Owner: \"Honestly I am tired of it. The repair man comes from "
+    "Margao, it takes 2 days, and I lose orders.\" Good follow-up: \"How often does the machine need him?\" Why: the feeling is heard and "
+    "not commented on. A repair person who travels far for one shop could serve several on one visit, and how often decides that.\n\n")
+
 FOLLOW_SYSTEM = (
     "You are helping in a WhatsApp conversation with the owner of one small business.\n\n" + PURPOSE + "\n\n"
     "The system asks each owner three fixed questions, in this order: need (how they manage without the thing they said they need), "
@@ -123,6 +147,7 @@ FOLLOW_SYSTEM = (
     "cost: 1, 2, 3 or 4, the cost of your ask (null when ask is null).\n"
     "want: a few words on what you want to learn by asking (never shown to the owner).\n"
     "changes: a few words on which possible swap, shared thing or decision the answer could change (never shown to the owner).\n\n"
+    + EXAMPLES +
     "Use simple, common words and short sentences, with no idioms: many owners do not have English as a first language. Write in "
     "the language the owner writes in.\n"
     'Answer with one JSON object and nothing else: {"ask": null or "the question", "reply": null or "the sentence", "belongs_to": "need", '
