@@ -144,7 +144,7 @@ def build(town: str, condition: str):
     """The town as the service would hold it: a pool, a round, verified businesses, proposals, finished conversations."""
     path = os.path.join(tempfile.mkdtemp(), f"{town}-{condition}.sqlite")
     os.environ["PB_SECRET"] = "made-up"
-    os.environ["PB_FORECAST_MODEL"] = "claude-fable-5-2 (sessions as configured; not the service's default)"      # who really answered here, for the record
+    os.environ["PB_FORECAST_MODEL"] = os.environ.get("PB_FORECAST_MODEL") or "claude-fable-5-2"      # who answered the stored runs (results/served-models.json); api_run.py sets its own
     for k in ("DATABASE_URL", "ANTHROPIC_API_KEY"):
         os.environ.pop(k, None)
     from publicbank import core, db

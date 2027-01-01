@@ -1,0 +1,496 @@
+{
+ "note": "Read from the local session transcripts on 1 Jan 2027: for each run, the model recorded on every assistant reply and the tools it called. No transcript text is kept here.",
+ "runs": [
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-2-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-7-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-7-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-3-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-0-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-6-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-8-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-1-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-8-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-4-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-1-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-6-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-4-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-6-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-3-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-2-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-5-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-4-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-0-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-0-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-2-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-8-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-5-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-7-run-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-3-run-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-1-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "forecastbench",
+   "run": "chunk-5-run-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-full-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-nobase-1",
+   "replies_by_model": {
+    "<synthetic>": 1
+   },
+   "tools_called": {},
+   "answered": false
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-nobase-2",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-nobase-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-full-2",
+   "replies_by_model": {
+    "<synthetic>": 1
+   },
+   "tools_called": {},
+   "answered": false
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-nobase-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-full-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-nobase-2",
+   "replies_by_model": {
+    "<synthetic>": 1
+   },
+   "tools_called": {},
+   "answered": false
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-nobase-0",
+   "replies_by_model": {
+    "<synthetic>": 1
+   },
+   "tools_called": {},
+   "answered": false
+  },
+  {
+   "experiment": "madeup",
+   "run": "south-full-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-full-0",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  },
+  {
+   "experiment": "madeup",
+   "run": "north-full-1",
+   "replies_by_model": {
+    "claude-fable-5-2": 4
+   },
+   "tools_called": {
+    "Read": 1,
+    "Write": 1,
+    "SubagentHandback": 1
+   },
+   "answered": true
+  }
+ ]
+}

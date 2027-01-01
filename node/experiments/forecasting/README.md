@@ -13,8 +13,9 @@ copying the answers into `OUT/answers/`). The ForecastBench questions themselves
 Forecasting Research Institute).
 
 How the model was asked: the service calls the API one forecast at a time. Here, to stay off the paid API, each run was answered by
-a separate Claude session reading a file of prompts. The sessions were configured for Fable 5.2; which model served each one
-was not recorded, and a fallback to another model cannot be ruled out. Each session read sixteen businesses, or sixty questions, per session. Each session
-was told to use no search and no code, and reported that it had not; that was not independently enforced. Answering in batches is
-not the same as answering alone, so run-to-run spread here is probably understated. One town's `nobase` condition and one of its
-three `full` runs are missing because the session quota ran out.
+a separate Claude session reading a file of prompts: sixteen businesses, or sixty questions, per session. `results/served-models.json`
+is the tally from the sessions' own transcripts: all 27 ForecastBench runs and all 8 made-up runs that answered were served by
+`claude-fable-5-2` on every reply, and each called only the file-read and file-write tools, so none searched the web. The other 4
+made-up runs never reached a model: the session quota ran out, which is why one town lacks its `nobase` condition and one of its
+three `full` runs. Answering in batches is not the same as answering alone, so run-to-run spread here is probably understated.
+`api_run.py` repeats either experiment through the API, one forecast per call, with the serving model logged per call.

@@ -6,7 +6,7 @@
    "missing": 0,
    "rules": 728,
    "samples": 3,
-   "model": "claude-fable-5-2 (sessions as configured; not the service's default)"
+   "model": "claude-fable-5-2"
   },
   "seal": "80c2db003fd13d3a811a77537267226401c5e1dce01e76ac71c8c3bda66a4ed2",
   "expected_brier": {
@@ -585,7 +585,7 @@
    "missing": 0,
    "rules": 728,
    "samples": 3,
-   "model": "claude-fable-5-2 (sessions as configured; not the service's default)"
+   "model": "claude-fable-5-2"
   },
   "seal": "dfbc742a2fa566bcc2d26a7bdb3672ed69f4c6212393bf45b3cc0a05a0003e8e",
   "expected_brier": {
@@ -1164,7 +1164,7 @@
    "missing": 0,
    "rules": 728,
    "samples": 3,
-   "model": "claude-fable-5-2 (sessions as configured; not the service's default)"
+   "model": "claude-fable-5-2"
   },
   "seal": "3a69e14a4f530676dbae0f45ad35a13a7d3d9e85f05ad45f8d22bed0e8d2fd28",
   "expected_brier": {
