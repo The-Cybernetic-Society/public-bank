@@ -67,7 +67,8 @@ def _http(audio: bytes, mime: str) -> str | None:
 
 
 # --- long notes: Ogg Opus cut between pages ---------------------------------------------------------------------------
-MAX_SECONDS = int(os.environ.get("PB_STT_MAX_SECONDS", "300") or 300)
+MAX_SECONDS = int(os.environ.get("PB_STT_MAX_SECONDS", "600") or 600)      # ten minutes: about 24 pieces, a few megabytes, well under WhatsApp's 16 MB
+SIDE_BY_SIDE = 6        # pieces sent to the service at once
 PIECE_SECONDS = 25      # under the service's thirty, with room for a page that runs long
 too_long = False        # the last transcribe() answered None because the note was longer than MAX_SECONDS
 
@@ -159,8 +160,13 @@ def _long(audio: bytes, mime: str) -> str | None:
     pieces = split_ogg_opus(audio)
     if not pieces:
         return transcriber(audio, mime)
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        texts = list(pool.map(lambda b: transcriber(b, "audio/ogg"), pieces))
+    def one(b: bytes) -> str | None:
+        try:
+            return transcriber(b, "audio/ogg")
+        except Exception:               # one piece of many failing would lose a long note: try that piece once more, then let it fail
+            return transcriber(b, "audio/ogg")
+    with ThreadPoolExecutor(max_workers=SIDE_BY_SIDE) as pool:
+        texts = list(pool.map(one, pieces))
     return " ".join(t for t in texts if t) or None
 
 

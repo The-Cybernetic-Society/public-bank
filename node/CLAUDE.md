@@ -219,8 +219,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   business's name on the map, and an AI-written idea on the board names the business whose need it came from.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
-  (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed four at a time and joined in order (`stt._long`); over
-  `PB_STT_MAX_SECONDS` (300) the owner is asked to send shorter notes. Checked against made-up files and ffmpeg, not yet against the
+  (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed side by side and joined in order (`stt._long`); over
+  `PB_STT_MAX_SECONDS` (600, ten minutes: about 24 pieces, six at a time, a piece that fails is tried once more) the owner is asked to send shorter notes. One answer is kept up to `rehearse.SAID_MAX` (12,000 characters; it was 2,000, which cut a voice note after about two minutes); the echo and the recap show a long answer by its start. Checked against made-up files and ffmpeg, not yet against the
   live service with a real long note. The model is also still called to read a profile correction and to pick which ideas to ask about. The record keeps `questions` (the two as asked; `OPEN_1` for a conversation begun
   before this) and `share_answer`, which is also written to `twin_answers` (kind `share`, key the business) for finding swaps. No vector is written: the five sliders stay as the owner set
   them, as background for analysis and for drafting proposals, and are never shown back as labels. `interview.py` now holds only
