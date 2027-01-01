@@ -112,6 +112,22 @@ def _probe_text(d: dict, b: dict) -> str:
             "Would your business use this? Reply YES or NO. If you can, tell me why.")
 
 
+def _ideas_intro(probes: list[dict]) -> str:
+    """The line before the ideas. It says where they came from and stays true whatever the mix: some ideas on the list were
+    put forward by a business, and some were written by AI from what businesses said they need. It does not say which is
+    which: that is kept in the data (`proposals.source`) and out of what an owner reads."""
+    n = len(probes)
+    head = f"Thank you. Now here {'are' if n != 1 else 'is'} {n} idea{'s' if n != 1 else ''} for the fund."
+    ai = [p.get("source") in ("twin", "agent") for p in probes]
+    if any(p.get("source") is None for p in probes):
+        return head                                            # a list made before the source was carried: say nothing untrue
+    if all(ai):
+        return head + (" They were written by AI from what businesses said they need." if n != 1 else " It was written by AI from what businesses said they need.")
+    if not any(ai):
+        return head + (" They came from businesses." if n != 1 else " It came from a business.")
+    return head + " Some came from businesses. Some were written by AI from what businesses said they need."
+
+
 def _choose(con, who: str, d: dict, b: dict) -> list[dict]:
     """Which proposals to ask this business about. The model picks; if it cannot, the most backed are asked."""
     props = b["proposals"]
@@ -207,7 +223,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
             d["step"] = "recap"
             return d, _recap(d, b)
         d["step"] = "probe"
-        return d, f"Thank you. Now here {'are' if len(d['probes']) != 1 else 'is'} {len(d['probes'])} idea{'s' if len(d['probes']) != 1 else ''} from other businesses.\n\n" + _probe_text(d, b)
+        return d, _ideas_intro(d["probes"]) + "\n\n" + _probe_text(d, b)
     if step == "probe":
         pr = d["probes"][d["i"]]
         kind = _answer(text)
@@ -285,7 +301,7 @@ def record(d: dict) -> dict:
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
     return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
-                        "backers_then": p["backers"], "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
+                        "backers_then": p["backers"], "source": p.get("source"), "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
 
 
 def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | None, str]:

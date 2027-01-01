@@ -145,7 +145,16 @@ out = say("919000000001", "About ten")
 assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK and "first to answer" not in out and "Delivery scooter" not in out
 assert whatsapp.get_state("919000000001")[1]["idea_when"] == "before_ideas"
 out = say("919000000001", "A generator we can all book")
-assert "Now here is 1 idea from other businesses" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "No business has said yes yet" in out
+assert out.startswith("Thank you. Now here is 1 idea for the fund. It was written by AI from what businesses said they need.\n\nIdea 1 of 1") and "other businesses" not in out
+# the line before the ideas is true for any mix of sources, and never says which idea is whose
+_mk = lambda *src: [{"source": x} for x in src]      # noqa: E731
+assert rehearse._ideas_intro(_mk("human", "twin", "agent")) == ("Thank you. Now here are 3 ideas for the fund. Some came from businesses. "
+                                                                 "Some were written by AI from what businesses said they need.")
+assert rehearse._ideas_intro(_mk("human", "human")) == "Thank you. Now here are 2 ideas for the fund. They came from businesses."
+assert rehearse._ideas_intro(_mk("human")) == "Thank you. Now here is 1 idea for the fund. It came from a business."
+assert rehearse._ideas_intro(_mk("twin", "agent")) == "Thank you. Now here are 2 ideas for the fund. They were written by AI from what businesses said they need."
+assert rehearse._ideas_intro([{"title": "no source kept"}, {"source": "twin"}]) == "Thank you. Now here are 2 ideas for the fund."
+assert "Now here is 1 idea for the fund" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "No business has said yes yet" in out
 assert "Would your business use this? Reply YES or NO. If you can, tell me why." in out and "your share" not in out and "delivers orders" not in out
 assert "Is that a yes or a no for now?" in say("919000000001", "depends who runs it")
 out = say("919000000001", "Yes, if someone local runs it")
@@ -214,7 +223,7 @@ assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
 assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nHow many orders a week does that cost you?"
 assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
 out = say("919000000200", "A shared cutter")
-assert "Now here are 2 ideas from other businesses" in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "2 businesses have said yes" in out
+assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "2 businesses have said yes" in out
 out = say("919000000200", "yes")
 assert "Idea 2 of 2" in out and "*Delivery scooter*" in out
 out = say("919000000200", "No, we walk our orders over")
