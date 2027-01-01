@@ -30,3 +30,9 @@ Anything that differs from `PREREGISTRATION.md` as committed in df51030, with th
    serves that kind of need, whoever voiced it; the frozen text did not say which. (c) The prices a model writes are
    compared with the made-up catalogue's prices, which the model cannot know, so a gap between them is not a model
    error by itself. What is informative is how far two models, or two runs, disagree with each other.
+7. **Study C sampling.** Pabulib holds 629 city approval instances with 5 to 16 projects that are not fully
+   funded. To keep the download small, a seeded random sample of 100 was used (seed 20270101; the list is in
+   `results/studyc_selection.json`), plus all twelve Mechanical Turk approval instances. Six of those twelve have
+   20 projects, above the frozen limit of 16; they are reported, and the six with 10 projects are also reported
+   apart. Intervals are from resampling instances. The ballot files are not in this repository: Pabulib's terms
+   are non-commercial use with credit, so they are fetched from pabulib.org by name.
