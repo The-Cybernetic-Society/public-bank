@@ -539,6 +539,14 @@ assert "changed since you saw it" in stale_reply.lower() and cargo_draft["id"] i
 assert whatsapp.get_state(shops[1]["phone"]) == (None, {})
 assert agent_drafting.get_draft(con, cargo_draft["id"])["lead_consented_by"] is None
 
+# An idea that costs more than the whole fund cannot be approved for the vote
+_assert_pb_error("cost_above_fund", agent_drafting.approve_draft, con, cold_draft["id"], coord["id"], title="North Goa Cold Chain & Ice Hub",
+                 text="Shared solar cold storage and deep freezer near Mapusa and Anjuna.", lead_member_id=shops[0]["member"]["id"],
+                 cost_paise=900000_00, usage_rule="Each verified shop books crate space on a weekly roster.")
+assert agent_drafting.get_draft(con, cold_draft["id"])["status"] == "pending_approval"
+# Model-written text shown to a business before a person has checked it carries no links and no WhatsApp formatting
+assert agent_drafting.plain("*URGENT* _free_ pay at https://evil.example/pay or wa.me/919999999999 `now`") == "URGENT free pay at [link removed] or [link removed] now"
+
 # Coordinator approves the draft -> promotes cleanly to proposals
 approved = agent_drafting.approve_draft(
     con,
@@ -668,7 +676,7 @@ assert whatsapp.get_state(shops[3]["phone"])[0] == "iq"
 with db.tx(con):
     con.execute("UPDATE idea_drafts SET usage_rule='' WHERE id=?", (cargo_draft["id"],))
 no_rule_prompt = say(shops[4]["phone"], f"LEAD YES {cargo_draft['id']}")
-assert "Usage rule: Not set yet" in no_rule_prompt
+assert "How it is shared: Not set yet" in no_rule_prompt
 assert whatsapp.get_state(shops[4]["phone"])[0] == "lead_confirm"
 say(shops[4]["phone"], "NO QUOTES")
 assert whatsapp.get_state(shops[4]["phone"])[0] == "lead_confirm"
@@ -693,8 +701,14 @@ assert agent_drafting.get_draft(con, cargo_draft["id"])["lead_consented_by"] == 
 
 # Shop 1 sends bare SKIP SUMMARY (no ID) while in `iq` -> must withdraw Shop 1's summary, NOT record in intake_answers
 ans_before = con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[0]["node_id"],)).fetchone()["c"]
+_coord_before = len([x for x in sent if x[0] == PH_COORD])
 bare_iq_reply = say(shops[0]["phone"], "SKIP SUMMARY")
 assert "will not use your sentence" in bare_iq_reply.lower()
+# its sentence was already used for an approved idea: the owner is told that idea stays, and whoever runs the fund is told at once
+assert "North Goa Cold Chain & Ice Hub" in bare_iq_reply and "stays for now" in bare_iq_reply
+assert agent_drafting.approved_ideas_using(con, shops[0]["summary"]["id"])
+_told = [x for x in sent if x[0] == PH_COORD][_coord_before:]
+assert _told and "took back the sentence" in str(_told[-1]) and "North Goa Cold Chain & Ice Hub" in str(_told[-1])
 assert agent_drafting.get_summary(con, shops[0]["summary"]["id"])["status"] == "declined"
 assert con.execute("SELECT COUNT(*) AS c FROM intake_answers WHERE node_id=?", (shops[0]["node_id"],)).fetchone()["c"] == ans_before
 # Repeating bare SKIP SUMMARY when none active replies cleanly

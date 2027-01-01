@@ -2183,6 +2183,16 @@ def skip_summary(phone: str, m: dict | None, rest: str = "") -> None:
             sender.text(phone, err_text(e)); return
     if st == "summary_consent" and sd.get("summary_id") in target_ids:
         clear_state(phone)
+    used = [d for t in target_ids for d in agent_drafting.approved_ideas_using(con, t)]
+    if used:      # the truth: what is already approved stays on the list, and the people who run the fund are told at once
+        titles = ", ".join(f'"{d["title"]}"' for d in used)
+        b = intake.business_of(con, m["id"])
+        for pool_id in {d["pool_id"] for d in used}:
+            for c in coordinators(pool_id):
+                if c.get("wa_phone"):
+                    send(c["wa_phone"], f"{b[0]['name'] if b else 'A business'} took back the sentence it shared. It was used for: {titles}. These are already approved and stay on the list unless you remove them.")
+        sender.text(phone, f"Okay. We will not use your sentence from now on. It was already used for an idea on the list: {titles}. "
+                           "That idea stays for now. We have told the people who run the Commons."); return
     sender.text(phone, "Okay. We will not use your sentence from now on.")
 
 
@@ -2224,7 +2234,7 @@ def lead_yes(phone: str, m: dict | None, draft_id: str) -> None:
     if not m:
         return menu(phone, m)
     if not draft_id:
-        sender.text(phone, "Reply LEAD YES <draft_id> to volunteer to lead a draft."); return
+        sender.text(phone, "To lead an idea, please use the message we sent you about it. If you do not have one, reply FLAG and tell us."); return
     try:
         draft = agent_drafting.get_draft(con, draft_id)
         if draft["status"] != "pending_approval":
@@ -2245,11 +2255,12 @@ def lead_yes(phone: str, m: dict | None, draft_id: str) -> None:
     })
     sender.text(
         phone,
-        f"Draft: {draft['title']} ({draft['id']})\n"
-        f"{draft['text']}\n\n"
+        "This is an idea for the fund. It is not decided yet. We are asking if your business would lead it. "
+        "The lead is the business others can ask about the idea.\n\n"
+        f"*{agent_drafting.plain(draft['title'])}*\n{agent_drafting.plain(draft['text'])}\n\n"
         f"Cost: {cost}\n"
-        f"Usage rule: {rule}\n\n"
-        "Reply YES to confirm leading this exact version, or NO / CANCEL to stop.",
+        f"How it is shared: {agent_drafting.plain(rule)}\n\n"
+        "Would your business lead this idea? Reply YES or NO.",
     )
 
 

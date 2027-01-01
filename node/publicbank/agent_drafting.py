@@ -109,6 +109,24 @@ def has_contact_details(text: str) -> bool:
     return bool(_CONTACT.search(text or ""))
 
 
+def approved_ideas_using(con, summary_id: str) -> list[dict]:
+    """Ideas a person has already approved that were written from this business's sentence. Taking the sentence back
+    cannot take these back: they are on the list, and the business should be told so, truthfully."""
+    out = []
+    for d in rows(con.execute("SELECT id, title, pool_id, source_summary_ids FROM idea_drafts WHERE status='approved'").fetchall()):
+        if summary_id in set(j(d["source_summary_ids"], [])):
+            out.append(d)
+    return out
+
+
+_LINK = re.compile(r"(https?://\S+|www\.\S+|wa\.me/\S+)", re.I)
+
+
+def plain(text: str) -> str:
+    """Model-written text, as it may be shown to a business before a person has checked it: no links, no WhatsApp formatting."""
+    return " ".join(_LINK.sub("[link removed]", str(text or "")).replace("*", "").replace("_", " ").replace("~", "").replace("`", "").split())
+
+
 def _lead_consent_hash(title: str, text: str, cost_paise: int, usage_rule: str) -> str:
     """Bind leader consent to the exact (title, text, cost_paise, usage_rule) tuple."""
     payload = json.dumps(
@@ -695,6 +713,9 @@ def approve_draft(
         final_min = 0 if min_paise is None else _require_exact_int(min_paise)
         if cost <= 0 or cost > _MAX_PAISE or final_min < 0 or final_min > cost:
             raise core.PBError("bad_amounts", "cost_paise must be in (0, 10**15] and 0 <= min_paise <= cost_paise")
+        fund = core.spendable_budget(con, core.get_round(con, draft["round_id"]))
+        if cost > fund:       # an idea that costs more than the whole fund can never be paid for, and must not reach the vote
+            raise core.PBError("cost_above_fund", f"costs {cost // 100}, the fund is {fund // 100}")
 
         final_hash = _lead_consent_hash(title_clean, text_clean, cost, usage_clean)
         if not draft.get("lead_consent_hash") or final_hash != draft["lead_consent_hash"]:

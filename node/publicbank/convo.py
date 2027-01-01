@@ -41,6 +41,7 @@ ERRORS = {
     "too_many_proposals": "Too many proposals are eligible for one ballot. Withdraw or merge some before freezing.",
     "no_parent": "This business isn't in a Commons yet.",
     "bad_amounts": "That amount doesn't work.",
+    "cost_above_fund": "This idea costs more than the whole fund, so it cannot go to the vote. Lower the cost first.",
     "wrong_ballot_kind": "This round uses a different kind of vote.",
     "bad_ballot_kind": "That kind of vote isn't supported.",
     "summary_not_found": "I couldn't find that summary.",

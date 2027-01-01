@@ -879,7 +879,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         ci_extra = checkins.create_checkin(con, pool_id, p_paid["id"], "used", coord["id"])
         wa_say_msg(str(base_num + 11), s1, "CHECKIN")
         assert whatsapp.get_state(str(base_num + 11))[0] == "checkin"
-        assert f"Draft: {dr_sib['title']}" in wa_say(str(base_num + 11), s1, f"LEAD YES {dr_sib['id']}")
+        assert f"*{dr_sib['title']}*" in wa_say(str(base_num + 11), s1, f"LEAD YES {dr_sib['id']}")
         assert whatsapp.get_state(str(base_num + 11))[0] == "lead_confirm"
         whatsapp.clear_state(str(base_num + 11))
         wa_say_msg(str(base_num + 11), s1, "CHECKIN")
