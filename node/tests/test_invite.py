@@ -96,7 +96,7 @@ out = say(BOSS, "INVITE")
 assert out.startswith("First message: 4 businesses would get it. Nothing is sent yet.")
 assert "To: Aldona Print, Betim Bakes, Chorao Cycles, Ella Looms (not verified)" in out
 assert "Divar Dairy (said STOP)" in out and "Fontainhas Frames (no WhatsApp number)" in out
-assert ("An update for your business: Hello from the Goa Business Commons. We are ready to hear what Aldona Print needs from the "
+assert ("An update for your business: Hi from the Goa Business Commons. We're ready to hear what Aldona Print needs from the "
         "₹5,00,000 fund.") in out and out.count("Reply STOP if you no longer want these messages.") == 1
 assert "conversation is switched off" in out and not templates_to()
 code = out.split("INVITE SEND ")[1].split()[0]
