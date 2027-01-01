@@ -215,6 +215,21 @@ def require_in_tree(con, node_id: str, member_id: str) -> dict:
     return k
 
 
+def is_unverified_child(con, node_id: str) -> bool:
+    """True when `node_id` registered via an application that the treasurer has not verified yet."""
+    a = row(con.execute("SELECT status FROM applications WHERE node_id=? ORDER BY created_at DESC LIMIT 1", (node_id,)).fetchone())
+    return bool(a and a["status"] != "verified")
+
+
+def require_verified_actor(con, node_id: str, member_id: str) -> dict:
+    """Require `member_id` to belong to `node_id`'s tree and, when acting through a registered child
+    business, require that business to be verified by the treasurer."""
+    via = require_in_tree(con, node_id, member_id)
+    if is_unverified_child(con, via["id"]):
+        raise PBError("not_verified")
+    return via
+
+
 def tree_members(con, node_id: str) -> list[dict]:
     """Active members of a node and of its children, each person once."""
     seen: dict[str, dict] = {}
@@ -265,7 +280,7 @@ def add_proposal(con, round_id: str, member_id: str, *, title: str, text: str, i
     rnd = get_round(con, round_id)
     if rnd["status"] != "proposals":
         raise PBError("proposals_closed")
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    via = require_verified_actor(con, rnd["node_id"], member_id)
     if ideal_paise <= 0 or min_paise < 0 or min_paise > ideal_paise:
         raise PBError("bad_amounts", "ideal must be > 0 and minimum ≤ ideal")
     signs = list(cosign_nodes or [])
@@ -309,6 +324,7 @@ def cosign_proposal(con, pid: str, node_id: str, member_id: str) -> dict:
         raise PBError("not_a_child")
     if not is_role(con, node_id, member_id, ("coordinator",)):
         raise PBError("not_coordinator")
+    require_verified_actor(con, node_id, member_id)
     signs = j(p["cosign_nodes"], [])
     if node_id not in signs:
         signs.append(node_id)
@@ -329,12 +345,16 @@ def lead_proposal(con, pid: str, member_id: str) -> dict:
     """A member agrees to lead; this is what makes an agent- or twin-suggested proposal eligible."""
     p = get_proposal(con, pid)
     rnd = get_round(con, p["round_id"])
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    if rnd["status"] != "proposals":
+        raise PBError("proposals_closed")
+    via = require_verified_actor(con, rnd["node_id"], member_id)
+    if p["lead_id"]:
+        raise PBError("already_led")
     signs = j(p["cosign_nodes"], [])
     if via["id"] != rnd["node_id"] and is_role(con, via["id"], member_id, ("coordinator",)) and via["id"] not in signs:
         signs.append(via["id"])
     with tx(con):
-        con.execute("UPDATE proposals SET lead_id=?, cosign_nodes=?, status=? WHERE id=? AND status IN ('draft','eligible')",
+        con.execute("UPDATE proposals SET lead_id=?, cosign_nodes=?, status=? WHERE id=? AND status IN ('draft','eligible') AND lead_id IS NULL",
                     (member_id, json.dumps(signs), _proposal_status(con, rnd["node_id"], member_id, signs), pid))
     return get_proposal(con, pid)
 
@@ -351,8 +371,10 @@ def eligible_proposals(con, round_id: str) -> list[dict]:
     return rows(con.execute("SELECT * FROM proposals WHERE round_id=? AND status='eligible' ORDER BY created_at", (round_id,)).fetchall())
 
 
-def freeze_proposals(con, round_id: str) -> list[dict]:
-    """Close the proposal stage. Drafts without a lead are left behind (never eligible)."""
+def freeze_proposals(con, round_id: str, *, ballot_kind: str = "points") -> list[dict]:
+    """Close the proposal stage and lock the round's ballot kind ('points' or 'ticks'). Drafts without a lead are left behind."""
+    if ballot_kind not in ("points", "ticks"):
+        raise PBError("bad_ballot_kind", ballot_kind)
     rnd = get_round(con, round_id)
     if rnd["status"] != "proposals":
         raise PBError("wrong_stage")
@@ -361,7 +383,8 @@ def freeze_proposals(con, round_id: str) -> list[dict]:
         raise PBError("no_proposals")
     if len(props) > MAX_PROPOSALS:
         raise PBError("too_many_proposals", f"{len(props)} eligible; at most {MAX_PROPOSALS} can go to the ballot. Withdraw or merge some first.")
-    set_round_status(con, round_id, "ballots")
+    with tx(con):
+        con.execute("UPDATE rounds SET status='ballots', ballot_kind=? WHERE id=?", (ballot_kind, round_id))
     return props
 
 
@@ -388,7 +411,9 @@ def submit_ballot(con, round_id: str, member_id: str, points: dict[str, int]) ->
     rnd = get_round(con, round_id)
     if rnd["status"] != "ballots":
         raise PBError("ballots_closed")
-    via = require_in_tree(con, rnd["node_id"], member_id)
+    if rnd.get("ballot_kind") == "ticks":
+        raise PBError("wrong_ballot_kind")
+    via = require_verified_actor(con, rnd["node_id"], member_id)
     node = get_node(con, rnd["node_id"])
     one_per_node = via["id"] != rnd["node_id"] and node.get("pool_vote") == "nodes"
     if one_per_node and not is_role(con, via["id"], member_id, ("coordinator",)):
@@ -422,6 +447,8 @@ def can_ballot(con, rnd: dict, member_id: str) -> bool:
         return False
     if via["id"] != rnd["node_id"] and get_node(con, rnd["node_id"]).get("pool_vote") == "nodes":
         return is_role(con, via["id"], member_id, ("coordinator",)) and via["id"] in {k["id"] for k in affected_children(con, rnd["node_id"])}
+    if via["id"] == rnd["node_id"] and get_node(con, rnd["node_id"]).get("pool_vote") == "nodes" and children(con, rnd["node_id"]):
+        return False      # one vote per business: whoever runs the pool (its treasurer, its coordinator) holds no ballot of their own
     return True
 
 
@@ -442,9 +469,16 @@ def ballots_of(con, round_id: str) -> list[dict]:
 
 
 def ballot_hash(con, round_id: str) -> str:
-    """sha256 over the canonical ballot set: sorted (member, points-json) pairs. Lets a third party verify a
+    """sha256 over the canonical ballot set: sorted (member, points/picks-json) pairs. Lets a third party verify a
     published tally without seeing who voted what: we publish the hash, a node can reveal on request."""
-    items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id))
+    rnd = row(con.execute("SELECT ballot_kind FROM rounds WHERE id=?", (round_id,)).fetchone())
+    ticks = rows(con.execute("SELECT member_id, picks FROM tick_ballots WHERE round_id=?", (round_id,)).fetchall())
+    if (rnd and rnd.get("ballot_kind") == "ticks") or ticks:
+        items = sorted((t["member_id"], t["picks"]) for t in ticks)
+        if rnd and rnd.get("ballot_kind") != "ticks":
+            items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id)) + [("tick:" + m, p) for m, p in items]
+    else:
+        items = sorted((b["member_id"], b["points"]) for b in ballots_of(con, round_id))
     return hashlib.sha256(json.dumps(items, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -514,7 +548,7 @@ def submit_ranking(con, round_id: str, member_id: str, ranking: list[str]) -> No
     rnd = get_round(con, round_id)
     if rnd["status"] != "plans":
         raise PBError("ranking_closed")
-    require_in_tree(con, rnd["node_id"], member_id)
+    require_verified_actor(con, rnd["node_id"], member_id)
     valid = [p["id"] for p in plans_of(con, round_id)]
     if sorted(ranking) != sorted(valid):
         raise PBError("ranking_must_list_every_plan")
@@ -565,7 +599,7 @@ def submit_ratification(con, round_id: str, member_id: str, plan_id: str, verdic
     rnd = get_round(con, round_id)
     if rnd["status"] != "ratifying":
         raise PBError("ratification_closed")
-    require_in_tree(con, rnd["node_id"], member_id)
+    require_verified_actor(con, rnd["node_id"], member_id)
     if verdict not in ("approve", "reject"):
         raise PBError("bad_verdict")
     with tx(con):
@@ -605,19 +639,29 @@ def ratification_tally(con, round_id: str, plan_id: str) -> dict:
     return {**base, "ok": bool(detail) and all(d["ok"] for d in detail.values()), "rule": "every_child_ratifies"}
 
 
-def close_ratification(con, round_id: str, plan_id: str) -> dict:
+def close_ratification(con, round_id: str, plan_id: str, *, expected_verdict: str | None = None) -> dict:
     """Explicit approval by eligible members, never abstention: 60% (the node's `ratify_pct`) of a plain node's
     members; in a pool, every affected child at its own threshold."""
-    rnd = get_round(con, round_id)
-    t = ratification_tally(con, round_id, plan_id)
-    ok, approvals, rejections, eligible = t["ok"], t["approvals"], t["rejections"], t["eligible"]
+    if expected_verdict is not None and expected_verdict not in ("ratified", "failed"):
+        raise PBError("bad_expected_verdict", expected_verdict)
     did = new_id("d_")
     with tx(con):
+        rnd_q = "SELECT * FROM rounds WHERE id=? FOR UPDATE" if hasattr(con, "_pg") else "SELECT * FROM rounds WHERE id=?"
+        rnd = row(con.execute(rnd_q, (round_id,)).fetchone())
+        if not rnd:
+            raise PBError("no_round", round_id)
+        if rnd["status"] != "ratifying":
+            raise PBError("wrong_stage", rnd["status"])
+        t = ratification_tally(con, round_id, plan_id)
+        ok, approvals, rejections, eligible = t["ok"], t["approvals"], t["rejections"], t["eligible"]
+        verdict = "ratified" if ok else "failed"
+        if expected_verdict is not None and verdict != expected_verdict:
+            raise PBError("verdict_changed", verdict)
         con.execute("""INSERT INTO decisions (id,round_id,plan_id,verdict,rule,approvals,rejections,eligible,ballot_hash,detail,decided_at)
                        VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-                    (did, round_id, plan_id, "ratified" if ok else "failed", t["rule"], approvals, rejections,
+                    (did, round_id, plan_id, verdict, t["rule"], approvals, rejections,
                      eligible, ballot_hash(con, round_id), json.dumps(t["detail"]) if t["detail"] else None, now()))
-        con.execute("UPDATE rounds SET status=? WHERE id=?", ("ratified" if ok else "failed", round_id))
+        con.execute("UPDATE rounds SET status=? WHERE id=?", (verdict, round_id))
         if ok:
             plan = row(con.execute("SELECT * FROM plans WHERE id=?", (plan_id,)).fetchone())
             for pid, amt in j(plan["amounts"], {}).items():
@@ -630,18 +674,22 @@ def close_ratification(con, round_id: str, plan_id: str) -> dict:
     return row(con.execute("SELECT * FROM decisions WHERE id=?", (did,)).fetchone())
 
 
-def advance(con, round_id: str) -> str:
+def advance(con, round_id: str, *, expected_verdict: str | None = None) -> str:
     """The coordinator's one button: move the round to its next stage. Returns the step taken
     (freeze | compute | winner | close) so the caller can announce it."""
     rnd = get_round(con, round_id)
     if rnd["status"] == "proposals":
         freeze_proposals(con, round_id); return "freeze"
     if rnd["status"] == "ballots":
+        if rnd.get("ballot_kind") == "ticks":
+            from . import tick_ballot
+            tick_ballot.tally_equal_shares(con, round_id)
+            return "compute"
         compute_plans(con, round_id); return "compute"
     if rnd["status"] == "plans":
         pick_winner(con, round_id); return "winner"
     if rnd["status"] == "ratifying":
-        close_ratification(con, round_id, rnd["winner_plan_id"]); return "close"
+        close_ratification(con, round_id, rnd["winner_plan_id"], expected_verdict=expected_verdict); return "close"
     raise PBError("wrong_stage", rnd["status"])
 
 
@@ -714,6 +762,31 @@ def payout_queue(con, round_id: str | None = None) -> list[dict]:
     return rows(con.execute(q + " ORDER BY p.created_at", args).fetchall())
 
 
+def treasury_nodes(con, member_id: str) -> set[str]:
+    """The nodes whose payouts this member may see and mark paid: those they are treasurer of, and everything under them."""
+    out = {r["node_id"] for r in rows(con.execute("SELECT node_id FROM memberships WHERE member_id=? AND role='treasurer' AND status='active'", (member_id,)).fetchall())}
+    todo = list(out)
+    while todo:
+        for k in children(con, todo.pop()):
+            if k["id"] not in out:
+                out.add(k["id"]); todo.append(k["id"])
+    return out
+
+
+def payout_queue_for(con, member_id: str) -> list[dict]:
+    """The payout queue as one treasurer sees it. A treasurer of one pool is not the treasurer of another."""
+    mine = treasury_nodes(con, member_id)
+    return [x for x in payout_queue(con) if get_round(con, x["round_id"])["node_id"] in mine]
+
+
+def require_payer(con, payout_id: str, member_id: str) -> dict:
+    """The payout, if this member is treasurer over the round it belongs to. `payout_not_found` otherwise, either way."""
+    x = row(con.execute("SELECT * FROM payouts WHERE id=?", (payout_id,)).fetchone())
+    if not x or get_round(con, x["round_id"])["node_id"] not in treasury_nodes(con, member_id):
+        raise PBError("payout_not_found")
+    return x
+
+
 def upi_link(pa: str, amount_paise: int, note: str, pn: str = "") -> str:
     from urllib.parse import quote
     am = f"{amount_paise // 100}.{amount_paise % 100:02d}"
@@ -723,6 +796,9 @@ def upi_link(pa: str, amount_paise: int, note: str, pn: str = "") -> str:
 def set_proposal_payee(con, pid: str, member_id: str, *, upi: str, name: str = "") -> dict:
     """The lead names the vendor the treasurer will pay directly."""
     p = get_proposal(con, pid)
+    rnd = get_round(con, p["round_id"])
+    if rnd["status"] not in ("proposals", "ballots", "plans", "ratifying", "ratified"):
+        raise PBError("wrong_stage")
     if p["lead_id"] != member_id:
         raise PBError("not_yours")
     with tx(con):
@@ -861,12 +937,8 @@ def apply(con, pool_id: str, *, business: str, applicant: str, role: str, phone:
                         (business, applicant, role, *fields, address, place_id, registrations, owner_tags, age_band, pin or None, now(), cur["id"]))
             con.execute("UPDATE nodes SET name=?, place_id=? WHERE id=?", (business, place_id, cur["node_id"]))
         return row(con.execute("SELECT * FROM applications WHERE id=?", (cur["id"],)).fetchone())
-    if cur:   # already joined: a second form from the same phone is a new need at most, not a new business
-        if need.strip():
-            m = row(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND role='coordinator' AND status='active' LIMIT 1", (cur["node_id"],)).fetchone())
-            if m:
-                add_need(con, cur["node_id"], m["member_id"], need.strip()[:500])
-        return cur
+    if cur:   # already joined: the form changes nothing. Whoever sends it has not shown the number is theirs, and a need
+        return cur   # written this way went onto the public board under the business's name. The owner adds a need signed in.
     nid = unique_node_id(con, f"{pool['id']}/{slugify(business)}")
     create_node(con, nid, business, kind="group", parent_id=pool["id"], ratify_pct=51)
     tok = mint_token(con, "join_coord", node_id=nid, ttl=token_ttl)
@@ -943,8 +1015,11 @@ def sign_in_by_phone(con, phone: str) -> dict:
     m = member_for_phone(con, phone)
     if m:
         if not m.get("wa_phone"):
+            # The form signed in whoever filled it, without proof that the number was theirs. Now the number is proven, by
+            # whoever holds the phone. Any browser session made before this moment stops counting: if a stranger registered
+            # with this number, their session ends here; the owner opens a fresh one from a link sent to the proven phone.
             with tx(con):
-                con.execute("UPDATE members SET wa_phone=? WHERE id=? AND wa_phone IS NULL", (phone, m["id"]))
+                con.execute("UPDATE members SET wa_phone=?, sessions_from=? WHERE id=? AND wa_phone IS NULL", (phone, now(), m["id"]))
         return row(con.execute("SELECT * FROM members WHERE id=?", (m["id"],)).fetchone())
     a = row(con.execute("SELECT * FROM applications WHERE phone=? AND node_id IS NOT NULL ORDER BY created_at DESC LIMIT 1", (phone,)).fetchone())
     if not a:

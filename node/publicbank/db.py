@@ -15,6 +15,7 @@ import logging
 import os
 import re
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -57,6 +58,7 @@ CREATE TABLE IF NOT EXISTS rounds (
   closes_at     BIGINT,
   cap_at_ideal  BIGINT NOT NULL DEFAULT 1,
   winner_plan_id TEXT,
+  ballot_kind   TEXT NOT NULL DEFAULT 'points',     -- points | ticks
   created_at    BIGINT NOT NULL
 );
 
@@ -118,6 +120,15 @@ CREATE TABLE IF NOT EXISTS ballots (
   round_id      TEXT NOT NULL REFERENCES rounds(id),
   member_id     TEXT NOT NULL REFERENCES members(id),
   points        TEXT NOT NULL,                   -- JSON {proposal_id: int}, sums to 100 (unspent allowed under key "_unspent")
+  revision      BIGINT NOT NULL DEFAULT 1,
+  submitted_at  BIGINT NOT NULL,
+  PRIMARY KEY (round_id, member_id)
+);
+
+CREATE TABLE IF NOT EXISTS tick_ballots (
+  round_id      TEXT NOT NULL REFERENCES rounds(id),
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  picks         TEXT NOT NULL,                   -- JSON list of ticked proposal_ids
   revision      BIGINT NOT NULL DEFAULT 1,
   submitted_at  BIGINT NOT NULL,
   PRIMARY KEY (round_id, member_id)
@@ -386,6 +397,82 @@ CREATE TABLE IF NOT EXISTS idempotency (
   response      TEXT NOT NULL,
   created_at    BIGINT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS broadcast_log (
+  campaign      TEXT NOT NULL,
+  node_id       TEXT NOT NULL REFERENCES nodes(id),
+  phone         TEXT NOT NULL,
+  template      TEXT NOT NULL,
+  status        TEXT NOT NULL,                 -- sending | sent | failed | unknown
+  approved_by   TEXT REFERENCES members(id),
+  resolved_by   TEXT REFERENCES members(id),
+  detail        TEXT,
+  sent_at       BIGINT NOT NULL,
+  PRIMARY KEY (campaign, node_id)
+);
+
+CREATE TABLE IF NOT EXISTS interview_summaries (
+  id               TEXT PRIMARY KEY,
+  interview_id     TEXT NOT NULL UNIQUE REFERENCES interviews(id),
+  pool_id          TEXT NOT NULL REFERENCES nodes(id),
+  node_id          TEXT NOT NULL REFERENCES nodes(id),
+  public_summary   TEXT NOT NULL,
+  consent_question TEXT NOT NULL,
+  status           TEXT NOT NULL DEFAULT 'pending_consent',
+  approved_by      TEXT REFERENCES members(id),
+  created_at       BIGINT NOT NULL,
+  updated_at       BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS idea_drafts (
+  id                 TEXT PRIMARY KEY,
+  pool_id            TEXT NOT NULL REFERENCES nodes(id),
+  round_id           TEXT NOT NULL REFERENCES rounds(id),
+  title              TEXT NOT NULL,
+  norm_title         TEXT NOT NULL,
+  text               TEXT NOT NULL,
+  cost_paise         BIGINT NOT NULL DEFAULT 0,
+  lead_node_id       TEXT REFERENCES nodes(id),
+  lead_consented_by  TEXT REFERENCES members(id),
+  lead_consent_hash  TEXT,
+  usage_rule         TEXT NOT NULL DEFAULT '',
+  supporting_nodes   TEXT NOT NULL DEFAULT '[]',
+  source_summary_ids TEXT NOT NULL DEFAULT '[]',
+  input_summary_ids  TEXT NOT NULL DEFAULT '[]',
+  status             TEXT NOT NULL DEFAULT 'pending_approval',
+  approved_by        TEXT REFERENCES members(id),
+  proposal_id        TEXT REFERENCES proposals(id),
+  created_at         BIGINT NOT NULL,
+  updated_at         BIGINT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title
+  ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn';
+
+CREATE TABLE IF NOT EXISTS delivery_checkins (
+  id            TEXT PRIMARY KEY,
+  pool_id       TEXT NOT NULL REFERENCES nodes(id),
+  proposal_id   TEXT NOT NULL REFERENCES proposals(id),
+  kind          TEXT NOT NULL,                 -- bought | used | impact
+  status        TEXT NOT NULL DEFAULT 'open',  -- open | closed
+  created_by    TEXT REFERENCES members(id),
+  created_at    BIGINT NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_checkins_open_prop_kind
+  ON delivery_checkins(proposal_id, kind) WHERE status = 'open';
+
+CREATE TABLE IF NOT EXISTS checkin_replies (
+  id            TEXT PRIMARY KEY,
+  checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),
+  node_id       TEXT NOT NULL REFERENCES nodes(id),
+  member_id     TEXT NOT NULL REFERENCES members(id),
+  answer        TEXT NOT NULL,                 -- yes | no
+  note          TEXT NOT NULL DEFAULT '',
+  created_at    BIGINT NOT NULL,
+  updated_at    BIGINT NOT NULL,
+  UNIQUE(checkin_id, node_id)
+);
 """
 
 
@@ -413,6 +500,34 @@ MIGRATIONS = [
     "ALTER TABLE applications ADD COLUMN age_band TEXT",
     "ALTER TABLE proposals ADD COLUMN scheme_json TEXT",
     "ALTER TABLE applications ADD COLUMN pin TEXT",
+    "ALTER TABLE idea_drafts ADD COLUMN norm_title TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE idea_drafts ADD COLUMN input_summary_ids TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE idea_drafts ADD COLUMN lead_consent_hash TEXT",
+    "DROP INDEX IF EXISTS idx_idea_drafts_round_norm",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_idea_drafts_active_title ON idea_drafts(round_id, norm_title) WHERE status != 'withdrawn'",
+    "ALTER TABLE rounds ADD COLUMN ballot_kind TEXT NOT NULL DEFAULT 'points'",
+    """CREATE TABLE IF NOT EXISTS delivery_checkins (
+      id            TEXT PRIMARY KEY,
+      pool_id       TEXT NOT NULL REFERENCES nodes(id),
+      proposal_id   TEXT NOT NULL REFERENCES proposals(id),
+      kind          TEXT NOT NULL,
+      status        TEXT NOT NULL DEFAULT 'open',
+      created_by    TEXT REFERENCES members(id),
+      created_at    BIGINT NOT NULL
+    )""",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_delivery_checkins_open_prop_kind ON delivery_checkins(proposal_id, kind) WHERE status = 'open'",
+    """CREATE TABLE IF NOT EXISTS checkin_replies (
+      id            TEXT PRIMARY KEY,
+      checkin_id    TEXT NOT NULL REFERENCES delivery_checkins(id),
+      node_id       TEXT NOT NULL REFERENCES nodes(id),
+      member_id     TEXT NOT NULL REFERENCES members(id),
+      answer        TEXT NOT NULL,
+      note          TEXT NOT NULL DEFAULT '',
+      created_at    BIGINT NOT NULL,
+      updated_at    BIGINT NOT NULL,
+      UNIQUE(checkin_id, node_id)
+    )""",
+    "ALTER TABLE members ADD COLUMN sessions_from BIGINT",      # browser sessions made before this moment no longer count (core.sign_in_by_phone)
     "ALTER TABLE ai_calls ADD COLUMN served_model TEXT",
     "ALTER TABLE ai_calls ADD COLUMN fallback BIGINT",
 ]
@@ -470,6 +585,7 @@ class _PgConn:
     def __init__(self, url: str):
         self._url = url
         self._in_tx = False
+        self.lock = threading.RLock()
         self._pg = self._open()
 
     def _open(self):
@@ -493,37 +609,42 @@ class _PgConn:
         return sql.replace("%", "%%").replace("?", "%s").replace("INSERT OR IGNORE INTO", "INSERT INTO")
 
     def execute(self, sql: str, params: tuple = ()):
-        cur = self._pg.cursor()
-        q = self._q(sql)
-        if sql.lstrip().upper().startswith("INSERT OR IGNORE"):
-            q += " ON CONFLICT DO NOTHING"
-        if q.strip().upper() == "BEGIN IMMEDIATE":
-            q = "BEGIN"
-        head = q.strip().upper()
-        try:
-            cur.execute(q, params)
-        except Exception as e:
-            if not _connection_lost(e):
-                raise
-            was_in_tx = self._in_tx
-            self._reconnect()
-            if was_in_tx and head not in ("ROLLBACK", "BEGIN"):
-                raise   # the transaction's earlier statements are gone; the caller's tx() rolls back and fails
+        with self.lock:
             cur = self._pg.cursor()
-            cur.execute(q, params)
-        if head == "BEGIN":
-            self._in_tx = True
-        elif head in ("COMMIT", "ROLLBACK"):
-            self._in_tx = False
-        return _PgCursor(cur)
+            q = self._q(sql)
+            if sql.lstrip().upper().startswith("INSERT OR IGNORE"):
+                q += " ON CONFLICT DO NOTHING"
+            if q.strip().upper() == "BEGIN IMMEDIATE":
+                q = "BEGIN"
+            head = q.strip().upper()
+            try:
+                cur.execute(q, params)
+            except Exception as e:
+                if not _connection_lost(e):
+                    raise
+                was_in_tx = self._in_tx
+                self._reconnect()
+                if was_in_tx and head not in ("ROLLBACK", "BEGIN"):
+                    raise   # the transaction's earlier statements are gone; the caller's tx() rolls back and fails
+                cur = self._pg.cursor()
+                cur.execute(q, params)
+            if head == "BEGIN":
+                self._in_tx = True
+            elif head in ("COMMIT", "ROLLBACK"):
+                self._in_tx = False
+            return _PgCursor(cur)
 
     def executescript(self, script: str) -> None:
-        import re
         clean = re.sub(r"--[^\n]*", "", script)
-        for stmt in clean.split(";"):
-            st = stmt.strip()
-            if st and not st.upper().startswith("PRAGMA"):
-                self._pg.execute(st)
+        with self.lock:
+            for stmt in clean.split(";"):
+                st = stmt.strip()
+                if st and not st.upper().startswith("PRAGMA"):
+                    self._pg.execute(st)
+
+    def close(self) -> None:
+        with self.lock:
+            self._pg.close()
 
 
 class _PgCursor:
@@ -645,8 +766,8 @@ def work_export(con, pool_id: str) -> dict:
 
 def connect(path: str | None = None):
     """SQLite file (default, tests, local dev) or Postgres when DATABASE_URL is set (production)."""
-    url = os.environ.get("DATABASE_URL")
-    if url and path is None:
+    url = path if (path and path.startswith(("postgres://", "postgresql://"))) else os.environ.get("DATABASE_URL")
+    if url and (path is None or path == url):
         con = _PgConn(url)
         con.executescript(SCHEMA)
         migrate(con)

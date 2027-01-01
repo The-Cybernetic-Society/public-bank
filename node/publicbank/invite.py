@@ -38,19 +38,31 @@ WRAP = "An update for your business: {line} Reply STOP if you no longer want the
 
 SCOPES = ("all", "verified", "only")
 
+# Later notices, sent the same way (WhatsApp NOTICE <kind>): one fixed line each, inside the same approved template. Nothing
+# else tells a business that the vote has opened, that the result waits for its yes, or that there is a question about
+# something the fund bought: outside its 24 hours a business hears nothing unless one of these is sent.
+NOTICES = {
+    "vote": "The vote is open at the {pool}. {business} can now choose the ideas it would use. Reply VOTE to start. It takes about 2 minutes.",
+    "result": "The votes are counted at the {pool}. Please look at the result and tell us if {business} agrees. Reply APPROVE to see it.",
+    "checkin": "The {pool} has 1 short question for {business} about something the fund paid for. Reply CHECKIN to answer.",
+}
+
 
 def one_line(s: str) -> str:
     """A template variable may not hold a line break, a tab or a run of spaces."""
     return " ".join(str(s).split())[:1000]
 
 
-def line_for(business: str, text: str = FIRST_MESSAGE) -> str:
-    return one_line(text.replace("{business}", one_line(business)[:80]))
+def line_for(business: str, text: str = FIRST_MESSAGE, pool: str = "") -> str:
+    return one_line(text.replace("{business}", one_line(business)[:80]).replace("{pool}", one_line(pool)[:80]))
 
 
-def plan(con, pool_id: str, scope: str = "all", names: list[str] | None = None, campaign: str = CAMPAIGN) -> dict:
-    """Who would get the message and who would not, with the reason. Reads only."""
-    core.get_node(con, pool_id)
+def plan(con, pool_id: str, scope: str = "all", names: list[str] | None = None, campaign: str = CAMPAIGN,
+         text: str = FIRST_MESSAGE, leave_out=None) -> dict:
+    """Who would get the message and who would not, with the reason. Reads only. `leave_out(node)` gives the reason a
+    business has nothing to do for this notice (it has voted already, say), or None; without it, the first message's
+    own rule applies: a business that has had its conversation is left out."""
+    pool_name = core.get_node(con, pool_id)["name"]
     kids = sorted(core.children(con, pool_id), key=lambda k: k["name"].lower())
     wanted = [n.strip().lower() for n in (names or []) if n.strip()]
     unmatched = [w for w in wanted if not any(w in k["name"].lower() for k in kids)]
@@ -71,13 +83,14 @@ def plan(con, pool_id: str, scope: str = "all", names: list[str] | None = None, 
             skipped.append({"node_id": k["id"], "name": k["name"], "why": "no WhatsApp number"}); continue
         if con.execute("SELECT 1 FROM members WHERE wa_phone=? AND wa_opt_in_at IS NULL AND wa_last_in_at IS NOT NULL", (phone,)).fetchone():
             skipped.append({"node_id": k["id"], "name": k["name"], "why": "said STOP"}); continue
-        if interview.done(con, k["id"]):
-            skipped.append({"node_id": k["id"], "name": k["name"], "why": "already had the conversation"}); continue
+        why = leave_out(k) if leave_out else ("already had the conversation" if interview.done(con, k["id"]) else None)
+        if why:
+            skipped.append({"node_id": k["id"], "name": k["name"], "why": why}); continue
         st = (log.get(k["id"]) or {}).get("status")
         if st in ("sent", "sending", "unknown"):
             skipped.append({"node_id": k["id"], "name": k["name"], "why": {"sent": "already sent", "sending": "being sent now", "unknown": "sent, not confirmed"}[st]}); continue
-        to.append({"node_id": k["id"], "name": k["name"], "phone": phone, "verified": verified, "line": line_for(k["name"])})
-    raw = "\n".join([FIRST_MESSAGE, WRAP] + [f"{t['node_id']}|{t['phone']}|{t['line']}" for t in sorted(to, key=lambda t: t["node_id"])])
+        to.append({"node_id": k["id"], "name": k["name"], "phone": phone, "verified": verified, "line": line_for(k["name"], text, pool_name)})
+    raw = "\n".join([text, WRAP, campaign] + [f"{t['node_id']}|{t['phone']}|{t['line']}" for t in sorted(to, key=lambda t: t["node_id"])])
     return {"to": to, "skipped": skipped, "unmatched": unmatched, "code": hashlib.sha256(raw.encode()).hexdigest()[:6].upper()}
 
 
@@ -98,12 +111,13 @@ def _mark(con, campaign: str, node_id: str, status: str, detail: str | None = No
         con.execute("UPDATE invite_log SET status=?, detail=?, at=? WHERE campaign=? AND node_id=?", (status, detail, now(), campaign, node_id))
 
 
-def send(con, pool_id: str, by_member: str, code: str, scope: str, names: list[str] | None, deliver, campaign: str = CAMPAIGN) -> dict:
+def send(con, pool_id: str, by_member: str, code: str, scope: str, names: list[str] | None, deliver, campaign: str = CAMPAIGN,
+         text: str = FIRST_MESSAGE, leave_out=None) -> dict:
     """Send to everyone in the plan, if `code` is the code of the plan as it stands now. `deliver(phone, line)` hands
     one message to the provider and raises when it could not."""
     if not core.is_role(con, pool_id, by_member, ("coordinator", "treasurer")):
         raise core.PBError("not_coordinator")
-    p = plan(con, pool_id, scope, names, campaign)
+    p = plan(con, pool_id, scope, names, campaign, text, leave_out)
     if not code or code.strip().upper() != p["code"]:
         raise core.PBError("invite_changed")
     out = {"sent": [], "failed": [], "unknown": [], "skipped": []}

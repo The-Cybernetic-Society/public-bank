@@ -29,12 +29,15 @@ Outside that window a notification must be an approved template (PB_WA_TEMPLATE,
                 only then does it count. Needs ANTHROPIC_API_KEY and PB_TALK=1; without them QUESTIONS runs the fixed script instead
   TRY           pool treasurer or coordinator: a rehearsal on their own number. Send a voice note and get back what was
                 heard (nothing is saved); TRY TEMPLATE sends both approved templates to that number and says what happened
+  SEND ...      pool treasurer or coordinator: test, preview, confirm, status, and resolve template broadcasts
   INVITE        pool treasurer or coordinator: the first message to every business (invite.py). INVITE shows who would get
                 it and the exact words, and sends nothing; INVITE TEST sends it to their own number; INVITE SEND <code> sends;
                 INVITE STATUS says who was sent it, who wrote back and who has had the conversation
   COSTS         pool treasurer or coordinator: what the AI has cost this month, by purpose, against the budget (aicost.py)
   NO QUOTES     the business's words are never quoted and its answers not passed on one by one; QUOTES undoes it
   FLAG <words>  something is wrong: recorded and sent straight to whoever audits the Commons and those who run it
+  OPEN TICKS    treasurer: freeze proposals and open a tick-vote round
+  RECEIPT       shop: see where your rupee share went in a tick-vote round
   MENU, CANCEL
 
 PB_WA_PROVIDER=twilio sends through Twilio instead (wa_twilio.py; webhook /wa/twilio): same conversations, buttons
@@ -61,7 +64,7 @@ import urllib.parse
 
 import httpx
 
-from . import aicost, convo, core, db, intake, interview, invite, rehearse, stt, templates, twin
+from . import aicost, agent_drafting, checkins, convo, core, db, intake, interview, invite, rehearse, stt, templates, tick_ballot, twin
 from .convo import (NEXT_STEP, RULE_NAMES, STAGES, advanceable, ballot_prompt, coordinated, cosignable, err_text, parse_points, parse_rupees,
                     plan_lines, proposal_summary, receipt_line, rounds_at, rupees)
 
@@ -195,7 +198,19 @@ def send_otp(phone: str, code: str) -> str:
         return ""
 
 
-def send_template(phone: str, name: str, params: list[str], payloads: dict[str, str] | None = None, member: dict | None = None) -> bool:
+def configured() -> bool:
+    """Whether a WhatsApp transport is configured and ready to dispatch."""
+    if sender is None:
+        return False
+    if PROVIDER == "twilio":
+        from . import wa_twilio
+        return bool(TOKEN) and wa_twilio.configured() if isinstance(sender, wa_twilio.TwilioSender) else bool(TOKEN)
+    if isinstance(sender, GraphSender):
+        return bool(TOKEN and PHONE_ID)
+    return bool(TOKEN)
+
+
+def send_template(phone: str, name: str, params: list[str], payloads: dict[str, str] | None = None, member: dict | None = None) -> bool | tuple[str, str]:
     """Start a conversation with one of `templates.TEMPLATES`: the values for its placeholders, the payloads its
     quick-reply buttons send back (`{"use:{pid}:y": "use:p_12:y"}`), and, when the template has a URL button, a fresh
     one-time sign-in token for that member at the end of the link. False when nothing could be sent."""
@@ -204,12 +219,26 @@ def send_template(phone: str, name: str, params: list[str], payloads: dict[str, 
     if any(b["type"] == "url" for b in t.get("buttons", [])):
         m = member or member_for(phone)
         token = core.mint_token(con, "login", member_id=m["id"]) if m else ""
-    if not TOKEN:
+    if not configured():
         log.info("wa not configured; template %s to …%s: %s", name, phone[-4:], templates.fill(t["body"], params)[:120])
         return False
     try:
-        sender.template_full(phone, name, templates.send_components(t, params, payloads, token))
+        res = sender.template_full(phone, name, templates.send_components(t, params, payloads, token))
+        if isinstance(res, tuple) and len(res) >= 1 and res[0] == "refused":
+            return res
         return True
+    except httpx.HTTPStatusError as e:
+        code = e.response.status_code if e.response is not None else 0
+        if 400 <= code < 500:
+            body = ""
+            try:
+                body = (getattr(e.response, "text", "") or "")[:200]
+            except Exception:
+                pass
+            log.info("wa template %s to …%s refused (%s): %s", name, phone[-4:], code, body[:80])
+            return ("refused", f"http_{code}: {body}" if body else f"http_{code}")
+        log.info("wa template %s to …%s failed: HTTP %s", name, phone[-4:], code)
+        return False
     except Exception as e:
         log.info("wa template %s to …%s failed: %s", name, phone[-4:], type(e).__name__)
         return False
@@ -446,7 +475,7 @@ def login_url(m: dict, node_id: str | None = None) -> str:
 COMMANDS = {"propose": "propose", "vote": "ballot", "ballot": "ballot", "rank": "rank", "approve": "approve"}
 
 
-VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16")   # the questions a voice note may answer
+VOICE_STATES = ("iq", "try", "n_text", "swap_text", "ask_text", "p_text", "al_text", "p16", "checkin")   # the questions a voice note may answer
 
 
 def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
@@ -483,13 +512,113 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         if m:
             with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
         sender.text(phone, templates.REPLIES["stop"]); return
+    low_norm = " ".join(text.lower().split())
+    tokens = text.split()
+    low_tokens = [t.lower() for t in tokens]
+    st, sd = get_state(phone)
+    in_conv = st in ("iq", "al_text", "p16")
+    in_consent = st in ("summary_consent", "lead_confirm")
+    is_pool_admin = bool(m and _send_pool(m))
+    allow_pool_cmd = (not in_conv and not in_consent) or is_pool_admin
     if plain in ("no quotes", "no quote", "noquotes", "quotes"):
+        if st == "checkin":
+            clear_state(phone)
         return quotes(phone, m, plain == "quotes")     # works mid-conversation too, and leaves the conversation where it was
     if w == "invite" and m and _pool_run_by(m):
         return invite_cmd(phone, m, rest.strip())      # before anything else: whoever runs the pool may be mid-rehearsal
-    if rest.strip() and w != "join" and get_state(phone)[0] in ("iq", "al_text", "p16"):
+    if w == "notice" and m and _pool_run_by(m):
+        return notice_cmd(phone, m, rest.strip())
+    is_bare_skip = plain == "skip summary"
+    is_id_skip = (
+        len(tokens) == 3
+        and low_tokens[:2] == ["skip", "summary"]
+        and bool(re.fullmatch(r"is_[0-9a-f]+", tokens[2]))
+    )
+    if is_bare_skip or is_id_skip or (not in_conv and not in_consent and low_norm.startswith("skip summary ")):
+        if st == "checkin":
+            clear_state(phone)
+        sid = tokens[2] if is_id_skip else (text.split(None, 2)[2].strip() if len(tokens) >= 3 else "")
+        return skip_summary(phone, m, sid)
+    is_id_lead = (
+        len(tokens) == 3
+        and low_tokens[:2] == ["lead", "yes"]
+        and bool(re.fullmatch(r"id_[0-9a-f]+", tokens[2]))
+    )
+    is_outside_lead = (
+        not in_conv
+        and not in_consent
+        and (plain == "lead yes" or (len(tokens) == 3 and low_tokens[:2] == ["lead", "yes"]))
+    )
+    if is_id_lead or is_outside_lead:
+        if st == "checkin":
+            clear_state(phone)
+        return lead_yes(phone, m, tokens[2] if len(tokens) == 3 else "")
+    tok1_ci = _norm_ci_code(tokens[1]) if len(tokens) >= 2 else ""
+    is_close_checkin = (
+        not in_conv
+        and not in_consent
+        and len(tokens) >= 2
+        and low_tokens[:2] == ["checkin", "close"]
+    )
+    if is_close_checkin:
+        if st == "checkin":
+            clear_state(phone)
+        return checkin_close(phone, m, _norm_ci_code(tokens[2]) if len(tokens) == 3 else "")
+    is_id_checkin = (
+        len(tokens) >= 2
+        and low_tokens[0] == "checkin"
+        and bool(re.fullmatch(r"ci_[0-9a-f]+", tok1_ci))
+    )
+    if is_id_checkin:
+        parts_after = re.split(r"\s+", rest.strip(), maxsplit=1)
+        return checkin_reply(phone, m, tok1_ci, parts_after[1] if len(parts_after) > 1 else "")
+    if plain == "draft ideas" and allow_pool_cmd:
+        if st == "checkin":
+            clear_state(phone)
+        return draft_ideas(phone, m)
+    if plain == "open ticks" and allow_pool_cmd:
+        if st == "checkin":
+            clear_state(phone)
+        return open_ticks(phone, m)
+    send_sub = low_tokens[1] if len(low_tokens) >= 2 and low_tokens[0] == "send" else ""
+    if send_sub in ("test", "preview", "confirm", "status", "resolve") and allow_pool_cmd:
+        if st == "checkin":
+            clear_state(phone)
+        return send_cmd(phone, m, rest.strip())
+    if in_consent:
+        if w == "stop":
+            clear_state(phone)
+            if m:
+                with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
+            sender.text(phone, templates.REPLIES["stop"]); return
+        if w == "cancel":
+            clear_state(phone); sender.text(phone, "Okay. We will keep it private." if st == "summary_consent" else "Okay, I stopped."); return
+        if w == "flag":
+            return alarm(phone, m, rest.strip())
+        if m and not (not rest.strip() and w in ("status", "talk", "questions", "login", "menu", "help", "vote", "approve", "receipt", "checkin")):
+            if st == "summary_consent":
+                return summary_consent_reply(phone, m, sd, text)
+            return lead_confirm_reply(phone, m, text, sd)
+    # a question that takes words is open: a message of several words is its answer, even one that opens with a command word
+    # ("Stop the power cuts in our lane", "Cost of gas is too high", "Link road repair", "need 1 and 3")
+    # A check-in is left as it was built: there a command with words (NEED …, FLAG …) still leaves the check-in and runs.
+    answer_open = in_conv or st in ("n_text", "p_title", "p_text", "swap_text", "ask_text", "tick_ballot")
+    if rest.strip() and w != "join" and answer_open:
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
+    if st == "checkin" and plain in ("skip", "skip checkin", "skip check-in"):
+        ci_skip_id = _norm_ci_code(sd.get("checkin_id") or "")
+        if ci_skip_id and m:
+            try:
+                ci_obj = checkins.get_checkin(con, ci_skip_id)
+                b = intake.business_of(con, m["id"], pool_id=ci_obj["pool_id"]) or intake.business_of(con, m["id"])
+            except core.PBError:
+                b = intake.business_of(con, m["id"])
+            if b:
+                _mark_checkin_skipped(ci_skip_id, b[0]["id"])
+        clear_state(phone)
+        sender.text(phone, "Skipped for today. Reply CHECKIN anytime to answer, or HELP for options."); return
     if w == "join":
+        if st == "checkin": clear_state(phone)
         return do_join(phone, name, m, rest.strip())
     if w == "stop":
         clear_state(phone)
@@ -497,51 +626,90 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
             with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=NULL WHERE id=?", (m["id"],))
         sender.text(phone, templates.REPLIES["stop"]); return
     if w == "start" and m and not m.get("wa_opt_in_at"):
+        if st == "checkin": clear_state(phone)
         with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=? WHERE id=?", (db.now(), m["id"]))
         sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
         clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
-    if w in ("hi", "hello", "hey", "namaste", "namaskar") and _invited(m) and not get_state(phone)[0]:
-        return start_talk(phone, m)                    # a greeting in answer to the first message starts the conversation
-    if w in ("hi", "hello", "hey", "namaste", "namaskar", "start") and _reask(phone):
-        return                                         # mid-conversation a greeting gets the open question again, not a menu of commands
-    if w in ("menu", "help", "hi", "hello", "start", "?"):
+    if w in ("hi", "hello", "start", "hey", "namaste", "namaskar"):
+        if _reask(phone):
+            return                                     # mid-conversation a greeting gets the open question again, not a menu of commands
+        if not st or st == "checkin":
+            ci = _pending_checkin_for(m)
+            if ci:
+                return prompt_checkin(phone, m, ci)
+        if w != "start" and not st and _invited(m):
+            return start_talk(phone, m)                # a greeting in answer to the first message starts the conversation
+        if st == "checkin":
+            clear_state(phone)
+        return menu(phone, m)
+    if w in ("menu", "help", "?"):
+        if st == "checkin": clear_state(phone)
         return menu(phone, m)
     if w == "status":
+        if st == "checkin": clear_state(phone)
         return status(phone, m)
     if w in ("login", "signin", "sign-in"):
+        if st == "checkin": clear_state(phone)
         return login(phone, m)
     if w == "link":
+        if st == "checkin": clear_state(phone)
         return staff_link(phone, m)
     if w == "payouts":
+        if st == "checkin": clear_state(phone)
         return payouts(phone, m)
     if w == "need":
+        if st == "checkin": clear_state(phone)
         return need(phone, m, rest.strip())
     if w == "cosign":
+        if st == "checkin": clear_state(phone)
         return cosign(phone, m)
     if w in ("contribute", "pledge"):
+        if st == "checkin": clear_state(phone)
         return contribute(phone, m, rest.strip())
-    if w == "next":
-        return nxt(phone, m)
+    if w == "next" and rest.strip().lower() in ("", "yes"):      # the whole message: "next week maybe" must not move a round on
+        if st == "checkin": clear_state(phone)
+        return nxt(phone, m, confirmed=rest.strip().lower() == "yes")
+    if w in ("receipt", "receipts"):
+        if st == "checkin": clear_state(phone)
+        return receipt(phone, m)
     if w in ("questions", "question", "intake"):
+        if st == "checkin": clear_state(phone)
         return start_intake(phone, m)
     if w in ("talk", "interview", "chat"):
+        if st == "checkin": clear_state(phone)
         return start_talk(phone, m)
     if w == "invite":
         return invite_cmd(phone, m, rest.strip())
+    if w == "notice":
+        return notice_cmd(phone, m, rest.strip())
     if w == "askall":
+        if st == "checkin": clear_state(phone)
         return ask_all(phone, m, rest.strip())
     if w == "pressure":
+        if st == "checkin": clear_state(phone)
         return pressure(phone, m)
     if w == "try":
+        if st == "checkin": clear_state(phone)
         return try_out(phone, m, rest.strip().lower())
+    if w == "send" and allow_pool_cmd:
+        if st == "checkin": clear_state(phone)
+        return send_cmd(phone, m, rest.strip())
     if w in ("costs", "cost"):
+        if st == "checkin": clear_state(phone)
         if not (m and _pool_run_by(m)):
             sender.text(phone, "COSTS is for the Commons' treasurer or coordinator."); return
         sender.text(phone, aicost.summary(con)); return
-    if w in ("flag", "alarm", "problem"):
+    if w in ("flag", "alarm") or (w == "problem" and st != "checkin"):
+        if st == "checkin": clear_state(phone)
         return alarm(phone, m, rest.strip())
+    if w == "checkin" and not in_conv and not in_consent:
+        if len(tokens) == 1:
+            return checkin_prompt_or_usage(phone, m)
+        if st == "checkin": clear_state(phone)
+        return checkin_create(phone, m, tokens[1:])
     if w in COMMANDS:
+        if st == "checkin": clear_state(phone)
         return begin(phone, m, COMMANDS[w])
     on_reply(phone, name, m, text)
 
@@ -550,13 +718,21 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
     """Free text (typed, or a voice note's transcript) as the answer to whatever question is open."""
     state, d = get_state(phone)
     if not state:
+        ci = _pending_checkin_for(m)
+        if ci:
+            return prompt_checkin(phone, m, ci)
         if _invited(m):
             return start_talk(phone, m)                # "ok", "yes", a sentence: any answer to the first message starts the conversation
+        act = _noticed(m)
+        if act:
+            return begin(phone, m, act)                # the same for an answer to "the vote is open" or "the votes are counted"
         return menu(phone, m)
     if state == "j_name":
         return finish_self_join(phone, name, m, text)
     if not m:
         return menu(phone, m)
+    if state == "checkin":
+        return checkin_state_reply(phone, m, d, text)
     if state in ("iq", "iq_end"):
         return intake_reply(phone, m, state, d, text, via)
     if state == "al_text":
@@ -570,7 +746,17 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
             log.warning("rehearse: %s", e)
             sender.text(phone, heard + "Sorry, I did not get that. Please send it again."); return
         clear_state(phone) if nd is None else set_state(phone, "p16", nd)
-        sender.text(phone, heard + say); return
+        sender.text(phone, heard + say)
+        if nd is None and d.get("iv") and interview.available() and not (d.get("node") and core.is_unverified_child(con, d["node"])):
+            try:
+                offer_summary_consent(phone, m, d["iv"])
+            except core.PBError as e:
+                log.warning("summary consent skipped for %s: %s", d["iv"], e.code)
+        return
+    if state == "summary_consent":
+        return summary_consent_reply(phone, m, d, text)
+    if state == "lead_confirm":
+        return lead_confirm_reply(phone, m, text, d)
     if state == "try":
         sender.text(phone, "Test mode: send a voice note and I'll show what I heard. TRY TEMPLATE tests the templates, TRY TALK the conversation. CANCEL to stop."); return
     if state == "swap_text":
@@ -590,12 +776,18 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
         return need(phone, m, text, d.get("node_id"))
     if state == "t_ref":
         clear_state(phone)
+        try:
+            core.require_payer(con, d["payout_id"], m["id"])
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
         core.mark_paid(con, d["payout_id"], text)
         sender.text(phone, "Recorded. It's on the ledger.")
     elif state.startswith("p_") and state not in ("p_lead", "p_confirm"):
         propose_text(phone, m, state, d, text)
     elif state == "b_points":
         ballot_text(phone, m, d, text)
+    elif state == "tick_ballot":
+        tick_ballot_text(phone, m, d, text)
     else:
         sender.text(phone, "Use the buttons above, or reply CANCEL.")
 
@@ -603,11 +795,33 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
 def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
     key, _, val = bid.partition(":")
     if key == "cmd":
+        if val == "checkin":
+            return checkin_prompt_or_usage(phone, m)
         if val in ("done", "later", "ask", "swap"):
             return template_cmd(phone, m, val)
         return on_text(phone, name, m, val)
     if not m:
         return menu(phone, m)
+    if key == "ci":
+        ci_id, _, ans = val.rpartition(":")
+        ci_id = _norm_ci_code(ci_id)
+        ans = ans.strip().lower()
+        st, sd = get_state(phone)
+        same_ci = st == "checkin" and _norm_ci_code(sd.get("checkin_id") or "") == ci_id
+        pending_note = sd.get("note") if (same_ci and sd.get("note")) else None
+        try:
+            rep = checkins.record_reply(con, ci_id, m["id"], ans, note=pending_note)
+        except core.PBError as e:
+            sender.text(phone, err_text(e))
+        else:
+            if pending_note is not None:
+                sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}. Note saved.")
+            else:
+                note_kept = " Existing note kept." if (rep.get("note") or "").strip() else ""
+                sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}.{note_kept}")
+        if same_ci:
+            clear_state(phone)
+        return
     if key == "use":
         pid, _, ans = val.rpartition(":")
         return use_answer(phone, m, pid, ans)
@@ -626,7 +840,10 @@ def on_button(phone: str, name: str | None, m: dict | None, bid: str) -> None:
         plan_id, _, verdict = val.partition(":")
         return approve_button(phone, m, plan_id, verdict)
     if key == "paid":
-        if not is_treasurer(m): return
+        try:
+            core.require_payer(con, val, m["id"])           # treasurer over THIS payout's round, not a treasurer somewhere
+        except core.PBError:
+            return
         set_state(phone, "t_ref", {"payout_id": val})
         sender.text(phone, "Reply with the UPI/IMPS reference number."); return
     if key == "cs":
@@ -696,6 +913,8 @@ def menu(phone: str, m: dict | None) -> None:
     if advanceable(con, m["id"]): rows.append(("cmd:next", "Next stage", "Move your round on"))
     if is_treasurer(m):
         rows.append(("cmd:payouts", "Payouts", "What's waiting to be paid"))
+    if _pending_checkin_for(m) and len(rows) < 10:
+        rows.append(("cmd:checkin", "Check-in", "Answer an open follow-up question"))
     sender.list(phone, "What would you like to do?", "Choose", rows)
 
 
@@ -813,9 +1032,14 @@ def status(phone: str, m: dict | None) -> None:
         out.append(f"{node['name']} · {rnd['status']} · budget {rupees(core.spendable_budget(con, rnd))}")
         for p in core.eligible_proposals(con, rnd["id"]):
             out.append(f"  – {p['title']} (ideal {rupees(p['ideal_paise'])})")
-        rec = receipt_line(con, rnd, m["id"])
-        if rec:
-            out.append("  your share went: " + rec)
+        if rnd.get("ballot_kind") == "ticks" and rnd["status"] in ("ratifying", "ratified", "paid"):
+            plan = db.row(con.execute("SELECT id FROM plans WHERE round_id=? AND rule='mes'", (rnd["id"],)).fetchone())
+            if plan:
+                out.append("  " + tick_ballot.format_rupee_receipt(con, rnd, m["id"], plan["id"]))
+        else:
+            rec = receipt_line(con, rnd, m["id"])
+            if rec:
+                out.append("  your share went: " + rec)
     sender.text(phone, ("\n".join(out) or "Nothing open right now.") + f"\n\nOpen: {login_url(m)}")
 
 
@@ -831,15 +1055,31 @@ def begin(phone: str, m: dict | None, cmd: str, node_id: str | None = None) -> N
         return menu(phone, m)
     stage, verb = STAGES[cmd]
     found = [(n, r) for n, r in rounds_at(con, m["id"], stage) if node_id in (None, n["id"])]
-    if cmd == "ballot" and found and not any(core.can_ballot(con, r, m["id"]) for _, r in found):
-        sender.text(phone, err_text(core.PBError("node_votes_by_coordinator"))); return
-    found = [(n, r) for n, r in found if cmd != "ballot" or core.can_ballot(con, r, m["id"])]
+    if cmd == "ballot" and found:
+        ok, unverified = [], False
+        for n, r in found:
+            via = core.node_in_tree(con, r["node_id"], m["id"])
+            if via and core.is_unverified_child(con, via["id"]):
+                unverified = True
+            elif core.can_ballot(con, r, m["id"]):
+                ok.append((n, r))
+        if not ok:
+            sender.text(phone, err_text(core.PBError("not_verified" if unverified else "node_votes_by_coordinator"))); return
+        found = ok
     if not found:
         sender.text(phone, f"Nothing to {verb} right now. Reply STATUS to see where each round is."); return
+    if cmd == "propose" and _unverified_business(m):
+        sender.text(phone, err_text(core.PBError("not_verified"))); return      # said before the six questions, not after them
     if len(found) > 1:
         sender.list(phone, "Which one?", "Choose", [(f"go:{cmd}:{n['id']}", n["name"], "") for n, _ in found]); return
     node, rnd = found[0]
     {"propose": start_propose, "ballot": start_ballot, "rank": start_rank, "approve": start_approve}[cmd](phone, m, node, rnd)
+
+
+def _unverified_business(m: dict) -> bool:
+    """This member's business registered on the form and the person who runs the Commons has not checked it yet."""
+    b = intake.business_of(con, m["id"])
+    return bool(b and core.is_unverified_child(con, b[0]["id"]))
 
 
 # --- propose ----------------------------------------------------------------
@@ -900,10 +1140,32 @@ def propose_button(phone: str, m: dict, key: str, ans: str, d: dict) -> None:
 
 # --- ballot -----------------------------------------------------------------
 def start_ballot(phone: str, m: dict, node: dict, rnd: dict) -> None:
+    if rnd.get("ballot_kind") == "ticks":
+        cur = db.j((db.row(con.execute("SELECT picks FROM tick_ballots WHERE round_id=? AND member_id=?", (rnd["id"], m["id"])).fetchone()) or {}).get("picks"), [])
+        text, pids, _ = tick_ballot.format_tick_prompt(con, node, rnd, cur)
+        set_state(phone, "tick_ballot", {"round_id": rnd["id"], "pids": pids})
+        sender.text(phone, text); return
     cur = db.j((db.row(con.execute("SELECT points FROM ballots WHERE round_id=? AND member_id=?", (rnd["id"], m["id"])).fetchone()) or {}).get("points"), {})
     text, ids, titles = ballot_prompt(con, node, rnd, cur)
     set_state(phone, "b_points", {"round_id": rnd["id"], "ids": ids, "titles": titles})
     sender.text(phone, text + f"\n\nOr do it on the page: {login_url(m, node['id'])}")
+
+
+def tick_ballot_text(phone: str, m: dict, d: dict, text: str) -> None:
+    picks = tick_ballot.parse_tick_reply(text, d["pids"])
+    if isinstance(picks, str):
+        sender.text(phone, picks); return
+    clear_state(phone)
+    try:
+        tb = tick_ballot.submit_tick_ballot(con, d["round_id"], m["id"], picks)
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    if not picks:
+        sender.text(phone, "Saved: you ticked no ideas."); return
+    titles = {p["id"]: p["title"] for p in core.eligible_proposals(con, d["round_id"])}
+    picked = ", ".join(titles.get(pid, pid) for pid in picks)
+    again = " (This replaces your earlier ballot.)" if tb["revision"] > 1 else ""
+    sender.text(phone, f"Saved: you ticked {picked}.{again}")
 
 
 def ballot_text(phone: str, m: dict, d: dict, text: str) -> None:
@@ -971,6 +1233,16 @@ def rank_button(phone: str, m: dict, key: str, val: str, d: dict) -> None:
 # --- approve ----------------------------------------------------------------
 def start_approve(phone: str, m: dict, node: dict, rnd: dict) -> None:
     plan = db.row(con.execute("SELECT * FROM plans WHERE id=?", (rnd["winner_plan_id"],)).fetchone())
+    if rnd.get("ballot_kind") == "ticks" and core.children(con, node["id"]):
+        # a pool's tick vote, in plain words and with the rule as it really is: businesses decide, and silence is neither yes nor no
+        spent = sum(int(v or 0) for v in db.j(plan["amounts"], {}).values())
+        fund = core.spendable_budget(con, rnd)
+        rule = ("It goes ahead if more than half of the businesses that answer say yes." if node.get("pool_ratify") == "majority"
+                else "It goes ahead only if every business says yes.")
+        text = (f"The votes are counted at the {node['name']}. This is what the fund would pay for:\n" + "\n".join(plan_lines(con, rnd, plan))
+                + (f"\n\n{rupees(fund - spent)} of {rupees(fund)} is not used in this plan." if fund > spent else "")
+                + f"\n\nDoes your business agree? {rule}")
+        sender.buttons(phone, text, [(f"ra:{plan['id']}:approve", "Approve"), (f"ra:{plan['id']}:reject", "Reject")]); return
     eligible = len(core.active_members(con, node["id"]))
     need = -(-node["ratify_pct"] * eligible // 100)
     text = (f"{node['name']}: the winning plan is {RULE_NAMES.get(plan['rule'], plan['rule'])}.\n" + "\n".join(plan_lines(con, rnd, plan))
@@ -1017,6 +1289,8 @@ def need(phone: str, m: dict | None, text: str, node_id: str | None = None) -> N
 def cosign(phone: str, m: dict | None) -> None:
     if not m:
         return menu(phone, m)
+    if _unverified_business(m):
+        sender.text(phone, err_text(core.PBError("not_verified"))); return
     opts = cosignable(con, m["id"])
     if not opts:
         sender.text(phone, "Nothing to co-sign right now: either no pool round is taking proposals, or your business has backed everything on the list."); return
@@ -1050,6 +1324,7 @@ def contribute(phone: str, m: dict | None, amount: str) -> None:
         sender.text(phone, "Reply CONTRIBUTE and the amount in rupees, e.g. CONTRIBUTE 500."); return
     node = mine[0]
     try:
+        core.require_verified_actor(con, node["id"], m["id"])       # a typed amount raises what the vote hands out: not from an unverified business
         core.contribute(con, node["id"], v * 100, member_id=m["id"])
     except core.PBError as e:
         sender.text(phone, err_text(e)); return
@@ -1058,7 +1333,25 @@ def contribute(phone: str, m: dict | None, amount: str) -> None:
                        "Pay your share to the vendor when the item is bought; the treasurer pays the matched part.")
 
 
-def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
+def _tick_turnout(node: dict, rnd: dict) -> str | None:
+    """For a pool's tick vote about to be closed, or its result about to be settled: how many businesses have answered, in
+    words. Closing either cannot be undone, and a vote closed on 3 of 15, or an approval closed with no answers, is a
+    mistake a person should see before making it. None for any other round or stage."""
+    if rnd.get("ballot_kind") != "ticks" or rnd["status"] not in ("ballots", "ratifying"):
+        return None
+    kids = core.affected_children(con, node["id"])
+    if not kids:
+        return None
+    table = "tick_ballots" if rnd["status"] == "ballots" else "ratifications"
+    said = {x["member_id"] for x in db.rows(con.execute(f"SELECT member_id FROM {table} WHERE round_id=?", (rnd["id"],)).fetchall())}
+    n = sum(1 for k in kids if said & {x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND status='active'", (k["id"],)).fetchall())})
+    if rnd["status"] == "ballots":
+        return f"{n} of {len(kids)} businesses have voted. Closing the vote counts it now, and it cannot be opened again. Reply NEXT YES to close it."
+    return (f"{n} of {len(kids)} businesses have said yes or no to the result. Closing now settles it, and it cannot be opened again"
+            + (". With no answers the round fails" if n == 0 else "") + ". Reply NEXT YES to close it.")
+
+
+def nxt(phone: str, m: dict | None, node_id: str | None = None, confirmed: bool = False) -> None:
     if not m:
         return menu(phone, m)
     opts = [(n, r) for n, r in advanceable(con, m["id"]) if node_id in (None, n["id"])]
@@ -1067,6 +1360,10 @@ def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
     if len(opts) > 1:
         sender.list(phone, "Which round?", "Choose", [(f"nx:{n['id']}", n["name"], NEXT_STEP[r["status"]]) for n, r in opts]); return
     node, rnd = opts[0]
+    if not confirmed:
+        ask = _tick_turnout(node, rnd)
+        if ask:
+            sender.text(phone, ask); return
     try:
         step = core.advance(con, rnd["id"])
     except core.PBError as e:
@@ -1077,20 +1374,77 @@ def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
     sender.text(phone, f"Done: {NEXT_STEP.get(rnd['status'], 'the round is ' + rnd['status'])}." if rnd["status"] in NEXT_STEP else f"Done. The round is {rnd['status']}.")
 
 
+def open_ticks(phone: str, m: dict | None) -> None:
+    if not m:
+        return menu(phone, m)
+    if not is_treasurer(m):
+        sender.text(phone, "Treasurer only."); return
+    pools = db.rows(con.execute(
+        """SELECT n.* FROM nodes n JOIN memberships ms ON ms.node_id=n.id
+           WHERE ms.member_id=? AND ms.role='treasurer' AND ms.status='active'
+           ORDER BY (n.kind='pool') DESC, (n.parent_id IS NULL) DESC, n.id""",
+        (m["id"],),
+    ).fetchall())
+    target = None
+    for n in pools:
+        rnd = core.current_round(con, n["id"])
+        if rnd and rnd["status"] == "proposals":
+            target = (n, rnd); break
+    if not target:
+        sender.text(phone, "No round is taking proposals right now."); return
+    node, rnd = target
+    try:
+        props = core.freeze_proposals(con, rnd["id"], ballot_kind="ticks")
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    n_props = len(props)
+    sender.text(phone, f"Tick vote open for {node['name']}: {n_props} eligible {'idea' if n_props == 1 else 'ideas'}. Shops can now reply VOTE.")
+
+
+def receipt(phone: str, m: dict | None) -> None:
+    if not m:
+        return menu(phone, m)
+    seen, found = set(), []
+    for x in db.rows(con.execute("SELECT node_id FROM memberships WHERE member_id=? AND status='active' ORDER BY node_id", (m["id"],)).fetchall()):
+        node = core.get_node(con, x["node_id"])
+        for nid in (node["id"], node.get("parent_id")):
+            if not nid or nid in seen:
+                continue
+            seen.add(nid)
+            rnd = core.current_round(con, nid)
+            if not rnd or rnd.get("ballot_kind") != "ticks" or rnd["status"] not in ("ratifying", "ratified", "paid"):
+                continue
+            plan = db.row(con.execute("SELECT * FROM plans WHERE round_id=? AND rule='mes'", (rnd["id"],)).fetchone())
+            if plan:
+                found.append((core.get_node(con, nid), rnd, plan))
+    if not found:
+        sender.text(phone, "No tick-vote receipt is ready yet. Reply STATUS to see where each round is."); return
+    if len(found) == 1:
+        _, rnd, plan = found[0]
+        sender.text(phone, tick_ballot.format_rupee_receipt(con, rnd, m["id"], plan["id"])); return
+    sender.text(phone, "\n".join(f"{n['name']}: {tick_ballot.format_rupee_receipt(con, r, m['id'], pl['id'])}" for n, r, pl in found))
+
+
 # --- treasurer --------------------------------------------------------------
 def payouts(phone: str, m: dict | None) -> None:
     if not m or not is_treasurer(m):
         sender.text(phone, "Treasurer only."); return
-    q = core.payout_queue(con)
+    q = core.payout_queue_for(con, m["id"])
     if not q:
         sender.text(phone, "Nothing to pay."); return
-    for x in q:
+    rows = []
+    for x in q[:10]:
         pa = x["payee_upi"] or x["lead_upi"]
         note = f"{x['round_id']} {x['title']}"
         text = f"{x['title']} · {rupees(x['amount_paise'])} · {x['kind']}\nto: {pa or 'no UPI id yet'}\nremark: {note}"
         if pa:
             text += f"\n{core.upi_link(pa, x['amount_paise'], note)}"
-        sender.buttons(phone, text, [(f"paid:{x['id']}", "Mark paid")])
+        if len(q) == 1:
+            sender.buttons(phone, text, [(f"paid:{x['id']}", "Mark paid")]); return
+        sender.text(phone, text)
+        rows.append((f"paid:{x['id']}", x["title"][:24], f"{rupees(x['amount_paise'])} to {pa or 'no UPI id yet'}"))
+    # one list for all of them: where buttons arrive as numbers (Twilio), a "1" under each payout would all mean the last one
+    sender.list(phone, "Which one did you pay?" + (f" (the first 10 of {len(q)})" if len(q) > 10 else ""), "Choose", rows)
 
 
 # ----------------------------------------------------------------------------
@@ -1385,6 +1739,314 @@ def invite_cmd(phone: str, m: dict | None, rest: str) -> None:
     sender.text(phone, "\n\n".join(say))
 
 
+LIVE_BROADCAST_TEMPLATES = ("commons_welcome", "commons_swap", "commons_link")
+
+_SEND_ERRORS = {
+    "unknown_template": "Unknown template.",
+    "unsupported_template": "That template is not enabled for live group broadcasts.",
+    "bad_template_params": "Template parameters do not match.",
+    "bad_campaign": "Campaign name cannot be empty.",
+    "approval_required": "Approval hash is required. Run SEND PREVIEW first.",
+    "approval_mismatch": "Approval hash did not match. Run SEND PREVIEW again.",
+    "not_coordinator": "Only a pool coordinator or treasurer can send to the group.",
+    "broadcast_not_found": "No broadcast record found for that campaign and business.",
+    "not_needs_check": "That entry does not need checking.",
+    "send_in_flight": "That send is still in flight. Wait 60 seconds before retrying.",
+    "bad_outcome": "Outcome must be 'sent' or 'retry'.",
+    "not_a_child": "That business is not in this pool.",
+}
+
+
+def _send_err(e: core.PBError) -> str:
+    if e.code == "unknown_template" and e.detail:
+        return f"Unknown template: {e.detail}."
+    if e.code == "unsupported_template" and e.detail:
+        return str(e.detail)
+    if e.code == "not_needs_check" and e.detail:
+        return f"That entry does not need checking (status: {e.detail})."
+    if e.code == "bad_template_params" and e.detail:
+        return str(e.detail)
+    return _SEND_ERRORS.get(e.code, err_text(e))
+
+
+def _send_pool(m: dict | None) -> dict | None:
+    if not m:
+        return None
+    return _pool_run_by(m) or db.row(con.execute(
+        """SELECT n.* FROM nodes n JOIN memberships ms ON ms.node_id=n.id
+           WHERE ms.member_id=? AND ms.role IN ('treasurer','coordinator') AND ms.status='active'
+             AND n.kind='pool' ORDER BY n.id LIMIT 1""",
+        (m["id"],),
+    ).fetchone())
+
+
+def _broadcast_params(pool: dict, tpl: str, for_test: bool = False):
+    from . import broadcast
+    t_spec, expected = broadcast._template_spec(tpl)
+    ex = [str(x) for x in (t_spec.get("example") or [])]
+    if for_test:
+        if expected == 0:
+            return []
+        if expected == 1:
+            return [pool["name"]]
+        if len(ex) == expected:
+            return ([pool["name"]] + ex[1:])[:expected]
+        return ([pool["name"]] + ex + [pool["name"]] * expected)[:expected]
+    if tpl not in LIVE_BROADCAST_TEMPLATES:
+        allowed = ", ".join(LIVE_BROADCAST_TEMPLATES)
+        raise core.PBError(
+            "unsupported_template",
+            f"Template {tpl} cannot be broadcast with SEND PREVIEW/CONFIRM (no live recipient parameters). "
+            f"Allowed live templates: {allowed}. Use SEND TEST {tpl} to preview on your own phone.",
+        )
+    if tpl == "commons_swap":
+        return lambda r: [r["node"]["name"]]
+    if tpl == "commons_link":
+        return lambda r: [(r.get("member") or {}).get("display") or r["node"]["name"]]
+    rnd = core.current_round(con, pool["id"])
+    budget = rupees(core.spendable_budget(con, rnd)).lstrip("₹") if rnd else (ex[3] if len(ex) > 3 else "0")
+    return lambda r: [
+        (r.get("member") or {}).get("display") or r["node"]["name"],
+        r["node"]["name"],
+        pool["name"],
+        budget,
+    ]
+
+
+def send_cmd(phone: str, m: dict | None, rest: str) -> None:
+    """Pool treasurer/coordinator WhatsApp broadcast commands: TEST, PREVIEW, CONFIRM, STATUS, RESOLVE."""
+    pool = _send_pool(m)
+    if not pool:
+        sender.text(phone, "Only a pool coordinator or treasurer can send to the group."); return
+    from . import broadcast
+    parts = rest.split()
+    sub = parts[0].lower() if parts else ""
+    args = parts[1:]
+
+    if sub == "test":
+        if len(args) != 1:
+            sender.text(phone, "Usage: SEND TEST <template>"); return
+        tpl = args[0].lower()
+        try:
+            params = _broadcast_params(pool, tpl, for_test=True)
+        except core.PBError as e:
+            sender.text(phone, _send_err(e)); return
+        res = send_template(phone, tpl, params, member=m)
+        if res is True or (isinstance(res, tuple) and res and res[0] == "sent"):
+            note = "" if tpl in LIVE_BROADCAST_TEMPLATES else " (test preview only — not enabled for live group SEND)"
+            sender.text(phone, f"Test template {tpl} sent to your phone (…{phone[-4:]}). No businesses were messaged.{note}")
+        elif isinstance(res, tuple) and res and res[0] == "refused":
+            reason = res[1] if len(res) > 1 else "refused"
+            sender.text(phone, f"Test template {tpl} refused: {reason}")
+        else:
+            why = "WhatsApp is not configured" if not configured() else "send failed"
+            sender.text(phone, f"Test template {tpl} not sent ({why}).")
+        return
+
+    if sub == "preview":
+        if len(args) != 2:
+            sender.text(phone, "Usage: SEND PREVIEW <campaign> <template>"); return
+        campaign, tpl = args[0], args[1].lower()
+        try:
+            params = _broadcast_params(pool, tpl)
+            res = broadcast.run(con, pool["id"], campaign, tpl, params, dry_run=True)
+        except core.PBError as e:
+            sender.text(phone, _send_err(e)); return
+        items = res.get("items") or []
+        already_sent = sum(1 for it in items if it.get("status") == "sent")
+        nc = res.get("needs_check", 0)
+        skipped = sum(1 for it in items if it.get("status") in ("sent", "unknown", "sending"))
+        h = res["approval_hash"]
+        sample_line = ""
+        if items:
+            t_spec = templates.get(tpl)
+            rendered = " ".join(templates.fill(t_spec["body"], items[0]["params"]).split())
+            if len(rendered) > 350:
+                rendered = rendered[:347] + "..."
+            sample_line = f"\nSample (first recipient): {rendered}"
+        sender.text(
+            phone,
+            f"Preview {res['campaign']} ({tpl}): "
+            f"{res['recipients']} recipients, {skipped} skipped "
+            f"(already_sent {already_sent}, needs_check {nc}).{sample_line}\n"
+            f"approval_hash: {h}\n\n"
+            f"To send, reply:\nSEND CONFIRM {res['campaign']} {tpl} {h}",
+        )
+        return
+
+    if sub == "confirm":
+        if len(args) != 3:
+            sender.text(phone, "Usage: SEND CONFIRM <campaign> <template> <hash>"); return
+        campaign, tpl, h = args[0], args[1].lower(), args[2].lower()
+        try:
+            params = _broadcast_params(pool, tpl)
+            res = broadcast.run(
+                con,
+                pool["id"],
+                campaign,
+                tpl,
+                params,
+                dry_run=False,
+                approved_by=m["id"],
+                approval_hash=h,
+            )
+        except core.PBError as e:
+            sender.text(phone, _send_err(e)); return
+        msg = (
+            f"Broadcast {res['campaign']} ({tpl}): "
+            f"sent {res['sent']}, failed {res['failed']}, skipped {res['skipped']}, needs_check {res['needs_check']}."
+        )
+        if res.get("needs_check_rows"):
+            msg += "\nNeeds check: " + ", ".join(r["node_id"] for r in res["needs_check_rows"])
+        sender.text(phone, msg)
+        return
+
+    if sub == "status":
+        if len(args) != 1:
+            sender.text(phone, "Usage: SEND STATUS <campaign>"); return
+        campaign = args[0]
+        with broadcast._con_lock(con):
+            log_rows = db.rows(con.execute(
+                "SELECT b.status, b.node_id FROM broadcast_log b JOIN nodes n ON n.id=b.node_id WHERE n.parent_id=? AND b.campaign=?",
+                (pool["id"], campaign),
+            ).fetchall())
+        nc_rows = broadcast.needs_check(con, pool["id"], campaign)
+        sent_n = sum(1 for r in log_rows if r["status"] == "sent")
+        failed_n = sum(1 for r in log_rows if r["status"] == "failed")
+        msg = f"Status {campaign}: sent {sent_n}, failed {failed_n}, needs_check {len(nc_rows)}."
+        if nc_rows:
+            msg += "\nNeeds check: " + ", ".join(r["node_id"] for r in nc_rows)
+        sender.text(phone, msg)
+        return
+
+    if sub == "resolve":
+        if len(args) != 3:
+            sender.text(phone, "Usage: SEND RESOLVE <campaign> <node_id> <sent|retry>"); return
+        campaign, node_id, outcome = args[0], args[1], args[2].lower()
+        try:
+            row_out = broadcast.resolve_needs_check(
+                con,
+                pool["id"],
+                campaign,
+                node_id,
+                actor_member_id=m["id"],
+                outcome=outcome,
+            )
+        except core.PBError as e:
+            sender.text(phone, _send_err(e)); return
+        if outcome == "sent":
+            sender.text(phone, f"Resolved {node_id} in {campaign} as sent.")
+        else:
+            sender.text(
+                phone,
+                f"Resolved {node_id} in {campaign} for retry (status: {row_out['status']}). "
+                f"Run SEND PREVIEW {campaign} <template> and SEND CONFIRM to resend.",
+            )
+        return
+
+    sender.text(
+        phone,
+        "Send commands:\n"
+        "SEND TEST <template>\n"
+        "SEND PREVIEW <campaign> <template>\n"
+        "SEND CONFIRM <campaign> <template> <hash>\n"
+        "SEND STATUS <campaign>\n"
+        "SEND RESOLVE <campaign> <node_id> <sent|retry>",
+    )
+
+
+def _notice_setup(pool: dict, kind: str):
+    """For one kind of notice: (campaign, who is left out and why) as things stand, or (None, why it cannot be sent now)."""
+    rnd = core.current_round(con, pool["id"])
+
+    def unverified(k):
+        return "not verified" if core.is_unverified_child(con, k["id"]) else None
+
+    def members_of(k):
+        return [x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND status='active'", (k["id"],)).fetchall())]
+
+    if kind == "vote":
+        if not rnd or rnd["status"] != "ballots":
+            return None, "No vote is open. Open it first (OPEN TICKS), then send this."
+        table = "tick_ballots" if rnd.get("ballot_kind") == "ticks" else "ballots"
+        voted = {x["member_id"] for x in db.rows(con.execute(f"SELECT member_id FROM {table} WHERE round_id=?", (rnd["id"],)).fetchall())}
+        return f"vote:{rnd['id']}", lambda k: unverified(k) or ("has voted" if voted & set(members_of(k)) else None)
+    if kind == "result":
+        if not rnd or rnd["status"] != "ratifying":
+            return None, "No result is waiting for the businesses to agree to."
+        said = {x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM ratifications WHERE round_id=?", (rnd["id"],)).fetchall())}
+        return f"result:{rnd['id']}", lambda k: unverified(k) or ("has answered" if said & set(members_of(k)) else None)
+    if kind == "checkin":
+        open_ones = checkins.list_checkins(con, pool["id"], status="open")
+        if not open_ones:
+            return None, "No check-in is open."
+        newest = max(open_ones, key=lambda c: c["created_at"])
+        return f"checkin:{newest['id']}", lambda k: unverified(k) or (None if checkins.next_unanswered_checkin(con, pool["id"], k["id"]) else "nothing to answer")
+    return None, "Reply NOTICE VOTE, NOTICE RESULT or NOTICE CHECKIN."
+
+
+def _noticed(m: dict | None) -> str | None:
+    """The step a business was last told about and has not taken: 'ballot' or 'approve'. Then any answer starts it."""
+    if not m:
+        return None
+    b = intake.business_of(con, m["id"])
+    if not b:
+        return None
+    node, pool = b
+    for kind, act in (("vote", "ballot"), ("result", "approve")):
+        campaign, leave_out = _notice_setup(pool, kind)
+        if campaign and not leave_out(node) and con.execute(
+                "SELECT 1 FROM invite_log WHERE campaign=? AND node_id=? AND status IN ('sent','unknown')", (campaign, node["id"])).fetchone():
+            return act
+    return None
+
+
+def notice_cmd(phone: str, m: dict | None, rest: str) -> None:
+    """NOTICE VOTE | RESULT | CHECKIN: who would be told and the exact words; nothing is sent. NOTICE SEND <code>: send it.
+    The same rules as INVITE: a code from the preview, nobody twice, STOP respected."""
+    pool = _pool_run_by(m) if m else None
+    if not pool:
+        sender.text(phone, "NOTICE is for the Commons' treasurer or coordinator."); return
+    sub, _, more = rest.partition(" ")
+    sub = sub.lower()
+    if sub == "send":
+        state, d = get_state(phone)
+        if state != "notice":
+            sender.text(phone, "Reply NOTICE VOTE, NOTICE RESULT or NOTICE CHECKIN first, to see who would be told and the exact words."); return
+        campaign, leave_out = _notice_setup(pool, d["kind"])
+        if not campaign or campaign != d.get("campaign"):
+            clear_state(phone); sender.text(phone, "Not sent. Things changed since the preview. Reply NOTICE " + d["kind"].upper() + " to see it again."); return
+        try:
+            out = invite.send(con, pool["id"], m["id"], more.strip(), "all", None, _invite_deliver, campaign=campaign, text=invite.NOTICES[d["kind"]], leave_out=leave_out)
+        except core.PBError as e:
+            sender.text(phone, "Not sent. The code does not match: the wording or the list changed since the preview. Reply NOTICE " + d["kind"].upper() + " to see it again."
+                        if e.code == "invite_changed" else err_text(e)); return
+        clear_state(phone)
+        say = [f"Sent to {len(out['sent'])}: " + (", ".join(out["sent"]) or "none")]
+        if out["failed"]: say.append(f"Refused, nothing went ({len(out['failed'])}): " + ", ".join(out["failed"]))
+        if out["unknown"]: say.append(f"Not confirmed ({len(out['unknown'])}): " + ", ".join(out["unknown"]) + ". These are NOT sent again by themselves.")
+        sender.text(phone, "\n".join(say) + "\n\nSent means WhatsApp accepted it."); return
+    if sub not in invite.NOTICES:
+        sender.text(phone, "Reply NOTICE VOTE (the vote is open), NOTICE RESULT (the votes are counted, please agree) or NOTICE CHECKIN (a question about "
+                           "something the fund paid for). Each shows who would be told and the exact words, and sends nothing."); return
+    campaign, leave_out = _notice_setup(pool, sub)
+    if not campaign:
+        sender.text(phone, leave_out); return
+    p = invite.plan(con, pool["id"], "all", None, campaign, invite.NOTICES[sub], leave_out)
+    set_state(phone, "notice", {"kind": sub, "campaign": campaign})
+    say = [f"Notice ({sub}): {len(p['to'])} business{'es' if len(p['to']) != 1 else ''} would get it. Nothing is sent yet."]
+    if p["to"]:
+        say.append("To: " + ", ".join(t["name"] for t in p["to"]))
+    if p["skipped"]:
+        say.append("Left out: " + ", ".join(f"{x['name']} ({x['why']})" for x in p["skipped"]))
+    if p["to"]:
+        say.append("Exactly what " + p["to"][0]["name"] + " would read:\n\n" + invite.WRAP.replace("{line}", p["to"][0]["line"]))
+        say.append(f"To send to these {len(p['to'])}, reply:\nNOTICE SEND {p['code']}")
+    if not TEMPLATE:
+        say.append("WARNING: no notice template is set (PB_WA_TEMPLATE). Nothing can be sent.")
+    sender.text(phone, "\n\n".join(say))
+
+
 # ----------------------------------------------------------------------------
 # quoting, and the alarm line
 # ----------------------------------------------------------------------------
@@ -1463,3 +2125,405 @@ def start_talk(phone: str, m: dict | None) -> None:
     set_state(phone, "p16", d)
     fresh = not (prior and prior["status"] == "open")
     sender.text(phone, (TALK_INTRO + "\n\n" if fresh else "") + say)
+
+
+# ----------------------------------------------------------------------------
+# 2-agent drafting: shop summary consent, synthesis, lead consent (agent_drafting.py)
+# ----------------------------------------------------------------------------
+# Sharing the sentence needs its own word. A bare yes or ok is not enough: the question stays open for a day, and a "yes"
+# meant for anything else we sent in that time (a question to everyone, the recap just before) must not become consent.
+_CONSENT_YES = {"share", "yes share", "share it", "ok share", "yes, share", "share yes"}
+_CONSENT_NO = {"private", "skip", "no", "n", "nope", "nahi", "nahin", "na", "nako", "nakko", "नाही", "नहीं", "नको", "keep private", "keep it private"}
+_CONSENT_VAGUE = {"yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय", "sure", "fine"}
+_LEAD_YES = {"yes", "y", "ok", "okay", "ha", "haan", "han", "hoi", "हां", "हाँ", "होय"}
+_LEAD_NO = {"no", "n", "nope", "nahi", "nahin", "na", "nako", "nakko", "नाही", "नहीं", "नको", "cancel"}
+_CONSENT_HOW = "To share the sentence, reply SHARE. To keep it private, reply PRIVATE. To change it, reply EDIT and your own words."
+
+
+def offer_summary_consent(phone: str, m: dict, iv_id: str, ask_fn=None) -> dict:
+    """Generate a 1-sentence anonymous summary via Agent 1, send its consent question, and enter `summary_consent`."""
+    s = agent_drafting.propose_public_summary(con, iv_id, ask_fn=ask_fn)
+    if s["status"] != "pending_consent":
+        return s
+    set_state(phone, "summary_consent", {"summary_id": s["id"], "public_summary": s["public_summary"]})
+    sender.text(phone, s["consent_question"].strip())
+    return s
+
+
+def summary_consent_reply(phone: str, m: dict, d: dict, text: str) -> None:
+    sid = d.get("summary_id") or ""
+    raw = " ".join(text.split())
+    norm = raw.strip(" \t\r\n.,!?;:'\"।()[]").lower()
+    if norm in _CONSENT_YES:
+        clear_state(phone)
+        try:
+            agent_drafting.confirm_public_summary(
+                con, sid, m["id"], expected_summary=d.get("public_summary")
+            )
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
+        sender.text(phone, "Thank you. We will use the sentence, without your name. To take it back later, reply SKIP SUMMARY."); return
+    if norm in _CONSENT_NO:
+        clear_state(phone)
+        try:
+            agent_drafting.decline_public_summary(con, sid, m["id"])
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
+        sender.text(phone, "Okay. We will keep it private. We will not share the sentence."); return
+    em = re.match(r"^edit\b[\s:]*(.*)$", raw, re.I)
+    if em:
+        edited = em.group(1).strip()
+        try:
+            s = agent_drafting.confirm_public_summary(con, sid, m["id"], edited_text=edited)
+        except core.PBError as e:
+            if e.code == "bad_text":
+                sender.text(phone, "Please reply EDIT and then the sentence in your own words."); return
+            if e.code == "contact_in_summary":
+                sender.text(phone, "Other businesses may read this sentence. Please send it again without a phone number, a link or an address."); return
+            clear_state(phone)
+            sender.text(phone, err_text(e)); return
+        clear_state(phone)
+        sender.text(phone, f'Thank you. We will use your sentence, without your name:\n\n"{s["public_summary"]}"\n\nTo take it back later, reply SKIP SUMMARY.'); return
+    if norm in _CONSENT_VAGUE:
+        sender.text(phone, "I want to be sure. " + _CONSENT_HOW); return
+    sender.text(phone, _CONSENT_HOW)
+
+
+def skip_summary(phone: str, m: dict | None, rest: str = "") -> None:
+    if not m:
+        return menu(phone, m)
+    sid = rest.strip()
+    st, sd = get_state(phone)
+    if sid:
+        target_ids = [sid]
+    elif st == "summary_consent" and sd.get("summary_id"):
+        target_ids = [sd["summary_id"]]
+    else:
+        b = intake.business_of(con, m["id"])
+        target_ids = [
+            r["id"] for r in db.rows(con.execute(
+                "SELECT id FROM interview_summaries WHERE pool_id=? AND node_id=? AND status != 'declined' ORDER BY created_at, id",
+                (b[1]["id"], b[0]["id"]),
+            ).fetchall())
+        ] if b else []
+        if not target_ids:
+            sender.text(phone, "There is no shared sentence from your business right now."); return
+    for target_id in target_ids:
+        try:
+            agent_drafting.decline_public_summary(con, target_id, m["id"])
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
+    if st == "summary_consent" and sd.get("summary_id") in target_ids:
+        clear_state(phone)
+    used = [d for t in target_ids for d in agent_drafting.approved_ideas_using(con, t)]
+    if used:      # the truth: what is already approved stays on the list, and the people who run the fund are told at once
+        titles = ", ".join(f'"{d["title"]}"' for d in used)
+        b = intake.business_of(con, m["id"])
+        for pool_id in {d["pool_id"] for d in used}:
+            for c in coordinators(pool_id):
+                if c.get("wa_phone"):
+                    send(c["wa_phone"], f"{b[0]['name'] if b else 'A business'} took back the sentence it shared. It was used for: {titles}. These are already approved and stay on the list unless you remove them.")
+        sender.text(phone, f"Okay. We will not use your sentence from now on. It was already used for an idea on the list: {titles}. "
+                           "That idea stays for now. We have told the people who run the Commons."); return
+    sender.text(phone, "Okay. We will not use your sentence from now on.")
+
+
+def _treasurer_pool(m: dict) -> dict | None:
+    return db.row(con.execute(
+        """SELECT n.* FROM nodes n JOIN memberships ms ON ms.node_id=n.id
+           WHERE ms.member_id=? AND ms.role='treasurer' AND ms.status='active'
+             AND (n.kind='pool' OR EXISTS (SELECT 1 FROM nodes k WHERE k.parent_id=n.id))
+           ORDER BY EXISTS (SELECT 1 FROM nodes k WHERE k.parent_id=n.id) DESC, n.id LIMIT 1""",
+        (m["id"],),
+    ).fetchone())
+
+
+def draft_ideas(phone: str, m: dict | None) -> None:
+    if not m or not is_treasurer(m):
+        sender.text(phone, "Treasurer only."); return
+    pool = _treasurer_pool(m)
+    if not pool:
+        sender.text(phone, "Treasurer only."); return
+    rnd = core.current_round(con, pool["id"])
+    if not rnd:
+        sender.text(phone, err_text(core.PBError("no_open_round"))); return
+    try:
+        agent_drafting.synthesize_drafts(con, pool["id"], rnd["id"])
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    pending = agent_drafting.list_drafts(con, rnd["id"], status="pending_approval")
+    if not pending:
+        sender.text(phone, "No pending drafts yet. Wait for shops to approve their summaries."); return
+    lines = [f"Pending drafts for {pool['name']}:"]
+    for idx, d in enumerate(pending, 1):
+        n_sup = len(db.j(d["supporting_nodes"], []))
+        lines.append(f"{idx}. {d['id']} · {d['title']} ({n_sup} shop{'s' if n_sup != 1 else ''})")
+    lines.append("\nVerified shops can reply LEAD YES <draft_id> to volunteer as lead.")
+    sender.text(phone, "\n".join(lines))
+
+
+def lead_yes(phone: str, m: dict | None, draft_id: str) -> None:
+    if not m:
+        return menu(phone, m)
+    if not draft_id:
+        sender.text(phone, "To lead an idea, please use the message we sent you about it. If you do not have one, reply FLAG and tell us."); return
+    try:
+        draft = agent_drafting.get_draft(con, draft_id)
+        if draft["status"] != "pending_approval":
+            raise core.PBError("already_decided")
+        agent_drafting._require_verified_in_pool(con, draft["pool_id"], m["id"])
+        if draft["lead_consented_by"] and draft["lead_consented_by"] != m["id"]:
+            raise core.PBError("already_led")
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    rule = (draft.get("usage_rule") or "").strip() or "Not set yet"
+    cost = rupees(draft["cost_paise"])
+    set_state(phone, "lead_confirm", {
+        "draft_id": draft["id"],
+        "title": draft["title"],
+        "text": draft["text"],
+        "cost_paise": draft["cost_paise"],
+        "usage_rule": draft["usage_rule"],
+    })
+    sender.text(
+        phone,
+        "This is an idea for the fund. It is not decided yet. We are asking if your business would lead it. "
+        "The lead is the business others can ask about the idea.\n\n"
+        f"*{agent_drafting.plain(draft['title'])}*\n{agent_drafting.plain(draft['text'])}\n\n"
+        f"Cost: {cost}\n"
+        f"How it is shared: {agent_drafting.plain(rule)}\n\n"
+        "Would your business lead this idea? Reply YES or NO.",
+    )
+
+
+def lead_confirm_reply(phone: str, m: dict, text: str, d: dict) -> None:
+    draft_id = d.get("draft_id") or ""
+    raw = " ".join(text.split())
+    norm = raw.strip(" \t\r\n.,!?;:'\"।()[]").lower()
+    if norm in _LEAD_NO:
+        clear_state(phone)
+        sender.text(phone, "Understood. You were not recorded as lead for this draft."); return
+    if norm in _LEAD_YES:
+        clear_state(phone)
+        try:
+            cur = agent_drafting.get_draft(con, draft_id)
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
+        if (
+            cur["title"],
+            cur["text"],
+            cur["cost_paise"],
+            cur["usage_rule"],
+        ) != (
+            d.get("title"),
+            d.get("text"),
+            d.get("cost_paise"),
+            d.get("usage_rule"),
+        ):
+            sender.text(
+                phone,
+                f"This draft changed since you saw it. Reply LEAD YES {draft_id} to review the new version.",
+            ); return
+        try:
+            res = agent_drafting.record_lead_consent(
+                con,
+                draft_id,
+                m["id"],
+                title=d["title"],
+                text=d["text"],
+                cost_paise=d["cost_paise"],
+                usage_rule=d["usage_rule"],
+            )
+        except core.PBError as e:
+            sender.text(phone, err_text(e)); return
+        sender.text(
+            phone,
+            f"Recorded. You're confirmed as lead for \"{res['title']}\" ({res['id']}). The coordinator can now approve it for the ballot.",
+        ); return
+    sender.text(phone, "Reply YES to lead this draft, or NO to cancel.")
+
+
+_CHECKIN_KIND_QUESTIONS = {
+    "bought": "Did the group buy {title}?",
+    "used": "Is your business using {title}?",
+    "impact": "Did {title} help your sales or save time?",
+}
+_CHECKIN_PRIVACY = "Your reply and any note are read only by the pool's coordinators and treasurer (only counts are shared publicly)."
+
+
+def _norm_ci_code(raw: str) -> str:
+    return (raw or "").strip(".,!?;:").lower()
+
+
+def _checkin_question(ci: dict, title: str) -> str:
+    tpl = _CHECKIN_KIND_QUESTIONS.get(ci["kind"], "Did {title} help your sales or save time?")
+    return tpl.format(title=title)
+
+
+def _ci_skip_key(ci_id: str, node_id: str) -> str:
+    day = time.strftime("%Y-%m-%d", time.gmtime(db.now()))
+    return f"ci_skip:{ci_id}:{node_id}:{day}"
+
+
+def _mark_checkin_skipped(ci_id: str, node_id: str) -> None:
+    key = _ci_skip_key(ci_id, node_id)
+    with db.tx(con):
+        con.execute("INSERT OR IGNORE INTO idempotency (key,response,created_at) VALUES (?,?,?)", (key, "{}", db.now()))
+
+
+def _checkin_skipped_today(ci_id: str, node_id: str) -> bool:
+    return bool(con.execute("SELECT 1 FROM idempotency WHERE key=?", (_ci_skip_key(ci_id, node_id),)).fetchone())
+
+
+def _pending_checkin_for(m: dict | None, *, respect_skip: bool = True) -> dict | None:
+    if not m:
+        return None
+    b = intake.business_of(con, m["id"])
+    if not b:
+        return None
+    node, pool = b
+    excluded: list[str] = []
+    while True:
+        ci = checkins.next_unanswered_checkin(con, pool["id"], node["id"], exclude_ids=excluded)
+        if not ci:
+            return None
+        if respect_skip and _checkin_skipped_today(ci["id"], node["id"]):
+            excluded.append(ci["id"])
+            continue
+        return ci
+
+
+def prompt_checkin(phone: str, m: dict, ci: dict) -> None:
+    title = ci.get("proposal_title") or core.get_proposal(con, ci["proposal_id"])["title"]
+    q = _checkin_question(ci, title)
+    set_state(phone, "checkin", {"checkin_id": ci["id"], "unclear": 0})
+    sender.buttons(
+        phone,
+        f"{q}\n\n{_CHECKIN_PRIVACY}\n\nTap YES or NO, or reply with your answer and an optional note.",
+        [(f"ci:{ci['id']}:yes", "YES"), (f"ci:{ci['id']}:no", "NO")],
+    )
+
+
+def checkin_prompt_or_usage(phone: str, m: dict | None) -> None:
+    if not m:
+        return menu(phone, m)
+    ci = _pending_checkin_for(m, respect_skip=False)
+    if ci:
+        return prompt_checkin(phone, m, ci)
+    if _send_pool(m):
+        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact> or CHECKIN CLOSE <checkin_id>"); return
+    b = intake.business_of(con, m["id"])
+    if b and core.is_unverified_child(con, b[0]["id"]):
+        sender.text(phone, "Only verified businesses can answer check-ins."); return
+    sender.text(phone, "There are no open check-ins for your business right now.")
+
+
+def checkin_create(phone: str, m: dict | None, args: list[str]) -> None:
+    if not m:
+        return menu(phone, m)
+    pool = _send_pool(m)
+    if not pool:
+        sender.text(phone, "Only a pool coordinator or treasurer can open a check-in."); return
+    if len(args) != 2:
+        sender.text(phone, "Usage: CHECKIN <proposal_id> <bought|used|impact> or CHECKIN CLOSE <checkin_id>"); return
+    proposal_id, kind = args[0], args[1].lower()
+    try:
+        ci = checkins.create_checkin(con, pool["id"], proposal_id, kind, m["id"])
+        prop = core.get_proposal(con, proposal_id)
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    q_text = _checkin_question(ci, prop["title"])
+    sender.text(
+        phone,
+        f"Check-in {ci['id']} opened for \"{prop['title']}\" ({ci['kind']}): {q_text}\n"
+        f"{_CHECKIN_PRIVACY}\n"
+        f"Verified shops can send CHECKIN to reply, or:\n"
+        f"CHECKIN {ci['id']} YES [optional note]\nCHECKIN {ci['id']} NO [optional note]",
+    )
+
+
+def checkin_close(phone: str, m: dict | None, checkin_id: str) -> None:
+    if not m:
+        return menu(phone, m)
+    pool = _send_pool(m)
+    if not pool:
+        sender.text(phone, "Only a pool coordinator or treasurer can close a check-in."); return
+    cid = _norm_ci_code(checkin_id)
+    if not cid or not re.fullmatch(r"ci_[0-9a-f]+", cid):
+        sender.text(phone, "Usage: CHECKIN CLOSE <checkin_id>"); return
+    try:
+        ci = checkins.close_checkin(con, cid, m["id"])
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    sender.text(phone, f"Closed check-in {ci['id']} ({ci['kind']}).")
+
+
+def checkin_state_reply(phone: str, m: dict, d: dict, text: str) -> None:
+    ci_id = _norm_ci_code(d.get("checkin_id") or "")
+    raw = " ".join(text.split())
+    ans = checkins.parse_checkin_answer(raw)
+    if ans in ("yes", "no"):
+        pending_note = d.get("note")
+        note_arg = pending_note if pending_note is not None else None
+        try:
+            rep = checkins.record_reply(con, ci_id, m["id"], ans, note=note_arg)
+        except core.PBError as e:
+            clear_state(phone)
+            sender.text(phone, err_text(e)); return
+        clear_state(phone)
+        if pending_note is not None:
+            sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}. Note saved.")
+        else:
+            note_kept = " Existing note kept." if (rep.get("note") or "").strip() else ""
+            sender.text(phone, f"Recorded {ans.upper()} for check-in {ci_id}.{note_kept}")
+        return
+    existing_note = d.get("note") or ""
+    try:
+        clean_part = checkins._clean_note(raw)
+        combined = checkins._clean_note(
+            f"{existing_note} {clean_part}" if (existing_note and clean_part) else (clean_part or existing_note)
+        )
+    except core.PBError as e:
+        sender.text(
+            phone,
+            "That note would be longer than the allowed limit. Keep it shorter, or tap YES or NO."
+            if existing_note
+            else err_text(e),
+        )
+        return
+    nd = dict(d)
+    if combined:
+        nd["note"] = combined
+    nd["unclear"] = 1
+    set_state(phone, "checkin", nd)
+    sender.buttons(
+        phone,
+        "Thanks, noted. So is that a yes or a no?",
+        [(f"ci:{ci_id}:yes", "YES"), (f"ci:{ci_id}:no", "NO")],
+    )
+
+
+def checkin_reply(phone: str, m: dict | None, checkin_id: str, rest: str) -> None:
+    if not m:
+        return menu(phone, m)
+    cid = _norm_ci_code(checkin_id)
+    raw = " ".join(rest.split())
+    if not raw:
+        sender.text(phone, f"Reply CHECKIN {cid} YES or NO (you can add a short note)."); return
+    tok, _, note_part = raw.partition(" ")
+    ans = checkins.parse_checkin_answer(tok)
+    if ans not in ("yes", "no"):
+        sender.text(phone, f"Please reply CHECKIN {cid} YES or NO (you can add a short note)."); return
+    note_arg = note_part.strip() or None
+    try:
+        rep = checkins.record_reply(con, cid, m["id"], ans, note=note_arg)
+    except core.PBError as e:
+        sender.text(phone, err_text(e)); return
+    st, sd = get_state(phone)
+    if st == "checkin" and _norm_ci_code(sd.get("checkin_id") or "") == cid:
+        clear_state(phone)
+    if note_arg is not None:
+        sender.text(phone, f"Recorded {ans.upper()} for check-in {cid}. Note saved.")
+    else:
+        note_kept = " Existing note kept." if (rep.get("note") or "").strip() else ""
+        sender.text(phone, f"Recorded {ans.upper()} for check-in {cid}.{note_kept}")

@@ -289,10 +289,13 @@ with TestClient(main.app) as c:
 with db.tx(con): con.execute("UPDATE members SET wa_phone=?, wa_last_in_at=? WHERE id=?", ("919000000007", db.now(), tre["id"]))
 before = len(sent)
 say("919000000007", "payouts")
-items = [x for x in sent[before:] if x[0] == "919000000007" and x[1] == "buttons"]
-assert len(items) >= 2 and all(ids(x[3])[0].startswith("paid:") for x in items), items   # the pool's payout and the tailors' payouts
-r = next(x for x in items if "upi://pay" in x[2])   # the lead with a UPI id gets a pay link; the one without is listed without one
-pid = ids(r[3])[0].split(":", 1)[1]
+items = [x for x in sent[before:] if x[0] == "919000000007" and x[1] == "text"]
+pick = [x for x in sent[before:] if x[0] == "919000000007" and x[1] == "list"]
+# each payout is described in its own message, then ONE list picks among them: where buttons arrive as numbers, a "1" under each would all mean the last
+assert len(items) >= 2 and len(pick) == 1 and len(pick[0][3]) == len(items) and all(r[0].startswith("paid:") for r in pick[0][3]), (items, pick)
+assert len({r[0] for r in pick[0][3]}) == len(items)
+k = next(i for i, x in enumerate(items) if "upi://pay" in x[2])   # the lead with a UPI id gets a pay link; the one without is listed without one
+pid = pick[0][3][k][0].split(":", 1)[1]
 tap("919000000007", f"paid:{pid}")
 assert "Recorded" in say("919000000007", "UTR123456789012")[2]
 assert db.row(con.execute("SELECT status, reference FROM payouts WHERE id=?", (pid,)).fetchone())["reference"] == "UTR123456789012"
