@@ -497,6 +497,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return quotes(phone, m, plain == "quotes")     # works mid-conversation too, and leaves the conversation where it was
     if w == "invite" and m and _pool_run_by(m):
         return invite_cmd(phone, m, rest.strip())      # before anything else: whoever runs the pool may be mid-rehearsal
+    if w == "notice" and m and _pool_run_by(m):
+        return notice_cmd(phone, m, rest.strip())
     is_bare_skip = plain == "skip summary"
     is_id_skip = (
         len(tokens) == 3
@@ -643,6 +645,8 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         return start_talk(phone, m)
     if w == "invite":
         return invite_cmd(phone, m, rest.strip())
+    if w == "notice":
+        return notice_cmd(phone, m, rest.strip())
     if w == "askall":
         if st == "checkin": clear_state(phone)
         return ask_all(phone, m, rest.strip())
@@ -683,6 +687,9 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
             return prompt_checkin(phone, m, ci)
         if _invited(m):
             return start_talk(phone, m)                # "ok", "yes", a sentence: any answer to the first message starts the conversation
+        act = _noticed(m)
+        if act:
+            return begin(phone, m, act)                # the same for an answer to "the vote is open" or "the votes are counted"
         return menu(phone, m)
     if state == "j_name":
         return finish_self_join(phone, name, m, text)
@@ -1860,6 +1867,98 @@ def send_cmd(phone: str, m: dict | None, rest: str) -> None:
         "SEND STATUS <campaign>\n"
         "SEND RESOLVE <campaign> <node_id> <sent|retry>",
     )
+
+
+def _notice_setup(pool: dict, kind: str):
+    """For one kind of notice: (campaign, who is left out and why) as things stand, or (None, why it cannot be sent now)."""
+    rnd = core.current_round(con, pool["id"])
+
+    def unverified(k):
+        return "not verified" if core.is_unverified_child(con, k["id"]) else None
+
+    def members_of(k):
+        return [x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND status='active'", (k["id"],)).fetchall())]
+
+    if kind == "vote":
+        if not rnd or rnd["status"] != "ballots":
+            return None, "No vote is open. Open it first (OPEN TICKS), then send this."
+        table = "tick_ballots" if rnd.get("ballot_kind") == "ticks" else "ballots"
+        voted = {x["member_id"] for x in db.rows(con.execute(f"SELECT member_id FROM {table} WHERE round_id=?", (rnd["id"],)).fetchall())}
+        return f"vote:{rnd['id']}", lambda k: unverified(k) or ("has voted" if voted & set(members_of(k)) else None)
+    if kind == "result":
+        if not rnd or rnd["status"] != "ratifying":
+            return None, "No result is waiting for the businesses to agree to."
+        said = {x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM ratifications WHERE round_id=?", (rnd["id"],)).fetchall())}
+        return f"result:{rnd['id']}", lambda k: unverified(k) or ("has answered" if said & set(members_of(k)) else None)
+    if kind == "checkin":
+        open_ones = checkins.list_checkins(con, pool["id"], status="open")
+        if not open_ones:
+            return None, "No check-in is open."
+        newest = max(open_ones, key=lambda c: c["created_at"])
+        return f"checkin:{newest['id']}", lambda k: unverified(k) or (None if checkins.next_unanswered_checkin(con, pool["id"], k["id"]) else "nothing to answer")
+    return None, "Reply NOTICE VOTE, NOTICE RESULT or NOTICE CHECKIN."
+
+
+def _noticed(m: dict | None) -> str | None:
+    """The step a business was last told about and has not taken: 'ballot' or 'approve'. Then any answer starts it."""
+    if not m:
+        return None
+    b = intake.business_of(con, m["id"])
+    if not b:
+        return None
+    node, pool = b
+    for kind, act in (("vote", "ballot"), ("result", "approve")):
+        campaign, leave_out = _notice_setup(pool, kind)
+        if campaign and not leave_out(node) and con.execute(
+                "SELECT 1 FROM invite_log WHERE campaign=? AND node_id=? AND status IN ('sent','unknown')", (campaign, node["id"])).fetchone():
+            return act
+    return None
+
+
+def notice_cmd(phone: str, m: dict | None, rest: str) -> None:
+    """NOTICE VOTE | RESULT | CHECKIN: who would be told and the exact words; nothing is sent. NOTICE SEND <code>: send it.
+    The same rules as INVITE: a code from the preview, nobody twice, STOP respected."""
+    pool = _pool_run_by(m) if m else None
+    if not pool:
+        sender.text(phone, "NOTICE is for the Commons' treasurer or coordinator."); return
+    sub, _, more = rest.partition(" ")
+    sub = sub.lower()
+    if sub == "send":
+        state, d = get_state(phone)
+        if state != "notice":
+            sender.text(phone, "Reply NOTICE VOTE, NOTICE RESULT or NOTICE CHECKIN first, to see who would be told and the exact words."); return
+        campaign, leave_out = _notice_setup(pool, d["kind"])
+        if not campaign or campaign != d.get("campaign"):
+            clear_state(phone); sender.text(phone, "Not sent. Things changed since the preview. Reply NOTICE " + d["kind"].upper() + " to see it again."); return
+        try:
+            out = invite.send(con, pool["id"], m["id"], more.strip(), "all", None, _invite_deliver, campaign=campaign, text=invite.NOTICES[d["kind"]], leave_out=leave_out)
+        except core.PBError as e:
+            sender.text(phone, "Not sent. The code does not match: the wording or the list changed since the preview. Reply NOTICE " + d["kind"].upper() + " to see it again."
+                        if e.code == "invite_changed" else err_text(e)); return
+        clear_state(phone)
+        say = [f"Sent to {len(out['sent'])}: " + (", ".join(out["sent"]) or "none")]
+        if out["failed"]: say.append(f"Refused, nothing went ({len(out['failed'])}): " + ", ".join(out["failed"]))
+        if out["unknown"]: say.append(f"Not confirmed ({len(out['unknown'])}): " + ", ".join(out["unknown"]) + ". These are NOT sent again by themselves.")
+        sender.text(phone, "\n".join(say) + "\n\nSent means WhatsApp accepted it."); return
+    if sub not in invite.NOTICES:
+        sender.text(phone, "Reply NOTICE VOTE (the vote is open), NOTICE RESULT (the votes are counted, please agree) or NOTICE CHECKIN (a question about "
+                           "something the fund paid for). Each shows who would be told and the exact words, and sends nothing."); return
+    campaign, leave_out = _notice_setup(pool, sub)
+    if not campaign:
+        sender.text(phone, leave_out); return
+    p = invite.plan(con, pool["id"], "all", None, campaign, invite.NOTICES[sub], leave_out)
+    set_state(phone, "notice", {"kind": sub, "campaign": campaign})
+    say = [f"Notice ({sub}): {len(p['to'])} business{'es' if len(p['to']) != 1 else ''} would get it. Nothing is sent yet."]
+    if p["to"]:
+        say.append("To: " + ", ".join(t["name"] for t in p["to"]))
+    if p["skipped"]:
+        say.append("Left out: " + ", ".join(f"{x['name']} ({x['why']})" for x in p["skipped"]))
+    if p["to"]:
+        say.append("Exactly what " + p["to"][0]["name"] + " would read:\n\n" + invite.WRAP.replace("{line}", p["to"][0]["line"]))
+        say.append(f"To send to these {len(p['to'])}, reply:\nNOTICE SEND {p['code']}")
+    if not TEMPLATE:
+        say.append("WARNING: no notice template is set (PB_WA_TEMPLATE). Nothing can be sent.")
+    sender.text(phone, "\n\n".join(say))
 
 
 # ----------------------------------------------------------------------------
