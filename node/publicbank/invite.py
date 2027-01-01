@@ -28,9 +28,9 @@ CAMPAIGN = "first-message"
 
 # The one line. {business} is the business's name as registered. Plain words, short sentences (see HOW WE SPEAK TO
 # BUSINESSES in CLAUDE.md). No line breaks: it travels as a template variable.
-FIRST_MESSAGE = ("Hello from the Goa Business Commons. We are ready to hear what {business} needs from the ₹5,00,000 fund. "
-                 "It is a short chat here on WhatsApp. It takes about 5 minutes. Reply TALK to start. "
-                 "You can type or send a voice note, in any language.")
+FIRST_MESSAGE = ("Hi from the Goa Business Commons. We're ready to hear what {business} needs from the ₹5,00,000 fund. "
+                 "It's a short chat here on WhatsApp, about 5 minutes. Reply TALK to start. "
+                 "You can type or send a voice note in Konkani, Hindi, Marathi or English.")
 
 # What the approved notice template puts around the line. Only used to SHOW the whole message in the preview; the
 # provider holds the real template. Keep it in step with the template registered as PB_WA_TEMPLATE.
