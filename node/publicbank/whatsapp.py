@@ -318,6 +318,17 @@ def cost_watch() -> None:
             send(ph, note)
 
 
+def _tell_treasurers(note: str, but: str = "") -> None:
+    """One line to whoever runs the fund (PB_WA_TREASURERS) about how the conversations are going: a business's name and
+    a count, never what it said. Never to a business, and a failure here never touches the owner's own conversation."""
+    for ph in sorted(TREASURERS):
+        if ph != but:
+            try:
+                send(ph, note)
+            except Exception:
+                log.exception("could not tell the treasurer")
+
+
 def recognise(phone: str, m: dict | None) -> dict | None:
     """Who this number is when no member holds it yet. WhatsApp has already proven the sender holds the number, which
     is all a sign-in code would prove, so a number a business registered with on the form is signed in as that
@@ -579,7 +590,11 @@ def on_reply(phone: str, name: str | None, m: dict | None, text: str, via: str =
             log.warning("rehearse: %s", e)
             sender.text(phone, heard + "Sorry, I did not get that. Please send it again."); return
         clear_state(phone) if nd is None else set_state(phone, "p16", nd)
-        sender.text(phone, heard + say); return
+        sender.text(phone, heard + say)
+        if nd is None and d.get("iv"):      # a real business finished its conversation: whoever runs the fund is told, with the count
+            had, total = interview.progress(con, d["pool"])
+            _tell_treasurers(f"{(d.get('profile') or {}).get('name') or 'A business'} finished the chat. {had} of {total} done.", phone)
+        return
     if state == "try":
         sender.text(phone, "Test mode: send a voice note and I'll show what I heard. TRY TEMPLATE tests the templates, TRY TALK the conversation. CANCEL to stop."); return
     if state == "swap_text":
@@ -1478,3 +1493,5 @@ def start_talk(phone: str, m: dict | None) -> None:
     set_state(phone, "p16", d)
     fresh = not (prior and prior["status"] == "open")
     sender.text(phone, (talk_intro() + "\n\n" if fresh else "") + say)
+    if fresh:
+        _tell_treasurers(f"{node['name']} started the chat.", phone)
