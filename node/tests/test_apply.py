@@ -318,11 +318,16 @@ r = anon.get("/"); assert r.status_code == 200
 assert "Register your business" in r.text and "action='/apply/commons'" in r.text and "class=track" in r.text and "remaining ₹" in r.text and "asked for ₹" in r.text, r.text[:500]
 assert "How it works" in r.text and r.text.count("<li class=") == 11 and r.text.count("<li class='now'>") == 2 and "Funding proposals" in r.text and "class='seal" in r.text and "/notes/simulating-a-thousand-businesses" in r.text
 assert r.text.index("class='card hero'") < r.text.index("class=track") < r.text.index("Register your business") < r.text.index("Who's in") < r.text.index("Funding proposals") < r.text.index("How it works") < r.text.index("Timeline") < r.text.index("For the record")
-assert "/notes/what-is-a-digital-twin'>Learn more</a>" in r.text and "<ol class=timeline" in r.text and "First round closes" in r.text and "Final report" in r.text and "id=ctwin" not in r.text and "What is an AI digital twin?" in r.text
+assert "/notes/what-is-a-digital-twin'>Learn more</a>" in r.text and "<ol class=timeline" in r.text and "Conversations start" in r.text and "February 2027" in r.text and "The date is not set yet." in r.text and "First round closes" not in r.text and "Final report" in r.text and "id=ctwin" not in r.text and "What is an AI digital twin?" in r.text
 assert "href='/apply/commons?propose=1'>Propose your own</a>" in r.text and r.text.index("Funding proposals") < r.text.index("Propose your own") < r.text.index("What is an AI digital twin?")
 ra = anon.get("/apply/commons?propose=1"); assert ra.status_code == 200 and "class=came" in ra.text and "proposal form is on the page after" in ra.text
 assert "class=came" not in anon.get("/apply/commons").text
 assert web._timeline(web.LAUNCH).count("<li class='now'>") == 1 and web._timeline(web.LAUNCH + web._timedelta(days=400)).count("class='done'") == 3
+web.VOTE = (web._date(2027, 2, 10), web._date(2027, 2, 16))      # once the vote is dated, the page says the days
+assert "<time>10 to 16 Feb 2027</time>" in web._timeline() and "not set yet" not in web._timeline()
+web.VOTE = None
+pv = anon.get("/privacy").text      # the privacy page says who may message or call and why, and that the AI provider may hold the text for a time
+assert "to remind you when a chat or a vote is open" in pv and "arrived and is used" in pv and "may keep the text for up to 30 days" in pv and "does not get your own name or your phone number" in pv
 assert "class=primary" in r.text
 assert "class=thumb" in r.text and "href='/apply/commons?for=" in r.text   # the thumb count on each proposal leads into registering
 # every proposal in the round is on the board, unled twin drafts included and last, so the board matches the fund bar's count

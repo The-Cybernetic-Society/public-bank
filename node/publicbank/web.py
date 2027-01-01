@@ -1283,13 +1283,15 @@ def privacy():
 <h2>Voice notes</h2>
 <p>You can answer the Commons' questions with a voice note. Software turns it into text and we keep the text, not the recording. To do that the recording passes through WhatsApp and the messaging service that connects our number to it, which see your number as they do for any message, and through a transcription service, which receives only the recording: not your name, your number or your business.</p>
 <h2>What it is for</h2>
-<p>To run the Commons: to send you your business's join link, to group similar needs into proposals, to count one vote per business, and to call you if we need to confirm a business is real. We do not sell it or use it for advertising.</p>
+<p>To run the Commons: to send you your business's join link, to group similar needs into proposals, to count one vote per business, and to message or call you: to confirm a business is real, to remind you when a chat or a vote is open, and to ask afterwards whether what the fund paid for arrived and is used. We do not sell it or use it for advertising.</p>
 <h2>WhatsApp</h2>
 <p>The Commons runs on WhatsApp. Everyone in the <a href='{esc(GROUP)}'>group</a> can see everyone else's number, as in any WhatsApp group, and we may use your number to put you in touch with other businesses, for example the businesses backing the same proposal. Nothing more than that: we never hand numbers to anyone outside the Commons.</p>
 <h2>What is public</h2>
 <p>The live board and the export show business names, proposals, votes as totals, and the ledger of what was bought. Once we have verified a business, its name is also marked on the map in the village panchayat or town it sits in. They never show a person's name, a phone number, a street address, or a payment id.</p>
 <h2>Your answers to the Commons' questions</h2>
 <p>When the Commons asks your business a question, businesses we have verified can read your answer under your business's name, signed in. It never carries your own name or number. Everyone else sees the answers with no business attached, with names, numbers and links removed from the words, and only once at least three businesses have answered that question. What you say can still point to you ("my shop by the church"), so if you want an answer changed or taken down, answer again or tell a group admin.</p>
+<h2>The AI assistant</h2>
+<p>When you chat with the Commons on WhatsApp, an AI assistant reads what you write and writes the follow-up questions. The text goes to the company that provides the AI model. It gets your business's name, what the business does and what you said. It does not get your own name or your phone number. That company may keep the text for up to 30 days.</p>
 <h2>Research</h2>
 <p>The Commons is an experiment in public goods, and we study it: the form answers, the votes and decisions, messages in the group and to the Commons number, and conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software. We may publish what we learn about funding shared goods this way. In any research publication we remove names of people and businesses. In a small group someone who knows the businesses may still guess, so if there is something you would rather we did not use at all, tell a group admin and we won't. You may revoke your consent to be included in future research and publications at any time; what is already published stays published.</p>
 <h2>How long we keep it, and how to leave</h2>
@@ -1669,20 +1671,33 @@ def _steps_strip(stage: str | None, anyone_in: bool) -> str:
 
 
 LAUNCH = _date(2026, 11, 2)   # the day the Commons opened for registration; the timeline counts from it
-TIMELINE = ((30, "First round closes", "Proposals in, votes cast, the budget approved and paid out."),
-            (60, "Second round closes", "If money remains after the first. Same steps, shorter."),
-            (182, "Final report", "Every rupee on the public board, with a final outcomes report from the businesses."))
+# The dates the public pages show. To set the vote, fill in VOTE with its first and last day, for example
+# VOTE = (_date(2027, 2, 1), _date(2027, 2, 7)); until then the pages say "February 2027" and that the date is not set.
+VOTE: "tuple[_date, _date] | None" = None
+
+
+def _marks() -> list[tuple]:
+    """(the day it is placed at, the words shown for when, label, note) for each mark on the timeline."""
+    if VOTE:
+        when = f"{VOTE[0].day} to {VOTE[1].strftime('%-d %b %Y')}" if VOTE[0].month == VOTE[1].month else f"{VOTE[0].strftime('%-d %b')} to {VOTE[1].strftime('%-d %b %Y')}"
+        vote = (VOTE[1], when, "The vote", "Each business votes on the ideas. Then the fund pays for what wins.")
+    else:
+        vote = (_date(2027, 2, 28), "February 2027", "The vote", "Each business votes on the ideas. The date is not set yet.")
+    return [(_date(2027, 1, 1), None, "Conversations start", "Each business has a short chat on WhatsApp about what it needs and what it can share."),
+            vote,
+            (_date(2027, 5, 3), None, "Final report", "Every rupee on the public board, with a final outcomes report from the businesses.")]
+
 
 
 def _timeline(today: "_date | None" = None) -> str:
     """Three dates from launch on one rail: a mark per date, dark once passed, gold for the next, hollow after."""
     today = today or _date.today()
-    marks = [(LAUNCH + _timedelta(days=d), label, note) for d, label, note in TIMELINE]
-    now = next((i for i, (d, _, _) in enumerate(marks) if d >= today), len(marks))
+    marks = _marks()
+    now = next((i for i, m in enumerate(marks) if m[0] >= today), len(marks))
     out = ["<ol class=timeline aria-label='Timeline'>"]
-    for i, (d, label, note) in enumerate(marks):
+    for i, (d, when, label, note) in enumerate(marks):
         cls = "done" if i < now else "now" if i == now else ""
-        out.append(f"<li class='{cls}'><time datetime='{d.isoformat()}'>{d.strftime('%-d %b %Y')}</time><div><b>{label}</b>" + ("<em>next</em>" if i == now else "") + f"<span>{note}</span></div></li>")
+        out.append((f"<li class='{cls}'><time>{when}</time>" if when else f"<li class='{cls}'><time datetime='{d.isoformat()}'>{d.strftime('%-d %b %Y')}</time>") + f"<div><b>{label}</b>" + ("<em>next</em>" if i == now else "") + f"<span>{note}</span></div></li>")
     return "".join(out) + "</ol>"
 
 
