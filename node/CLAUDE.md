@@ -188,6 +188,19 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   `PB_WA_TEMPLATE` as MARKETING. Body as submitted: "The Commons has a question for {{1}}: {{2}} Reply QUESTIONS to answer by text or voice note."
   Deploy: `ci-deploy.sh` and `deploy.sh` mount `PB_WA_PROVIDER`, `PB_WA_NUMBER`, `PB_WA_TEMPLATE`, `PB_WA_QUESTION_TEMPLATE`, `PB_WA_TREASURERS`, `PB_TW_ACCOUNT_SID`, `PB_TW_API_KEY_SID`, `PB_TW_API_KEY_SECRET`,
   `PB_TW_WEBHOOK_SECRET`, `PB_TW_AUTH_TOKEN`, `PB_TW_FROM`, `PB_TW_CONTENT`, `PB_STT_URL`, `PB_STT_KEY`, `PB_STT_MODEL`, `PB_TALK`, `PB_TALK_MODEL`, `PB_TALK_READ_MODEL`, `PB_TALK_GOAL`, `PB_WA_AUDITORS`, `PB_AI_BUDGET_USD`, `PB_AI_PRICES`, `PB_ASK_PER_DAY` from Secret Manager when a secret of that name exists.
+- `publicbank/forecast.py` + `publicbank/scoring.py` — the twin's forecasts (1 Jan 2027; on the `forecasting` branch until merged). Before a
+  vote: a chance of yes for six fixed questions (`QUESTIONS`: tick, bought_1m, used_1m, using_3m, helped_3m, again_3m) per business and
+  proposal, from the model (`make`: one call per business covering every proposal, `PB_FORECAST_SAMPLES` runs through `LENSES`, averaged
+  in log-odds; `PB_FORECAST_MODEL`), two rules that need no model (`rules`) and, if the fund asks for it, the owner's own (`record_owner`;
+  `OWNER_QUESTION` is placeholder wording). `seal` salts and hashes every unsealed forecast into a Merkle root and a seal hash chained to
+  the round's previous seal; `GET /commons/<pool>/seals.json` (`public`) shows seals only, and after `reveal` (refused while the vote is
+  open) the forecasts with salts, never the reasons; `verify_revealed` checks a published file. `record_outcome` / `resolve_ticks` /
+  `score` (sealed forecasts only; refuses on a broken seal). Tables `forecasts`, `forecast_seals`, `forecast_outcomes`. The plan it
+  carries out is `notes/forecast-scoring-plan.md`, whose hash goes into every seal: do not edit that file once a round has been sealed
+  under it. Nothing here messages anyone or touches a ballot. Not wired to WhatsApp or to any page: making, sealing and revealing are
+  run by hand (`python -m publicbank.forecast`). `PB_TALK_BASELINE` (unset = off; 1 = `rehearse.LAST_BUY`; 2 = also `COST_SIZE`) adds
+  fixed baseline questions to the conversation; the record gains `last_buy` and `cost_size`. Do not switch it on before the wording is
+  approved. `experiments/forecasting/` has the power simulation, the made-up towns and the ForecastBench back-test. `tests/test_forecast.py`.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
   `ANTHROPIC_API_KEY` the model (`claude-opus-5-5`, server-side fallback on refusal) groups and prices, falling back

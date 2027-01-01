@@ -1,0 +1,1739 @@
+{
+ "north-full": {
+  "made": {
+   "round": "r_aa86bc27897e",
+   "made": 608,
+   "missing": 0,
+   "rules": 728,
+   "samples": 3,
+   "model": "claude-opus-5-5"
+  },
+  "seal": "a336e4b5916e9238ae09c6bc3c7b21355e5735d1ca45658046d99b253d6137b3",
+  "expected_brier": {
+   "rule_fixed/again_3m": {
+    "brier": 0.2742217355185128,
+    "floor": 0.22062208207043352,
+    "n": 120
+   },
+   "rule_fixed/bought_1m": {
+    "brier": 0.24925000000000003,
+    "floor": 0.19796249999999999,
+    "n": 8
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.1990277108855171,
+    "n": 120
+   },
+   "rule_fixed/tick": {
+    "brier": 0.17584267078348084,
+    "floor": 0.10996053912507987,
+    "n": 120
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.2502945264345382,
+    "floor": 0.20691641488589005,
+    "n": 120
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.19814899337972175,
+    "n": 120
+   },
+   "rule_said/tick": {
+    "brier": 0.14896308728365115,
+    "floor": 0.10996053912507989,
+    "n": 120
+   },
+   "twin/again_3m": {
+    "brier": 0.27602034128429853,
+    "floor": 0.22062208207043352,
+    "n": 120
+   },
+   "twin/bought_1m": {
+    "brier": 0.23100688625000004,
+    "floor": 0.19796250000000004,
+    "n": 8
+   },
+   "twin/helped_3m": {
+    "brier": 0.267678677215135,
+    "floor": 0.19902771088551713,
+    "n": 120
+   },
+   "twin/tick": {
+    "brier": 0.1290046389013534,
+    "floor": 0.1099605391250798,
+    "n": 120
+   },
+   "twin/used_1m": {
+    "brier": 0.3484304114707391,
+    "floor": 0.2069164148858901,
+    "n": 120
+   },
+   "twin/using_3m": {
+    "brier": 0.33382787083050697,
+    "floor": 0.1981489933797217,
+    "n": 120
+   }
+  },
+  "expected_brier_likely_users": {
+   "rule_fixed/again_3m": {
+    "brier": 0.22893914006294003,
+    "floor": 0.2180606175293855,
+    "n": 29
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.20917623361999607,
+    "n": 29
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.18792335719500275,
+    "floor": 0.1155543803611373,
+    "n": 29
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.12443437502354564,
+    "n": 29
+   },
+   "twin/again_3m": {
+    "brier": 0.2803112903639483,
+    "floor": 0.2180606175293855,
+    "n": 29
+   },
+   "twin/helped_3m": {
+    "brier": 0.3192264798109675,
+    "floor": 0.209176233619996,
+    "n": 29
+   },
+   "twin/used_1m": {
+    "brier": 0.31837254991718317,
+    "floor": 0.11555438036113733,
+    "n": 29
+   },
+   "twin/using_3m": {
+    "brier": 0.32907619100414476,
+    "floor": 0.12443437502354564,
+    "n": 29
+   }
+  },
+  "one_world_by_question": {
+   "tick": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.17083333333333334,
+      "log": 0.525714734996538,
+      "mean_forecast": 0.25,
+      "yes_rate": 0.21666666666666667
+     },
+     {
+      "source": "rule_said",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.12489583333333334,
+      "log": 0.4254229186090315,
+      "mean_forecast": 0.33958333333333335,
+      "yes_rate": 0.21666666666666667
+     },
+     {
+      "source": "twin",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.12095692708333333,
+      "log": 0.41484206503975896,
+      "mean_forecast": 0.1904075,
+      "yes_rate": 0.21666666666666667
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 120,
+      "clusters": 8,
+      "diff": -0.049876406250000005,
+      "ci95": [
+       -0.09957709533333334,
+       -0.004706239000000001
+      ],
+      "p": 0.1015625,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "bought_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.19,
+      "log": 0.5697171415941824,
+      "mean_forecast": 0.8,
+      "yes_rate": 0.75
+     },
+     {
+      "source": "twin",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.16147763625,
+      "log": 0.5100333337622355,
+      "mean_forecast": 0.5345125000000001,
+      "yes_rate": 0.75
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 8,
+      "clusters": 8,
+      "diff": -0.02852236375000001,
+      "ci95": [
+       -0.25423586625000005,
+       0.14324352750000005
+      ],
+      "p": 0.7734375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "used_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.1907692307692308,
+      "log": 0.5732048711672467,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.8461538461538461
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.3358002403846154,
+      "log": 0.9986232177856813,
+      "mean_forecast": 0.36638076923076923,
+      "yes_rate": 0.8461538461538461
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.1450310096153846,
+      "ci95": [
+       0.025471667200000003,
+       0.24815823374999998
+      ],
+      "p": 0.0703125,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "using_3m": {
+    "table": [
+     {
+      "source": "owner",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.19153846153846155,
+      "log": 0.5921346812671713,
+      "mean_forecast": 0.8153846153846154,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.33239895923076923,
+      "log": 0.9325705448957333,
+      "mean_forecast": 0.3565076923076923,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "twin_owner_mean",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.20330243211538462,
+      "log": 0.5960618631274247,
+      "mean_forecast": 0.5859461538461539,
+      "yes_rate": 0.7307692307692307
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.08239895923076922,
+      "ci95": [
+       0.000799319999999994,
+       0.17542897949999997
+      ],
+      "p": 0.1015625,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "owner",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.14086049769230766,
+      "ci95": [
+       0.06530331749999997,
+       0.2247956914285714
+      ],
+      "p": 0.0234375,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "twin_owner_mean",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.12909652711538458,
+      "ci95": [
+       0.08529708189655169,
+       0.18332534734374997
+      ],
+      "p": 0.0078125,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "helped_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.5384615384615384
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.2723388226923077,
+      "log": 0.779966702228526,
+      "mean_forecast": 0.3167269230769231,
+      "yes_rate": 0.5384615384615384
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.02233882269230769,
+      "ci95": [
+       -0.02948867166666666,
+       0.0973944556
+      ],
+      "p": 0.3359375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "again_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.23692307692307693,
+      "log": 0.6667737422691308,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.6153846153846154
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.2799658046153846,
+      "log": 0.8023198754591259,
+      "mean_forecast": 0.41206923076923074,
+      "yes_rate": 0.6153846153846154
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.04304272769230769,
+      "ci95": [
+       -0.089531343125,
+       0.1345734969230769
+      ],
+      "p": 0.4921875,
+      "min_p": 0.0078125
+     }
+    ]
+   }
+  },
+  "ticked_pairs": 26,
+  "run_spread": 0.04310855263157895,
+  "coherence": {
+   "source": "twin",
+   "checked": 360,
+   "hard": 0,
+   "soft": 7
+  },
+  "twin_using3m_vs_truth": 0.6155550685928243,
+  "twin_using3m_vs_keeps_using": -0.06226630997264398,
+  "twin_tick_vs_truth": 0.8716360893299211,
+  "mean_twin": {
+   "tick": 0.1904075,
+   "bought_1m": 0.5345125000000001,
+   "used_1m": 0.20125833333333334,
+   "using_3m": 0.2001241666666667,
+   "helped_3m": 0.16874916666666667,
+   "again_3m": 0.23976666666666666
+  },
+  "mean_truth": {
+   "tick": 0.22668534156696143,
+   "bought_1m": 0.65125,
+   "used_1m": 0.5485273678273078,
+   "using_3m": 0.5218292323197337,
+   "helped_3m": 0.38611415300929397,
+   "again_3m": 0.42889132240743516
+  },
+  "one_world": {
+   "table": [
+    {
+     "source": "owner",
+     "n": 26,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.19153846153846155,
+     "log": 0.5921346812671713,
+     "mean_forecast": 0.8153846153846154,
+     "yes_rate": 0.7307692307692307
+    },
+    {
+     "source": "rule_fixed",
+     "n": 232,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.1988793103448276,
+     "log": 0.5858905287534526,
+     "mean_forecast": 0.40344827586206894,
+     "yes_rate": 0.44396551724137934
+    },
+    {
+     "source": "rule_said",
+     "n": 120,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.12489583333333334,
+     "log": 0.4254229186090315,
+     "mean_forecast": 0.33958333333333335,
+     "yes_rate": 0.21666666666666667
+    },
+    {
+     "source": "twin",
+     "n": 232,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.20491272344827588,
+     "log": 0.6259129453640719,
+     "mean_forecast": 0.27960689655172416,
+     "yes_rate": 0.44396551724137934
+    },
+    {
+     "source": "twin_owner_mean",
+     "n": 26,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.20330243211538462,
+     "log": 0.5960618631274247,
+     "mean_forecast": 0.5859461538461539,
+     "yes_rate": 0.7307692307692307
+    }
+   ],
+   "pairs": [
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 232,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.006033413103448269,
+     "ci95": [
+      -0.024880450409090916,
+      0.03760707370192307
+     ],
+     "p": 0.734375,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 232,
+     "clusters": 16,
+     "cluster": "node",
+     "diff": 0.006033413103448267,
+     "ci95": [
+      -0.03414444142156864,
+      0.049052176517857135
+     ],
+     "p": 0.791290283203125,
+     "min_p": 3.0517578125e-05
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 26,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.14086049769230766,
+     "ci95": [
+      0.06530331749999997,
+      0.2247956914285714
+     ],
+     "p": 0.0234375,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 26,
+     "clusters": 15,
+     "cluster": "node",
+     "diff": 0.14086049769230766,
+     "ci95": [
+      -0.020366475769230803,
+      0.2902486425
+     ],
+     "p": 0.12591552734375,
+     "min_p": 6.103515625e-05
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 26,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.12909652711538458,
+     "ci95": [
+      0.08529708189655169,
+      0.18332534734374997
+     ],
+     "p": 0.0078125,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 26,
+     "clusters": 15,
+     "cluster": "node",
+     "diff": 0.12909652711538458,
+     "ci95": [
+      0.040248449565217365,
+      0.21292419062499998
+     ],
+     "p": 0.0194091796875,
+     "min_p": 6.103515625e-05
+    }
+   ]
+  }
+ },
+ "north-nobase": {
+  "made": {
+   "round": "r_ec3cbe6eda83",
+   "made": 608,
+   "missing": 0,
+   "rules": 728,
+   "samples": 3,
+   "model": "claude-opus-5-5"
+  },
+  "seal": "24323d034174436ef82feb5a04a20e0a85c7ec3a9d0c3ae6f8198cfa5496760b",
+  "expected_brier": {
+   "rule_fixed/again_3m": {
+    "brier": 0.27422173551851287,
+    "floor": 0.22062208207043355,
+    "n": 120
+   },
+   "rule_fixed/bought_1m": {
+    "brier": 0.24925000000000003,
+    "floor": 0.1979625,
+    "n": 8
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.19902771088551705,
+    "n": 120
+   },
+   "rule_fixed/tick": {
+    "brier": 0.1758426707834808,
+    "floor": 0.10996053912507982,
+    "n": 120
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.2502945264345383,
+    "floor": 0.20691641488589002,
+    "n": 120
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.19814899337972172,
+    "n": 120
+   },
+   "rule_said/tick": {
+    "brier": 0.14896308728365107,
+    "floor": 0.10996053912507987,
+    "n": 120
+   },
+   "twin/again_3m": {
+    "brier": 0.2644454816710748,
+    "floor": 0.22062208207043366,
+    "n": 120
+   },
+   "twin/bought_1m": {
+    "brier": 0.23645391625000006,
+    "floor": 0.1979625,
+    "n": 8
+   },
+   "twin/helped_3m": {
+    "brier": 0.26047910197437074,
+    "floor": 0.19902771088551713,
+    "n": 120
+   },
+   "twin/tick": {
+    "brier": 0.12810657489233998,
+    "floor": 0.10996053912507982,
+    "n": 120
+   },
+   "twin/used_1m": {
+    "brier": 0.3354937903193063,
+    "floor": 0.20691641488589,
+    "n": 120
+   },
+   "twin/using_3m": {
+    "brier": 0.32166922222055155,
+    "floor": 0.1981489933797218,
+    "n": 120
+   }
+  },
+  "expected_brier_likely_users": {
+   "rule_fixed/again_3m": {
+    "brier": 0.22893914006294003,
+    "floor": 0.21806061752938544,
+    "n": 29
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.20917623361999615,
+    "n": 29
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.18792335719500275,
+    "floor": 0.11555438036113731,
+    "n": 29
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.12443437502354564,
+    "n": 29
+   },
+   "twin/again_3m": {
+    "brier": 0.26472955535180237,
+    "floor": 0.2180606175293854,
+    "n": 29
+   },
+   "twin/helped_3m": {
+    "brier": 0.2953326313179101,
+    "floor": 0.20917623361999607,
+    "n": 29
+   },
+   "twin/used_1m": {
+    "brier": 0.2788210638177943,
+    "floor": 0.1155543803611373,
+    "n": 29
+   },
+   "twin/using_3m": {
+    "brier": 0.28847214494659024,
+    "floor": 0.12443437502354562,
+    "n": 29
+   }
+  },
+  "one_world_by_question": {
+   "tick": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.17083333333333334,
+      "log": 0.525714734996538,
+      "mean_forecast": 0.25,
+      "yes_rate": 0.21666666666666667
+     },
+     {
+      "source": "rule_said",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.12489583333333334,
+      "log": 0.4254229186090315,
+      "mean_forecast": 0.33958333333333335,
+      "yes_rate": 0.21666666666666667
+     },
+     {
+      "source": "twin",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.11687371275,
+      "log": 0.4090860502233149,
+      "mean_forecast": 0.20362750000000002,
+      "yes_rate": 0.21666666666666667
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 120,
+      "clusters": 8,
+      "diff": -0.05395962058333334,
+      "ci95": [
+       -0.10453906625,
+       -0.006200792000000002
+      ],
+      "p": 0.0859375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "bought_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.19,
+      "log": 0.5697171415941824,
+      "mean_forecast": 0.8,
+      "yes_rate": 0.75
+     },
+     {
+      "source": "twin",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.16221591625,
+      "log": 0.5103350192230718,
+      "mean_forecast": 0.5331375,
+      "yes_rate": 0.75
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 8,
+      "clusters": 8,
+      "diff": -0.02778408375000002,
+      "ci95": [
+       -0.25346170875000007,
+       0.15013007125
+      ],
+      "p": 0.8125,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "used_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.1907692307692308,
+      "log": 0.5732048711672467,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.8461538461538461
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.29673156,
+      "log": 0.9243852223688693,
+      "mean_forecast": 0.42102307692307694,
+      "yes_rate": 0.8461538461538461
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.1059623292307692,
+      "ci95": [
+       -0.0016668204166666821,
+       0.20848056857142852
+      ],
+      "p": 0.109375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "using_3m": {
+    "table": [
+     {
+      "source": "owner",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.19153846153846155,
+      "log": 0.5921346812671713,
+      "mean_forecast": 0.8153846153846154,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.30229655807692307,
+      "log": 0.8806138911521011,
+      "mean_forecast": 0.4150653846153846,
+      "yes_rate": 0.7307692307692307
+     },
+     {
+      "source": "twin_owner_mean",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.19902394721153846,
+      "log": 0.5891818127230206,
+      "mean_forecast": 0.615225,
+      "yes_rate": 0.7307692307692307
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.05229655807692306,
+      "ci95": [
+       -0.03420247071428572,
+       0.15321209166666663
+      ],
+      "p": 0.3203125,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "owner",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.11075809653846151,
+      "ci95": [
+       0.045778447586206854,
+       0.18685755590909092
+      ],
+      "p": 0.03125,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "twin_owner_mean",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.10327261086538461,
+      "ci95": [
+       0.06603984749999998,
+       0.15224588346153847
+      ],
+      "p": 0.0078125,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "helped_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.5384615384615384
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.2658492611538461,
+      "log": 0.7688552381061636,
+      "mean_forecast": 0.37093461538461536,
+      "yes_rate": 0.5384615384615384
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.015849261153846137,
+      "ci95": [
+       -0.04340562241379311,
+       0.08953441149999998
+      ],
+      "p": 0.7265625,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "again_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.23692307692307693,
+      "log": 0.6667737422691308,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.6153846153846154
+     },
+     {
+      "source": "twin",
+      "n": 26,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.2579479438461538,
+      "log": 0.7433560446863994,
+      "mean_forecast": 0.47729230769230774,
+      "yes_rate": 0.6153846153846154
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 26,
+      "clusters": 8,
+      "diff": 0.0210248669230769,
+      "ci95": [
+       -0.09390675058823529,
+       0.11302210542857138
+      ],
+      "p": 0.7109375,
+      "min_p": 0.0078125
+     }
+    ]
+   }
+  },
+  "ticked_pairs": 26,
+  "run_spread": 0.03495065789473684,
+  "coherence": {
+   "source": "twin",
+   "checked": 360,
+   "hard": 0,
+   "soft": 9
+  },
+  "twin_using3m_vs_truth": 0.6155370343239289,
+  "twin_using3m_vs_keeps_using": -0.09136550350859388,
+  "twin_tick_vs_truth": 0.8777410547559672,
+  "mean_twin": {
+   "tick": 0.20362750000000002,
+   "bought_1m": 0.5331375,
+   "used_1m": 0.22227500000000003,
+   "using_3m": 0.22185249999999998,
+   "helped_3m": 0.18835833333333335,
+   "again_3m": 0.2804491666666667
+  },
+  "mean_truth": {
+   "tick": 0.22668534156696143,
+   "bought_1m": 0.65125,
+   "used_1m": 0.5485273678273078,
+   "using_3m": 0.5218292323197337,
+   "helped_3m": 0.38611415300929397,
+   "again_3m": 0.42889132240743516
+  },
+  "one_world": {
+   "table": [
+    {
+     "source": "owner",
+     "n": 26,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.19153846153846155,
+     "log": 0.5921346812671713,
+     "mean_forecast": 0.8153846153846154,
+     "yes_rate": 0.7307692307692307
+    },
+    {
+     "source": "rule_fixed",
+     "n": 232,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.1988793103448276,
+     "log": 0.5858905287534526,
+     "mean_forecast": 0.40344827586206894,
+     "yes_rate": 0.44396551724137934
+    },
+    {
+     "source": "rule_said",
+     "n": 120,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.12489583333333334,
+     "log": 0.4254229186090315,
+     "mean_forecast": 0.33958333333333335,
+     "yes_rate": 0.21666666666666667
+    },
+    {
+     "source": "twin",
+     "n": 232,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.19187944508620688,
+     "log": 0.6009503296755786,
+     "mean_forecast": 0.31246810344827586,
+     "yes_rate": 0.44396551724137934
+    },
+    {
+     "source": "twin_owner_mean",
+     "n": 26,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.19902394721153846,
+     "log": 0.5891818127230206,
+     "mean_forecast": 0.615225,
+     "yes_rate": 0.7307692307692307
+    }
+   ],
+   "pairs": [
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 232,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": -0.006999865258620701,
+     "ci95": [
+      -0.03555927964912282,
+      0.02453136826612902
+     ],
+     "p": 0.671875,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 232,
+     "clusters": 16,
+     "cluster": "node",
+     "diff": -0.0069998652586207,
+     "ci95": [
+      -0.048508450131578965,
+      0.03787468282407407
+     ],
+     "p": 0.76318359375,
+     "min_p": 3.0517578125e-05
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 26,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.11075809653846151,
+     "ci95": [
+      0.045778447586206854,
+      0.18685755590909092
+     ],
+     "p": 0.03125,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 26,
+     "clusters": 15,
+     "cluster": "node",
+     "diff": 0.11075809653846151,
+     "ci95": [
+      -0.03868547458333336,
+      0.2513287064
+     ],
+     "p": 0.1971435546875,
+     "min_p": 6.103515625e-05
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 26,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.10327261086538461,
+     "ci95": [
+      0.06603984749999998,
+      0.15224588346153847
+     ],
+     "p": 0.0078125,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 26,
+     "clusters": 15,
+     "cluster": "node",
+     "diff": 0.10327261086538461,
+     "ci95": [
+      0.017939537187499997,
+      0.1849471932758621
+     ],
+     "p": 0.04571533203125,
+     "min_p": 6.103515625e-05
+    }
+   ]
+  }
+ },
+ "south-full": {
+  "made": {
+   "round": "r_ed899a921c4d",
+   "made": 608,
+   "missing": 0,
+   "rules": 728,
+   "samples": 3,
+   "model": "claude-opus-5-5"
+  },
+  "seal": "e1d3fdeda2db44402078067866f47bddbac9df293e8f048b1c19659ff0ad37f4",
+  "expected_brier": {
+   "rule_fixed/again_3m": {
+    "brier": 0.28524011920918285,
+    "floor": 0.20788265100306982,
+    "n": 120
+   },
+   "rule_fixed/bought_1m": {
+    "brier": 0.24925000000000008,
+    "floor": 0.19796250000000004,
+    "n": 8
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.17567910493942682,
+    "n": 120
+   },
+   "rule_fixed/tick": {
+    "brier": 0.1723452920716541,
+    "floor": 0.11258111838393009,
+    "n": 120
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.260283584053092,
+    "floor": 0.20439994095957545,
+    "n": 120
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.18706753861038508,
+    "n": 120
+   },
+   "rule_said/tick": {
+    "brier": 0.14897309634026049,
+    "floor": 0.11258111838393003,
+    "n": 120
+   },
+   "twin/again_3m": {
+    "brier": 0.2565419094543588,
+    "floor": 0.2078826510030697,
+    "n": 120
+   },
+   "twin/bought_1m": {
+    "brier": 0.24017113375000002,
+    "floor": 0.1979625,
+    "n": 8
+   },
+   "twin/helped_3m": {
+    "brier": 0.22329751778788684,
+    "floor": 0.1756791049394268,
+    "n": 120
+   },
+   "twin/tick": {
+    "brier": 0.1362109556382758,
+    "floor": 0.11258111838393005,
+    "n": 120
+   },
+   "twin/used_1m": {
+    "brier": 0.3299637182113199,
+    "floor": 0.2043999409595755,
+    "n": 120
+   },
+   "twin/using_3m": {
+    "brier": 0.2888327882151422,
+    "floor": 0.18706753861038514,
+    "n": 120
+   }
+  },
+  "expected_brier_likely_users": {
+   "rule_fixed/again_3m": {
+    "brier": 0.24713520100860067,
+    "floor": 0.2259015896736629,
+    "n": 30
+   },
+   "rule_fixed/helped_3m": {
+    "brier": 0.25,
+    "floor": 0.21574148354991046,
+    "n": 30
+   },
+   "rule_fixed/used_1m": {
+    "brier": 0.20238193297977547,
+    "floor": 0.14748935733538662,
+    "n": 30
+   },
+   "rule_fixed/using_3m": {
+    "brier": 0.25,
+    "floor": 0.16286187912719496,
+    "n": 30
+   },
+   "twin/again_3m": {
+    "brier": 0.2867917709955001,
+    "floor": 0.22590158967366286,
+    "n": 30
+   },
+   "twin/helped_3m": {
+    "brier": 0.28991924842483463,
+    "floor": 0.21574148354991046,
+    "n": 30
+   },
+   "twin/used_1m": {
+    "brier": 0.3476153009615151,
+    "floor": 0.14748935733538662,
+    "n": 30
+   },
+   "twin/using_3m": {
+    "brier": 0.31046404129839866,
+    "floor": 0.16286187912719496,
+    "n": 30
+   }
+  },
+  "one_world_by_question": {
+   "tick": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.1875,
+      "log": 0.5623351446188083,
+      "mean_forecast": 0.25,
+      "yes_rate": 0.25
+     },
+     {
+      "source": "rule_said",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.15922916666666667,
+      "log": 0.515445192079926,
+      "mean_forecast": 0.3045833333333334,
+      "yes_rate": 0.25
+     },
+     {
+      "source": "twin",
+      "n": 120,
+      "proposals": 8,
+      "businesses": 15,
+      "brier": 0.15438137858333334,
+      "log": 0.5351412274191414,
+      "mean_forecast": 0.17767249999999998,
+      "yes_rate": 0.25
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 120,
+      "clusters": 8,
+      "diff": -0.03311862141666667,
+      "ci95": [
+       -0.06687120391666666,
+       0.009915000166666667
+      ],
+      "p": 0.1796875,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "bought_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.3400000000000001,
+      "log": 0.9162907318741551,
+      "mean_forecast": 0.8,
+      "yes_rate": 0.5
+     },
+     {
+      "source": "twin",
+      "n": 8,
+      "proposals": 8,
+      "businesses": 1,
+      "brier": 0.22183213375,
+      "log": 0.6326541126309755,
+      "mean_forecast": 0.5018625,
+      "yes_rate": 0.5
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 8,
+      "clusters": 8,
+      "diff": -0.11816786625000006,
+      "ci95": [
+       -0.33842849750000015,
+       0.09250376499999996
+      ],
+      "p": 0.34375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "used_1m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.23333333333333334,
+      "log": 0.659496163405651,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.6333333333333333
+     },
+     {
+      "source": "twin",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.383338788,
+      "log": 1.1761571070827381,
+      "mean_forecast": 0.32832,
+      "yes_rate": 0.6333333333333333
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.15000545466666665,
+      "ci95": [
+       0.03747611772727271,
+       0.22026883081081078
+      ],
+      "p": 0.0703125,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "using_3m": {
+    "table": [
+     {
+      "source": "owner",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.162,
+      "log": 0.4983071536772678,
+      "mean_forecast": 0.7466666666666666,
+      "yes_rate": 0.6666666666666666
+     },
+     {
+      "source": "rule_fixed",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.6666666666666666
+     },
+     {
+      "source": "twin",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.2870506646666667,
+      "log": 0.8944635403191151,
+      "mean_forecast": 0.33730666666666664,
+      "yes_rate": 0.6666666666666666
+     },
+     {
+      "source": "twin_owner_mean",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.16855166616666667,
+      "log": 0.5190746348494776,
+      "mean_forecast": 0.5419866666666666,
+      "yes_rate": 0.6666666666666666
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.03705066466666666,
+      "ci95": [
+       -0.06434563233333333,
+       0.12841444742857142
+      ],
+      "p": 0.53125,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "owner",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.12505066466666667,
+      "ci95": [
+       0.005964231470588229,
+       0.2442187337037037
+      ],
+      "p": 0.140625,
+      "min_p": 0.0078125
+     },
+     {
+      "a": "twin",
+      "b": "twin_owner_mean",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.1184989985,
+      "ci95": [
+       0.042899456704545445,
+       0.181937491171875
+      ],
+      "p": 0.0390625,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "helped_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.25,
+      "log": 0.6931471805599453,
+      "mean_forecast": 0.5,
+      "yes_rate": 0.4666666666666667
+     },
+     {
+      "source": "twin",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.28775755033333333,
+      "log": 0.8523673697991684,
+      "mean_forecast": 0.29028333333333334,
+      "yes_rate": 0.4666666666666667
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.03775755033333334,
+      "ci95": [
+       -0.08014596266666667,
+       0.18335410689655174
+      ],
+      "p": 0.609375,
+      "min_p": 0.0078125
+     }
+    ]
+   },
+   "again_3m": {
+    "table": [
+     {
+      "source": "rule_fixed",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.24666666666666667,
+      "log": 0.686527170612862,
+      "mean_forecast": 0.6,
+      "yes_rate": 0.5666666666666667
+     },
+     {
+      "source": "twin",
+      "n": 30,
+      "proposals": 8,
+      "businesses": 14,
+      "brier": 0.317383126,
+      "log": 0.9262064785739871,
+      "mean_forecast": 0.35800666666666664,
+      "yes_rate": 0.5666666666666667
+     }
+    ],
+    "pairs": [
+     {
+      "a": "twin",
+      "b": "rule_fixed",
+      "n": 30,
+      "clusters": 8,
+      "diff": 0.07071645933333333,
+      "ci95": [
+       -0.13102311964285715,
+       0.2769269533333333
+      ],
+      "p": 0.703125,
+      "min_p": 0.0078125
+     }
+    ]
+   }
+  },
+  "ticked_pairs": 30,
+  "run_spread": 0.018552631578947366,
+  "coherence": {
+   "source": "twin",
+   "checked": 360,
+   "hard": 0,
+   "soft": 4
+  },
+  "twin_using3m_vs_truth": 0.5990317420506647,
+  "twin_using3m_vs_keeps_using": 0.07804478228989312,
+  "twin_tick_vs_truth": 0.8322482338574966,
+  "mean_twin": {
+   "tick": 0.17767249999999998,
+   "bought_1m": 0.5018625,
+   "used_1m": 0.18826666666666667,
+   "using_3m": 0.19820583333333333,
+   "helped_3m": 0.162315,
+   "again_3m": 0.20811916666666666
+  },
+  "mean_truth": {
+   "tick": 0.21969058414330833,
+   "bought_1m": 0.65125,
+   "used_1m": 0.4985820797345396,
+   "using_3m": 0.44735807194784327,
+   "helped_3m": 0.3172492549426064,
+   "again_3m": 0.3737994039540852
+  },
+  "one_world": {
+   "table": [
+    {
+     "source": "owner",
+     "n": 30,
+     "proposals": 8,
+     "businesses": 14,
+     "brier": 0.162,
+     "log": 0.4983071536772678,
+     "mean_forecast": 0.7466666666666666,
+     "yes_rate": 0.6666666666666666
+    },
+    {
+     "source": "rule_fixed",
+     "n": 248,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.220241935483871,
+     "log": 0.63217771799759,
+     "mean_forecast": 0.4129032258064516,
+     "yes_rate": 0.41935483870967744
+    },
+    {
+     "source": "rule_said",
+     "n": 120,
+     "proposals": 8,
+     "businesses": 15,
+     "brier": 0.15922916666666667,
+     "log": 0.515445192079926,
+     "mean_forecast": 0.3045833333333334,
+     "yes_rate": 0.25
+    },
+    {
+     "source": "twin",
+     "n": 248,
+     "proposals": 8,
+     "businesses": 16,
+     "brier": 0.23615454181451612,
+     "log": 0.7449758671959477,
+     "mean_forecast": 0.26110120967741934,
+     "yes_rate": 0.41935483870967744
+    },
+    {
+     "source": "twin_owner_mean",
+     "n": 30,
+     "proposals": 8,
+     "businesses": 14,
+     "brier": 0.16855166616666667,
+     "log": 0.5190746348494776,
+     "mean_forecast": 0.5419866666666666,
+     "yes_rate": 0.6666666666666666
+    }
+   ],
+   "pairs": [
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 248,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.015912606330645156,
+     "ci95": [
+      -0.034273117041666676,
+      0.06146788725352113
+     ],
+     "p": 0.640625,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "rule_fixed",
+     "n": 248,
+     "clusters": 16,
+     "cluster": "node",
+     "diff": 0.015912606330645156,
+     "ci95": [
+      -0.01935775203125001,
+      0.047589880791666664
+     ],
+     "p": 0.389617919921875,
+     "min_p": 3.0517578125e-05
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 30,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.12505066466666667,
+     "ci95": [
+      0.005964231470588229,
+      0.2442187337037037
+     ],
+     "p": 0.140625,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "owner",
+     "n": 30,
+     "clusters": 14,
+     "cluster": "node",
+     "diff": 0.12505066466666667,
+     "ci95": [
+      -0.03776706200000001,
+      0.3192453935483871
+     ],
+     "p": 0.2103271484375,
+     "min_p": 0.0001220703125
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 30,
+     "clusters": 8,
+     "cluster": "proposal",
+     "diff": 0.1184989985,
+     "ci95": [
+      0.042899456704545445,
+      0.181937491171875
+     ],
+     "p": 0.0390625,
+     "min_p": 0.0078125
+    },
+    {
+     "a": "twin",
+     "b": "twin_owner_mean",
+     "n": 30,
+     "clusters": 14,
+     "cluster": "node",
+     "diff": 0.1184989985,
+     "ci95": [
+      0.02535452657142858,
+      0.23293727096774197
+     ],
+     "p": 0.0318603515625,
+     "min_p": 0.0001220703125
+    }
+   ]
+  }
+ }
+}

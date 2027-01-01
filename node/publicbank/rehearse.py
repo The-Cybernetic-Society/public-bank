@@ -39,6 +39,25 @@ DONE = ("Thank you, that's saved, and it will shape what goes to the vote. Once 
         "together. Reply TALK any time to add something, or FLAG and a few words if something seems wrong.")
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What is costing your business the most time or money right now?"
+# The baseline questions (off unless PB_TALK_BASELINE says so; the wording is fixed here, never written by the model). A forecast of
+# whether a purchase will be used needs two things only the owner knows and that cannot be asked honestly afterwards: how big
+# the problem is now, and what happened the last time they paid to fix one. PB_TALK_BASELINE=1 asks LAST_BUY; =2 asks both.
+COST_SIZE = "About how much does that cost you in a normal week, in rupees or in hours? A rough guess is fine."
+LAST_BUY = ("Think of the last time you paid for something to fix a problem in your business, like a machine, a tool or a service. "
+            "What was it, and are you still using it today?")
+
+
+def _baseline() -> tuple[bool, bool]:
+    """(ask what it costs in a week, ask about the last thing bought), from PB_TALK_BASELINE."""
+    v = os.environ.get("PB_TALK_BASELINE", "").strip()
+    return v == "2", v in ("1", "2")
+
+
+def _q(k: int) -> str:
+    size, last = _baseline()
+    return f"Question {k} of {2 + size + last}\n\n"
+
+
 FIRST_ASK = ("You're the first to answer, so you get to start the list. If the fund could pay for one thing that "
              "you and other businesses would share, what would it be?")
 
@@ -141,7 +160,7 @@ def _answer(text: str) -> str:
 
 def _recap(d: dict, b: dict) -> str:
     lines = [f"Here is what I have for {d['profile'].get('name') or 'your business'}.", _profile_text(d["profile"])]
-    said = [f"- {a}" for a in d["open"] if a]
+    said = [f"- {a}" for a in [*d["open"], d.get("cost_size"), d.get("last_buy")] if a]
     if said:
         lines.append("In your words:\n" + "\n".join(said))
     if d.get("idea"):
@@ -178,7 +197,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     if step in ("describe", "confirm"):
         if step == "confirm" and text.lower().strip(" .!") in interview.YES | {"ok", "okay"}:
             d["step"] = "open1"
-            return d, "Question 1 of 2\n\n" + OPEN_1
+            return d, _q(1) + OPEN_1
         said = (d.get("described", "") + "\n" + text).strip()
         out = interview._ask(con, "rehearse_profile", who, interview._turn_model(), PROFILE_SYSTEM, [{"role": "user", "content": said}], 500)
         d["described"], d["step"] = said, "confirm"
@@ -189,9 +208,21 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         out = interview._ask(con, "rehearse_follow", who, interview._turn_model(), FOLLOW_SYSTEM,
                              [{"role": "user", "content": json.dumps({"business": d["profile"], "they_said": text}, ensure_ascii=False)}], 300)
         d["step"], d["q2"] = "open2", " ".join(str(out.get("say") or "").split())[:500] or "How often does that happen?"
-        return d, "Question 2 of 2\n\n" + d["q2"]
-    if step == "open2":
-        d["open"].append(text)
+        if _baseline()[0]:
+            d["step"] = "size"
+            return d, _q(2) + COST_SIZE
+        return d, _q(2) + d["q2"]
+    if step == "size":
+        d["cost_size"], d["step"] = text, "open2"
+        return d, _q(3) + d["q2"]
+    if step in ("open2", "last_buy"):
+        if step == "open2":
+            d["open"].append(text)
+            if _baseline()[1]:
+                d["step"] = "last_buy"
+                return d, _q(3 + _baseline()[0]) + LAST_BUY
+        else:
+            d["last_buy"] = text
         if d["pos"] == "first":
             d["step"] = "idea"
             return d, FIRST_ASK
@@ -264,7 +295,7 @@ def open_real(con, member_id: str, node: dict, pool: dict) -> tuple[dict, str]:
 def record(d: dict) -> dict:
     """What a finished conversation leaves behind: the profile as corrected, what was said unprompted, and a yes or no with
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
-    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "changes": d.get("changes", []),
+    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "cost_size": d.get("cost_size"), "last_buy": d.get("last_buy"), "idea": d.get("idea"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
 

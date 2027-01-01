@@ -374,6 +374,49 @@ CREATE TABLE IF NOT EXISTS idempotency (
   response      TEXT NOT NULL,
   created_at    BIGINT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS forecasts (         -- a chance of yes for one question about one proposal and one business (forecast.py)
+  id            TEXT PRIMARY KEY,
+  round_id      TEXT NOT NULL REFERENCES rounds(id),
+  proposal_id   TEXT NOT NULL,
+  node_id       TEXT NOT NULL DEFAULT '',      -- the business; '' for a question about the proposal as a whole
+  question      TEXT NOT NULL,                 -- forecast.QUESTIONS
+  source        TEXT NOT NULL,                 -- twin | rule_fixed | rule_said | owner
+  p_e4          BIGINT NOT NULL,               -- the chance in ten-thousandths, so both engines hold exactly the same number
+  detail        TEXT,                          -- JSON: the runs, the facts used and the assumptions made; quotes businesses, so never public
+  salt          TEXT,                          -- set at sealing
+  leaf          TEXT,                          -- sha256 of the forecast with its salt
+  seal_id       TEXT,                          -- NULL until sealed; a sealed row is never changed
+  created_at    BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS forecast_seals (    -- what is published before a vote: fixes every forecast under it and shows none
+  id            TEXT PRIMARY KEY,
+  round_id      TEXT NOT NULL REFERENCES rounds(id),
+  label         TEXT NOT NULL,                 -- before_vote | ballot_close | ...
+  root          TEXT NOT NULL,                 -- Merkle root of the leaves
+  n             BIGINT NOT NULL,
+  plan_hash     TEXT NOT NULL,                 -- sha256 of notes/forecast-scoring-plan.md when sealed
+  code_rev      TEXT NOT NULL,
+  meta          TEXT NOT NULL,                 -- JSON: counts by source, the model, the number of runs
+  prev          TEXT NOT NULL DEFAULT '',      -- the seal_hash of the round's previous seal
+  seal_hash     TEXT NOT NULL,                 -- sha256 of all of the above: the one line to publish
+  created_at    BIGINT NOT NULL,
+  revealed_at   BIGINT                         -- when its forecasts became public (after the vote)
+);
+
+CREATE TABLE IF NOT EXISTS forecast_outcomes ( -- what happened, recorded by audit; every entry kept, the latest stands
+  id            TEXT PRIMARY KEY,
+  round_id      TEXT NOT NULL REFERENCES rounds(id),
+  n             BIGINT NOT NULL,               -- the order entries were made in within the round
+  proposal_id   TEXT NOT NULL,
+  node_id       TEXT NOT NULL DEFAULT '',
+  question      TEXT NOT NULL,
+  answer        BIGINT NOT NULL,               -- 1 yes | 0 no | -1 no answer will ever exist (not funded, nobody answered)
+  source        TEXT NOT NULL,                 -- ballot | receipt | owner | treasurer
+  note          TEXT NOT NULL DEFAULT '',
+  created_at    BIGINT NOT NULL
+);
 """
 
 

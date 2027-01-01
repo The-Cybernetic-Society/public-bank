@@ -24,7 +24,7 @@ jobs:
         env:
           PB_TWIN_WARM: "0"
         run: |
-          for t in db round web bot webhook whatsapp pool apply twin summary contact app templates intake talk; do
+          for t in db round web bot webhook whatsapp pool apply twin summary contact app templates intake talk forecast; do
             echo "== $t"; python tests/test_$t.py
           done
       - name: the WhatsApp templates still pass Meta's rules of form

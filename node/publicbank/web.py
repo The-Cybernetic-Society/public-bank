@@ -1787,6 +1787,19 @@ _FEED_HEADERS = {"Access-Control-Allow-Origin": "*", "Cache-Control": "public, m
 _BOARD_STAGES = ("proposals", "ballots", "plans", "ratifying")
 
 
+@app.get("/commons/{pool_id:path}/seals.json")
+def commons_seals(pool_id: str):
+    """The forecast seals of the pool's rounds: what was fixed before each vote, and once a seal is revealed, the forecasts
+    under it with their salts, so anyone can check them against the seal (forecast.verify_revealed). No reasons, no names."""
+    from . import forecast
+    pool_id = _resolve(pool_id)
+    try:
+        core.get_node(con, pool_id)
+    except core.PBError:
+        raise HTTPException(404)
+    return JSONResponse(forecast.public(con, pool_id), headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60"})
+
+
 @app.get("/commons/{pool_id:path}/summary.json")
 def commons_summary(pool_id: str):
     """The pool at a glance: the fund's position in rupees, how many businesses, and the board in the live board's order."""

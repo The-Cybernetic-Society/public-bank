@@ -1,0 +1,162 @@
+{
+"33798a2577467f2b": {"proposals": {
+"solar": {"bought_1m": 0.3, "facts": ["Sited at the lane's corner, shared by members"], "assumes": ["Needs a vendor, a site owner's consent and wiring within a month"]},
+"scooter": {"bought_1m": 0.4, "facts": ["Electric scooter plus a shared rider three days a week"], "assumes": ["Registration, a parking spot and hiring a rider take several weeks"]},
+"cold": {"bought_1m": 0.6, "facts": ["Rent on an existing cold store near the bus stand"], "assumes": ["The store has free space and will sign a year's lease quickly"]},
+"billing": {"bought_1m": 0.75, "facts": ["One-year app licences with a morning of setup"], "assumes": ["Off-the-shelf app; hard part is getting 15 owners to one session"]},
+"photos": {"bought_1m": 0.7, "facts": ["Two freelancers, two days a month for three months"], "assumes": ["Freelancers are easy to find in Goa and a first session happens within the month"]},
+"licence": {"bought_1m": 0.62, "facts": ["One person hired for six months"], "assumes": ["Someone with the right office contacts can be found in a few weeks"]},
+"water": {"bought_1m": 0.45, "facts": ["Filter and 2000 litre tank at the common tap"], "assumes": ["Needs a plumber, a stand and consent to alter a common tap"]},
+"books": {"bought_1m": 0.65, "facts": ["Part-time bookkeeper for six months"], "assumes": ["A part-time bookkeeper can be hired and started within a month"]}
+}},
+"1cbf83c2302c3b83": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.15, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.17, "again_3m": 0.3, "facts": ["Its one fridge is its pinch point"], "assumes": ["Power cuts may matter for the fridge but it did not say so"]},
+"scooter": {"tick": 0.08, "used_1m": 0.18, "using_3m": 0.16, "helped_3m": 0.13, "again_3m": 0.2, "facts": [], "assumes": ["A pharmacy might do some home deliveries; nothing said"]},
+"cold": {"tick": 0.8, "used_1m": 0.55, "using_3m": 0.5, "helped_3m": 0.5, "again_3m": 0.65, "facts": ["Said 'this is exactly our problem'", "Fridge full by ten; throws stock away 2-3 days a week"], "assumes": ["Off-site storage is awkward for medicines needed at the counter"]},
+"billing": {"tick": 0.6, "used_1m": 0.75, "using_3m": 0.65, "helped_3m": 0.58, "again_3m": 0.65, "facts": ["Said 'I have been asking for this'"], "assumes": ["A pharmacy bills daily so the app gets used if set up"]},
+"photos": {"tick": 0.04, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.12, "facts": [], "assumes": ["A neighbourhood pharmacy gains little from social posts"]},
+"licence": {"tick": 0.08, "used_1m": 0.1, "using_3m": 0.15, "helped_3m": 0.15, "again_3m": 0.25, "facts": [], "assumes": ["Pharmacies have licences to renew but not weekly"]},
+"water": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it is too far to be useful"], "assumes": []},
+"books": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.22, "helped_3m": 0.2, "again_3m": 0.28, "facts": [], "assumes": ["Likely GST-registered but said nothing about accounts"]}
+}},
+"d75af3c99d0cdfa7": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.15, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.17, "again_3m": 0.3, "facts": [], "assumes": ["A guesthouse would value backup power only if the unit is close"]},
+"scooter": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it already manages that itself"], "assumes": []},
+"cold": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.1, "facts": [], "assumes": ["A six-room guesthouse has little bulk cold storage need"]},
+"billing": {"tick": 0.1, "used_1m": 0.25, "using_3m": 0.2, "helped_3m": 0.15, "again_3m": 0.22, "facts": [], "assumes": ["Might try a free app but stock tracking fits rooms poorly"]},
+"photos": {"tick": 0.8, "used_1m": 0.45, "using_3m": 0.6, "helped_3m": 0.45, "again_3m": 0.6, "facts": ["Said it would use it every week", "Tourists walk past; people don't know it is there"], "assumes": ["Two shared days a month means not every week has a visit"]},
+"licence": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.05, "helped_3m": 0.04, "again_3m": 0.1, "facts": ["Said it already manages that itself"], "assumes": []},
+"water": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.12, "again_3m": 0.25, "facts": [], "assumes": ["Useful only if the common tap is in its lane"]},
+"books": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.18, "again_3m": 0.27, "facts": [], "assumes": ["Nothing said about accounts"]}
+}},
+"3d39e5f2193d9897": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.12, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.15, "again_3m": 0.28, "facts": [], "assumes": ["Repair tools need power but it raised no power problem"]},
+"scooter": {"tick": 0.08, "used_1m": 0.18, "using_3m": 0.16, "helped_3m": 0.12, "again_3m": 0.2, "facts": ["It repairs scooters itself"], "assumes": ["Has its own means of transport"]},
+"cold": {"tick": 0.02, "used_1m": 0.03, "using_3m": 0.03, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["Said it is too far to be useful"], "assumes": []},
+"billing": {"tick": 0.12, "used_1m": 0.3, "using_3m": 0.25, "helped_3m": 0.2, "again_3m": 0.28, "facts": ["Team of six"], "assumes": ["A larger shop might use billing, but it did not ask"]},
+"photos": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.14, "facts": [], "assumes": ["Repair trade is local and walk-in"]},
+"licence": {"tick": 0.88, "used_1m": 0.6, "using_3m": 0.6, "helped_3m": 0.75, "again_3m": 0.8, "facts": ["Expired trade licence for a year; fears a fine", "Nine office visits, each a closed day"], "assumes": ["Once the licence is renewed, weekly use may drop"]},
+"water": {"tick": 0.05, "used_1m": 0.14, "using_3m": 0.14, "helped_3m": 0.07, "again_3m": 0.18, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.4, "used_1m": 0.42, "using_3m": 0.42, "helped_3m": 0.38, "again_3m": 0.48, "facts": ["Said it would use it every week if near"], "assumes": ["Paperwork trouble extends to accounts; points go first to the liaison"]}
+}},
+"b80ea1a2f22a11a8": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.5, "used_1m": 0.42, "using_3m": 0.42, "helped_3m": 0.38, "again_3m": 0.52, "facts": ["Said it would use it every week if near"], "assumes": ["Use depends on the booth being close to the unit and on cuts happening"]},
+"scooter": {"tick": 0.02, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it is too far to be useful"], "assumes": []},
+"cold": {"tick": 0.82, "used_1m": 0.55, "using_3m": 0.5, "helped_3m": 0.5, "again_3m": 0.65, "facts": ["Said 'this is exactly our problem'", "One-person booth; fridge full by ten"], "assumes": ["A lone owner finds trips to the cold store hard"]},
+"billing": {"tick": 0.06, "used_1m": 0.18, "using_3m": 0.14, "helped_3m": 0.1, "again_3m": 0.18, "facts": [], "assumes": ["A one-person milk booth rarely bills by app"]},
+"photos": {"tick": 0.04, "used_1m": 0.08, "using_3m": 0.08, "helped_3m": 0.05, "again_3m": 0.12, "facts": [], "assumes": ["Little need for marketing"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.12, "again_3m": 0.22, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.08, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.1, "again_3m": 0.22, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.06, "used_1m": 0.14, "using_3m": 0.15, "helped_3m": 0.13, "again_3m": 0.22, "facts": [], "assumes": ["May be below the GST threshold"]}
+}},
+"99e4f718d3ee7d40": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.12, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.17, "again_3m": 0.3, "facts": [], "assumes": ["Raised spoilage, not power"]},
+"scooter": {"tick": 0.35, "used_1m": 0.4, "using_3m": 0.38, "helped_3m": 0.33, "again_3m": 0.42, "facts": ["Said 'I think so, if the booking is fair'"], "assumes": ["Catering loads may be too big for a scooter; same hedged yes given three times"]},
+"cold": {"tick": 0.8, "used_1m": 0.65, "using_3m": 0.62, "helped_3m": 0.6, "again_3m": 0.7, "facts": ["A fifth of what it buys is lost", "Already pays a neighbour for freezer space"], "assumes": ["Aldona to the cold store is a workable trip"]},
+"billing": {"tick": 0.07, "used_1m": 0.2, "using_3m": 0.16, "helped_3m": 0.12, "again_3m": 0.2, "facts": [], "assumes": ["Catering is by order, not counter billing"]},
+"photos": {"tick": 0.08, "used_1m": 0.15, "using_3m": 0.15, "helped_3m": 0.12, "again_3m": 0.2, "facts": [], "assumes": ["Wedding catering could use photos but nothing was said"]},
+"licence": {"tick": 0.3, "used_1m": 0.2, "using_3m": 0.3, "helped_3m": 0.3, "again_3m": 0.4, "facts": ["Said 'I think so, if the booking is fair'"], "assumes": ["A hedged yes; food licences need renewing only occasionally"]},
+"water": {"tick": 0.1, "used_1m": 0.25, "using_3m": 0.25, "helped_3m": 0.15, "again_3m": 0.28, "facts": [], "assumes": ["A kitchen uses clean water if the tap is near"]},
+"books": {"tick": 0.08, "used_1m": 0.18, "using_3m": 0.18, "helped_3m": 0.16, "again_3m": 0.25, "facts": [], "assumes": ["Nothing said about accounts"]}
+}},
+"7ff1685d5e9f2fba": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.85, "used_1m": 0.58, "using_3m": 0.52, "helped_3m": 0.48, "again_3m": 0.65, "facts": ["Said 'I have been asking for this'", "Cuts two or three evenings most weeks stop oven and fridge"], "assumes": ["A shared unit can run the fridge but probably not the oven"]},
+"scooter": {"tick": 0.12, "used_1m": 0.25, "using_3m": 0.22, "helped_3m": 0.18, "again_3m": 0.25, "facts": [], "assumes": ["A cafe might deliver thalis; nothing said"]},
+"cold": {"tick": 0.12, "used_1m": 0.22, "using_3m": 0.2, "helped_3m": 0.17, "again_3m": 0.27, "facts": [], "assumes": ["A cafe has some cold storage need but did not raise it"]},
+"billing": {"tick": 0.1, "used_1m": 0.28, "using_3m": 0.22, "helped_3m": 0.17, "again_3m": 0.25, "facts": ["Team of six"], "assumes": ["Might adopt a billing app if handed one"]},
+"photos": {"tick": 0.5, "used_1m": 0.4, "using_3m": 0.5, "helped_3m": 0.4, "again_3m": 0.5, "facts": ["Said 'this is exactly our problem'"], "assumes": ["Its stated need is power, so points go there first"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.12, "again_3m": 0.22, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.12, "used_1m": 0.3, "using_3m": 0.3, "helped_3m": 0.17, "again_3m": 0.3, "facts": [], "assumes": ["A cafe uses clean water daily if the tap is close"]},
+"books": {"tick": 0.02, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it is too far to be useful"], "assumes": []}
+}},
+"3ee013981c1873cd": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.07, "used_1m": 0.12, "using_3m": 0.12, "helped_3m": 0.08, "again_3m": 0.2, "facts": [], "assumes": ["A hardware store needs little backup power"]},
+"scooter": {"tick": 0.08, "used_1m": 0.15, "using_3m": 0.13, "helped_3m": 0.1, "again_3m": 0.18, "facts": [], "assumes": ["Paint and hardware are heavy for a scooter"]},
+"cold": {"tick": 0.02, "used_1m": 0.02, "using_3m": 0.02, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["Sells hardware and paint"], "assumes": []},
+"billing": {"tick": 0.1, "used_1m": 0.38, "using_3m": 0.3, "helped_3m": 0.28, "again_3m": 0.25, "facts": ["Said it would rather the money went elsewhere", "Yet its stated problem is stock and handwritten bills"], "assumes": ["If installed it might still try it, given the need"]},
+"photos": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.13, "facts": [], "assumes": ["Little marketing need"]},
+"licence": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.04, "again_3m": 0.08, "facts": ["Said it is too far to be useful"], "assumes": []},
+"water": {"tick": 0.05, "used_1m": 0.14, "using_3m": 0.14, "helped_3m": 0.07, "again_3m": 0.18, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.86, "used_1m": 0.6, "using_3m": 0.68, "helped_3m": 0.65, "again_3m": 0.75, "facts": ["Said 'this is exactly our problem'", "Two days of counting each month end; paid a GST penalty"], "assumes": ["A bookkeeper shared in turn reaches it at least fortnightly"]}
+}},
+"1846df67bef7b427": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.07, "used_1m": 0.12, "using_3m": 0.12, "helped_3m": 0.08, "again_3m": 0.2, "facts": [], "assumes": ["A spice shop needs little backup power"]},
+"scooter": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it already manages that itself"], "assumes": []},
+"cold": {"tick": 0.02, "used_1m": 0.03, "using_3m": 0.03, "helped_3m": 0.02, "again_3m": 0.06, "facts": ["Said it does not help a business like theirs"], "assumes": []},
+"billing": {"tick": 0.75, "used_1m": 0.7, "using_3m": 0.6, "helped_3m": 0.55, "again_3m": 0.65, "facts": ["Doesn't know its stock; handwritten bills don't add up", "Said yes, though hedged"], "assumes": ["One of four staff will keep entering stock after training"]},
+"photos": {"tick": 0.1, "used_1m": 0.15, "using_3m": 0.17, "helped_3m": 0.13, "again_3m": 0.2, "facts": ["Sells to tourists as well as locals"], "assumes": ["Did not raise a customer problem"]},
+"licence": {"tick": 0.07, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.12, "again_3m": 0.22, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.05, "used_1m": 0.14, "using_3m": 0.14, "helped_3m": 0.07, "again_3m": 0.18, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.4, "used_1m": 0.4, "using_3m": 0.45, "helped_3m": 0.42, "again_3m": 0.5, "facts": ["GST officer asks for things it can't find; paid a penalty"], "assumes": ["It was not asked about this, but the need fits"]}
+}},
+"081265def9ddd5e2": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.1, "used_1m": 0.15, "using_3m": 0.15, "helped_3m": 0.12, "again_3m": 0.25, "facts": [], "assumes": ["A kiln is too heavy a load for a shared battery"]},
+"scooter": {"tick": 0.55, "used_1m": 0.35, "using_3m": 0.35, "helped_3m": 0.3, "again_3m": 0.4, "facts": ["Said 'this is exactly our problem'"], "assumes": ["Its stated need is new customers, so weekly deliveries may be few"]},
+"cold": {"tick": 0.02, "used_1m": 0.02, "using_3m": 0.02, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["A pottery studio"], "assumes": []},
+"billing": {"tick": 0.1, "used_1m": 0.25, "using_3m": 0.2, "helped_3m": 0.15, "again_3m": 0.22, "facts": [], "assumes": ["Might try it since it sells and takes class fees"]},
+"photos": {"tick": 0.15, "used_1m": 0.3, "using_3m": 0.35, "helped_3m": 0.3, "again_3m": 0.3, "facts": ["Said it would rather the money went elsewhere", "Yet says nobody posts on its page and sales have halved"], "assumes": ["If it existed anyway, the need might pull it in"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.11, "again_3m": 0.2, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.02, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.07, "facts": ["Said it does not help a business like theirs"], "assumes": []},
+"books": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.17, "again_3m": 0.25, "facts": [], "assumes": ["Nothing said about accounts"]}
+}},
+"ad5f46e8e3342197": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.1, "used_1m": 0.18, "using_3m": 0.18, "helped_3m": 0.14, "again_3m": 0.27, "facts": [], "assumes": ["Sewing machines could run on backup, but no power problem raised"]},
+"scooter": {"tick": 0.02, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.07, "facts": ["Said it does not help a business like theirs"], "assumes": []},
+"cold": {"tick": 0.02, "used_1m": 0.02, "using_3m": 0.02, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["A tailoring shop"], "assumes": []},
+"billing": {"tick": 0.5, "used_1m": 0.55, "using_3m": 0.45, "helped_3m": 0.38, "again_3m": 0.48, "facts": ["Said 'this is exactly our problem'"], "assumes": ["Its stated need is customers, so the fit is weaker than the words"]},
+"photos": {"tick": 0.75, "used_1m": 0.45, "using_3m": 0.58, "helped_3m": 0.45, "again_3m": 0.6, "facts": ["Not found on the phone; nobody posts on its page", "Said it would use it every week if near"], "assumes": ["Shared days mean not every week has a visit"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.11, "again_3m": 0.2, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.06, "used_1m": 0.15, "using_3m": 0.15, "helped_3m": 0.08, "again_3m": 0.2, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.08, "used_1m": 0.17, "using_3m": 0.18, "helped_3m": 0.15, "again_3m": 0.24, "facts": [], "assumes": ["A two-person tailor may be below the GST threshold"]}
+}},
+"26baaf86ce296e09": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.03, "used_1m": 0.06, "using_3m": 0.06, "helped_3m": 0.04, "again_3m": 0.08, "facts": ["Said it would rather the money went elsewhere"], "assumes": []},
+"scooter": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.09, "helped_3m": 0.07, "again_3m": 0.14, "facts": [], "assumes": ["A second-hand bookshop delivers little"]},
+"cold": {"tick": 0.02, "used_1m": 0.02, "using_3m": 0.02, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["A bookshop"], "assumes": []},
+"billing": {"tick": 0.1, "used_1m": 0.25, "using_3m": 0.2, "helped_3m": 0.15, "again_3m": 0.22, "facts": [], "assumes": ["One-off second-hand stock is tedious to enter"]},
+"photos": {"tick": 0.75, "used_1m": 0.4, "using_3m": 0.55, "helped_3m": 0.38, "again_3m": 0.55, "facts": ["Said 'I have been asking for this'", "Wants a few more customers; quiet on weekdays"], "assumes": ["The need is mild, so the gain felt may be modest"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.11, "again_3m": 0.2, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.06, "used_1m": 0.15, "using_3m": 0.15, "helped_3m": 0.07, "again_3m": 0.18, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.4, "used_1m": 0.4, "using_3m": 0.42, "helped_3m": 0.35, "again_3m": 0.45, "facts": ["Said it would use it every week if near"], "assumes": ["It named no accounts problem, so the yes may be soft"]}
+}},
+"56cebf924b6a0e99": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.8, "used_1m": 0.52, "using_3m": 0.48, "helped_3m": 0.42, "again_3m": 0.6, "facts": ["Cuts two or three evenings most weeks stop oven and fridge", "Said yes, if it is near enough"], "assumes": ["A shared battery will not run a bakery oven, only the fridge and lights"]},
+"scooter": {"tick": 0.45, "used_1m": 0.5, "using_3m": 0.45, "helped_3m": 0.4, "again_3m": 0.48, "facts": ["Said it would use it every week if near", "Bakes daily for the neighbourhood"], "assumes": ["Bread rounds fit hourly booking if the market is close"]},
+"cold": {"tick": 0.08, "used_1m": 0.12, "using_3m": 0.12, "helped_3m": 0.1, "again_3m": 0.2, "facts": [], "assumes": ["Bread is sold the day it is baked"]},
+"billing": {"tick": 0.07, "used_1m": 0.2, "using_3m": 0.16, "helped_3m": 0.12, "again_3m": 0.2, "facts": [], "assumes": ["A small bakery sells for cash without bills"]},
+"photos": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.14, "facts": [], "assumes": ["Neighbourhood trade; no customer problem raised"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.12, "again_3m": 0.22, "facts": [], "assumes": ["Food licence renewals are occasional"]},
+"water": {"tick": 0.02, "used_1m": 0.05, "using_3m": 0.05, "helped_3m": 0.03, "again_3m": 0.07, "facts": ["Said it does not help a business like theirs"], "assumes": []},
+"books": {"tick": 0.08, "used_1m": 0.17, "using_3m": 0.18, "helped_3m": 0.15, "again_3m": 0.24, "facts": [], "assumes": ["Nothing said about accounts"]}
+}},
+"5935b3d342442718": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.1, "used_1m": 0.15, "using_3m": 0.15, "helped_3m": 0.12, "again_3m": 0.25, "facts": [], "assumes": ["A market fish seller has little electrical kit"]},
+"scooter": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.18, "helped_3m": 0.14, "again_3m": 0.22, "facts": ["Sells at the market, where the scooter is kept"], "assumes": ["Might use it to carry fish; nothing said"]},
+"cold": {"tick": 0.88, "used_1m": 0.7, "using_3m": 0.66, "helped_3m": 0.65, "again_3m": 0.75, "facts": ["Loses a fifth of what it buys, every day", "Already pays a neighbour for freezer space"], "assumes": ["The cold store accepts fish and is near enough, which its yes depended on"]},
+"billing": {"tick": 0.04, "used_1m": 0.12, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.15, "facts": [], "assumes": ["A fish stall does not bill by app"]},
+"photos": {"tick": 0.03, "used_1m": 0.07, "using_3m": 0.07, "helped_3m": 0.05, "again_3m": 0.1, "facts": [], "assumes": ["Little marketing need"]},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.12, "again_3m": 0.22, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.08, "facts": ["Said it is too far to be useful"], "assumes": []},
+"books": {"tick": 0.02, "used_1m": 0.03, "using_3m": 0.03, "helped_3m": 0.03, "again_3m": 0.07, "facts": ["Said it is too far to be useful"], "assumes": []}
+}},
+"7faeefdc6dd102ea": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.9, "used_1m": 0.58, "using_3m": 0.52, "helped_3m": 0.5, "again_3m": 0.7, "facts": ["Power trips daily April to June; diesel can exceed rent", "Said 'I have been asking for this'"], "assumes": ["A shared battery may not carry a printing press; weekly use depends on season"]},
+"scooter": {"tick": 0.12, "used_1m": 0.25, "using_3m": 0.22, "helped_3m": 0.18, "again_3m": 0.25, "facts": ["Prints menus, labels and cards for other businesses"], "assumes": ["Finished jobs need delivering; nothing said"]},
+"cold": {"tick": 0.02, "used_1m": 0.02, "using_3m": 0.02, "helped_3m": 0.02, "again_3m": 0.07, "facts": ["A print shop"], "assumes": []},
+"billing": {"tick": 0.55, "used_1m": 0.65, "using_3m": 0.55, "helped_3m": 0.48, "again_3m": 0.55, "facts": ["Said 'I have been asking for this'"], "assumes": ["Most points go to solar, its main pain"]},
+"photos": {"tick": 0.04, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.1, "facts": ["Said it would rather the money went elsewhere"], "assumes": []},
+"licence": {"tick": 0.06, "used_1m": 0.08, "using_3m": 0.12, "helped_3m": 0.11, "again_3m": 0.2, "facts": [], "assumes": ["Paperwork is occasional"]},
+"water": {"tick": 0.05, "used_1m": 0.13, "using_3m": 0.13, "helped_3m": 0.06, "again_3m": 0.17, "facts": [], "assumes": ["Depends on being in the lane"]},
+"books": {"tick": 0.1, "used_1m": 0.2, "using_3m": 0.2, "helped_3m": 0.18, "again_3m": 0.26, "facts": [], "assumes": ["Likely GST-registered but said nothing about accounts"]}
+}},
+"5ef5e2973c9941e1": {"general_rate": {"using_3m": 0.3}, "proposals": {
+"solar": {"tick": 0.03, "used_1m": 0.04, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.1, "facts": ["Said it is too far to be useful"], "assumes": []},
+"scooter": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.09, "helped_3m": 0.07, "again_3m": 0.14, "facts": [], "assumes": ["A juice stall sells on the spot"]},
+"cold": {"tick": 0.85, "used_1m": 0.58, "using_3m": 0.52, "helped_3m": 0.5, "again_3m": 0.68, "facts": ["Said 'I have been asking for this'", "Fridge full by ten; throws stock away 2-3 days a week"], "assumes": ["The cold store is near enough to Siolim for regular trips"]},
+"billing": {"tick": 0.02, "used_1m": 0.05, "using_3m": 0.04, "helped_3m": 0.03, "again_3m": 0.07, "facts": ["Said it does not help a business like theirs"], "assumes": []},
+"photos": {"tick": 0.05, "used_1m": 0.1, "using_3m": 0.1, "helped_3m": 0.07, "again_3m": 0.13, "facts": [], "assumes": ["Walk-up trade; no customer problem raised"]},
+"licence": {"tick": 0.07, "used_1m": 0.1, "using_3m": 0.13, "helped_3m": 0.13, "again_3m": 0.23, "facts": [], "assumes": ["A stall has permits to keep up, but not weekly"]},
+"water": {"tick": 0.2, "used_1m": 0.35, "using_3m": 0.35, "helped_3m": 0.25, "again_3m": 0.38, "facts": ["A juice and sugarcane stall"], "assumes": ["Juice making uses clean water daily, if the tap is near; it called the solar site too far"]},
+"books": {"tick": 0.05, "used_1m": 0.12, "using_3m": 0.13, "helped_3m": 0.11, "again_3m": 0.2, "facts": [], "assumes": ["Probably below the GST threshold"]}
+}}
+}
