@@ -58,10 +58,12 @@ N = 0
 BOSS = "919000000200"
 
 
-def say(phone, body):
+def say(phone, body, media=None):
     global N
     N += 1
-    form = {"WaId": phone, "From": f"whatsapp:+{phone}", "Body": body, "MessageSid": f"SM{N:05d}", "NumMedia": "0"}
+    form = {"WaId": phone, "From": f"whatsapp:+{phone}", "Body": body, "MessageSid": f"SM{N:05d}", "NumMedia": "1" if media else "0"}
+    if media:
+        form |= {"MediaUrl0": media, "MediaContentType0": "audio/ogg"}
     r = client.post("/wa/twilio", data=form, auth=("twilio", "hook-secret")); assert r.status_code == 200, r.status_code
     return [p.get("Body") or p.get("ContentVariables") for p in posts if p["To"] == f"whatsapp:+{phone}"][-1]
 
@@ -179,7 +181,9 @@ st = say(BOSS, "INVITE STATUS")
 assert "Wrote back since (3): Aldona Print, Betim Bakes, Ella Looms" in st and "Conversation started (3)" in st
 
 # --- STOP holds: with a full stop, with please; a later "thanks" does not opt the owner back in; nothing more is sent ----
-say("919000000003", "ok")                                                                # Chorao Cycles is mid-conversation
+# an owner whose first answer to the invitation is a voice note: the conversation starts, it is not told to type TALK first
+out = say("919000000003", "", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM9/Media/ME9")
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Chorao Cycles" in out and "Reply TALK to start" not in out
 assert say("919000000003", "Hello") .startswith("First, here's what you told us") or "Did I get that right?" in say("919000000003", "hi")   # a greeting re-asks, no menu
 for words in ("Stop.", "please stop", "STOP!"):
     say("919000000003", "START"); say("919000000003", words)

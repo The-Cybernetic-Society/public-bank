@@ -456,6 +456,8 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
         return menu(phone, m)
     state, _ = get_state(phone)
     if state not in VOICE_STATES:
+        if not state and _invited(m):      # the first answer to the invitation is a voice note: it starts the conversation, as a typed "ok" does
+            return start_talk(phone, m)
         sender.text(phone, "I can listen to a voice note after I ask you a question. Reply TALK to start."); return
     try:
         got = sender.media(msg) if hasattr(sender, "media") else None
