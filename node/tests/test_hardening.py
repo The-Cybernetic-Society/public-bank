@@ -65,4 +65,24 @@ assert anon.get("/privacy").headers.get("x-frame-options") == "DENY"
 resp = web._set_session(web.RedirectResponse("/"), "m_x")
 assert "secure" in resp.headers["set-cookie"].lower() and "httponly" in resp.headers["set-cookie"].lower()
 
-print("HARDENING OK · payout queue per treasurer · unknown payout 404 · cross-site POST with the cookie refused · no API listing · no framing · Secure cookie")
+
+# --- a stranger registers a business with someone else's number: their session ends when the real owner's phone is proven ---
+core.create_node(con, "commons", "Goa Business Commons", kind="pool", pool_vote="nodes")
+core.open_round(con, "commons", 500000_00)
+thief = client()
+r = thief.post("/apply/commons", data={"business": "Kokum Cafe", "applicant": "Not The Owner", "role": "owner", "phone": "98999 00001", "cc": "IN", "about": "cafe",
+                                       "challenge": ["equipment"], "team_size": "2", "need": "a fridge", "share": ["space"], "consent": "on",
+                                       "address": "1 Market Road, Mapusa", "place": "Mapusa"}, follow_redirects=False)
+assert r.status_code == 303 and thief.get("/me/home.json").status_code == 200                       # signed in at once, with no proof of the number
+import time as _time; _time.sleep(1.1)
+owner = core.sign_in_by_phone(con, "919899900001")                                                   # the real owner writes from that phone
+assert owner["wa_phone"] == "919899900001" and owner["sessions_from"]
+assert thief.get("/me/home.json").status_code == 401                                                # the earlier session no longer counts
+fresh = web._set_session(web.RedirectResponse("/"), owner["id"]).headers["set-cookie"].split("pb=")[1].split(";")[0]
+mine = client(); mine.cookies.set("pb", fresh)
+assert mine.get("/me/home.json").status_code == 200                                                 # a session opened after the proof does
+old_style = client(owner["id"])                                                                      # a cookie with no time in it, as issued before this change
+assert old_style.get("/me/home.json").status_code == 401
+assert client(tre["pool-p"]["id"]).get("/treasury").status_code == 200                               # members never re-proven keep their old sessions
+
+print("HARDENING OK · a stranger's session ends when the number is proven · payout queue per treasurer · unknown payout 404 · cross-site POST with the cookie refused · no API listing · no framing · Secure cookie")
