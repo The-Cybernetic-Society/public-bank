@@ -1068,10 +1068,18 @@ def begin(phone: str, m: dict | None, cmd: str, node_id: str | None = None) -> N
         found = ok
     if not found:
         sender.text(phone, f"Nothing to {verb} right now. Reply STATUS to see where each round is."); return
+    if cmd == "propose" and _unverified_business(m):
+        sender.text(phone, err_text(core.PBError("not_verified"))); return      # said before the six questions, not after them
     if len(found) > 1:
         sender.list(phone, "Which one?", "Choose", [(f"go:{cmd}:{n['id']}", n["name"], "") for n, _ in found]); return
     node, rnd = found[0]
     {"propose": start_propose, "ballot": start_ballot, "rank": start_rank, "approve": start_approve}[cmd](phone, m, node, rnd)
+
+
+def _unverified_business(m: dict) -> bool:
+    """This member's business registered on the form and the person who runs the Commons has not checked it yet."""
+    b = intake.business_of(con, m["id"])
+    return bool(b and core.is_unverified_child(con, b[0]["id"]))
 
 
 # --- propose ----------------------------------------------------------------
@@ -1281,6 +1289,8 @@ def need(phone: str, m: dict | None, text: str, node_id: str | None = None) -> N
 def cosign(phone: str, m: dict | None) -> None:
     if not m:
         return menu(phone, m)
+    if _unverified_business(m):
+        sender.text(phone, err_text(core.PBError("not_verified"))); return
     opts = cosignable(con, m["id"])
     if not opts:
         sender.text(phone, "Nothing to co-sign right now: either no pool round is taking proposals, or your business has backed everything on the list."); return

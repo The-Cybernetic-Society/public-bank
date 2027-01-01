@@ -346,7 +346,7 @@ for sh in shops[1:]:
 # Test unverified shop refused on summary_consent YES
 iv_unv = _make_confirmed_interview(POOL, app_unv["node_id"], m_unv["id"], "Unverified secret 99999")
 sm_unv = whatsapp.offer_summary_consent(PH_UNVERIFIED, m_unv, iv_unv, ask_fn=lambda _: {"public_summary": "Shared awning"})
-assert "verified" in say(PH_UNVERIFIED, "SHARE").lower()
+assert "will check it soon" in say(PH_UNVERIFIED, "SHARE")
 assert agent_drafting.get_summary(con, sm_unv["id"])["status"] == "pending_consent"
 
 # Test bad/empty EDIT, unrecognized reply, and "Need ..." on Shop 13 keep summary_consent state alive (Bug #5)
@@ -486,7 +486,7 @@ cold_draft = next(d for d in drafts_v2 if d["title"] == "North Goa Cold Chain & 
 assert f"{cold_draft['id']} · North Goa Cold Chain & Ice Hub (2 shops)" in draft_list_v2
 
 # Unverified shop cannot volunteer via LEAD YES
-assert "verified" in say(PH_UNVERIFIED, f"LEAD YES {cold_draft['id']}").lower()
+assert "will check it soon" in say(PH_UNVERIFIED, f"LEAD YES {cold_draft['id']}")
 assert agent_drafting.get_draft(con, cold_draft["id"])["lead_consented_by"] is None
 
 # Verified shop 1 volunteers via LEAD YES -> two-step confirmation with exact terms

@@ -613,8 +613,17 @@ def propose(node_id: str, request: Request, title: str = Form(...), text: str = 
     try:
         core.add_proposal(con, rnd["id"], m["id"], title=title, text=text or title, ideal_paise=ideal * 100, min_paise=min * 100, lead_id=m["id"] if lead else None, payee_upi=upi)
     except core.PBError as e:
+        if e.code == "not_verified": return _not_verified_page(node_id)
         raise HTTPException(400, e.code)
     return RedirectResponse(_back(next, f"/n/{node_id}"), status_code=303)
+
+
+def _not_verified_page(node_id: str):
+    """What an owner whose business has not been checked yet sees when a button refuses them: words, not a code."""
+    r = page("Not yet", f"<p>Thank you. Your business is registered. The person who runs the Commons will check it soon. "
+                        f"After that you can back ideas, lead them and vote.</p><p><a href='/n/{esc(node_id)}'>Back</a></p>")
+    r.status_code = 400
+    return r
 
 
 @app.post("/n/{node_id:path}/lead")
@@ -623,6 +632,7 @@ def lead(node_id: str, request: Request, pid: str = Form(...), next: str = ""):
     try: p = core.lead_proposal(con, pid, m["id"])
     except core.PBError as e:
         if request.headers.get("x-requested-with") == "fetch": return JSONResponse({"error": e.code}, status_code=400)
+        if e.code == "not_verified": return _not_verified_page(node_id)
         raise HTTPException(400, e.code)
     if request.headers.get("x-requested-with") == "fetch": return JSONResponse(_prop_state(node_id, p))
     return RedirectResponse(_back(next, f"/n/{node_id}"), status_code=303)
@@ -641,6 +651,7 @@ def cosign(node_id: str, request: Request, pid: str = Form(...), next: str = "")
     try: p = core.cosign_proposal(con, pid, via["id"], m["id"])
     except core.PBError as e:
         if request.headers.get("x-requested-with") == "fetch": return JSONResponse({"error": e.code}, status_code=400)
+        if e.code == "not_verified": return _not_verified_page(node_id)
         raise HTTPException(400, e.code)
     if request.headers.get("x-requested-with") == "fetch": return JSONResponse(_prop_state(node_id, p))
     return RedirectResponse(_back(next, f"/n/{node_id}"), status_code=303)

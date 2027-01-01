@@ -70,7 +70,7 @@ def run_safety_suite(con, prefix: str = "s"):
     # --- Door 1: add_proposal --------------------------------------------------------------------------------
     e = _assert_pb_error("not_verified", core.add_proposal, con, rnd["id"], u["id"],
                          title="Unverified idea", text="x", ideal_paise=1000 * 100, lead_id=u["id"])
-    assert convo.err_text(e) == convo.ERRORS["not_verified"] and "verified" in convo.err_text(e).lower()
+    assert convo.err_text(e) == convo.ERRORS["not_verified"] and "will check it soon" in convo.err_text(e)
     _assert_pb_error("not_verified", core.add_proposal, con, rnd["id"], u_new["id"],
                      title="Unverified new idea", text="x", ideal_paise=1000 * 100, lead_id=u_new["id"])
 

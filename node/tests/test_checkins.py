@@ -793,7 +793,7 @@ def run_checkins_suite(con, prefix: str = "ci") -> None:
         r_long = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_impact_id} yes " + ("z" * 501))
         assert "longer than the allowed limit" in r_long, r_long
         r_unv = wa_say(str(base_num + 13), s3_unv, f"CHECKIN {ci_impact_id} yes")
-        assert "verified" in r_unv.lower(), r_unv
+        assert "will check it soon" in r_unv, r_unv
         r_cls = wa_say(str(base_num + 12), s2, f"CHECKIN {ci_used['id']} yes")
         assert "closed" in r_cls.lower(), r_cls
 

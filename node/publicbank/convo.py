@@ -25,7 +25,8 @@ ERRORS = {
     "ranking_closed": "Ranking is closed for this round.",
     "ratification_closed": "Approval is closed for this round.",
     "not_a_member": "The coordinator hasn't confirmed you yet.",
-    "not_verified": "Your business hasn't been verified by the treasurer yet.",
+    "not_verified": ("Thank you. Your business is registered. The person who runs the Commons will check it soon. "
+                     "After that you can back ideas, lead them and vote. You can tell us what your business needs now: reply TALK."),
     "already_led": "Someone is already leading that proposal.",
     "points_must_sum_100": "Points must add up to 100.",
     "unknown_proposal": "The list changed since you started. Start your ballot again.",

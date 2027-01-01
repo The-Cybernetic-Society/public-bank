@@ -115,7 +115,7 @@ assert "No round is taking proposals" in r[2], r
 
 # Unverified shop refused on VOTE
 r = say(P4_PHONE, "Dev", m4_unv, "VOTE")
-assert "verified" in r[2].lower(), r
+assert "will check it soon" in r[2], r
 assert whatsapp.get_state(P4_PHONE)[0] is None
 
 # Shop 1: VOTE -> bad reply re-prompts cleanly -> "1 and 2"
