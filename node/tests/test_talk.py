@@ -370,6 +370,9 @@ for must in ("does not give money to a business", "not a bank", "Each business h
              "remove the names of people and businesses", "The Cybernetic Society runs", "I am not a person", "reply CANCEL", "reply STOP", "reply FLAG", "not keep the recording"):
     assert must in fx, must
 assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("n't", "node", "pool", "ballot", "twin", "proposal"))
+# the worked examples ride in the prompt, are made up (none names a registered business), and include one where the right follow-up is none
+assert rehearse.EXAMPLES in rehearse.FOLLOW_SYSTEM and rehearse.EXAMPLES.count("Good follow-up:") == 6 and "Good follow-up: none." in rehearse.EXAMPLES
+assert not any(name in rehearse.EXAMPLES for name in biz)
 assert "That is not decided yet." in rehearse.FOLLOW_SYSTEM and "I do not know that. Reply FLAG and a person will answer." in rehearse.FOLLOW_SYSTEM
 # the model decides when it has enough: nothing more to ask, so the next fixed question comes
 assert say(S4, "evenings") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
