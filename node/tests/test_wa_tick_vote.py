@@ -125,11 +125,11 @@ st, st_data = whatsapp.get_state(P1_PHONE)
 assert st == "tick_ballot" and st_data["round_id"] == rnd["id"] and st_data["pids"] == [p_lights["id"], p_bins["id"], p_awning["id"]]
 
 r = say(P1_PHONE, "Aarti", m1, "99")
-assert "no item 99" in r[2].lower(), r
+assert "no idea number 99" in r[2].lower(), r
 assert whatsapp.get_state(P1_PHONE)[0] == "tick_ballot"
 
 r = say(P1_PHONE, "Aarti", m1, "notanumber")
-assert "couldn't read" in r[2].lower(), r
+assert "did not understand" in r[2].lower(), r
 assert whatsapp.get_state(P1_PHONE)[0] == "tick_ballot"
 
 r = say(P1_PHONE, "Aarti", m1, "1 and 2")
@@ -147,6 +147,11 @@ assert whatsapp.get_state(P2_PHONE)[0] is None
 r = say(P3_PHONE, "Chitra", m3, "VOTE")
 assert "NONE" in r[2], r
 r = say(P3_PHONE, "Chitra", m3, "nako")
+assert "reply NONE" in r[2] and whatsapp.get_state(P3_PHONE)[0] == "tick_ballot", r      # a bare no is asked about, not saved as an empty ballot
+assert not [tb for tb in tick_ballot.tick_ballots_of(con, rnd["id"]) if tb["member_id"] == m3["id"]]
+r = say(P3_PHONE, "Chitra", m3, "need 1 and 2")
+assert "did not understand" in r[2] and whatsapp.get_state(P3_PHONE)[0] == "tick_ballot", r   # not saved as the business's need
+r = say(P3_PHONE, "Chitra", m3, "NONE")
 assert r[2] == "Saved: you ticked no ideas.", r
 assert whatsapp.get_state(P3_PHONE)[0] is None
 

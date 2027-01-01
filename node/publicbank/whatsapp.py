@@ -599,7 +599,11 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
             if st == "summary_consent":
                 return summary_consent_reply(phone, m, sd, text)
             return lead_confirm_reply(phone, m, text, sd)
-    if rest.strip() and w != "join" and in_conv:
+    # a question that takes words is open: a message of several words is its answer, even one that opens with a command word
+    # ("Stop the power cuts in our lane", "Cost of gas is too high", "Link road repair", "need 1 and 3")
+    # A check-in is left as it was built: there a command with words (NEED …, FLAG …) still leaves the check-in and runs.
+    answer_open = in_conv or st in ("n_text", "p_title", "p_text", "swap_text", "ask_text", "tick_ballot")
+    if rest.strip() and w != "join" and answer_open:
         return on_reply(phone, name, m, text)   # an answer in sentences, even one that opens with "need" or "stop"
     if st == "checkin" and plain in ("skip", "skip checkin", "skip check-in"):
         ci_skip_id = _norm_ci_code(sd.get("checkin_id") or "")

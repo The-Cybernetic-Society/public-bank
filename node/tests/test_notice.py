@@ -110,4 +110,14 @@ say(BOSS, "NOTICE RESULT")
 say(BOSS, "NEXT")
 assert "Things changed since the preview" in say(BOSS, "NOTICE SEND ABCDEF") and len(templates_to()) == 6
 
+
+# --- an answer that opens with a command word is an answer: it does not opt the owner out, start a chat or raise an alarm ---
+for words in ("Stop the power cuts in our lane", "Cost of gas is too high", "Link road repair please", "Problem is the water supply", "Talk to the panchayat about parking"):
+    assert "one thing your business needs" in say("919000000002", "NEED")
+    out = say("919000000002", words)
+    assert "Thank you, saved." in out, (words, out)
+    assert not whatsapp.opted_out(whatsapp.member_for("919000000002")) and whatsapp.get_state("919000000002")[0] is None
+needs = [n["text"] for n in core.needs_of(con, "goa-biz/betim-bakes", include_children=False)]
+assert "Stop the power cuts in our lane" in needs and "Problem is the water supply" in needs
+
 print("NOTICE OK · vote and result · preview sends nothing · code · nobody twice · unverified and done left out · any answer starts the step · stale preview refused")

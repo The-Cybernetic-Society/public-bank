@@ -320,7 +320,9 @@ assert tick_ballot.parse_tick_reply("1.", ids3) == ["id_1"]
 assert tick_ballot.parse_tick_reply("१ ३", ids3) == ["id_1", "id_3"]
 assert tick_ballot.parse_tick_reply("all", ids3) == ids3
 assert tick_ballot.parse_tick_reply("none", ids3) == []
-assert tick_ballot.parse_tick_reply("nako", ids3) == []
+assert tick_ballot.parse_tick_reply("NONE", ids3) == [] and tick_ballot.parse_tick_reply("none of these", ids3) == []
+for _bare in ("nako", "no", "No.", "nahi", "नको"):      # a bare no may answer something else we sent: it is not an empty ballot
+    assert isinstance(tick_ballot.parse_tick_reply(_bare, ids3), str) and "reply NONE" in tick_ballot.parse_tick_reply(_bare, ids3)
 assert tick_ballot.parse_tick_reply("1, 3, 1", ids3) == ["id_1", "id_3"]
 assert isinstance(tick_ballot.parse_tick_reply("9", ids3), str)
 assert isinstance(tick_ballot.parse_tick_reply("hello", ids3), str)

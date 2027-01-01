@@ -15,7 +15,9 @@ from typing import Iterable
 from . import convo, core, db
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-_NONE_WORDS = frozenset({"none", "nako", "no", "nothing", "nahi", "नको", "नाही"})
+_NONE_WORDS = frozenset({"none", "nothing", "none of these", "none of them"})
+# a bare no is not a ballot: with the vote open it may be the answer to something else we sent. Ticking nothing takes the word NONE.
+_BARE_NO = frozenset({"no", "n", "nako", "nakko", "nahi", "nahin", "na", "nope", "नको", "नाही", "नहीं"})
 _ALL_WORDS = frozenset({"all", "sab", "sabhi"})
 _CONNECTORS = frozenset({"and", "aur", "ani", "or", "और", "आणि"})
 
@@ -234,12 +236,15 @@ def parse_tick_reply(text: str, ids: list[str]) -> list[str] | str:
     rough = re.split(r"[\s,;&+/]+", norm)
     cleaned = [t.lstrip("#").rstrip(".:!?") for t in rough]
     tokens = [t for t in cleaned if t]
+    whole = " ".join(t.lower() for t in tokens)
+    if whole in _NONE_WORDS:
+        return []
+    if whole in _BARE_NO:
+        return "If your business would use none of these ideas, reply NONE. To choose some, send their numbers, like 1 3."
     if len(tokens) == 1:
         low = tokens[0].lower()
         if low in _ALL_WORDS:
             return list(ids)
-        if low in _NONE_WORDS:
-            return []
     nums = [t for t in tokens if t.lower() not in _CONNECTORS]
     if not nums:
         return "Send the numbers of the ideas you want to back (e.g. 1 3), or NONE."
@@ -247,10 +252,10 @@ def parse_tick_reply(text: str, ids: list[str]) -> list[str] | str:
     seen: set[str] = set()
     for t in nums:
         if not (t.isascii() and t.isdigit()):
-            return f"Couldn't read '{t}'. Send numbers like 1 3, ALL, or NONE."
+            return "Sorry, I did not understand that. Please send the numbers of the ideas, like 1 3. Or reply ALL, or NONE."
         idx = int(t)
         if idx < 1 or idx > len(ids):
-            return f"There's no item {idx}."
+            return f"There is no idea number {idx}. Please send numbers from 1 to {len(ids)}."
         pid = ids[idx - 1]
         if pid not in seen:
             seen.add(pid)
