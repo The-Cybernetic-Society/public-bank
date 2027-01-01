@@ -178,7 +178,13 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   pay for one thing that you and other businesses share. What should it be?") as question 3 of 3, BEFORE any idea from another business
   is shown (only the first to answer used to be asked): an answer given after seeing others' ideas is shaped by them. The record keeps
   `idea` and `idea_when` ("before_ideas"; "after_ideas" for an owner who was already being shown ideas when this came in and was asked
-  after them; null for one already at the recap, who is not asked). No vector is written: the five sliders stay as the owner set
+  after them; null for one already at the recap, who is not asked). Also since 1 Jan the first two questions start from what the owner
+  told us when registering, shown back in its own words (`rehearse.need_question`, `share_question`; clipped at a word past 160
+  characters): "You told us you need: … How do you manage without it today?" and "You told us you could share: … When is it free, and
+  what would you like in return?", with a plain question for a blank (`NEED_BLANK`, `SHARE_BLANK`). The general first question
+  (`OPEN_1`) and the AI-written follow-up are gone, so no model is called for the questions; it is still called to read a profile
+  correction and to pick which ideas to ask about. The record keeps `questions` (the two as asked; `OPEN_1` for a conversation begun
+  before this) and `share_answer`, which is also written to `twin_answers` (kind `share`, key the business) for finding swaps. No vector is written: the five sliders stay as the owner set
   them, as background for analysis and for drafting proposals, and are never shown back as labels. `interview.py` now holds only
   the model call (`_ask`, logged and costed) and the record. The earlier conversation that read an owner against the five
   trade-offs was deleted on 20 Dec; do not bring it back. The first message does not repeat the privacy policy (study, AI, quoting):

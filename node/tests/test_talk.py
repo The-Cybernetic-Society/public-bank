@@ -117,34 +117,36 @@ out = say("919000000001", "TALK")
 assert out.startswith("Hello. I am the Commons' AI assistant.") and "I will ask you 3 short questions" in out and "NO QUOTES" not in out and "study" not in out
 assert "this is what you told us when you registered" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
 assert "Owner Asha Naik" not in out and "919000000001" not in out and len(calls) == n
-assert say("919000000001", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
+# the first two questions start from what the owner told us when registering, in its own words; no general question is asked again
+assert say("919000000001", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?'
 
 # --- picked up where it stopped, with no second introduction; a command mid-conversation leaves it open ---------
 whatsapp.clear_state("919000000001")
-assert say("919000000001", "TALK") == "Question 1 of 3\n\n" + rehearse.OPEN_1
+assert say("919000000001", "TALK") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?'
 assert "We will not quote anything" in say("919000000001", "no quotes") and whatsapp.get_state("919000000001")[0] == "p16"
 say("919000000001", "quotes")
 
-# --- the model fails: the owner is asked once more, nothing is lost or kept twice ------------------------------
+# --- the questions are fixed, so a model that is down does not stop them (it is only needed to read a correction, below)
 FAIL["on"] = True
-assert say("919000000001", "The power trips every evening") == "Sorry, I did not get that. Please send it again."
+n_calls = len(calls)
+out = say("919000000001", "About ten")
+assert out == 'Question 2 of 3\n\nWhat do you have that another business could use sometimes? For example space, a tool, a vehicle, a skill or spare stock.'   # nothing to share was given on the form
+assert len(calls) == n_calls
 FAIL["on"] = False
 iv = interview.of_node(con, CAFE)
-assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 1 and whatsapp.get_state("919000000001")[0] == "p16"
+assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 2 and whatsapp.get_state("919000000001")[0] == "p16"
 
 # --- move 2: what you need, by text and by voice; the model is told the business, never the person or the sliders
 stt.transcriber = lambda audio, mime: "The power trips every evening"
 out = say("919000000001", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM1/Media/ME1")
-assert out == 'I heard: "The power trips every evening"\n\nQuestion 2 of 3\n\nHow many orders a week does that cost you?'
-sent = json.dumps(calls[-1][1:], ensure_ascii=False)
-assert "Cafe Bodega" in sent and "Owner Asha Naik" not in sent and "919000000001" not in sent and '"earn"' not in sent and "horizon" not in sent
+assert out == 'I heard: "The power trips every evening"\n\nQuestion 3 of 3\n\n' + rehearse.IDEA_ASK and "first to answer" not in out and "Delivery scooter" not in out
+assert whatsapp.get_state("919000000001")[1]["idea_when"] == "before_ideas"
 
 # --- move 3: what you think of these. Yes or no and why, in a fixed form, with no rupees of the share in the question
 # every owner is asked for its own idea BEFORE it is shown anyone else's: an answer given after would be shaped by them
-out = say("919000000001", "About ten")
-assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK and "first to answer" not in out and "Delivery scooter" not in out
-assert whatsapp.get_state("919000000001")[1]["idea_when"] == "before_ideas"
 out = say("919000000001", "A generator we can all book")
+sent = json.dumps(calls[-1][1:], ensure_ascii=False)                       # what the model is told when it picks which ideas to ask about
+assert "Cafe Bodega" in sent and "Owner Asha Naik" not in sent and "919000000001" not in sent and '"earn"' not in sent and "horizon" not in sent
 assert out.startswith("Thank you. Now here is 1 idea for the fund. It was written by AI from what businesses said they need.\n\nIdea 1 of 1") and "other businesses" not in out
 # the line before the ideas is true for any mix of sources, and never says which idea is whose
 _mk = lambda *src: [{"source": x} for x in src]      # noqa: E731
@@ -175,12 +177,15 @@ d = interview.dataset(con, POOL)
 assert d[0]["record"]["idea"] == "A generator we can all book" and d[0]["record"]["idea_when"] == "before_ideas"
 assert len(d) == 1 and d[0]["node"] == CAFE and d[0]["status"] == "confirmed" and d[0]["sliders_before"] == MINE and d[0]["voice_turns"] == 1 and d[0]["quotable"]
 rec = d[0]["record"]
-assert rec["kind"] == "three_moves" and rec["open"] == ["The power trips every evening", "About ten"] and rec["changes"] == ["We are five people now, not three"]
+assert rec["kind"] == "three_moves" and rec["open"] == ["About ten", "The power trips every evening"] and rec["changes"] == ["We are five people now, not three"]
 assert rec["probes"] == [{"proposal": "p16_2", "title": "Delivery scooter", "answer": "yes", "said": "depends who runs it / Yes, if someone local runs it",
                           "share_rupees": 60000, "backers_then": 0, "saw_count": False, "source": "twin", "chosen_because": "delivers orders"}]
 assert [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"] and d[0]["turns"][-1]["text"] == out and "name" not in d[0]
 kinds = [x["purpose"] for x in db.rows(con.execute("SELECT purpose FROM ai_calls WHERE ok=1").fetchall())]
-assert kinds.count("rehearse_follow") == 1 and kinds.count("rehearse_choose") == 1
+assert kinds.count("rehearse_follow") == 0 and kinds.count("rehearse_choose") == 1           # no AI follow-up question any more
+assert rec["questions"][0].startswith("You told us you need:") and rec["questions"][1].startswith("What do you have that another business could use")
+assert rec["share_answer"] == "The power trips every evening"                               # whatever was said to the sharing question, kept by itself
+assert core.twin_answers_of(con, biz["Cafe Bodega"][1]["id"]).get("share:" + CAFE) or db.row(con.execute("SELECT answer FROM twin_answers WHERE kind='share' AND node_id=?", (CAFE,)).fetchone())["answer"] == "The power trips every evening"
 
 # --- a question put to everyone still comes first; the conversation is offered after -----------------------------
 tre = whatsapp.recognise("919000000200", None)
@@ -220,8 +225,8 @@ assert "Rehearsal as business 4: all 3 others have answered" in out and "describ
 out = say("919000000200", "Kokum Press in Aldona, we print menus and labels, three of us, we have a spare room")
 assert "Name: Kokum Press" in out and "Needs: not said" in out and "Could share: a spare room" in out and "Reply OK" in out
 assert "Needs: a cutter" in say("919000000200", "we need a cutter")
-assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
-assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nHow many orders a week does that cost you?"
+assert say("919000000200", "ok") == 'Question 1 of 3\n\nYou told us you need:\n"a cutter"\n\nHow do you manage without it today?'
+assert say("919000000200", "Cutting by hand takes all day") == 'Question 2 of 3\n\nYou told us you could share:\n"a spare room"\n\nWhen is it free, and what would you like in return?'
 assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
 out = say("919000000200", "A shared cutter")
 assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "said yes" not in out
@@ -248,7 +253,7 @@ assert say("919000000200", "TRY anjuna").startswith("Rehearsal as Anjuna Bakes."
 say("919000000200", "cancel")
 out = say("919000000200", "TRY AS mapusa")
 assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
-assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
+assert say("919000000200", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?'
 say("919000000200", "Paper prices"); say("919000000200", "Every week"); out = say("919000000200", "A paper order")
 assert "Idea 1 of 2" in out                                               # Mapusa Print backs neither, so both the model chose are asked
 say("919000000200", "cancel")
@@ -287,6 +292,19 @@ whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not 
 assert rehearse.DONE in say("919000000003", "yes")
 rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Anjuna Bakes"][0])["record"]
 assert rec["idea"] is None and rec["idea_when"] is None
+
+# --- how sign-up answers read when shown back: long or joined ones are clipped at a word, missing ones get a plain question
+_long = "equipment; marketing; " + "a bigger oven and a second fridge and a dough mixer and a delivery scooter and help with GST and a new signboard, " * 3
+_q = rehearse.need_question({"need": _long})
+assert _q.startswith('You told us you need:\n"equipment; marketing; a bigger oven') and _q.endswith('…"\n\nHow do you manage without it today?') and len(_q) < 260 and "  " not in _q
+assert rehearse.need_question({"need": "AC\n\nand   a fan"}) == 'You told us you need:\n"AC and a fan"\n\nHow do you manage without it today?'
+assert rehearse.need_question({"need": None}) == rehearse.NEED_BLANK == "What would help your business most right now?"
+assert rehearse.share_question({"offer": "space; staff time"}) == 'You told us you could share:\n"space; staff time"\n\nWhen is it free, and what would you like in return?'
+assert rehearse.share_question({}) == rehearse.SHARE_BLANK
+assert rehearse.need_question({"need": "एक बड़ा ओवन"}) == 'You told us you need:\n"एक बड़ा ओवन"\n\nHow do you manage without it today?'     # their words, in their language
+# a conversation begun with the earlier first question keeps saying so in its record
+assert rehearse.record({"profile": {}, "open": ["labour", "every day"], "q2": "How often?", "probes": []})["questions"] == [rehearse.OPEN_1, "How often?"]
+assert rehearse.record({"profile": {}, "open": ["labour", "every day"], "q2": "How often?", "probes": []})["share_answer"] is None
 
 # --- an idea is described to an owner by what it is, never by the lines a draft carries about where it came from ---------
 _draft = ("Suggested from what Mandrem Tailors said it needs, as something businesses could share. Nobody owns it yet: lead it if you'll "

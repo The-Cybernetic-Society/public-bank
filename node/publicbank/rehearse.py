@@ -38,7 +38,31 @@ POSITIONS = ("first", "middle", "last")
 DONE = ("Thank you. I have saved your answers. They help decide what goes to the vote. When all businesses have answered, "
         "everyone votes together. To add something later, reply TALK. If something is wrong, reply FLAG and tell me.")
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
-OPEN_1 = "What costs your business the most time or money right now?"
+OPEN_1 = "What costs your business the most time or money right now?"      # the first question until 1 Jan; kept for records made with it
+# The first two questions start from what the owner already told us when registering: what the business needs, and what it
+# could share. Asking a general question again ignored those answers. The owner's own words are shown back, clipped if long.
+NEED_ASK = 'You told us you need:\n"{words}"\n\nHow do you manage without it today?'
+NEED_BLANK = "What would help your business most right now?"
+SHARE_ASK = 'You told us you could share:\n"{words}"\n\nWhen is it free, and what would you like in return?'
+SHARE_BLANK = "What do you have that another business could use sometimes? For example space, a tool, a vehicle, a skill or spare stock."
+
+
+def _clip(words: str, n: int = 160) -> str:
+    """Someone's own words for quoting back: one line, and cut at a word with … when long (a need may be several joined)."""
+    words = " ".join(str(words or "").split())
+    if len(words) <= n:
+        return words
+    return words[:n].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+def need_question(profile: dict) -> str:
+    words = _clip(profile.get("need"))
+    return NEED_ASK.replace("{words}", words) if words else NEED_BLANK
+
+
+def share_question(profile: dict) -> str:
+    words = _clip(profile.get("offer"))
+    return SHARE_ASK.replace("{words}", words) if words else SHARE_BLANK
 IDEA_ASK = "The fund can pay for one thing that you and other businesses share. What should it be?"
 FIRST_ASK = "You are the first to answer, so you start the list. " + IDEA_ASK
 # Every owner is asked IDEA_ASK, and before any idea from another business is shown: an answer given after seeing others'
@@ -215,8 +239,8 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     step = d["step"]
     if step in ("describe", "confirm"):
         if step == "confirm" and text.lower().strip(" .!") in interview.YES | {"ok", "okay"}:
-            d["step"] = "open1"
-            return d, "Question 1 of 3\n\n" + OPEN_1
+            d["step"], d["q1"] = "open1", need_question(d["profile"])
+            return d, "Question 1 of 3\n\n" + d["q1"]
         said = (d.get("described", "") + "\n" + text).strip()
         out = interview._ask(con, "rehearse_profile", who, interview._turn_model(), PROFILE_SYSTEM, [{"role": "user", "content": said}], 500)
         d["described"], d["step"] = said, "confirm"
@@ -224,9 +248,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         return d, "Here is what I wrote:\n\n" + _profile_text(d["profile"]) + "\n\nIs this correct? Reply OK, or tell me what to change."
     if step == "open1":
         d["open"].append(text)
-        out = interview._ask(con, "rehearse_follow", who, interview._turn_model(), FOLLOW_SYSTEM,
-                             [{"role": "user", "content": json.dumps({"business": d["profile"], "they_said": text}, ensure_ascii=False)}], 300)
-        d["step"], d["q2"] = "open2", " ".join(str(out.get("say") or "").split())[:500] or "How often does that happen?"
+        d["step"], d["q2"], d["q2_kind"] = "open2", share_question(d["profile"]), "share"      # no model call: the question is fixed
         return d, "Question 2 of 3\n\n" + d["q2"]
     if step == "open2":
         d["open"].append(text)
@@ -318,7 +340,10 @@ def start_as(con, pool_id: str, node: dict, intro: str) -> tuple[dict, str]:
 def record(d: dict) -> dict:
     """What a finished conversation leaves behind: the profile as corrected, what was said unprompted, and a yes or no with
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
-    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
+    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"),
+            # what the two questions were (q1 is absent for a conversation begun with the earlier first question, OPEN_1), and the
+            # answer about sharing by itself, for finding swaps; None when the second question was the earlier AI follow-up
+            "questions": [d.get("q1") or OPEN_1, d.get("q2")], "share_answer": (d["open"][1] if d.get("q2_kind") == "share" and len(d["open"]) > 1 else None), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "saw_count": p.get("saw_count", True), "source": p.get("source"),
                         "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
@@ -334,7 +359,13 @@ def reply(con, who: str, d: dict, text: str, via: str = "text") -> tuple[dict | 
         return nd, say
     interview._add(con, iv, "owner", " ".join(text.split())[:2000], via)
     if nd is None:
-        interview._set(con, iv, status="confirmed", confirmed=json.dumps(record(d), ensure_ascii=False), reading=None)
+        rec = record(d)
+        interview._set(con, iv, status="confirmed", confirmed=json.dumps(rec, ensure_ascii=False), reading=None)
+        if rec.get("share_answer") and d.get("node"):
+            try:      # the same place the "what could you share" answers already go (twin_answers; kind share, so an earlier swap answer is not replaced)
+                core.record_twin_answer(con, who, d["node"], "share", d["node"], rec["share_answer"])
+            except Exception:
+                pass
         had, total = interview.progress(con, d["pool"])
         goal = int(os.environ.get("PB_TALK_GOAL", "0") or 0)
         say += f"\n\n{had} of {total} businesses have had their conversation." + (f" The vote opens at {goal}." if goal and had < goal else "")
