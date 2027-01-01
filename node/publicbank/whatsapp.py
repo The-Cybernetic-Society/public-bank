@@ -472,7 +472,7 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
     if not text:
         if stt.too_long:
             sender.text(phone, f"Sorry, I can only listen to about {stt.MAX_SECONDS // 60} minutes at a time. Please send it again in shorter voice notes, one after another."); return
-        sender.text(phone, "Sorry, I could not understand that voice note. Please send it again, or type your answer."); return
+        sender.text(phone, "Sorry, I couldn't understand that voice note. Please send it again, or type your answer."); return
     on_reply(phone, name, m, text, via="voice")
 
 
@@ -506,7 +506,7 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         clear_state(phone)
         if (st_c == "p16" and d_c.get("iv")) or st_c in ("iq", "iq_end"):
             # a real conversation keeps each answer as it is given, so "Nothing was saved" would not be true here
-            sender.text(phone, "Okay, I stopped. Your answers so far are kept. To go on, reply TALK. If you want them deleted, reply FLAG and tell us."); return
+            sender.text(phone, "Okay, I've stopped. Your answers so far are saved. To carry on, reply TALK. If you want them deleted, reply FLAG and tell us."); return
         sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
     if w in ("hi", "hello", "hey", "namaste", "namaskar") and _invited(m) and not get_state(phone)[0]:
         return start_talk(phone, m)                    # a greeting in answer to the first message starts the conversation
@@ -1455,8 +1455,8 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 LANGUAGES = "You can answer in Konkani, Hindi, Marathi, English or most other Indian languages."
 def talk_intro() -> str:
     """The first message of the conversation. It promises a look at other ideas only when the conversation shows them."""
-    return ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
-            "I will ask you 3 short questions. " + ("Then I will show you a few ideas and ask if your business would use them. " if rehearse.SHOW_IDEAS else "")
+    return ("Hi! I'm the AI assistant for the Goa Business Commons. I help work out how to spend the fund.\n\n"
+            "I've got 3 short questions for you. " + ("After that I'll show you a few ideas and ask if your business would use them. " if rehearse.SHOW_IDEAS else "")
             + "You can type or send a voice note. " + LANGUAGES + "\n\n" + rehearse.PROMISE)
 
 

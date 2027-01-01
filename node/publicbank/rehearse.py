@@ -35,8 +35,8 @@ from . import core, interview, places
 from .db import j, new_id, now, row, rows, tx
 
 POSITIONS = ("first", "middle", "last")
-DONE = ("Thank you. I have saved your answers. They help decide what goes to the vote. When all businesses have answered, "
-        "everyone votes together. To add something later, reply TALK. If something is wrong, reply FLAG and tell me.")
+DONE = ("Thanks! I've saved your answers. They help decide what goes to the vote. Once every business has answered, "
+        "everyone votes together. Want to add something later? Reply TALK. If something's wrong, reply FLAG and tell me.")
 # Are ideas from the board shown to an owner in this conversation, for a yes or no on each? Off since 1 Jan: the vote will
 # show every idea, from a business or written by AI, unlabelled and for the first time, and an owner who has already seen
 # some and said yes or no to them would not be voting fresh. With it off the conversation ends after the owner's own idea
@@ -121,7 +121,7 @@ FOLLOW_SYSTEM = (
     "an idea, and never give examples of what they could say. Never ask about income, health, family, religion, caste or politics. "
     "Never mention another business or what another business said.\n"
     "reply: when the owner asked a simple question about how this works, ONE or TWO short sentences that answer it using only the facts "
-    "given. Use the wording of the fact, and only the one or two facts that answer what was asked. If a fact says a thing is not decided yet, say exactly: That is not decided yet. If the facts do not cover it, reply exactly: I do not know that. Reply FLAG and a person will answer. Otherwise null. "
+    "given. Use the wording of the fact, and only the one or two facts that answer what was asked. If a fact says a thing is not decided yet, say exactly: That's not decided yet. If the facts do not cover it, reply exactly: I don't know that one. Reply FLAG and a person will answer. Otherwise null. "
     "Never comment on, praise or sum up what they said.\n"
     "belongs_to: need, share, idea or other: which fixed question the owner's latest message is really about. Owners often send the "
     "rest of an earlier answer as a new message.\n"
@@ -131,7 +131,8 @@ FOLLOW_SYSTEM = (
     "cost: 1, 2, 3 or 4, the cost of your ask (null when ask is null).\n"
     "want: a few words on what you want to learn by asking (never shown to the owner).\n"
     "changes: a few words on which possible swap, shared thing or decision the answer could change (never shown to the owner).\n\n"
-    "Use simple, common words and short sentences, with no idioms: many owners do not have English as a first language. Write in "
+    "Use simple, common words and short sentences, with no idioms: many owners do not have English as a first language. Sound like a "
+    "friendly person, not a form: short everyday forms such as I'm, it's and don't are fine. Warm, never clever, no slang. Write in "
     "the language the owner writes in.\n"
     'Answer with one JSON object and nothing else: {"ask": null or "the question", "reply": null or "the sentence", "belongs_to": "need", '
     '"cost": 2, "want": "...", "changes": "..."}.')
@@ -157,7 +158,7 @@ BUDGET = 10      # points of follow-ups in one conversation, on top of the three
                  # code counts it and refuses a question the budget cannot pay for. The owner never sees points.
 MOVE_ON = {"skip", "that's all", "thats all", "that is all", "nothing", "nothing else", "no", "next", "done", "enough", "bas", "bas itna hi", "no more",
            "i told you", "already told you", "i already said", "pass", "नहीं", "बस", "नको"}
-VOICE_LINE = "You can send a voice note. It is faster."
+VOICE_LINE = "You can send a voice note. It's faster."
 
 
 def _voice() -> str:
@@ -175,7 +176,7 @@ def _voice() -> str:
 # Owners are NOT told they can have something kept private, and the reply to such a request promises nothing: a model reads
 # these answers, and what a model will keep back cannot be promised. The mark is still made and still respected in code.
 PROMISE = "I may tell other businesses what you need or can share, without your name."
-KEPT = "Okay. I have noted that."
+KEPT = "Okay, I've noted that."
 # Said when the model cannot be asked: a plain request to keep something private, in the words owners would use.
 _PRIVATE = re.compile(r"\b(keep (this|that|it|everything|all)?\s*(just |only )?(private|secret|confidential|between us)|(do not|don'?t|dont|never) (share|tell|pass)"
                       r"|not for (others|other businesses)|kisi ko mat (batana|bolna)|private rakh)", re.I)
@@ -194,25 +195,25 @@ def _wants_private(text: str, f: dict) -> str | None:
 
 # What the model may use to answer an owner's question about how this works, and nothing else. Each line is taken from
 # something already public or already agreed, named beside it. A thing not decided is said to be not decided. A question
-# these do not cover gets "I do not know that. Reply FLAG and a person will answer."
+# these do not cover gets "I don't know that one. Reply FLAG and a person will answer."
 FACTS = [
     # is it a loan, do I get money
     ("This is a grant. It is not a loan. Nobody has to pay it back.",
      "the person who runs the fund, in writing, 1 Jan 2027: 'this is a pure grant. It's not a loan.'"),
     ("You do not have to pay anything to take part.",
      "the person who runs the fund, in writing, 1 Jan 2027: 'taking part is free.'"),
-    ("The fund does not give money to a business. It buys things that several businesses share, and it pays the seller directly.",
+    ("The fund doesn't give money to a business. It buys things that several businesses share, and it pays the seller directly.",
      "front page: 'A ₹5 lakh common fund for what Goan businesses buy and run together ... the businesses vote; the fund pays the vendor.'"),
-    ("This is not a bank and not a government scheme.",
+    ("This isn't a bank or a government scheme.",
      "privacy page: 'This is a private, independent pilot, not a bank or a government scheme.'"),
     # who decides
     ("The businesses decide by vote. Each business has one vote.",
      "front page: 'the businesses vote'; privacy page: 'to count one vote per business'"),
     ("The AI writes ideas from what businesses need. It never decides anything.",
      "front page: 'An AI drafts proposals from the needs ... It never decides anything.'"),
-    ("This chat is not the vote. The vote comes later.",
+    ("This chat isn't the vote. The vote comes later.",
      "status document: 'Nothing in the conversation is a vote.'; the video: 'The vote comes after.'"),
-    ("The date of the vote is not decided yet.",
+    ("The date of the vote isn't decided yet.",
      "status document: 'The vote follows, with no date promised yet.'"),
     ("The answers help decide which ideas go to the vote.",
      "status document: 'Answers are turned into candidate ideas'"),
@@ -224,16 +225,16 @@ FACTS = [
     ("I may tell other businesses what you need or can share, without your name.", "rehearse.PROMISE, said at the start of this conversation"),
     ("If we publish what we learn, we remove the names of people and businesses.",
      "privacy page, Research: 'In any research publication we remove names of people and businesses.'"),
-    ("We do not sell what you tell us. We do not use it for advertising.",
+    ("We don't sell what you tell us. We don't use it for advertising.",
      "privacy page: 'We do not sell it or use it for advertising.'"),
     ("The public board never shows a person's name, a phone number or an address.",
      "privacy page: 'They never show a person's name, a phone number, a street address, or a payment id.'"),
-    ("We keep the text of a voice note. We do not keep the recording.",
+    ("We keep the text of a voice note. We don't keep the recording.",
      "privacy page, Voice notes: 'we keep the text, not the recording'"),
     # who runs this, is this a person
     ("The Cybernetic Society runs the Goa Business Commons. It is a private, independent pilot.",
      "privacy page: 'Run by The Cybernetic Society. This is a private, independent pilot'"),
-    ("I am an AI assistant for the Commons. I am not a person.", "the conversation's own first line"),
+    ("I'm an AI assistant for the Commons. I'm not a person.", "the conversation's own first line"),
     ("To reach a person, reply FLAG and a few words.",
      "status document: 'FLAG and a few words sends a message straight to the person who checks the Commons.'"),
     # how to answer, how to stop
@@ -427,7 +428,7 @@ def _answer(text: str) -> str:
 
 
 def _recap(d: dict, b: dict) -> str:
-    lines = [f"Here is what I wrote for {d['profile'].get('name') or 'your business'}.", _profile_text(d["profile"])]
+    lines = [f"Here's what I wrote down for {d['profile'].get('name') or 'your business'}.", _profile_text(d["profile"])]
     if d.get("answers"):
         # every point the owner made, under the question it was about, whether it came as an answer, after a follow-up, or late
         for key, head in (("need", "About what you need, you said:"), ("share", "About what you could share, you said:"), ("idea", "Your idea:")):
@@ -458,7 +459,7 @@ def _recap(d: dict, b: dict) -> str:
         left = b["share"] - spent
         lines.append(f"Your share of the fund is {_rupees(b['share'])}. Here is how your answers would use it:\n" + "\n".join(rows_) + "\n"
                      + (f"{_rupees(left)} of your share is not used yet." if left >= 0 else f"That is {_rupees(-left)} more than your share. You may need to choose between them."))
-    lines.append("This is not the vote. It helps decide what everyone will vote on.\n\nIs this correct? Reply YES, or tell me what to change.")
+    lines.append("This isn't the vote. It helps decide what everyone will vote on.\n\nDid I get that right? Reply YES, or tell me what to change.")
     return "\n\n".join(lines)
 
 
@@ -477,7 +478,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         out = interview._ask(con, "rehearse_profile", who, interview._turn_model(), PROFILE_SYSTEM, [{"role": "user", "content": said}], 500)
         d["described"], d["step"] = said, "confirm"
         d["profile"] = {k: (" ".join(str(out.get(k)).split())[:300] if out.get(k) not in (None, "", "null") else None) for k, _ in FIELDS}
-        return d, "Here is what I wrote:\n\n" + _profile_text(d["profile"]) + "\n\nIs this correct? Reply OK, or tell me what to change."
+        return d, "Here's what I wrote down:\n\n" + _profile_text(d["profile"]) + "\n\nDid I get that right? Reply OK, or tell me what to change."
     lead = ""
     if step in STAGES:
         # one answer to a fixed question, or to a follow-up on it: keep it whole, then see whether anything is still missing
@@ -507,7 +508,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
             # belongs and ask the question again, once
             d["late_" + step] = 1
             answers.append({"q": f["belongs_to"], "kind": "late", "asked": main_q, "said": text})
-            return d, "Thank you. I added that.\n\n" + (f["reply"] + "\n\n" if f.get("reply") else "") + main_q
+            return d, "Thanks, I've added that.\n\n" + (f["reply"] + "\n\n" if f.get("reply") else "") + main_q
         ans = {"q": stage, "kind": "follow_up" if was_follow_up else "main", "asked": asked, "said": text}
         if was_follow_up:      # what the question cost, why it was asked, and how the owner took it: to fit the costs to real owners later
             meta = d.get("fu_meta") or {}
@@ -562,11 +563,11 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     if step == "recap":
         ok = text.lower().strip(" .!") in interview.YES
         if text.lower().strip(" .!") in {"no", "n", "nahi", "nahin", "na", "nako", "nope", "wrong", "नहीं", "नाही", "नको"}:
-            return d, "Sorry. What should I change? Tell me in your own words."      # a bare no is not a correction: ask for one
+            return d, "Sorry about that. What should I change? Tell me in your own words."      # a bare no is not a correction: ask for one
         if not ok:
             d.setdefault("changes", []).append(text)
         if d.get("iv"):
-            return None, ("" if ok else "Thank you. I added that in your words.\n\n") + DONE
+            return None, ("" if ok else "Thanks. I've added that in your words.\n\n") + DONE
         if ok:
             return None, "Rehearsal done. Nothing was saved to any business."
         return None, "Noted. In the real conversation that correction would be applied and shown back to you. Rehearsal done; nothing was saved."
@@ -596,8 +597,8 @@ def open_real(con, member_id: str, node: dict, pool: dict) -> tuple[dict, str]:
     prof = profile_of(con, node)
     d = {"pos": "last", "step": "confirm", "pool": pool["id"], "node": node["id"], "iv": iv_id, "profile": prof, "described": _profile_text(prof),
          "open": [], "probes": [], "i": 0}
-    d["last"] = ("First, this is what you told us when you registered:\n\n" + _profile_text(prof)
-                 + "\n\nIs this correct? Reply OK, or tell me what to change.")
+    d["last"] = ("First, here's what you told us when you signed up:\n\n" + _profile_text(prof)
+                 + "\n\nDid I get that right? Reply OK, or tell me what to change.")
     with tx(con):
         con.execute("INSERT INTO interviews (id,pool_id,node_id,member_id,status,rehearsal,model,sliders_before,reading,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                     (iv_id, pool["id"], node["id"], member_id, "open", 0, interview._turn_model(), json.dumps(before) if before else None,
@@ -612,8 +613,8 @@ def start_as(con, pool_id: str, node: dict, intro: str) -> tuple[dict, str]:
     prof = profile_of(con, node)
     d = {"pos": "last", "step": "confirm", "pool": pool_id, "node": node["id"], "profile": prof, "described": _profile_text(prof), "open": [], "probes": [], "i": 0}
     return d, (f"Rehearsal as {node['name']}. This is what its owner would see. Nothing is saved and nobody is messaged. CANCEL to stop.\n\n— — —\n\n"
-               + intro + "\n\nFirst, this is what you told us when you registered:\n\n" + _profile_text(prof)
-               + "\n\nIs this correct? Reply OK, or tell me what to change.")
+               + intro + "\n\nFirst, here's what you told us when you signed up:\n\n" + _profile_text(prof)
+               + "\n\nDid I get that right? Reply OK, or tell me what to change.")
 
 
 def record(d: dict) -> dict:

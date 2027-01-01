@@ -169,18 +169,18 @@ except core.PBError as e:
 
 # --- what the owner does next: TALK, or any answer at all, starts the conversation; the old menu is not shown ------
 out = say("919000000001", "ok")
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "Name: Aldona Print" in out
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Aldona Print" in out
 out = say("919000000002", "Hi")
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "Name: Betim Bakes" in out
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Betim Bakes" in out
 out = say("919000000005", "talk")                                                       # not verified: it still has its conversation
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "Name: Ella Looms" in out
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Ella Looms" in out
 assert "What would you like to do?" in say(BOSS, "hello")                               # someone never invited still gets the menu
 st = say(BOSS, "INVITE STATUS")
 assert "Wrote back since (3): Aldona Print, Betim Bakes, Ella Looms" in st and "Conversation started (3)" in st
 
 # --- STOP holds: with a full stop, with please; a later "thanks" does not opt the owner back in; nothing more is sent ----
 say("919000000003", "ok")                                                                # Chorao Cycles is mid-conversation
-assert say("919000000003", "Hello") .startswith("First, this is what you told us") or "Is this correct?" in say("919000000003", "hi")   # a greeting re-asks, no menu
+assert say("919000000003", "Hello") .startswith("First, here's what you told us") or "Did I get that right?" in say("919000000003", "hi")   # a greeting re-asks, no menu
 for words in ("Stop.", "please stop", "STOP!"):
     say("919000000003", "START"); say("919000000003", words)
     assert whatsapp.opted_out(whatsapp.member_for("919000000003")), words
@@ -195,7 +195,7 @@ assert not whatsapp.opted_out(whatsapp.member_for("919000000003"))
 # --- a need of two letters on the form does not break the owner's first message --------------------------------------
 a = core.apply(con, POOL, business="Goltim Glass", applicant="Owner Person", role="owner", phone="919000000007", about="glass", need="AC")
 out = say("919000000007", "talk")
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "Name: Goltim Glass" in out
+assert out.startswith("Hi! I'm the AI assistant for the Goa Business Commons.") and "Name: Goltim Glass" in out
 
 # --- a bare no to the recap asks what to change, and does not close the conversation ---------------------------------
 from publicbank import rehearse

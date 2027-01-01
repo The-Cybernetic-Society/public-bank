@@ -146,10 +146,13 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   five-part design (businesses, optimizer, twin, public works, audit) is in the pilot doc.
   HOW WE SPEAK TO BUSINESSES (20 Dec; a rule for every message a business can receive, fixed or written by a model). Many owners
   do not have English as a first language, and they owe us nothing. So: short sentences, one idea each. Common words; no idioms
-  ("has its say", "spoken for", "back it"), no contractions, no internal words (node, round, pool, vector, twin, ballot where "vote"
+  ("has its say", "spoken for", "back it"), no internal words (node, round, pool, vector, twin, ballot where "vote"
   will do; "idea" not "proposal"). Digits for numbers. Say what to do next in plain words ("Reply TALK to start"). When something
   fails it is our fault: say sorry, never count their mistakes or tell them their message was too long. Do not repeat the privacy
-  policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Any prompt that has a model
+  policy or anything they already agreed to. Do not explain our aims or methods. Warm, never clever. Since 1 Jan, a little more like a person talking: "Hi" not "Hello", "Thanks", and the common short forms
+  (I'm, I've, I'll, it's, don't, isn't, here's) where they read naturally; no slang, and not in every sentence. The three main
+  questions of the conversation and the lines approved for their content (the grant and free answers, the languages line, the line
+  about other businesses) keep their words. Any prompt that has a model
   write to an owner must carry the same instruction. `TRY AS <business name>` (treasurer) shows exactly what that owner would see.
   The first message (1 Jan; `invite.py`, WhatsApp `INVITE`, treasurer or coordinator). One approved line to every business, inside the
   notice template (`PB_WA_TEMPLATE`), asking it to reply TALK. The line is `invite.FIRST_MESSAGE` and nowhere else; `invite.WRAP` repeats
