@@ -206,16 +206,16 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   This model needs the API account to keep data 30 days; an account set to keep nothing is refused, and the conversation then runs
   with no follow-ups, so look at `ai_calls` after the first real conversation. Reply time on WhatsApp has not been measured.
   What owners are told about other businesses (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may tell other
-  businesses what you need or can share, without your name. They may still guess it is you. If you want something kept private, tell
-  me." Finding a swap means asking a second business a question it can answer, so the need or the thing is passed on, never the name.
-  An owner who asks for something to be kept private (the model's reading, `private`: this | earlier | all; plain words when the model
-  is down, `_PRIVATE`) is answered "Okay. I will keep that private."; the answer is marked `private` in `record.answers` (or
-  `record.private_all`), shown "(private)" in the recap, left out of `share_answer`/`twin_answers`, and every `learned` item that came
-  from it is marked too. A request made while answering yes or no on an idea is NOT caught yet. Anything built later that passes one
-  business's words to another must leave out what is marked. `tests/test_talk.py` also checks that nothing said in the conversation
-  appears on the front page, the board, the summary, the map, the answers feed or another business's own page. Older and unchanged:
-  the need from the SIGN-UP form is public under the business's name on the map, and an AI-written idea on the board names the
-  business whose need it came from.
+  businesses what you need or can share, without your name." Finding a swap means asking a second
+  business a question it can answer, so the need or the thing is passed on, never the name. Owners are NOT told they can have something
+  kept private, and no message promises it: a model reads the answers, and what a model keeps back cannot be promised. Behind the
+  scenes an owner who asks anyway (the model's reading, `private`: this | earlier | all; plain words when the model is down,
+  `_PRIVATE`) is answered only "Okay. I have noted that."; the answer is marked `private` in `record.answers` (or `record.private_all`),
+  left out of `share_answer`/`twin_answers`, and every `learned` item that came from it is marked too. A request made while answering
+  yes or no on an idea is NOT caught yet. Anything built later that passes one business's words to another must leave out what is
+  marked. `tests/test_talk.py` also checks that nothing said in the conversation appears on the front page, the board, the summary,
+  the map, the answers feed or another business's own page. Older and unchanged: the need from the SIGN-UP form is public under the
+  business's name on the map, and an AI-written idea on the board names the business whose need it came from.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
   (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed four at a time and joined in order (`stt._long`); over

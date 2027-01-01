@@ -1,6 +1,7 @@
 """The conversation: three moves over WhatsApp (who you are, what you need, what you think of these), what the model is and
 is not told, failure and pick-up, the record kept for the study, the treasurer's rehearsal, NO QUOTES, FLAG and cost."""
 import json
+import re
 import os
 import sys
 import tempfile
@@ -417,9 +418,10 @@ FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need"
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
 # --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
-assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == ("I may tell other businesses what you need or can share, without your name. "
-                                                                                 "They may still guess it is you. If you want something kept private, tell me.")
-assert any("without your name" in f for f, _ in rehearse.FACTS) and any("kept private, tell me" in f for f, _ in rehearse.FACTS)
+assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == "I may tell other businesses what you need or can share, without your name."
+assert any("without your name" in f for f, _ in rehearse.FACTS)
+# nothing an owner can be sent promises that something will be kept private: a model reads the answers, and that cannot be promised
+assert rehearse.KEPT == "Okay. I have noted that." and not any(re.search(r"(keep|kept|stay)\w* (that |it |this )?(private|secret)|will not tell", x.lower()) for x in [rehearse.PROMISE, rehearse.KEPT, whatsapp.TALK_INTRO] + [f for f, _ in rehearse.FACTS])
 # an owner asks for something to be kept private: it is marked on the answer, said back, left out of what is kept for finding swaps,
 # and carried onto what was learned from it. By the model's reading, and by plain words when the model is down.
 dp = {"step": "open2", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": "space"}, "open": ["by hand"], "probes": [], "q1": "q", "q2": "What exactly, and when is it free?",
@@ -427,7 +429,7 @@ dp = {"step": "open2", "pos": "last", "pool": POOL, "node": a4["node_id"], "prof
 FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "share", "private": "this"}]
 d1, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "the back room is empty because we owe rent. keep that private")
 assert said.startswith(rehearse.KEPT + "\n\nQuestion 3 of 3") and d1["answers"][-1]["private"] is True and "private" not in d1["answers"][0]
-assert rehearse.record(dict(d1, probes=[]))["share_answer"] is None and "(private)" in rehearse._recap(dict(d1, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
+assert rehearse.record(dict(d1, probes=[]))["share_answer"] is None and "private)" not in rehearse._recap(dict(d1, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
 FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "other", "private": "earlier"}]
 d2, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "please do not tell anyone that")
 assert said == rehearse.KEPT + "\n\nWhat exactly, and when is it free?" and d2["answers"][0]["private"] is True and len(d2["answers"]) == 1 and d2["step"] == "open2"

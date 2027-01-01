@@ -119,7 +119,7 @@ FOLLOW_SYSTEM = (
     "rest of an earlier answer as a new message.\n"
     "private: when the owner asks for something to be kept private or not shared: \"this\" if it is about what is in this message, "
     "\"earlier\" if the message only asks that something said before be kept private, \"all\" if it is about everything. Otherwise null. "
-    "Do not ask why, and do not ask about it again.\n"
+    "Do not ask why, and do not ask about it again. Never say or promise that something will be kept private or secret: the system notes the request and says so.\n"
     "cost: 1, 2, 3 or 4, the cost of your ask (null when ask is null).\n"
     "want: a few words on what you want to learn by asking (never shown to the owner).\n"
     "changes: a few words on which possible swap, shared thing or decision the answer could change (never shown to the owner).\n\n"
@@ -160,13 +160,14 @@ def _voice() -> str:
 
 # What an owner is told at the start about what it says here and the other businesses. Finding a swap means asking a second
 # business a question it can answer ("do you have someone who can pack at 5 in the morning?"), so what a business needs or can
-# share may be passed on, without its name; among fifteen a business may still be guessed, and the line says so. What an owner
+# share may be passed on, without its name (among fifteen a business may still be guessed; the line does not say so). What an owner
 # asks to keep private is marked on the answer itself (`private`, or `private_all` for the whole conversation), is left out of
 # what is kept for finding swaps, and marks every item of `learned` that came from it. Anything built later that passes one
 # business's words to another must leave out what is marked, and must never give the name.
-PROMISE = ("I may tell other businesses what you need or can share, without your name. They may still guess it is you. "
-           "If you want something kept private, tell me.")
-KEPT = "Okay. I will keep that private."
+# Owners are NOT told they can have something kept private, and the reply to such a request promises nothing: a model reads
+# these answers, and what a model will keep back cannot be promised. The mark is still made and still respected in code.
+PROMISE = "I may tell other businesses what you need or can share, without your name."
+KEPT = "Okay. I have noted that."
 # Said when the model cannot be asked: a plain request to keep something private, in the words owners would use.
 _PRIVATE = re.compile(r"\b(keep (this|that|it|everything|all)?\s*(just |only )?(private|secret|confidential|between us)|(do not|don'?t|dont|never) (share|tell|pass)"
                       r"|not for (others|other businesses)|kisi ko mat (batana|bolna)|private rakh)", re.I)
@@ -212,8 +213,7 @@ FACTS = [
     # who sees my answers
     ("The people who run the Commons read your answers, and software does too. We study them to learn how a shared fund works.",
      "privacy page, Research: 'conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software'"),
-    ("I may tell other businesses what you need or can share, without your name. They may still guess it is you.", "rehearse.PROMISE, said at the start of this conversation"),
-    ("If you want something kept private, tell me. I will mark it, and it is not passed to other businesses.", "rehearse.PROMISE; the `private` mark on an answer"),
+    ("I may tell other businesses what you need or can share, without your name.", "rehearse.PROMISE, said at the start of this conversation"),
     ("If we publish what we learn, we remove the names of people and businesses.",
      "privacy page, Research: 'In any research publication we remove names of people and businesses.'"),
     ("We do not sell what you tell us. We do not use it for advertising.",
@@ -423,7 +423,7 @@ def _recap(d: dict, b: dict) -> str:
     if d.get("answers"):
         # every point the owner made, under the question it was about, whether it came as an answer, after a follow-up, or late
         for key, head in (("need", "About what you need, you said:"), ("share", "About what you could share, you said:"), ("idea", "Your idea:")):
-            pts = [f"- {a['said']}" + (" (private)" if a.get("private") else "") for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
+            pts = [f"- {a['said']}" for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
             if pts:
                 lines.append(head + "\n" + "\n".join(pts))
     else:                                                 # a conversation begun before answers were kept one by one
