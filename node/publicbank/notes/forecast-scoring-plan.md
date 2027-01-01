@@ -25,6 +25,9 @@ A forecast is a chance, from 2% to 98%, that a yes-or-no question will be answer
 Whether a purchase arrives is one question about the proposal. The four questions about use assume it did. A late
 delivery is then one miss for the twin, not one miss for every business that would have used it.
 
+"Any of its points" means any support on the ballot as it is run: a tick on a tick ballot, more than zero points on a
+points ballot.
+
 No rupee amounts are forecast in the first round.
 
 ## 2. Who forecasts

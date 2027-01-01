@@ -13,7 +13,8 @@ copying the answers into `OUT/answers/`). The ForecastBench questions themselves
 Forecasting Research Institute).
 
 How the model was asked: the service calls the API one forecast at a time. Here, to stay off the paid API, each run was answered by
-a separate Claude session (Fable 5.2) reading a file of prompts: sixteen businesses, or sixty questions, per session. Each session
+a separate Claude session reading a file of prompts. The sessions were configured for Fable 5.2; which model served each one
+was not recorded, and a fallback to another model cannot be ruled out. Each session read sixteen businesses, or sixty questions, per session. Each session
 was told to use no search and no code, and reported that it had not; that was not independently enforced. Answering in batches is
 not the same as answering alone, so run-to-run spread here is probably understated. One town's `nobase` condition and one of its
 three `full` runs are missing because the session quota ran out.
