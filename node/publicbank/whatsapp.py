@@ -663,7 +663,7 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     if w in ("contribute", "pledge"):
         if st == "checkin": clear_state(phone)
         return contribute(phone, m, rest.strip())
-    if w == "next":
+    if w == "next" and not rest.strip():               # the whole message: "next week maybe" must not move a round on
         if st == "checkin": clear_state(phone)
         return nxt(phone, m)
     if w in ("receipt", "receipts"):
@@ -1293,6 +1293,7 @@ def contribute(phone: str, m: dict | None, amount: str) -> None:
         sender.text(phone, "Reply CONTRIBUTE and the amount in rupees, e.g. CONTRIBUTE 500."); return
     node = mine[0]
     try:
+        core.require_verified_actor(con, node["id"], m["id"])       # a typed amount raises what the vote hands out: not from an unverified business
         core.contribute(con, node["id"], v * 100, member_id=m["id"])
     except core.PBError as e:
         sender.text(phone, err_text(e)); return

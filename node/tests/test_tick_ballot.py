@@ -77,7 +77,8 @@ for trial in range(300):
     # Voter share cap & supporters-only invariant
     for v in voters:
         rec = receipts.get(v, {})
-        assert sum(rec.values()) <= share, f"trial {trial}: voter {v} charged {sum(rec.values())} > share {share}"
+        # shares are exact fractions of a paisa; a receipt is in whole paise, so it may sit up to a paisa above the floored share
+        assert sum(rec.values()) <= share + 1, f"trial {trial}: voter {v} charged {sum(rec.values())} > share {share}"
         for pid, ch in rec.items():
             assert ch > 0
             assert pid in ticks_by_voter[v], f"trial {trial}: non-supporter {v} charged for {pid}"
@@ -508,5 +509,19 @@ assert con.execute("SELECT COUNT(*) FROM tick_ballots WHERE round_id=? AND membe
 assert core.ballot_hash(con, rnd_mp["id"]) != hash_before_rm
 # Member oc remains intact in p1
 assert core.node_in_tree(con, p1["id"], oc["id"])["id"] == p1["id"]
+
+
+# --- exact shares: 15 voters and ₹5,00,000 is 33,333.33 each; flooring that to whole paise refused ideas the voters could pay for ---
+_v15 = [f"m_{i:02d}" for i in range(15)]
+_one = [{"id": "p_all", "title": "Everything", "ideal_paise": 500000_00}]
+_amt, _rec, _un, _ = tick_ballot._pure_equal_shares(_one, [{"member_id": v, "picks": ["p_all"]} for v in _v15], 500000_00)
+assert _amt == {"p_all": 500000_00} and _un == 0 and sum(r["p_all"] for r in _rec.values()) == 500000_00, (_amt, _un)
+_two = [{"id": "p_a", "title": "A", "ideal_paise": 100000_00}]
+_amt, _rec, _un, _ = tick_ballot._pure_equal_shares(_two, [{"member_id": v, "picks": ["p_a"] if i < 3 else []} for i, v in enumerate(_v15)], 500000_00)
+assert _amt == {"p_a": 100000_00}, _amt                      # 3 of 15 hold exactly ₹1,00,000 between them
+_three = [{"id": "p_big", "title": "Big", "ideal_paise": 200000_00}, {"id": "p_small", "title": "Small", "ideal_paise": 150000_00}]
+_b = [{"member_id": v, "picks": ["p_big"] if i < 6 else (["p_small"] if i < 11 else [])} for i, v in enumerate(_v15)]
+_amt, _, _, _ = tick_ballot._pure_equal_shares(_three, _b, 500000_00)
+assert _amt == {"p_big": 200000_00, "p_small": 150000_00}, _amt   # 6 hold ₹2,00,000 and 5 hold ₹1,66,666: both are paid for
 
 print("TICK BALLOT OK · 300 random rounds · 3x60 tie-breaks · guards · parser · full journey · hash preserved")

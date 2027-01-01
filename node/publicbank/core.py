@@ -447,6 +447,8 @@ def can_ballot(con, rnd: dict, member_id: str) -> bool:
         return False
     if via["id"] != rnd["node_id"] and get_node(con, rnd["node_id"]).get("pool_vote") == "nodes":
         return is_role(con, via["id"], member_id, ("coordinator",)) and via["id"] in {k["id"] for k in affected_children(con, rnd["node_id"])}
+    if via["id"] == rnd["node_id"] and get_node(con, rnd["node_id"]).get("pool_vote") == "nodes" and children(con, rnd["node_id"]):
+        return False      # one vote per business: whoever runs the pool (its treasurer, its coordinator) holds no ballot of their own
     return True
 
 

@@ -39,6 +39,8 @@ def submit_tick_ballot(con, round_id: str, member_id: str, proposal_ids: Iterabl
     via = core.require_verified_actor(con, rnd["node_id"], member_id)
     node = core.get_node(con, rnd["node_id"])
     one_per_node = via["id"] != rnd["node_id"] and node.get("pool_vote") == "nodes"
+    if via["id"] == rnd["node_id"] and node.get("pool_vote") == "nodes" and core.children(con, node["id"]):
+        raise core.PBError("node_votes_by_coordinator", node["name"])      # the pool's own treasurer or coordinator has no ballot
     if one_per_node and not core.is_role(con, via["id"], member_id, ("coordinator",)):
         raise core.PBError("node_votes_by_coordinator", via["name"])
     valid_ids = {p["id"] for p in core.eligible_proposals(con, round_id)}
@@ -75,11 +77,12 @@ def _pure_equal_shares(
     if budget_paise <= 0 or not ballots or not proposals:
         return amounts, {}, max(0, int(budget_paise)), ["No ticked ideas funded."]
 
+    # Balances are exact fractions of a paisa. Flooring each share to a whole paisa (5,00,000 / 15 = 33,333.33) left the
+    # voters a few paise short of an idea they could exactly afford between them, and the idea was refused.
     n_voters = len(ballots)
-    share = budget_paise // n_voters
-    dust = budget_paise - share * n_voters
-    bal = {b["member_id"]: share for b in ballots}
+    bal = {b["member_id"]: Fraction(budget_paise, n_voters) for b in ballots}
     receipts: dict[str, dict[str, int]] = {b["member_id"]: {} for b in ballots}
+    owed = {b["member_id"]: Fraction(0) for b in ballots}
 
     prop_ids = {p["id"] for p in proposals}
     supporters: dict[str, list[str]] = {p["id"]: [] for p in proposals}
@@ -99,39 +102,38 @@ def _pure_equal_shares(
             if sum(b for b, _ in active) < cost:
                 continue
             k = len(active)
-            prefix = 0
-            t_split = 0
-            rem_val = left_val = 0
+            prefix = Fraction(0)
+            per = None                                   # the most any one supporter pays: the poorer pay all they have, the rest this
             for t, (b_val, _) in enumerate(active):
-                rem = cost - prefix
-                left = k - t
-                if rem <= b_val * left:
-                    t_split, rem_val, left_val = t, rem, left
+                if cost - prefix <= b_val * (k - t):
+                    per = (cost - prefix) / (k - t)
                     break
                 prefix += b_val
-            key = (Fraction(rem_val, left_val * cost), -len(sups), cost, p.get("title", pid).lower(), pid)
+            key = (per / cost, -len(sups), cost, p.get("title", pid).lower(), pid)
             if best is None or key < best[0]:
-                best = (key, p, t_split, rem_val, left_val, active)
+                best = (key, p, per, active)
         if best is None:
             break
-        _, chosen, t_split, rem_val, left_val, active = best
+        _, chosen, per, active = best
         pid = chosen["id"]
         cost = _prop_cost(chosen)
-        q, r = divmod(rem_val, left_val)
-        charges: dict[str, int] = {}
-        for _, m in active[:t_split]:
-            charges[m] = bal[m]
-        for idx, (_, m) in enumerate(sorted(active[t_split:], key=lambda x: (-x[0], x[1]))):
-            charges[m] = q + (1 if idx < r else 0)
-        for m, ch in charges.items():
+        exact = {m: min(b_val, per) for b_val, m in active}
+        for m, ch in exact.items():
+            bal[m] -= ch
+        # the receipt is in whole paise and adds up to the cost exactly: round down, then hand out what is left by largest remainder
+        whole = {m: int(ch) for m, ch in exact.items()}
+        for m in sorted(exact, key=lambda m: (-(owed[m] + exact[m] - whole[m]), m))[: cost - sum(whole.values())]:
+            whole[m] += 1
+        for m in exact:
+            owed[m] += exact[m] - whole[m]              # carried, so a voter's receipts stay within a paisa or two of what it truly paid
+        for m, ch in whole.items():
             if ch > 0:
-                bal[m] -= ch
                 receipts[m][pid] = ch
         amounts[pid] = cost
         remaining.remove(chosen)
 
     clean_receipts = {m: rec for m, rec in receipts.items() if rec}
-    unspent = dust + sum(bal.values())
+    unspent = budget_paise - sum(amounts.values())
     funded_n = sum(1 for v in amounts.values() if v > 0)
     notes = [f"Pure Equal Shares funded {funded_n} of {len(proposals)} ideas; {convo.rupees(unspent)} unspent."]
     return amounts, clean_receipts, unspent, notes
@@ -146,6 +148,8 @@ def _is_valid_tick_voter(con, rnd: dict, member_id: str) -> bool:
     node = core.get_node(con, rnd["node_id"])
     if via["id"] != rnd["node_id"] and node.get("pool_vote") == "nodes":
         return core.is_role(con, via["id"], member_id, ("coordinator",))
+    if node.get("pool_vote") == "nodes" and core.children(con, node["id"]):
+        return False
     return True
 
 
