@@ -497,8 +497,10 @@ assert out.startswith("Here's what I wrote down for Anjuna Threads") and "Idea 1
 assert "Your idea:\n- one cutting table for all the tailors" in out and "Your share of the fund" not in out and "Did I get that right? Reply YES" in out
 assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose          # the model is not asked to pick ideas either
 out = say(S5, "yes")
-assert out.startswith("Thanks! I've saved your answers.") and "In the vote, ideas from businesses will be mixed with the same number of ideas written by AI." in out
-assert any(f == rehearse.MIXED for f, _ in rehearse.FACTS)
+assert out.startswith("Thanks! I've saved your answers.") and "written by AI" not in out          # the closing message is unchanged
+fl = [f for f, _ in rehearse.FACTS]                                                                # how the vote works is a fact the assistant may answer from
+assert any("equal share of the fund, about ₹33,000" in f for f in fl) and any("say yes to every idea your business would use" in f for f in fl)
+assert any("Your share only goes to ideas you said yes to." in f for f in fl) and any("half were written by AI. We say which is which after the vote." in f for f in fl)
 rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"])["record"]
 assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
 rehearse.SHOW_IDEAS = True

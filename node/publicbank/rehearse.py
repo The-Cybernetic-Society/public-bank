@@ -35,10 +35,8 @@ from . import core, interview, places
 from .db import j, new_id, now, row, rows, tx
 
 POSITIONS = ("first", "middle", "last")
-# Said to every owner at the end of the conversation, and a fact the assistant may answer from: what the ballot will hold.
-MIXED = "In the vote, ideas from businesses will be mixed with the same number of ideas written by AI."
 DONE = ("Thanks! I've saved your answers. They help decide what goes to the vote. Once every business has answered, "
-        "everyone votes together. " + MIXED + " Want to add something later? Reply TALK. If something's wrong, reply FLAG and tell me.")
+        "everyone votes together. Want to add something later? Reply TALK. If something's wrong, reply FLAG and tell me.")
 # Are ideas from the board shown to an owner in this conversation, for a yes or no on each? Off since 1 Jan: the vote will
 # show every idea, from a business or written by AI, unlabelled and for the first time, and an owner who has already seen
 # some and said yes or no to them would not be voting fresh. With it off the conversation ends after the owner's own idea
@@ -214,7 +212,15 @@ FACTS = [
     # who decides
     ("The businesses decide by vote. Each business has one vote.",
      "front page: 'the businesses vote'; privacy page: 'to count one vote per business'"),
-    (MIXED, "the person who runs the fund, in writing, 1 Jan 2027: 'we're going to mix an equal number of AI-generated proposals into the ballot'"),
+    # how the vote will work (said to everyone in the group by the person who runs the fund, 1 Jan 2027)
+    ("In the vote, each business has an equal share of the fund, about ₹33,000.",
+     "the person who runs the fund, 1 Jan 2027: 'they all have 33,000 rupees essentially each'"),
+    ("In the vote, you say yes to every idea your business would use.",
+     "the person who runs the fund, 1 Jan 2027, the message to the group on how the vote works"),
+    ("An idea is paid for when the businesses that said yes can cover its cost together from their shares. Your share only goes to ideas you said yes to.",
+     "the person who runs the fund, 1 Jan 2027, the message to the group on how the vote works"),
+    ("In the vote, half the ideas come from businesses and half were written by AI. We say which is which after the vote.",
+     "the person who runs the fund, 1 Jan 2027: 'half the ideas will be AI written'"),
     ("The AI writes ideas from what businesses need. It never decides anything.",
      "front page: 'An AI drafts proposals from the needs ... It never decides anything.'"),
     ("This chat isn't the vote. The vote comes later.",
