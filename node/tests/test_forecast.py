@@ -92,6 +92,19 @@ d, say = rehearse._step(con, "t", d, "No, we deliver on foot")
 assert d["step"] == "recap" and "- An inverter two years ago, still running" in say and "- About 2000 rupees" in say
 rec = rehearse.record(d)
 assert rec["last_buy"].startswith("An inverter") and rec["cost_size"] == "About 2000 rupees" and rec["probes"][0]["answer"] == "no"
+os.environ["PB_TALK_BASELINE"] = "3"      # and the sales question, last, which an owner may skip
+interview.model = lambda m, system, messages, mx: json.dumps({"say": "How many evenings a week?"})
+d3, say = rehearse._step(con, "t", state(), "The power trips")
+assert say.startswith("Question 2 of 5")
+d3, say = rehearse._step(con, "t", d3, "About 2000 rupees")
+d3, say = rehearse._step(con, "t", d3, "Three evenings")
+d3, say = rehearse._step(con, "t", d3, "An inverter")
+assert say == "Question 5 of 5\n\n" + rehearse.SALES and d3["step"] == "sales"
+interview.model = lambda m, system, messages, mx: json.dumps({"probes": []})
+d4, say = rehearse._step(con, "t", json.loads(json.dumps(d3)), "Skip")
+assert d4["step"] == "recap" and d4["sales"] is None and rehearse.record(d4)["sales"] is None
+d4, say = rehearse._step(con, "t", d3, "Around 40000 in the season")
+assert "- Around 40000 in the season" in say and rehearse.record(d4)["sales"] == "Around 40000 in the season"
 os.environ.pop("PB_TALK_BASELINE")
 with db.tx(con):      # the tailor's finished conversation, as the service would have kept it
     con.execute("INSERT INTO interviews (id,pool_id,node_id,member_id,status,rehearsal,model,confirmed,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",

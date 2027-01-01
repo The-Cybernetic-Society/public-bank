@@ -157,7 +157,7 @@ def evidence(con, pool_id: str, node: dict, props: list[dict]) -> dict:
                           "asked_would_you_use_it": s.get("answer"), "it_said": (s.get("said") or None)})
     return {"business": {"profile": rec.get("profile") or rehearse.profile_of(con, node), "in_its_own_words": rec.get("open") or [],
                          "what_that_costs_in_a_week": rec.get("cost_size"), "last_thing_it_paid_for_and_whether_it_still_uses_it": rec.get("last_buy"),
-                         "what_it_would_propose": rec.get("idea"), "had_its_conversation": bool(rec)},
+                         "what_it_sells_in_a_week": rec.get("sales"), "what_it_would_propose": rec.get("idea"), "had_its_conversation": bool(rec)},
             "businesses_in_the_fund": len(core.children(con, pool_id)), "proposals": out_props}
 
 

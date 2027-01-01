@@ -198,8 +198,8 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   `score` (sealed forecasts only; refuses on a broken seal). Tables `forecasts`, `forecast_seals`, `forecast_outcomes`. The plan it
   carries out is `notes/forecast-scoring-plan.md`, whose hash goes into every seal: do not edit that file once a round has been sealed
   under it. Nothing here messages anyone or touches a ballot. Not wired to WhatsApp or to any page: making, sealing and revealing are
-  run by hand (`python -m publicbank.forecast`). `PB_TALK_BASELINE` (unset = off; 1 = `rehearse.LAST_BUY`; 2 = also `COST_SIZE`) adds
-  fixed baseline questions to the conversation; the record gains `last_buy` and `cost_size`. Do not switch it on before the wording is
+  run by hand (`python -m publicbank.forecast`). `PB_TALK_BASELINE` (unset = off; 1 = `rehearse.LAST_BUY`; 2 = also `COST_SIZE`; 3 = also `SALES`, which the owner may SKIP; RD said on 31 Dec that sales may be asked. The model-written follow-up still may not ask about income) adds
+  fixed baseline questions to the conversation; the record gains `last_buy`, `cost_size` and `sales`. Do not switch it on before the wording is
   approved. `experiments/forecasting/` has the power simulation, the made-up towns and the ForecastBench back-test. `tests/test_forecast.py`.
 - `publicbank/setup_businesses.py` — seed a business federation: pool + one node per business + owner cards.
 - `publicbank/twin.py` — needs → draft proposals in the pool's round. Plain stem-overlap grouping by default; with
