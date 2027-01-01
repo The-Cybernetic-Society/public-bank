@@ -102,9 +102,9 @@ d3, say = rehearse._step(con, "t", d3, "An inverter")
 assert say == "Question 5 of 5\n\n" + rehearse.SALES and d3["step"] == "sales"
 interview.model = lambda m, system, messages, mx: json.dumps({"probes": []})
 d4, say = rehearse._step(con, "t", json.loads(json.dumps(d3)), "Skip")
-assert d4["step"] == "recap" and d4["sales"] is None and rehearse.record(d4)["sales"] is None
+assert d4["step"] == "probe" and d4["sales"] is None and rehearse.record(d4)["sales"] is None
 d4, say = rehearse._step(con, "t", d3, "Around 40000 in the season")
-assert "- Around 40000 in the season" in say and rehearse.record(d4)["sales"] == "Around 40000 in the season"
+assert rehearse.record(d4)["sales"] == "Around 40000 in the season" and "- Around 40000 in the season" in rehearse._recap(d4, rehearse.board(con, POOL, "last", TAILOR))
 os.environ.pop("PB_TALK_BASELINE")
 with db.tx(con):      # the tailor's finished conversation, as the service would have kept it
     con.execute("INSERT INTO interviews (id,pool_id,node_id,member_id,status,rehearsal,model,confirmed,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
