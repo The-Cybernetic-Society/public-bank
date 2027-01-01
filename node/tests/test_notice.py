@@ -93,7 +93,7 @@ assert out.startswith("Notice (vote): 0 businesses") and "Aldona Print (has vote
 assert len(templates_to()) == 3
 
 # --- the count: the result waits for the businesses; the same notice, its own words, once each -----------------------
-assert "Done" in say(BOSS, "NEXT")
+assert "2 of 3 businesses have voted" in say(BOSS, "NEXT") and "Done" in say(BOSS, "NEXT YES")
 assert core.get_round(con, rnd["id"])["status"] == "ratifying"
 out = say(BOSS, "NOTICE RESULT")
 assert out.startswith("Notice (result): 3 businesses") and "The votes are counted at the Goa Business Commons." in out and "Reply APPROVE to see it." in out
@@ -107,7 +107,7 @@ assert out.startswith("Notice (result): 0 businesses") and "Chorao Cycles (has a
 
 # --- a preview goes stale when the stage moves on ---------------------------------------------------------------------
 say(BOSS, "NOTICE RESULT")
-say(BOSS, "NEXT")
+say(BOSS, "NEXT YES")
 assert "Things changed since the preview" in say(BOSS, "NOTICE SEND ABCDEF") and len(templates_to()) == 6
 
 

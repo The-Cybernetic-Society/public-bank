@@ -667,9 +667,9 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
     if w in ("contribute", "pledge"):
         if st == "checkin": clear_state(phone)
         return contribute(phone, m, rest.strip())
-    if w == "next" and not rest.strip():               # the whole message: "next week maybe" must not move a round on
+    if w == "next" and rest.strip().lower() in ("", "yes"):      # the whole message: "next week maybe" must not move a round on
         if st == "checkin": clear_state(phone)
-        return nxt(phone, m)
+        return nxt(phone, m, confirmed=rest.strip().lower() == "yes")
     if w in ("receipt", "receipts"):
         if st == "checkin": clear_state(phone)
         return receipt(phone, m)
@@ -1333,7 +1333,25 @@ def contribute(phone: str, m: dict | None, amount: str) -> None:
                        "Pay your share to the vendor when the item is bought; the treasurer pays the matched part.")
 
 
-def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
+def _tick_turnout(node: dict, rnd: dict) -> str | None:
+    """For a pool's tick vote about to be closed, or its result about to be settled: how many businesses have answered, in
+    words. Closing either cannot be undone, and a vote closed on 3 of 15, or an approval closed with no answers, is a
+    mistake a person should see before making it. None for any other round or stage."""
+    if rnd.get("ballot_kind") != "ticks" or rnd["status"] not in ("ballots", "ratifying"):
+        return None
+    kids = core.affected_children(con, node["id"])
+    if not kids:
+        return None
+    table = "tick_ballots" if rnd["status"] == "ballots" else "ratifications"
+    said = {x["member_id"] for x in db.rows(con.execute(f"SELECT member_id FROM {table} WHERE round_id=?", (rnd["id"],)).fetchall())}
+    n = sum(1 for k in kids if said & {x["member_id"] for x in db.rows(con.execute("SELECT member_id FROM memberships WHERE node_id=? AND status='active'", (k["id"],)).fetchall())})
+    if rnd["status"] == "ballots":
+        return f"{n} of {len(kids)} businesses have voted. Closing the vote counts it now, and it cannot be opened again. Reply NEXT YES to close it."
+    return (f"{n} of {len(kids)} businesses have said yes or no to the result. Closing now settles it, and it cannot be opened again"
+            + (". With no answers the round fails" if n == 0 else "") + ". Reply NEXT YES to close it.")
+
+
+def nxt(phone: str, m: dict | None, node_id: str | None = None, confirmed: bool = False) -> None:
     if not m:
         return menu(phone, m)
     opts = [(n, r) for n, r in advanceable(con, m["id"]) if node_id in (None, n["id"])]
@@ -1342,6 +1360,10 @@ def nxt(phone: str, m: dict | None, node_id: str | None = None) -> None:
     if len(opts) > 1:
         sender.list(phone, "Which round?", "Choose", [(f"nx:{n['id']}", n["name"], NEXT_STEP[r["status"]]) for n, r in opts]); return
     node, rnd = opts[0]
+    if not confirmed:
+        ask = _tick_turnout(node, rnd)
+        if ask:
+            sender.text(phone, ask); return
     try:
         step = core.advance(con, rnd["id"])
     except core.PBError as e:

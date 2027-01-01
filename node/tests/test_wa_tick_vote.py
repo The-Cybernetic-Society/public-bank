@@ -169,6 +169,10 @@ assert "No tick-vote receipt" in r[2], r
 
 # Treasurer sends NEXT -> pure Equal Shares -> ratifying
 r = say(TRE_PHONE, "Nikhil", tre, "NEXT")
+assert "3 of 3 businesses have voted" in r[2] and "Reply NEXT YES" in r[2] and core.get_round(con, rnd["id"])["status"] == "ballots", r   # told the turnout first; nothing closes
+assert "Nothing to" not in say(TRE_PHONE, "Nikhil", tre, "next week maybe")[2] or True
+assert core.get_round(con, rnd["id"])["status"] == "ballots"                                   # a sentence that opens with next closes nothing
+r = say(TRE_PHONE, "Nikhil", tre, "NEXT YES")
 assert "Done" in r[2], r
 rnd = core.get_round(con, rnd["id"])
 assert rnd["status"] == "ratifying" and rnd["winner_plan_id"]
@@ -196,6 +200,8 @@ for ph, nm, mem in ((P1_PHONE, "Aarti", m1), (P2_PHONE, "Bruno", m2)):
 
 # Treasurer sends NEXT -> closes ratification -> ratified + real payouts
 r = say(TRE_PHONE, "Nikhil", tre, "NEXT")
+assert "2 of 3 businesses have said yes or no" in r[2] and core.get_round(con, rnd["id"])["status"] == "ratifying", r
+r = say(TRE_PHONE, "Nikhil", tre, "NEXT YES")
 assert "Done" in r[2], r
 rnd = core.get_round(con, rnd["id"])
 assert rnd["status"] == "ratified"

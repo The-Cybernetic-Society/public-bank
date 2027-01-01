@@ -139,7 +139,8 @@ for t in tb:
 
 # ---------- 7. count: Equal Shares; receipts; businesses approve the plan; payouts ----------
 m0, l0, r0 = len(delivered), len(lost), len(refused)
-r = say(BOSS, "NEXT", show=True)
+say(BOSS, "NEXT", show=True)
+r = say(BOSS, "NEXT YES", show=True)
 print("when the count was done: reached businesses", len([d for d in delivered[m0:] if d["to"] != BOSS]), "| lost", len(lost)-l0, "| refused", len(refused)-r0)
 if len(refused) > r0: print("   refused example:", refused[-1]["why"], "|", str(refused[-1]["vars"])[:160])
 for d in delivered[m0:][:2]:
@@ -154,7 +155,8 @@ for i in range(10):
     r = say(SHOPS[i][1], "APPROVE", show=(i == 0))
     if r and "1." in r[-1]: say(SHOPS[i][1], "1", show=(i == 0))
 m0, l0, r0 = len(delivered), len(lost), len(refused)
-r = say(BOSS, "NEXT", show=True)
+say(BOSS, "NEXT", show=True)
+r = say(BOSS, "NEXT YES", show=True)
 print("when the plan was approved: reached businesses", len([d for d in delivered[m0:] if d["to"] != BOSS]), "| lost", len(lost)-l0, "| refused", len(refused)-r0)
 if len(refused) > r0: print("   refused example:", refused[-1]["why"], "|", str(refused[-1]["vars"])[:160])
 rr = core.get_round(con, rnd["id"]); print("round:", rr["status"])
