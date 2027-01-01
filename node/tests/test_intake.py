@@ -118,7 +118,7 @@ assert "What would you like to do?" in say("919000000001", "1")   # the list was
 # --- the first interview: intro, then one question at a time ---------------------------------------------------
 q1 = say("919000000001", "QUESTIONS")
 intro = said("919000000001")[-2]
-assert "voice note" in intro and "recording is not kept" in intro and "no names" in intro
+assert "voice note" in intro and "Reply SKIP to skip a question" in intro
 assert q1.startswith("(5 to go) ") and "pay for every month" in q1
 # an answer that opens with a command word is still an answer
 q2 = say("919000000001", "Need I say it: electricity, 9000 a month. Call me on 98200 12345")
@@ -134,25 +134,25 @@ assert "ONE thing" in q3
 # the "one thing" answer becomes the business's need when it has none
 assert not core.has_need(con, nodes["Cafe Bodega"])
 q4 = say("919000000001", "A shared delivery rider for Cafe Bodega and the lane")
-assert core.has_need(con, nodes["Cafe Bodega"]) and "offer the others" in q4
+assert core.has_need(con, nodes["Cafe Bodega"]) and "share with the others" in q4
 q5 = say("919000000001", "skip")
-assert q5.startswith("Passed.") and "say no to a proposal" in q5
+assert q5.startswith("Passed.") and "say no to an idea" in q5
 end = say("919000000001", "If it only helps one shop")
-assert "That's all for now" in end
+assert "That is all for now" in end
 mine = {a["question"][:12]: a for a in intake.answers_of(con, nodes["Cafe Bodega"])}
 assert len(mine) == 4 and mine["Think of the"]["text"] == "Two rainy weekends with no delivery rider" and mine["Think of the"]["via"] == "text"
 # QUESTIONS again offers only the one that was passed
-assert "offer the others" in say("919000000001", "questions") and "to go" not in said("919000000001")[-1]
+assert "share with the others" in say("919000000001", "questions") and "to go" not in said("919000000001")[-1]
 say("919000000001", "cancel")
 
 # a voice note with no question open is not kept; a note that cannot be transcribed asks for typing
-assert "Reply TALK and we can start" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
+assert "Reply TALK to start" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM2/Media/ME2")
 say("919000000002", "questions")
 stt.transcriber = lambda audio, mime: None
-assert "couldn't make out that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
+assert "could not understand that voice note" in say("919000000002", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM3/Media/ME3")
 # a media link that is not Twilio's is never fetched (the account's credentials would go with it)
 n_f = len(fetched)
-assert "couldn't make out that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
+assert "could not understand that voice note" in say("919000000002", media="https://evil.example/x.ogg") and len(fetched) == n_f
 say("919000000002", "Rent for the godown we share with the tailor")
 say("919000000002", "cancel")
 
@@ -177,7 +177,7 @@ assert "pay for every month" in say("919000000003", "QUESTIONS")     # the inter
 for ans in ("Garbage and the generator diesel", "A week of power cuts", "A generator we can all draw on", "Our oven at night", "Paperwork",
             "Yes if it is cheap", "June"):
     last = say("919000000003", ans)
-assert "That's all for now" in last
+assert "That is all for now" in last
 
 # --- a pressure test of one proposal ---------------------------------------------------------------------------
 p = core.add_proposal(con, rnd["id"], owners["Cafe Bodega"]["id"], title="Shared weekend rider", text="One rider, four shops", ideal_paise=60000_00, lead_id=owners["Cafe Bodega"]["id"])
@@ -210,10 +210,10 @@ assert all("business" not in a and "via" not in a and "id" not in a for q in pub
 assert public[cost]["count"] == 3 and len(public[cost]["answers"]) == 3                     # the unverified business is not in the public view
 words = " ".join(a["text"] for a in public[cost]["answers"])
 assert "98200" not in words and "[number removed]" in words and "electricity" in words
-rider = public['About the proposal "']
+rider = public['About the idea "Shar']
 assert rider["proposal"] == "Shared weekend rider" and rider["count"] == 3
 assert "Anjuna Bakes" not in json.dumps(rider) and "[name removed]" in json.dumps(rider)   # a business named inside someone's words
-one = public["If the Commons bough"]
+one = public["If the Commons could"]
 assert one["count"] == 2 and one["held"] and one["answers"] == []                           # two answers: a count, no words
 assert "Cafe Bodega" not in json.dumps(list(public.values()))
 
@@ -246,7 +246,7 @@ out = say("919000000005", "QUESTIONS")
 assert "pay for every month" in out and "voice note" in said("919000000005")[-2]
 m5 = whatsapp.member_for("919000000005")
 assert m5 and core.is_role(con, a["node_id"], m5["id"], ("coordinator",))
-assert "Tap the join link" in say("919000000099", "hi")                        # a number nobody registered is still a stranger
+assert "To join, tap the link" in say("919000000099", "hi")                        # a number nobody registered is still a stranger
 assert whatsapp.member_for("919000000099") is None
 # a number listed in PB_WA_TREASURERS is the pool's treasurer from its first message
 T2 = "919000000200"
