@@ -499,8 +499,9 @@ assert len([c for c in calls if c[1].startswith("You help a fund")]) == n_choose
 out = say(S5, "yes")
 assert out.startswith("Thanks! I've saved your answers.") and "written by AI" not in out          # the closing message is unchanged
 fl = [f for f, _ in rehearse.FACTS]                                                                # how the vote works is a fact the assistant may answer from
-assert any("equal share of the fund, about ₹33,000" in f for f in fl) and any("say yes to every idea your business would use" in f for f in fl)
-assert any("Your share only goes to ideas you said yes to." in f for f in fl) and any("half were written by AI. We say which is which after the vote." in f for f in fl)
+assert any("equal say. Its yes votes steer about ₹33,000" in f for f in fl) and any("say yes to every idea your business would use" in f for f in fl)
+assert any("not money for the business, and no business is owed it" in f for f in fl) and any("half were written by AI. We say which is which after the vote." in f for f in fl)
+assert not any("your share" in f.lower() or "share of the fund" in f.lower() for f in fl)      # nothing that reads as money belonging to a business
 rec5 = next(x for x in interview.dataset(con, POOL) if x["node"] == a5["node_id"])["record"]
 assert rec5["probes"] == [] and rec5["ideas_shown"] is False and rec5["idea"] == "one cutting table for all the tailors" and rec5["idea_when"] == "before_ideas" and rec["ideas_shown"] is True
 rehearse.SHOW_IDEAS = True
