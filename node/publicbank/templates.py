@@ -48,72 +48,71 @@ TEMPLATES: list[dict] = [
      "example": ["482913"]},
 
     {"name": "commons_welcome", "category": "UTILITY", "when": "Once, when the business is verified: the first message from the number.",
-     "body": ("Hello {{1}}. {{2}} is in the {{3}}: a ₹{{4}} common fund that the businesses of North Goa decide together, "
-              "for things they can buy or run as one. Say what you need, back what you'd use, vote on the rest. "
-              "Everything happens here in this chat, or on your Commons page, whichever is easier."),
+     "body": ("Hello {{1}}. {{2}} is now part of the {{3}}. This is a ₹{{4}} fund. The businesses decide together how to "
+              "spend it, on things they can share. You can do everything here in this chat."),
      "buttons": [url("Open my Commons"), quick("What's on the table", "cmd:status")],
      "example": ["Rekha", "Mandrem Tailors", "Goa Business Commons", "5,00,000"]},
 
     {"name": "commons_draft", "category": "UTILITY", "when": "The twin wrote a draft from this shop's own need.",
-     "body": ("A draft for you, {{1}}. The twin wrote it from what {{2}} said it needs: “{{3}}”, about ₹{{4}}. "
-              "Would your business use it? Yes backs it. No is just as useful to know."),
+     "body": ("Hello {{1}}. Here is an idea based on what {{2}} said it needs: “{{3}}”. It costs about ₹{{4}}. "
+              "Would your business use it? Yes and no are both helpful answers."),
      "buttons": [quick("Yes, we'd use it", "use:{pid}:y"), quick("Not for us", "use:{pid}:n"), url("Read it first")],
      "example": ["Rekha", "Mandrem Tailors", "A shared delivery scooter for the market road", "55,000"]},
 
     {"name": "commons_one_short", "category": "UTILITY", "when": "A draft the shop would plausibly use is one backer short of the ballot.",
-     "body": ("“{{1}}” is one backer short of the ballot. {{2}} back it so far. "
-              "If {{3}} would use it, back it before the list freezes on {{4}}."),
+     "body": ("“{{1}}” needs one more business to say yes before it can go to the vote. So far: {{2}}. "
+              "If {{3}} would use it, please say yes before {{4}}."),
      "buttons": [quick("Back it", "cs:{pid}"), quick("Not for us", "use:{pid}:n"), url("See the table")],
      "example": ["Shared trainer for staff", "Morjim Bakery and Siolim Spice Store", "Mandrem Tailors", "24 November"]},
 
     {"name": "commons_freeze", "category": "UTILITY", "when": "Three days before the list freezes.",
-     "body": ("The list freezes on {{1}}. After that nothing new goes to the vote. "
-              "{{2}} has backed {{3}} so far, and {{4}} ideas are already on the ballot. Worth one more look."),
+     "body": ("The list closes on {{1}}. After that, no new ideas can go to the vote. "
+              "{{2}} has said yes to {{3}}. {{4}} ideas are ready for the vote. Please take one more look."),
      "buttons": [url("Open the table"), quick("I'm done", "cmd:done")],
      "example": ["24 November", "Mandrem Tailors", "2 ideas", "5"]},
 
     {"name": "commons_ballot", "category": "UTILITY", "when": "Ballots open.",
-     "body": ("Ballots are open until {{1}}. {{2}} ideas made it to the vote. Split 100 points across them: "
-              "the more points an idea gets, the more of the fund it gets. One business, one ballot."),
+     "body": ("Voting is open until {{1}}. There are {{2}} ideas to vote on. You have 100 points to share between them. "
+              "More points means more of the fund. Each business votes once."),
      "buttons": [url("Cast my ballot")],
      "example": ["29 November", "6"]},
 
     {"name": "commons_approve", "category": "UTILITY", "when": "The winning plan is up for approval.",
-     "body": ("The votes are in. The winning plan is {{1}}. It funds {{2}}. "
-              "It stands only if most businesses approve it by {{3}}. Not answering counts as not approving."),
+     "body": ("The votes are counted. The winning plan is {{1}}. It pays for {{2}}. "
+              "It goes ahead only if most businesses approve it by {{3}}. If you do not answer, it counts as not approving."),
      "buttons": [quick("Approve", "ra:{plan}:approve"), quick("Reject", "ra:{plan}:reject"), url("See the plans")],
      "example": ["Equal Shares", "the delivery scooter, the staff trainer and the packaging order", "2 December"]},
 
     {"name": "commons_result", "category": "UTILITY", "when": "The decision, either way.",
-     "body": ("The decision is in: {{1}}, with {{2}} of {{3}} businesses saying yes. {{4}} "
-              "The fund pays each vendor directly, and every rupee goes on the public board."),
+     "body": ("The decision: {{1}}. {{2}} of {{3}} businesses said yes. {{4}} "
+              "The fund pays each seller directly. Every payment is shown on the public board."),
      "buttons": [url("The ledger")],
      "example": ["Approved", "9", "11", "The delivery scooter, the staff trainer and the packaging order will be bought."]},
 
     {"name": "commons_paid", "category": "UTILITY", "when": "The treasurer records a payment.",
-     "body": "Paid: ₹{{1}} to {{2}} for {{3}}. Reference {{4}}. It is on the public board now.",
+     "body": "Paid: ₹{{1}} to {{2}} for {{3}}. Reference {{4}}. You can see it on the public board.",
      "buttons": [url("The ledger")],
      "example": ["55,000", "Goa Scooters, Mapusa", "the shared delivery scooter", "UPI 432109876543"]},
 
     {"name": "commons_weekly", "category": "UTILITY", "when": "Once a week while a round is open, with the shop's own line first.",
-     "body": "Your Commons this week. {{1}} {{2}} Ask the twin anything here, any time.",
+     "body": "Your Commons this week. {{1}} {{2}} You can ask a question here at any time.",
      "buttons": [url("Open my Commons"), quick("Ask the twin", "cmd:ask")],
      "example": ["Two ideas built from what Mandrem Tailors said are one backer short.", "Nine of thirteen businesses have backed something; the list freezes on 24 November."]},
 
     {"name": "commons_swap", "category": "UTILITY", "when": "The one more ask before the vote: what each business would share and would use.",
-     "body": ("Before the vote, one more thing. What's one thing {{1}} could share with other businesses: a machine in the evenings, "
-              "a van on Tuesdays, a skill, a corner of a shop? And one thing it would borrow or use from them? "
-              "Reply here in your own words, or hold the mic and say it."),
+     "body": ("One more question before the vote. What could {{1}} share with other businesses? For example: a machine in the evenings, "
+              "a van on Tuesdays, a skill, or some space. And what would it like to use from them? "
+              "You can type your answer or send a voice note."),
      "buttons": [quick("Tell the twin", "cmd:swap"), quick("Not now", "cmd:later")],
      "example": ["Mandrem Tailors"]},
 
     {"name": "commons_question", "category": "UTILITY", "when": "Any other small question the twin has for this shop; a tap is enough.",
-     "body": "The twin has a question for {{1}}. {{2}} A tap is enough.",
+     "body": "A question for {{1}}. {{2}} You can answer with one tap.",
      "buttons": [quick("Yes", "q:{key}:y"), quick("No", "q:{key}:n"), url("Open my Commons")],
      "example": ["Mandrem Tailors", "If money is left after this round, should the next round fund the same kind of thing again?"]},
 
     {"name": "commons_link", "category": "UTILITY", "when": "A shop replies LOGIN outside its window, or asks for its page.",
-     "body": "Here is your one-tap way into the Commons, {{1}}. It works once, on this phone, for the next three days.",
+     "body": "Hello {{1}}. Tap the button to open the Commons. It works one time, on this phone, for the next 3 days.",
      "buttons": [url("Open my Commons")],
      "example": ["Rekha"]},
 ]
@@ -122,15 +121,15 @@ TEMPLATES: list[dict] = [
 # wording is edited in one place with the templates.
 REPLIES: dict[str, str] = {
     "use_yes": "Backed. “{title}” now has {n} behind it{rest}.",
-    "use_no": "Noted, and useful. I'll stop suggesting it to you.",
-    "swap_ask": "Go ahead: what would {business} share, and what would it use? One line each is plenty, or a voice note.",
-    "swap_noted": "Got it. I'll look for a match among the other businesses and tell you when I find one.",
-    "swap_match": "A match: {other} offered {offer}, which is close to what {business} said it would use. Want me to introduce you?",
+    "use_no": "Thank you, that helps. I will not show you this idea again.",
+    "swap_ask": "What could {business} share with other businesses? And what would it like to use from them? A short answer is fine. You can also send a voice note.",
+    "swap_noted": "Thank you. I will look for a match with another business. I will tell you when I find one.",
+    "swap_match": "I found a match. {other} offered {offer}. This is close to what {business} wants to use. Do you want me to introduce you?",
     "voice_heard": "I heard: “{text}”. Is that right?",
-    "voice_unclear": "I couldn't make that out. Could you say it once more, or type it?",
-    "done": "Good. I'll only write again when something of yours moves.",
-    "later": "No problem. I'll ask once more before the list freezes.",
-    "stop": "Understood. No more messages from here. Reply START if you change your mind.",
+    "voice_unclear": "Sorry, I could not understand that. Please say it again, or type it.",
+    "done": "Good. I will message you only when there is news for your business.",
+    "later": "No problem. I will ask one more time before the list closes.",
+    "stop": "Understood. I will not send more messages. If you change your mind, reply START.",
 }
 
 
