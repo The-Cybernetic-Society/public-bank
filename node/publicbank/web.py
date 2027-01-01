@@ -73,7 +73,7 @@ async def _pb_error(_request: Request, e: core.PBError):
 # session
 # ----------------------------------------------------------------------------
 def _set_session(resp, member_id: str):
-    resp.set_cookie("pb", signer.dumps({"m": member_id}), httponly=True, samesite="lax", max_age=30 * 24 * 3600,
+    resp.set_cookie("pb", signer.dumps({"m": member_id, "t": db.now()}), httponly=True, samesite="lax", max_age=30 * 24 * 3600,
                     secure=os.environ.get("PB_BASE_URL", "").startswith("https://"))
     return resp
 
@@ -91,9 +91,14 @@ def _member(request: Request) -> dict | None:
         if not c:
             return None
         try:
-            mid = signer.loads(c)["m"]
-        except (BadSignature, KeyError):
+            got = signer.loads(c)
+            mid = got["m"]
+        except (BadSignature, KeyError, TypeError):
             return None
+        m = db.row(con.execute("SELECT * FROM members WHERE id=?", (mid,)).fetchone())
+        if m and m.get("sessions_from") and int(got.get("t") or 0) < int(m["sessions_from"]):
+            return None      # a session from before this member's phone number was proven (core.sign_in_by_phone)
+        return m
     return db.row(con.execute("SELECT * FROM members WHERE id=?", (mid,)).fetchone())
 
 

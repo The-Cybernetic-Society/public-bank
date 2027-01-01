@@ -1015,8 +1015,11 @@ def sign_in_by_phone(con, phone: str) -> dict:
     m = member_for_phone(con, phone)
     if m:
         if not m.get("wa_phone"):
+            # The form signed in whoever filled it, without proof that the number was theirs. Now the number is proven, by
+            # whoever holds the phone. Any browser session made before this moment stops counting: if a stranger registered
+            # with this number, their session ends here; the owner opens a fresh one from a link sent to the proven phone.
             with tx(con):
-                con.execute("UPDATE members SET wa_phone=? WHERE id=? AND wa_phone IS NULL", (phone, m["id"]))
+                con.execute("UPDATE members SET wa_phone=?, sessions_from=? WHERE id=? AND wa_phone IS NULL", (phone, now(), m["id"]))
         return row(con.execute("SELECT * FROM members WHERE id=?", (m["id"],)).fetchone())
     a = row(con.execute("SELECT * FROM applications WHERE phone=? AND node_id IS NOT NULL ORDER BY created_at DESC LIMIT 1", (phone,)).fetchone())
     if not a:
