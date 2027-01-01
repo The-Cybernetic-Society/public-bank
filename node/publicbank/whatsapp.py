@@ -470,6 +470,8 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
             sender.text(phone, f"Test: the voice note downloaded ({len(got[0]) // 1024 or 1} KB, {got[1]}), but {stt.last_error or 'no text came back'}."); return
         sender.text(phone, f'Test: I heard: "{text[:900]}"\n\nNothing was saved. Send another, or CANCEL to stop.'); return
     if not text:
+        if stt.too_long:
+            sender.text(phone, f"Sorry, I can only listen to about {stt.MAX_SECONDS // 60} minutes at a time. Please send it again in shorter voice notes, one after another."); return
         sender.text(phone, "Sorry, I could not understand that voice note. Please send it again, or type your answer."); return
     on_reply(phone, name, m, text, via="voice")
 

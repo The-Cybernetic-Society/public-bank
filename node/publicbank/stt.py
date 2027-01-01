@@ -14,8 +14,11 @@ Sarvam (PB_STT_URL=https://api.sarvam.ai/speech-to-text) is spoken to in its own
 `api-subscription-key` header, the answer is `transcript`, the model defaults to saaras:v4, the language to `unknown`
 (detect), and PB_STT_MODE picks what comes back: `transcribe` (default: the words in the language and script they were
 said in, so the owner can check the "I heard: …" echo), `codemix` (English words in English, the rest in native
-script) or `translate` (English). Its REST endpoint is for notes of about thirty seconds; a longer one fails and the
-chat asks for a shorter note or a typed answer.
+script) or `translate` (English). Its REST endpoint takes thirty seconds of audio at most. A WhatsApp voice note is Ogg
+Opus, which can be cut between its pages without decoding it, so a longer note is cut here into pieces of about 25
+seconds (`split_ogg_opus`), each piece is transcribed, and the words are joined in order: up to PB_STT_MAX_SECONDS
+(default 300). The pieces exist only in memory for the length of the request, like the note itself. Its batch service
+for long recordings is not used: it is a job with an upload to the provider's storage, which the rule above forbids.
 """
 from __future__ import annotations
 
@@ -63,6 +66,104 @@ def _http(audio: bytes, mime: str) -> str | None:
     return (r.json().get("text") or "").strip() or None
 
 
+# --- long notes: Ogg Opus cut between pages ---------------------------------------------------------------------------
+MAX_SECONDS = int(os.environ.get("PB_STT_MAX_SECONDS", "300") or 300)
+PIECE_SECONDS = 25      # under the service's thirty, with room for a page that runs long
+too_long = False        # the last transcribe() answered None because the note was longer than MAX_SECONDS
+
+
+def _crc(data: bytes) -> int:
+    """The checksum Ogg puts on every page (CRC-32, polynomial 0x04c11db7, no reflection, start 0)."""
+    if not _CRC:
+        for i in range(256):
+            r = i << 24
+            for _ in range(8):
+                r = ((r << 1) ^ 0x04C11DB7) if r & 0x80000000 else (r << 1)
+            _CRC.append(r & 0xFFFFFFFF)
+    c = 0
+    for b in data:
+        c = ((c << 8) & 0xFFFFFFFF) ^ _CRC[((c >> 24) & 0xFF) ^ b]
+    return c
+
+
+_CRC: list[int] = []
+
+
+def _pages(audio: bytes) -> list[dict] | None:
+    """The pages of an Ogg stream: header type, granule position, and the bytes after the 27-byte header. None if it is not Ogg."""
+    out, i = [], 0
+    while i + 27 <= len(audio):
+        if audio[i:i + 4] != b"OggS":
+            return None
+        n = audio[i + 26]
+        if i + 27 + n > len(audio):
+            return None
+        body = sum(audio[i + 27:i + 27 + n])
+        end = i + 27 + n + body
+        if end > len(audio):
+            return None
+        out.append({"type": audio[i + 5], "granule": int.from_bytes(audio[i + 6:i + 14], "little"), "serial": audio[i + 14:i + 18],
+                    "table": audio[i + 26:i + 27 + n], "body": audio[i + 27 + n:end]})
+        i = end
+    return out or None
+
+
+def _page(pg: dict, seq: int, granule: int, last: bool) -> bytes:
+    head = (b"OggS\x00" + bytes([(pg["type"] & 0x03) | (0x04 if last else 0)]) + granule.to_bytes(8, "little") + pg["serial"]
+            + seq.to_bytes(4, "little") + b"\x00\x00\x00\x00" + pg["table"])
+    crc = _crc(head + pg["body"])
+    return head[:22] + crc.to_bytes(4, "little") + head[26:] + pg["body"]
+
+
+def ogg_opus_seconds(audio: bytes) -> float | None:
+    """How long an Ogg Opus note is, from its last page (Opus counts at 48,000 a second whatever it was recorded at)."""
+    pages = _pages(audio)
+    if not pages or not pages[0]["body"].startswith(b"OpusHead"):
+        return None
+    return max(p["granule"] for p in pages) / 48000.0
+
+
+def split_ogg_opus(audio: bytes, seconds: int = PIECE_SECONDS) -> list[bytes] | None:
+    """An Ogg Opus note as pieces of at most about `seconds`, each a whole Ogg Opus file of its own: the note's two
+    header packets, then a run of its audio pages with their positions counted from the start of the piece. It is cut
+    only where a new packet begins, so nothing is decoded or re-encoded and no sound is lost. None if it is not Ogg Opus."""
+    pages = _pages(audio)
+    if not pages or not pages[0]["body"].startswith(b"OpusHead"):
+        return None
+    k = 1
+    while k < len(pages) and pages[k]["granule"] == 0:       # the comment packet may run over several pages; audio pages count up from there
+        k += 1
+    head, body = pages[:k], pages[k:]
+    if not body:
+        return None
+    pieces, run, start = [], [], 0
+    for pg in body:
+        fresh = not (pg["type"] & 0x01)                      # this page does not continue a packet from the one before
+        if run and fresh and (pg["granule"] - start) / 48000.0 > seconds:
+            pieces.append((start, run))
+            start, run = run[-1]["granule"], []
+        run.append(pg)
+    pieces.append((start, run))
+    out = []
+    for start, run in pieces:
+        b = b"".join(_page(h, n, 0, False) for n, h in enumerate(head))
+        b += b"".join(_page(pg, len(head) + n, max(0, pg["granule"] - start), n == len(run) - 1) for n, pg in enumerate(run))
+        out.append(b)
+    return out
+
+
+def _long(audio: bytes, mime: str) -> str | None:
+    """A note longer than one request allows: its pieces transcribed side by side and joined in order. None if any piece
+    gave no words is not assumed: silence in one piece is fine, a failure in one raises and fails the whole note."""
+    from concurrent.futures import ThreadPoolExecutor
+    pieces = split_ogg_opus(audio)
+    if not pieces:
+        return transcriber(audio, mime)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        texts = list(pool.map(lambda b: transcriber(b, "audio/ogg"), pieces))
+    return " ".join(t for t in texts if t) or None
+
+
 transcriber = _http
 last_error = ""     # why the last transcribe() answered None, in a few plain words (the treasurer's TRY shows it)
 
@@ -70,8 +171,12 @@ last_error = ""     # why the last transcribe() answered None, in a few plain wo
 def transcribe(audio: bytes, mime: str = "audio/ogg") -> str | None:
     """The words of one voice note, or None when there is no service, the note is empty or too large, or the
     service failed. Nothing about the speaker goes with it: only the audio and the model's name."""
-    global last_error
-    last_error = ""
+    global last_error, too_long
+    last_error, too_long = "", False
+    secs = ogg_opus_seconds(audio) if audio else None
+    if secs and secs > MAX_SECONDS:
+        last_error, too_long = f"the recording is {int(secs)} seconds, over the {MAX_SECONDS} that can be taken at once", True
+        return None
     if not audio or len(audio) > MAX_BYTES:
         last_error = "the recording was empty or over 16 MB"
         return None
@@ -79,7 +184,7 @@ def transcribe(audio: bytes, mime: str = "audio/ogg") -> str | None:
         last_error = "no transcription service is configured (PB_STT_URL)"
         return None
     try:
-        text = transcriber(audio, mime)
+        text = _long(audio, mime) if secs and secs > PIECE_SECONDS + 3 else transcriber(audio, mime)
     except httpx.HTTPStatusError as e:
         last_error = f"the transcription service answered {e.response.status_code}: {e.response.text[:200]}"
         log.info("transcription failed: %s", e.response.status_code)

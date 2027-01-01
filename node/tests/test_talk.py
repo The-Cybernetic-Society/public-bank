@@ -60,6 +60,9 @@ def say(phone, body="", media=None):
 
 # --- the model, scripted: what it is sent is kept so the test can read it ------------------------------------
 calls: list[tuple] = []
+FOLLOW: list[dict] = []          # what the model answers when asked whether to follow up, in order; empty = nothing to add
+FOLLOW_SEEN: list[dict] = []     # what it was sent each time
+LEARNED_SEEN: list[dict] = []    # what it was sent when asked to write down what was learned
 FAIL = {"on": False}
 
 
@@ -71,6 +74,15 @@ def fake(model_name, system, messages, max_tokens):
         said = messages[0]["content"]
         return "Here you go: " + json.dumps({"name": "Kokum Press", "place": "Aldona", "about": "prints menus and labels", "team": "3",
                                              "need": "a cutter" if "cutter" in said else None, "offer": "a spare room"})
+    if system.startswith("You are helping in a WhatsApp conversation"):
+        asked = json.loads(messages[0]["content"])
+        FOLLOW_SEEN.append(asked)
+        return json.dumps(FOLLOW.pop(0) if FOLLOW else {"ask": None, "reply": None, "belongs_to": asked["stage"]})
+    if system.startswith("You read what the owner"):
+        got = json.loads(messages[0]["content"])
+        LEARNED_SEEN.append(got)
+        return json.dumps({"haves": [{"what": "a drying rack", "when_free": "evenings", "from": [4, 5]}], "wants": [], "pays_outsiders_for": [], "chores": [],
+                           "customers": [], "tried": [], "own_idea": [], "open_questions": ["How big is the drying rack?"], "extra": "dropped"})
     if system.startswith("You are talking with the owner"):
         return json.dumps({"say": "How many orders a week does that cost you?"})
     if system.startswith("You help a fund"):
@@ -128,10 +140,8 @@ say("919000000001", "quotes")
 
 # --- the questions are fixed, so a model that is down does not stop them (it is only needed to read a correction, below)
 FAIL["on"] = True
-n_calls = len(calls)
 out = say("919000000001", "About ten")
 assert out == 'Question 2 of 3\n\nWhat does your business have that sits unused part of the week? For example a vehicle, a machine, a room or a skill. When is it free?'   # nothing to share was given on the form
-assert len(calls) == n_calls
 FAIL["on"] = False
 iv = interview.of_node(con, CAFE)
 assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 2 and whatsapp.get_state("919000000001")[0] == "p16"
@@ -139,7 +149,8 @@ assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 2 a
 # --- move 2: what you need, by text and by voice; the model is told the business, never the person or the sliders
 stt.transcriber = lambda audio, mime: "The power trips every evening"
 out = say("919000000001", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM1/Media/ME1")
-assert out == 'I heard: "The power trips every evening"\n\nQuestion 3 of 3\n\n' + rehearse.IDEA_ASK and "first to answer" not in out and "Delivery scooter" not in out
+V = "\n\n" + rehearse.VOICE_LINE            # said with each main question once voice notes can be read (a transcriber is set from here on)
+assert out == 'I heard: "The power trips every evening"\n\nQuestion 3 of 3\n\n' + rehearse.IDEA_ASK + V and "first to answer" not in out and "Delivery scooter" not in out
 assert whatsapp.get_state("919000000001")[1]["idea_when"] == "before_ideas"
 
 # --- move 3: what you think of these. Yes or no and why, in a fixed form, with no rupees of the share in the question
@@ -182,7 +193,7 @@ assert rec["probes"] == [{"proposal": "p16_2", "title": "Delivery scooter", "ans
                           "share_rupees": 60000, "backers_then": 0, "saw_count": False, "source": "twin", "chosen_because": "delivers orders"}]
 assert [t["role"] for t in d[0]["turns"]][:2] == ["ai", "owner"] and d[0]["turns"][-1]["text"] == out and "name" not in d[0]
 kinds = [x["purpose"] for x in db.rows(con.execute("SELECT purpose FROM ai_calls WHERE ok=1").fetchall())]
-assert kinds.count("rehearse_follow") == 0 and kinds.count("rehearse_choose") == 1           # no AI follow-up question any more
+assert kinds.count("rehearse_choose") == 1
 assert rec["questions"][0].startswith("You told us you need:") and rec["questions"][1].startswith("What does your business have that sits unused part of the week?")
 assert rec["share_answer"] == "The power trips every evening"                               # whatever was said to the sharing question, kept by itself
 assert core.twin_answers_of(con, biz["Cafe Bodega"][1]["id"]).get("share:" + CAFE) or db.row(con.execute("SELECT answer FROM twin_answers WHERE kind='share' AND node_id=?", (CAFE,)).fetchone())["answer"] == "The power trips every evening"
@@ -225,9 +236,9 @@ assert "Rehearsal as business 4: all 3 others have answered" in out and "describ
 out = say("919000000200", "Kokum Press in Aldona, we print menus and labels, three of us, we have a spare room")
 assert "Name: Kokum Press" in out and "Needs: not said" in out and "Could share: a spare room" in out and "Reply OK" in out
 assert "Needs: a cutter" in say("919000000200", "we need a cutter")
-assert say("919000000200", "ok") == 'Question 1 of 3\n\nYou told us you need:\n"a cutter"\n\nHow do you manage without it today?'
-assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nYou said you could share a spare room. What exactly, and when is it free?"
-assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
+assert say("919000000200", "ok") == 'Question 1 of 3\n\nYou told us you need:\n"a cutter"\n\nHow do you manage without it today?' + V
+assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nYou said you could share a spare room. What exactly, and when is it free?" + V
+assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
 out = say("919000000200", "A shared cutter")
 assert "Now here are 2 ideas for the fund. They were written by AI from what businesses said they need." in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "said yes" not in out
 out = say("919000000200", "yes")
@@ -240,7 +251,7 @@ assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and wha
 assert [p["backers"] for p in rehearse.board(con, POOL, "middle")["proposals"]] == [2, 1] and rehearse.board(con, POOL, "first")["proposals"] == []
 say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
 say("919000000200", "Paper prices")
-assert say("919000000200", "Every week") == "Question 3 of 3\n\n" + rehearse.FIRST_ASK
+assert say("919000000200", "Every week") == "Question 3 of 3\n\n" + rehearse.FIRST_ASK + V
 out = say("919000000200", "One paper order for everyone")
 assert "Your idea:\n- One paper order for everyone" in out and "Your share" not in out
 say("919000000200", "yes")
@@ -253,7 +264,7 @@ assert say("919000000200", "TRY anjuna").startswith("Rehearsal as Anjuna Bakes."
 say("919000000200", "cancel")
 out = say("919000000200", "TRY AS mapusa")
 assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
-assert say("919000000200", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?'
+assert say("919000000200", "ok") == "Question 1 of 3\n\n" + 'You told us you need:\n"a quieter generator"\n\nHow do you manage without it today?' + V
 say("919000000200", "Paper prices"); say("919000000200", "Every week"); out = say("919000000200", "A paper order")
 assert "Idea 1 of 2" in out                                               # Mapusa Print backs neither, so both the model chose are asked
 say("919000000200", "cancel")
@@ -266,7 +277,7 @@ say("919000000002", "TALK"); say("919000000002", "ok"); say("919000000002", "Pap
 out = say("919000000002", "A shared cutter")
 assert "Idea 1 of" in out
 st, dd = whatsapp.get_state("919000000002")
-old = {k: v for k, v in dd.items() if k not in ("idea", "idea_when")}                    # as the code before this change would have left it
+old = {k: v for k, v in dd.items() if k not in ("idea", "idea_when", "answers")}                    # as the code before this change would have left it
 whatsapp.set_state("919000000002", "p16", old)
 out = ""
 for _ in range(len(old["probes"])):
@@ -282,13 +293,13 @@ say("919000000003", "TALK"); say("919000000003", "ok"); say("919000000003", "Flo
 st, dd = whatsapp.get_state("919000000003")
 assert dd["step"] == "open2" and "idea_when" not in dd
 out = say("919000000003", "Every month")
-assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK and whatsapp.get_state("919000000003")[1]["idea_when"] == "before_ideas"
+assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V and whatsapp.get_state("919000000003")[1]["idea_when"] == "before_ideas"
 # (c) already at the recap with a state from the earlier code: not asked, and the record says nothing about when
 out = say("919000000003", "A shared oven")
 while "Is this correct? Reply YES" not in out:
     out = say("919000000003", "yes")
 st, dd = whatsapp.get_state("919000000003")
-whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not in ("idea", "idea_when")})
+whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not in ("idea", "idea_when", "answers")})
 assert rehearse.DONE in say("919000000003", "yes")
 rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Anjuna Bakes"][0])["record"]
 assert rec["idea"] is None and rec["idea_when"] is None
@@ -332,6 +343,80 @@ assert say("919000000200", "CANCEL") == "Okay, I stopped. Nothing was saved. To 
 # --- what each owner saw is recorded: an idea put to it by the earlier code, count and all, is marked as seen -----------
 assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4}]})["probes"][0]["saw_count"] is True
 assert rehearse.record({"profile": {}, "open": [], "probes": [{"id": "p", "title": "t", "answer": "yes", "ask": 1, "backers": 4, "saw_count": False}]})["probes"][0]["saw_count"] is False
+
+# --- the AI follow-up: the three questions are fixed, what comes back is not ------------------------------------------
+a4 = core.apply(con, POOL, business="Siolim Soaps", applicant="Owner Person", role="owner", phone="919000000004", about="handmade soap", need="a label printer", share="equipment, space")
+biz["Siolim Soaps"] = (a4["node_id"], core.sign_in_by_phone(con, "919000000004"))
+S4 = "919000000004"
+say(S4, "TALK"); FOLLOW_SEEN.clear(); LEARNED_SEEN.clear()
+assert say(S4, "ok") == 'Question 1 of 3\n\nYou told us you need:\n"a label printer"\n\nHow do you manage without it today?' + V
+# a one-word answer: one thing missing, so one follow-up; then a second; never a third
+FOLLOW[:] = [{"ask": "How often do you need labels?", "reply": None, "belongs_to": "need", "cost": 2, "want": "how often", "changes": "whether one shared printer is enough"},
+             {"ask": "What have you tried so far?", "reply": None, "belongs_to": "need", "cost": 3},
+             {"ask": None, "reply": None, "belongs_to": "need"}]
+assert say(S4, "handwriting") == "How often do you need labels?"
+assert FOLLOW_SEEN[-1]["stage"] == "need" and FOLLOW_SEEN[-1]["owner_latest_message"] == "handwriting" and "Owner Person" not in json.dumps(FOLLOW_SEEN[-1]) and S4 not in json.dumps(FOLLOW_SEEN[-1])
+assert say(S4, "every week, maybe two hundred labels") == "What have you tried so far?"
+assert say(S4, "we borrowed one from a cafe once but it is far") == "Question 2 of 3\n\nYou said you could share equipment and space. What exactly, and when is it free?" + V
+# the owner asks a question back: one line from the facts, then what was missing; the model is given the facts and nothing else to answer from
+FOLLOW[:] = [{"ask": "When is the drying rack free?", "reply": "This chat is not the vote. The vote comes later.", "belongs_to": "share", "cost": 2}]
+assert say(S4, "a drying rack. is this the vote?") == "This chat is not the vote. The vote comes later.\n\nWhen is the drying rack free?"
+assert any("not the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
+# the model decides when it has enough: nothing more to ask, so the next fixed question comes
+assert say(S4, "evenings") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
+assert FOLLOW_SEEN[-1]["points_left"] == rehearse.BUDGET - 2 - 3 - 2 and FOLLOW_SEEN[-1]["follow_ups_left_at_this_stage"] == 2
+# the rest of an earlier answer arrives as its own message after the next question has gone out: it is filed where it
+# belongs and the question is asked again, once
+FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "share"}, {"ask": None, "reply": None, "belongs_to": "share"}]
+assert say(S4, "also we have a spare table on Sundays") == "Thank you. I added that.\n\n" + rehearse.IDEA_ASK
+# at the idea question: at most one follow-up, and a link or an empty answer from the model is never passed on
+FOLLOW[:] = [{"ask": "What would the shared thing be?", "reply": None, "belongs_to": "idea"}, {"ask": "And one more?", "reply": None, "belongs_to": "idea"}]
+assert say(S4, "something for packaging") == "What would the shared thing be?"
+out = say(S4, "one machine that seals pouches, for all the food makers")
+assert "And one more?" not in out and ("ideas for the fund" in out or "idea for the fund" in out)
+while "Is this correct? Reply YES" not in out:
+    out = say(S4, "yes")
+# the recap shows every point, under the question it was about
+assert "About what you need, you said:\n- handwriting\n- every week, maybe two hundred labels\n- we borrowed one from a cafe once but it is far" in out
+assert "About what you could share, you said:\n- a drying rack. is this the vote?\n- evenings\n- also we have a spare table on Sundays" in out
+assert "Your idea:\n- something for packaging\n- one machine that seals pouches, for all the food makers" in out
+say(S4, "yes")
+rec = next(x for x in interview.dataset(con, POOL) if x["node"] == a4["node_id"])["record"]
+assert [(x["q"], x["kind"]) for x in rec["answers"]] == [("need", "main"), ("need", "follow_up"), ("need", "follow_up"), ("share", "main"), ("share", "follow_up"),
+                                                          ("share", "late"), ("idea", "main"), ("idea", "follow_up")]
+assert rec["answers"][1]["asked"] == "How often do you need labels?" and rec["open"] == ["handwriting", "a drying rack. is this the vote?"] and rec["idea"] == "something for packaging"
+assert rec["share_answer"] == "a drying rack. is this the vote? / evenings / also we have a spare table on Sundays"
+assert db.row(con.execute("SELECT answer FROM twin_answers WHERE kind='share' AND node_id=?", (a4["node_id"],)).fetchone())["answer"] == rec["share_answer"]
+# each follow-up is kept with what it cost, why it was asked, and how the owner took it; the owner never sees points
+fu = rec["answers"][1]
+assert fu["cost"] == 2 and fu["want"] == "how often" and fu["changes"] == "whether one shared printer is enough" and fu["reply_words"] == 6 and fu["skipped"] is False and fu["reply_seconds"] >= 0
+assert rec["answers"][2]["cost"] == 3 and rec["follow_up_points"] == 2 + 3 + 2 + 2 and "cost" not in rec["answers"][0]      # a cost the model left out counts as 2
+assert "point" not in json.dumps([t["text"] for t in interview.turns(con, interview.of_node(con, a4["node_id"])["id"]) if t["role"] != "owner"]).lower()
+# what was learned is written once, before any idea from another business is shown, as lists that point at the owner's own answers
+assert len(LEARNED_SEEN) == 1 and [x["about"] for x in LEARNED_SEEN[0]["answers"]][:4] == ["need", "need", "need", "share"] and "Owner Person" not in json.dumps(LEARNED_SEEN[0])
+assert rec["learned"]["haves"] == [{"what": "a drying rack", "when_free": "evenings", "from": [4, 5]}] and rec["learned"]["open_questions"] == ["How big is the drying rack?"]
+assert "extra" not in rec["learned"] and set(rec["learned"]) == {"haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions"}
+# the budget is counted here, not left to the model: a question that costs more than what is left is not asked
+d9 = {"step": "open1", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": [], "probes": [], "q1": "q", "fu_pts": rehearse.BUDGET - 1}
+FOLLOW[:] = [{"ask": "What does it cost you each month?", "reply": None, "belongs_to": "need", "cost": 3}]
+d1, said = rehearse._step(con, "x", dict(d9), "we use the neighbour's fan")
+assert said.startswith("Question 2 of 3") and d1["fu_pts"] == rehearse.BUDGET - 1 and FOLLOW_SEEN[-1]["points_left"] == 1
+FOLLOW[:] = [{"ask": "Is it every day?", "reply": None, "belongs_to": "need", "cost": 1}]
+d1, said = rehearse._step(con, "x", dict(d9), "we use the neighbour's fan")
+assert said == "Is it every day?" and d1["fu_pts"] == rehearse.BUDGET and d1["fu_meta"]["cost"] == 1
+FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need", "cost": 40}]
+d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
+assert said == "A cost out of range?" and d1["fu_pts"] == 4
+# skip, and a model that is down or says something unusable: the conversation goes on with the fixed questions
+assert rehearse._line("see https://x.example") == "" and rehearse._line("null") == "" and rehearse._line("  When   is it free? ") == "When is it free?"
+d0 = {"step": "open1", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": None}, "open": [], "probes": [], "q1": "q"}
+FOLLOW[:] = [{"ask": "Should never be asked?", "reply": None, "belongs_to": "need"}]
+d1, said = rehearse._step(con, "x", dict(d0), "skip")
+assert said.startswith("Question 2 of 3") and FOLLOW and d1["answers"][0]["said"] == "skip"
+FOLLOW.clear(); FAIL["on"] = True
+d1, said = rehearse._step(con, "x", dict(d0, open=[]), "we use the neighbour's fan")
+FAIL["on"] = False
+assert said.startswith("Question 2 of 3") and d1["open"] == ["we use the neighbour's fan"]
 
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read

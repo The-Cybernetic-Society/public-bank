@@ -80,12 +80,130 @@ PROFILE_SYSTEM = ("Someone describes a small business in Goa, India, in their ow
                   '"team": ..., "need": ..., "offer": ...}. about is what the business does; team is the number of people as a string; '
                   "need is what it is short of or wants help with; offer is what it could share with other businesses (space, equipment, "
                   "skills, staff time, contacts). Use null for anything they did not say. Never guess. Keep their language and their words.")
-FOLLOW_SYSTEM = ("You are talking with the owner of a small business in Goa, India, over WhatsApp, for a fund that businesses across Goa "
-                 "decide together how to spend. They have just answered what costs them the most time or money. Ask ONE short follow-up "
-                 "about that same thing, concrete and about their own business: how often, how much, or what they have tried. About one "
-                 "thing only: never join two questions with \"and\". Never suggest an answer, a solution or a purchase. Never ask about "
-                 "health, family, religion, caste, politics or income. Use simple, common words and one short sentence: many owners do not have English as a first language. Reply in the language they write in. "
-                 'Answer with one JSON object and nothing else: {"say": "the question"}.')
+# The three questions are fixed and the same for everyone, so answers can be compared. What comes back is not: one word,
+# several things at once, a question, the rest of a thought as a second message. After each answer the model decides
+# whether one more question would learn something the fund can use, and asks it. It is told what the fund is for and what
+# is worth knowing. It never words the fixed questions, never suggests anything, and is never shown another business's words.
+PURPOSE = (
+    "About fifteen small businesses in Goa, India share one fund and decide together how to spend it. The point is to find things they "
+    "could do together that none would do alone: a swap (one has what another needs; sometimes three businesses in a ring), lending or "
+    "sharing a tool, a vehicle, a room or a skilled person at the hours it is free, training, buying together, or one shared purchase. "
+    "What you learn in this conversation is used later to look for those matches across all the businesses and to draft proposals for "
+    "them to vote on. So what is most worth knowing is concrete: what this business HAS and exactly when it is free; what it WANTS, how "
+    "much and when; what it pays outsiders for; the chore that eats the most time; who its customers are; what it has already tried. "
+    "A general answer is not yet useful. If they say labour, ask what kind of work; then the skill it needs; then how many hours or "
+    "days and when. Ask about roles and skills, never the names of staff.")
+FOLLOW_SYSTEM = (
+    "You are helping in a WhatsApp conversation with the owner of one small business.\n\n" + PURPOSE + "\n\n"
+    "The system asks each owner three fixed questions, in this order: need (how they manage without the thing they said they need), "
+    "share (what exactly they could share and when it is free), idea (one thing the fund could pay for that they and other businesses "
+    "would share). You never ask the fixed questions. You get the stage, the question that was just asked, the owner's latest message, "
+    "everything the owner has said so far, and how many follow-ups are left.\n\n"
+    "Every follow-up costs the owner effort, and you have a small budget of points for the whole conversation (points_left). A "
+    "question costs 1 point if it is a yes or no or a choice, 2 if it is a fact they know at once, 3 if they must think or estimate, "
+    "4 if they must look something up. Before you ask, think what you want to learn, which possible swap, shared thing or decision "
+    "the answer could change, and what it costs. Ask only the question with the most value for its cost. Unused points are not a "
+    "target: stop when nothing left is worth its cost. Answering a question the owner asked costs nothing.\n\n"
+    "Return these.\n"
+    "ask: ONE short follow-up question, or null. Choose the single most useful thing still missing for THIS stage, and ask only for "
+    "that. Do not ask for anything the owner has already said anywhere in the conversation, and do not ask what a later fixed question "
+    "will ask. Stop (null) when you have what is useful, when the owner seems busy, impatient or done, or when they said skip. Busy "
+    "owners owe us nothing: two good follow-ups are better than five. At the idea stage ask only what the thing is, and only if their "
+    "answer does not say. One thing only: never join two questions with \"and\". Never suggest an answer, a solution, a purchase or "
+    "an idea, and never give examples of what they could say. Never ask about income, health, family, religion, caste or politics. "
+    "Never mention another business or what another business said.\n"
+    "reply: when the owner asked a simple question about how this works, ONE short sentence that answers it using only the facts "
+    "given. If the facts do not cover it, reply exactly: I do not know that. Reply FLAG and a person will answer. Otherwise null. "
+    "Never comment on, praise or sum up what they said.\n"
+    "belongs_to: need, share, idea or other: which fixed question the owner's latest message is really about. Owners often send the "
+    "rest of an earlier answer as a new message.\n"
+    "cost: 1, 2, 3 or 4, the cost of your ask (null when ask is null).\n"
+    "want: a few words on what you want to learn by asking (never shown to the owner).\n"
+    "changes: a few words on which possible swap, shared thing or decision the answer could change (never shown to the owner).\n\n"
+    "Use simple, common words and short sentences, with no idioms: many owners do not have English as a first language. Write in "
+    "the language the owner writes in.\n"
+    'Answer with one JSON object and nothing else: {"ask": null or "the question", "reply": null or "the sentence", "belongs_to": "need", '
+    '"cost": 2, "want": "...", "changes": "..."}.')
+LEARNED_SYSTEM = (
+    "You read what the owner of one small business said in a short conversation and write down what was learned, for later use.\n\n"
+    + PURPOSE + "\n\n"
+    "You get the business's profile and the owner's answers, numbered. Write only what the owner said. Never guess, never add. "
+    "Every item names the numbers of the answers it came from, so it can be checked against their words.\n"
+    "Answer with one JSON object and nothing else, with these keys, each a list (empty when nothing was said):\n"
+    'haves: things, rooms, vehicles, skills or staff time they could share: {"what", "when_free", "from": [numbers]}\n'
+    'wants: what they need or would use: {"what", "how_much", "when", "from": [numbers]}\n'
+    'pays_outsiders_for: {"what", "how_much", "from": [numbers]}\n'
+    'chores: what eats their time: {"what", "how_often", "from": [numbers]}\n'
+    'customers: {"who", "from": [numbers]}\n'
+    'tried: what they have already tried: {"what", "result", "from": [numbers]}\n'
+    'own_idea: {"what", "from": [numbers]}\n'
+    'open_questions: what would be most useful to ask this business next time, as plain questions: ["..."]\n'
+    "Use null for a part they did not say. Keep their words where you can, in their language.")
+STAGES = {"open1": "need", "open2": "share", "idea": "idea"}
+MAX_IN_A_ROW = {"need": 3, "share": 3, "idea": 1}      # follow-ups on one fixed question
+BUDGET = 10      # points of follow-ups in one conversation, on top of the three fixed questions. A follow-up costs 1 (yes or no, a
+                 # choice), 2 (a fact known at once), 3 (must think or estimate) or 4 (must look up). The model proposes the cost; this
+                 # code counts it and refuses a question the budget cannot pay for. The owner never sees points.
+MOVE_ON = {"skip", "that's all", "thats all", "that is all", "nothing", "nothing else", "no", "next", "done", "enough", "bas", "bas itna hi", "no more",
+           "i told you", "already told you", "i already said", "pass", "नहीं", "बस", "नको"}
+VOICE_LINE = "You can send a voice note. It is faster."
+
+
+def _voice() -> str:
+    """The line that invites a voice note, only where one can really be taken (a transcription service is set)."""
+    from . import stt
+    return "\n\n" + VOICE_LINE if (stt.configured() or stt.transcriber is not stt._http) else ""
+
+
+def _facts(b: dict) -> list[str]:
+    """What the model may use to answer an owner's question about how this works. Nothing else."""
+    return [f"The fund is {_rupees(b.get('pot') or 0)}. {b.get('businesses') or 'The'} businesses decide together how it is spent.",
+            "Each business has one vote.", "This chat is not the vote. The vote comes later.",
+            "The answers help decide which ideas go to the vote.", "The fund pays sellers directly. Every payment is shown on a public board.",
+            "The owner can type or send a voice note, in any language.", "To stop and go on later, reply TALK.",
+            "To reach a person, reply FLAG and a few words.", "I am an AI assistant for the Commons."]
+
+
+def _line(x, n: int = 300) -> str:
+    x = " ".join(str(x or "").split())
+    return "" if x.lower() in ("", "null", "none") or "http" in x.lower() or "www." in x.lower() else x[:n]
+
+
+def _learned(con, who: str, d: dict) -> dict | None:
+    """What the owner's answers say, as lists a later round can match and ask from: haves, wants, what it pays for, chores,
+    customers, what it tried, its own idea, and what is still worth asking. Each item points at the answers it came from.
+    None when the model cannot be asked; the answers themselves are kept whole, so this can be made again later."""
+    answers = [a for a in d.get("answers", []) if a.get("said")]
+    if not answers:
+        return None
+    try:
+        out = interview._ask(con, "rehearse_learned", who, interview._turn_model(), LEARNED_SYSTEM, [{"role": "user", "content": json.dumps(
+            {"business": d["profile"], "answers": [{"n": n, "about": a["q"], "asked": a["asked"], "owner": a["said"]} for n, a in enumerate(answers, 1)]},
+            ensure_ascii=False)}], 1200)
+    except interview.Unavailable:
+        return None
+    keys = ("haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions")
+    return {k: (out.get(k) if isinstance(out.get(k), list) else []) for k in keys}
+
+
+def _follow(con, who: str, d: dict, b: dict, stage: str, asked: str, text: str) -> dict:
+    """Ask the model what, if anything, to say after this answer. {} when it cannot be asked: the conversation goes on without."""
+    try:
+        out = interview._ask(con, "rehearse_follow", who, interview._turn_model(), FOLLOW_SYSTEM, [{"role": "user", "content": json.dumps(
+            {"stage": stage, "question_just_asked": asked, "owner_latest_message": text,
+             "follow_ups_left_at_this_stage": max(0, MAX_IN_A_ROW[stage] - d.get("fu_n", 0)), "points_left": max(0, BUDGET - d.get("fu_pts", 0)),
+             "business": d["profile"], "said_so_far": [{"about": a["q"], "asked": a["asked"], "owner": a["said"]} for a in d.get("answers", [])],
+             "facts": _facts(b)}, ensure_ascii=False)}], 400)
+    except interview.Unavailable:
+        return {}
+    try:
+        cost = min(4, max(1, int(out.get("cost") or 2)))
+    except (TypeError, ValueError):
+        cost = 2
+    return {"ask": _line(out.get("ask")), "reply": _line(out.get("reply")), "belongs_to": str(out.get("belongs_to") or "").strip().lower(),
+            "cost": cost, "want": _line(out.get("want"), 200), "changes": _line(out.get("changes"), 200)}
+
+
 CHOOSE_SYSTEM = ("You help a fund shared by small businesses in Goa, India, decide what to ask one business about. You get the business's "
                  "profile, what it said it needs, and the proposals on the table. Choose up to three proposals whose answer from THIS "
                  "business would tell the fund the most: ones it might plausibly use or host, and ones where it is unclear. Do not choose a "
@@ -209,11 +327,18 @@ def _answer(text: str) -> str:
 
 def _recap(d: dict, b: dict) -> str:
     lines = [f"Here is what I wrote for {d['profile'].get('name') or 'your business'}.", _profile_text(d["profile"])]
-    said = [f"- {a}" for a in d["open"] if a]
-    if said:
-        lines.append("You said:\n" + "\n".join(said))
-    if d.get("idea"):
-        lines.append("Your idea:\n- " + d["idea"])
+    if d.get("answers"):
+        # every point the owner made, under the question it was about, whether it came as an answer, after a follow-up, or late
+        for key, head in (("need", "About what you need, you said:"), ("share", "About what you could share, you said:"), ("idea", "Your idea:")):
+            pts = [f"- {a['said']}" for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
+            if pts:
+                lines.append(head + "\n" + "\n".join(pts))
+    else:                                                 # a conversation begun before answers were kept one by one
+        said = [f"- {a}" for a in d["open"] if a]
+        if said:
+            lines.append("You said:\n" + "\n".join(said))
+        if d.get("idea"):
+            lines.append("Your idea:\n- " + d["idea"])
     if d["probes"]:
         spent, rows_ = 0, []
         for pr in d["probes"]:
@@ -246,31 +371,67 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     if step in ("describe", "confirm"):
         if step == "confirm" and text.lower().strip(" .!") in interview.YES | {"ok", "okay"}:
             d["step"], d["q1"] = "open1", need_question(d["profile"])
-            return d, "Question 1 of 3\n\n" + d["q1"]
+            return d, "Question 1 of 3\n\n" + d["q1"] + _voice()
         said = (d.get("described", "") + "\n" + text).strip()
         out = interview._ask(con, "rehearse_profile", who, interview._turn_model(), PROFILE_SYSTEM, [{"role": "user", "content": said}], 500)
         d["described"], d["step"] = said, "confirm"
         d["profile"] = {k: (" ".join(str(out.get(k)).split())[:300] if out.get(k) not in (None, "", "null") else None) for k, _ in FIELDS}
         return d, "Here is what I wrote:\n\n" + _profile_text(d["profile"]) + "\n\nIs this correct? Reply OK, or tell me what to change."
+    lead = ""
+    if step in STAGES:
+        # one answer to a fixed question, or to a follow-up on it: keep it whole, then see whether anything is still missing
+        stage, was_follow_up = STAGES[step], bool(d.get("fu_q"))
+        main_q = {"open1": d.get("q1") or OPEN_1, "open2": d.get("q2") or "", "idea": IDEA_ASK}[step]
+        asked = d.get("fu_q") or main_q
+        if "answers" not in d:       # a conversation begun before answers were kept one by one: carry over what it already holds
+            d["answers"] = [{"q": ("need", "share")[k] if k < 2 else "share", "kind": "main", "asked": (d.get("q1") or OPEN_1, d.get("q2") or "")[min(k, 1)], "said": x}
+                            for k, x in enumerate(d.get("open") or [])]
+        answers = d["answers"]
+        moving_on = text.lower().strip(" .!") in MOVE_ON
+        f = {} if moving_on and not text.rstrip().endswith("?") else _follow(con, who, d, b, stage, asked, text)
+        order = ["need", "share", "idea"]
+        late = (not was_follow_up and f.get("belongs_to") in order and order.index(f["belongs_to"]) < order.index(stage)
+                and not d.get("late_" + step))
+        if late:
+            # the rest of an earlier answer, sent as its own message after the next question had gone out: file it where it
+            # belongs and ask the question again, once
+            d["late_" + step] = 1
+            answers.append({"q": f["belongs_to"], "kind": "late", "asked": main_q, "said": text})
+            return d, "Thank you. I added that.\n\n" + (f["reply"] + "\n\n" if f.get("reply") else "") + main_q
+        ans = {"q": stage, "kind": "follow_up" if was_follow_up else "main", "asked": asked, "said": text}
+        if was_follow_up:      # what the question cost, why it was asked, and how the owner took it: to fit the costs to real owners later
+            meta = d.get("fu_meta") or {}
+            ans.update({"cost": meta.get("cost"), "want": meta.get("want"), "changes": meta.get("changes"), "reply_seconds": max(0, now() - int(meta.get("at") or now())),
+                        "reply_words": len(text.split()), "skipped": bool(moving_on)})
+        answers.append(ans)
+        if not was_follow_up:
+            if step == "idea":
+                d["idea"] = text
+            else:
+                d["open"].append(text)
+        lead = f["reply"] + "\n\n" if f.get("reply") else ""
+        if f.get("ask") and not moving_on and d.get("fu_n", 0) < MAX_IN_A_ROW[stage] and d.get("fu_pts", 0) + f["cost"] <= BUDGET:
+            d["fu_q"], d["fu_n"], d["fu_pts"] = f["ask"], d.get("fu_n", 0) + 1, d.get("fu_pts", 0) + f["cost"]
+            d["fu_meta"] = {"cost": f["cost"], "want": f.get("want"), "changes": f.get("changes"), "at": now()}
+            return d, lead + f["ask"]
+        d["fu_q"], d["fu_n"], d["fu_meta"] = None, 0, None
     if step == "open1":
-        d["open"].append(text)
-        d["step"], d["q2"], d["q2_kind"] = "open2", share_question(d["profile"]), "share"      # no model call: the question is fixed
-        return d, "Question 2 of 3\n\n" + d["q2"]
+        d["step"], d["q2"], d["q2_kind"] = "open2", share_question(d["profile"]), "share"
+        return d, lead + "Question 2 of 3\n\n" + d["q2"] + _voice()
     if step == "open2":
-        d["open"].append(text)
         d["step"], d["idea_when"] = "idea", "before_ideas"
-        return d, "Question 3 of 3\n\n" + (FIRST_ASK if d["pos"] == "first" else IDEA_ASK)
+        return d, lead + "Question 3 of 3\n\n" + (FIRST_ASK if d["pos"] == "first" else IDEA_ASK) + _voice()
     if step == "idea":
-        d["idea"] = text
+        d["learned"] = _learned(con, who, d)            # the questions are over: what was learned, written down once, before any idea is shown
         if d["pos"] == "first" or d.get("idea_when") == "after_ideas":
             d["step"] = "recap"
-            return d, _recap(d, b)
+            return d, lead + _recap(d, b)
         d["probes"], d["i"] = _choose(con, who, d, b), 0
         if not d["probes"]:
             d["step"] = "recap"
-            return d, _recap(d, b)
+            return d, lead + _recap(d, b)
         d["step"] = "probe"
-        return d, _ideas_intro(d["probes"]) + "\n\n" + _probe_text(d, b)
+        return d, lead + _ideas_intro(d["probes"]) + "\n\n" + _probe_text(d, b)
     if step == "probe":
         pr = d["probes"][d["i"]]
         kind = _answer(text)
@@ -349,7 +510,13 @@ def record(d: dict) -> dict:
     return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"),
             # what the two questions were (q1 is absent for a conversation begun with the earlier first question, OPEN_1), and the
             # answer about sharing by itself, for finding swaps; None when the second question was the earlier AI follow-up
-            "questions": [d.get("q1") or OPEN_1, d.get("q2")], "share_answer": (d["open"][1] if d.get("q2_kind") == "share" and len(d["open"]) > 1 else None), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
+            "questions": [d.get("q1") or OPEN_1, d.get("q2")], "share_answer": (" / ".join(a["said"] for a in d["answers"] if a["q"] == "share" and a["said"].lower().strip(" .!") not in MOVE_ON) or None) if d.get("answers")
+                            else (d["open"][1] if d.get("q2_kind") == "share" and len(d["open"]) > 1 else None),
+            # every answer in order: which fixed question it was about, whether it answered that question (main), a follow-up
+            # written by the AI (follow_up), or came late as its own message (late), the exact question, and the owner's words
+            "answers": d.get("answers", []),
+            # what those answers say, as lists to match and to ask from next time (None when the model could not be asked)
+            "learned": d.get("learned"), "follow_up_points": d.get("fu_pts", 0), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "saw_count": p.get("saw_count", True), "source": p.get("source"),
                         "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
