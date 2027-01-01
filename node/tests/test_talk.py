@@ -242,7 +242,7 @@ assert aicost.price("claude-opus-5-5") == (4.0, 20.0) and aicost.price("some-new
 r0 = db.row(con.execute("SELECT COUNT(*) AS c, SUM(micros) AS m, SUM(estimated) AS e, MIN(tokens_in) AS i FROM ai_calls").fetchone())
 assert r0["c"] > 8 and r0["m"] > 0 and r0["e"] == r0["c"] and r0["i"] > 0             # the scripted model reports no tokens, so all are estimated
 aicost.record(con, "ask", "m_x", "claude-opus-5-5", "{}", "ok", 5, True, (1_000_000, 100_000))
-assert abs(aicost.spent(con) - (r0["m"] / 1e6 + 6.0)) < 1e-6                              # 1M in at $4 + 0.1M out at $20
+assert abs(aicost.spent(con) - (float(r0["m"]) / 1e6 + 6.0)) < 1e-6                              # 1M in at $4 + 0.1M out at $20
 out = say("919000000200", "COSTS")
 assert out.startswith("AI cost this month: $") and "of a $25 budget" in out and "- ask: 1 calls, $6.00" in out and "rehearse_follow" in out
 assert "COSTS is for" in say("919000000003", "costs")

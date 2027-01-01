@@ -1339,13 +1339,19 @@ def payouts(phone: str, m: dict | None) -> None:
     q = core.payout_queue(con)
     if not q:
         sender.text(phone, "Nothing to pay."); return
-    for x in q:
+    rows = []
+    for x in q[:10]:
         pa = x["payee_upi"] or x["lead_upi"]
         note = f"{x['round_id']} {x['title']}"
         text = f"{x['title']} · {rupees(x['amount_paise'])} · {x['kind']}\nto: {pa or 'no UPI id yet'}\nremark: {note}"
         if pa:
             text += f"\n{core.upi_link(pa, x['amount_paise'], note)}"
-        sender.buttons(phone, text, [(f"paid:{x['id']}", "Mark paid")])
+        if len(q) == 1:
+            sender.buttons(phone, text, [(f"paid:{x['id']}", "Mark paid")]); return
+        sender.text(phone, text)
+        rows.append((f"paid:{x['id']}", x["title"][:24], f"{rupees(x['amount_paise'])} to {pa or 'no UPI id yet'}"))
+    # one list for all of them: where buttons arrive as numbers (Twilio), a "1" under each payout would all mean the last one
+    sender.list(phone, "Which one did you pay?" + (f" (the first 10 of {len(q)})" if len(q) > 10 else ""), "Choose", rows)
 
 
 # ----------------------------------------------------------------------------
