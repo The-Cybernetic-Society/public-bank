@@ -105,7 +105,7 @@ def main():
                     for k in ("welfare_ratio", "agenda_eff", "floor", "zero_share", "u_minority", "u_majority", "spent_share", "waste_share"):
                         row[f"{rname}:{k}"] = sc[k]
             run_rows.append(row)
-            if run not in ref and run.split("_")[0] in sb.ARMS:
+            if run not in ref and run.rsplit("_", 1)[0] in sb.ARMS:
                 # exploratory, added after the freeze (DEVIATIONS.md item 6): the same ideas with correct prices,
                 # to separate what the drafting loses through coverage and merging from what it loses through prices
                 projects2, _ = projects_for(world, w, run, true_price=True)

@@ -31,6 +31,11 @@ STYLES = ("terse", "plain", "fluent")
 RANK = ("main", "second", "minor", "minor")
 OPENING = "What costs your business the most time or money right now?"
 ARMS = {"sonnet": "a1_sonnet", "fable": "a1_fable", "sonnet3": "a1_sonnet3"}   # arm -> folder of Agent 1 outputs
+# Arms added later through the pilot's own API call (studyb_api.py) are listed in studyb/data/extra_arms.json.
+_EXTRA = os.path.join(DATA, "extra_arms.json")
+if os.path.exists(_EXTRA):
+    with open(_EXTRA) as _f:
+        ARMS.update(json.load(_f))
 
 
 def gdir(w: int) -> str:
