@@ -78,6 +78,9 @@ def share_question(profile: dict) -> str:
     words = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]      # equipment, space and staff time
     return SHARE_ASK.replace("{words}", _clip(words))
 IDEA_ASK = "The fund can pay for one thing that you and other businesses share. What should it be?"
+# Asked once, in other words, when an owner passes on the idea question: every business's own idea is wanted for the vote.
+# A second pass is taken as the answer, and the record's `idea` is then empty.
+IDEA_AGAIN = "No problem. One more try: if the fund could fix one thing for you and a business near you, what would it be? Anything small counts."
 FIRST_ASK = "You are the first to answer, so you start the list. " + IDEA_ASK
 # Every owner is asked IDEA_ASK, and before any idea from another business is shown: an answer given after seeing others'
 # ideas is shaped by them. Only the first to answer used to be asked. `idea_when` in the record says which it was for each
@@ -509,6 +512,12 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
             d["late_" + step] = 1
             answers.append({"q": f["belongs_to"], "kind": "late", "asked": main_q, "said": text})
             return d, "Thanks, I've added that.\n\n" + (f["reply"] + "\n\n" if f.get("reply") else "") + main_q
+        if step == "idea" and not was_follow_up and moving_on and not d.get("idea_again"):
+            d["idea_again"] = 1
+            answers.append({"q": "idea", "kind": "main", "asked": asked, "said": text, "skipped": True})
+            return d, IDEA_AGAIN
+        if d.get("idea_again") == 1 and step == "idea" and not was_follow_up:
+            asked, d["idea_again"] = IDEA_AGAIN, 2
         ans = {"q": stage, "kind": "follow_up" if was_follow_up else "main", "asked": asked, "said": text}
         if was_follow_up:      # what the question cost, why it was asked, and how the owner took it: to fit the costs to real owners later
             meta = d.get("fu_meta") or {}
@@ -519,7 +528,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         answers.append(ans)
         if not was_follow_up:
             if step == "idea":
-                d["idea"] = text
+                d["idea"] = None if moving_on else text
             else:
                 d["open"].append(text)
         lead = (KEPT + "\n\n" if private in ("this", "all") else "") + (f["reply"] + "\n\n" if f.get("reply") else "")
