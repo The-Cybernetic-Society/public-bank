@@ -417,7 +417,36 @@ FOLLOW[:] = [{"ask": "A cost out of range?", "reply": None, "belongs_to": "need"
 d1, said = rehearse._step(con, "x", dict(d9, fu_pts=0), "we use the neighbour's fan")
 assert said == "A cost out of range?" and d1["fu_pts"] == 4
 # --- the promise at the start, and that it holds: nothing said in the conversation reaches another business or the public ----
-assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and "unless you say yes" in rehearse.PROMISE and any(f in rehearse.PROMISE and "unless you say yes" in f for f, _ in rehearse.FACTS)
+assert whatsapp.TALK_INTRO.endswith(rehearse.PROMISE) and rehearse.PROMISE == ("I may tell other businesses what you need or can share, without your name. "
+                                                                                 "They may still guess it is you. If you want something kept private, tell me.")
+assert any("without your name" in f for f, _ in rehearse.FACTS) and any("kept private, tell me" in f for f, _ in rehearse.FACTS)
+# an owner asks for something to be kept private: it is marked on the answer, said back, left out of what is kept for finding swaps,
+# and carried onto what was learned from it. By the model's reading, and by plain words when the model is down.
+dp = {"step": "open2", "pos": "last", "pool": POOL, "node": a4["node_id"], "profile": {"need": "a fan", "offer": "space"}, "open": ["by hand"], "probes": [], "q1": "q", "q2": "What exactly, and when is it free?",
+      "answers": [{"q": "need", "kind": "main", "asked": "q", "said": "by hand"}]}
+FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "share", "private": "this"}]
+d1, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "the back room is empty because we owe rent. keep that private")
+assert said.startswith(rehearse.KEPT + "\n\nQuestion 3 of 3") and d1["answers"][-1]["private"] is True and "private" not in d1["answers"][0]
+assert rehearse.record(dict(d1, probes=[]))["share_answer"] is None and "(private)" in rehearse._recap(dict(d1, probes=[]), rehearse.board(con, POOL, "last", a4["node_id"]))
+FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "other", "private": "earlier"}]
+d2, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "please do not tell anyone that")
+assert said == rehearse.KEPT + "\n\nWhat exactly, and when is it free?" and d2["answers"][0]["private"] is True and len(d2["answers"]) == 1 and d2["step"] == "open2"
+FOLLOW[:] = [{"ask": None, "reply": None, "belongs_to": "share", "private": "all"}]
+d3, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "a table. keep everything I say private")
+assert d3["private_all"] and all(a["private"] for a in d3["answers"]) and rehearse.record(dict(d3, probes=[]))["private_all"] is True
+FOLLOW.clear(); FAIL["on"] = True                                          # the model is down: plain words still work
+d4, said = rehearse._step(con, "x", json.loads(json.dumps(dp)), "keep that private")
+d5, _ = rehearse._step(con, "x", json.loads(json.dumps(dp)), "we have a spare van on Sundays but do not share that with anyone please, it is my brother's")
+d6, _ = rehearse._step(con, "x", json.loads(json.dumps(dp)), "a private room upstairs, free on Mondays")
+FAIL["on"] = False
+assert said.startswith(rehearse.KEPT) and d4["answers"][0]["private"] is True and d5["answers"][-1]["private"] is True and "private" not in d6["answers"][-1]
+d1["step"], d1["learned"] = "idea", None      # what was learned from a private answer carries the mark
+LEARNED_SEEN.clear()
+got = rehearse._learned(con, "x", dict(d1, answers=d1["answers"] + [{"q": "share", "kind": "main", "asked": "q", "said": "x"}, {"q": "share", "kind": "main", "asked": "q", "said": "y"},
+                                                                       {"q": "share", "kind": "main", "asked": "q", "said": "z", "private": True}]))
+assert got["haves"][0]["from"] == [4, 5] and got["haves"][0]["private"] is True
+got = rehearse._learned(con, "x", dict(d1, answers=[{"q": "need", "kind": "main", "asked": "q", "said": "n"}] * 5))
+assert "private" not in got["haves"][0]
 from publicbank import auth  # noqa: E402
 other = {"Authorization": "Bearer " + auth.mint(biz["Cafe Bodega"][1]["id"])}                   # another business's owner, signed in
 seen = ""

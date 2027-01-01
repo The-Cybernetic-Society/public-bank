@@ -117,6 +117,9 @@ FOLLOW_SYSTEM = (
     "Never comment on, praise or sum up what they said.\n"
     "belongs_to: need, share, idea or other: which fixed question the owner's latest message is really about. Owners often send the "
     "rest of an earlier answer as a new message.\n"
+    "private: when the owner asks for something to be kept private or not shared: \"this\" if it is about what is in this message, "
+    "\"earlier\" if the message only asks that something said before be kept private, \"all\" if it is about everything. Otherwise null. "
+    "Do not ask why, and do not ask about it again.\n"
     "cost: 1, 2, 3 or 4, the cost of your ask (null when ask is null).\n"
     "want: a few words on what you want to learn by asking (never shown to the owner).\n"
     "changes: a few words on which possible swap, shared thing or decision the answer could change (never shown to the owner).\n\n"
@@ -155,14 +158,30 @@ def _voice() -> str:
     return "\n\n" + VOICE_LINE if (stt.configured() or stt.transcriber is not stt._http) else ""
 
 
-# What an owner is promised at the start of the conversation about what it says here and the other businesses. It is true
-# because of how the conversation is built, and tests/test_talk.py holds it to that: nothing said here is written anywhere
-# another business or the public can read (the board, the map, the summary, the answers feed, another business's own page);
-# the model is told never to mention another business; and an idea from elsewhere is shown without the business it came from.
-# Anything built later that passes one business's words to another (a swap, an introduction, an idea drafted from these
-# answers) must ask that business first, or this line must change before it ships.
-PROMISE = ("I may use what you tell me here to look for ways businesses can help each other. "
-           "I will not tell another business what you said here unless you say yes.")
+# What an owner is told at the start about what it says here and the other businesses. Finding a swap means asking a second
+# business a question it can answer ("do you have someone who can pack at 5 in the morning?"), so what a business needs or can
+# share may be passed on, without its name; among fifteen a business may still be guessed, and the line says so. What an owner
+# asks to keep private is marked on the answer itself (`private`, or `private_all` for the whole conversation), is left out of
+# what is kept for finding swaps, and marks every item of `learned` that came from it. Anything built later that passes one
+# business's words to another must leave out what is marked, and must never give the name.
+PROMISE = ("I may tell other businesses what you need or can share, without your name. They may still guess it is you. "
+           "If you want something kept private, tell me.")
+KEPT = "Okay. I will keep that private."
+# Said when the model cannot be asked: a plain request to keep something private, in the words owners would use.
+_PRIVATE = re.compile(r"\b(keep (this|that|it|everything|all)?\s*(just |only )?(private|secret|confidential|between us)|(do not|don'?t|dont|never) (share|tell|pass)"
+                      r"|not for (others|other businesses)|kisi ko mat (batana|bolna)|private rakh)", re.I)
+
+
+def _wants_private(text: str, f: dict) -> str | None:
+    """Does the owner ask for something to be kept private, and what: "this" message, what it said "earlier", or "all".
+    The model's reading when it gave one; otherwise the plain words above (a short message with nothing else in it is about
+    what came before)."""
+    if f:
+        return f.get("private")
+    if not _PRIVATE.search(text):
+        return None
+    return "all" if re.search(r"\b(everything|all|anything)\b", text, re.I) else "earlier" if len(text.split()) <= 8 else "this"
+
 
 # What the model may use to answer an owner's question about how this works, and nothing else. Each line is taken from
 # something already public or already agreed, named beside it. A thing not decided is said to be not decided. A question
@@ -193,7 +212,8 @@ FACTS = [
     # who sees my answers
     ("The people who run the Commons read your answers, and software does too. We study them to learn how a shared fund works.",
      "privacy page, Research: 'conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software'"),
-    ("I will not tell another business what you said here unless you say yes.", "rehearse.PROMISE, said at the start of this conversation"),
+    ("I may tell other businesses what you need or can share, without your name. They may still guess it is you.", "rehearse.PROMISE, said at the start of this conversation"),
+    ("If you want something kept private, tell me. I will mark it, and it is not passed to other businesses.", "rehearse.PROMISE; the `private` mark on an answer"),
     ("If we publish what we learn, we remove the names of people and businesses.",
      "privacy page, Research: 'In any research publication we remove names of people and businesses.'"),
     ("We do not sell what you tell us. We do not use it for advertising.",
@@ -243,7 +263,13 @@ def _learned(con, who: str, d: dict) -> dict | None:
     except interview.Unavailable:
         return None
     keys = ("haves", "wants", "pays_outsiders_for", "chores", "customers", "tried", "own_idea", "open_questions")
-    return {k: (out.get(k) if isinstance(out.get(k), list) else []) for k in keys} | {"by": _by()}
+    got = {k: (out.get(k) if isinstance(out.get(k), list) else []) for k in keys}
+    hidden = {n for n, a in enumerate(answers, 1) if a.get("private")}
+    for k in keys[:-1]:      # an item that came from an answer the owner asked to keep private carries the mark with it
+        for item in got[k]:
+            if isinstance(item, dict) and (d.get("private_all") or hidden & {x for x in (item.get("from") or []) if isinstance(x, int)}):
+                item["private"] = True
+    return got | {"by": _by()}
 
 
 def _by() -> dict | None:
@@ -267,7 +293,8 @@ def _follow(con, who: str, d: dict, b: dict, stage: str, asked: str, text: str) 
     except (TypeError, ValueError):
         cost = 2
     return {"ask": _line(out.get("ask")), "reply": _line(out.get("reply")), "belongs_to": str(out.get("belongs_to") or "").strip().lower(),
-            "cost": cost, "want": _line(out.get("want"), 200), "changes": _line(out.get("changes"), 200), "by": _by()}
+            "cost": cost, "want": _line(out.get("want"), 200), "changes": _line(out.get("changes"), 200), "by": _by(),
+            "private": out.get("private") if out.get("private") in ("this", "earlier", "all") else None}
 
 
 CHOOSE_SYSTEM = ("You help a fund shared by small businesses in Goa, India, decide what to ask one business about. You get the business's "
@@ -396,7 +423,7 @@ def _recap(d: dict, b: dict) -> str:
     if d.get("answers"):
         # every point the owner made, under the question it was about, whether it came as an answer, after a follow-up, or late
         for key, head in (("need", "About what you need, you said:"), ("share", "About what you could share, you said:"), ("idea", "Your idea:")):
-            pts = [f"- {a['said']}" for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
+            pts = [f"- {a['said']}" + (" (private)" if a.get("private") else "") for a in d["answers"] if a["q"] == key and a["said"] and a["said"].lower().strip(" .!") not in MOVE_ON]
             if pts:
                 lines.append(head + "\n" + "\n".join(pts))
     else:                                                 # a conversation begun before answers were kept one by one
@@ -455,6 +482,15 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         answers = d["answers"]
         moving_on = text.lower().strip(" .!") in MOVE_ON
         f = {} if moving_on and not text.rstrip().endswith("?") else _follow(con, who, d, b, stage, asked, text)
+        private = _wants_private(text, f)
+        if private == "all":
+            d["private_all"] = True
+            for a in answers:
+                a["private"] = True
+        elif private == "earlier" and answers:
+            # only a request about what was said before: mark that, do not take this message as an answer, ask again what was open
+            answers[-1]["private"] = True
+            return d, KEPT + "\n\n" + asked
         order = ["need", "share", "idea"]
         late = (not was_follow_up and f.get("belongs_to") in order and order.index(f["belongs_to"]) < order.index(stage)
                 and not d.get("late_" + step))
@@ -469,13 +505,15 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
             meta = d.get("fu_meta") or {}
             ans.update({"cost": meta.get("cost"), "want": meta.get("want"), "changes": meta.get("changes"), "asked_by": meta.get("by"), "reply_seconds": max(0, now() - int(meta.get("at") or now())),
                         "reply_words": len(text.split()), "skipped": bool(moving_on)})
+        if private in ("this", "all") or d.get("private_all"):
+            ans["private"] = True
         answers.append(ans)
         if not was_follow_up:
             if step == "idea":
                 d["idea"] = text
             else:
                 d["open"].append(text)
-        lead = f["reply"] + "\n\n" if f.get("reply") else ""
+        lead = (KEPT + "\n\n" if private in ("this", "all") else "") + (f["reply"] + "\n\n" if f.get("reply") else "")
         if f.get("ask") and not moving_on and d.get("fu_n", 0) < MAX_IN_A_ROW[stage] and d.get("fu_pts", 0) + f["cost"] <= BUDGET:
             d["fu_q"], d["fu_n"], d["fu_pts"] = f["ask"], d.get("fu_n", 0) + 1, d.get("fu_pts", 0) + f["cost"]
             d["fu_meta"] = {"cost": f["cost"], "want": f.get("want"), "changes": f.get("changes"), "at": now(), "by": f.get("by")}
@@ -576,13 +614,13 @@ def record(d: dict) -> dict:
     return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"),
             # what the two questions were (q1 is absent for a conversation begun with the earlier first question, OPEN_1), and the
             # answer about sharing by itself, for finding swaps; None when the second question was the earlier AI follow-up
-            "questions": [d.get("q1") or OPEN_1, d.get("q2")], "share_answer": (" / ".join(a["said"] for a in d["answers"] if a["q"] == "share" and a["said"].lower().strip(" .!") not in MOVE_ON) or None) if d.get("answers")
+            "questions": [d.get("q1") or OPEN_1, d.get("q2")], "share_answer": (" / ".join(a["said"] for a in d["answers"] if a["q"] == "share" and not a.get("private") and a["said"].lower().strip(" .!") not in MOVE_ON) or None) if d.get("answers")
                             else (d["open"][1] if d.get("q2_kind") == "share" and len(d["open"]) > 1 else None),
             # every answer in order: which fixed question it was about, whether it answered that question (main), a follow-up
             # written by the AI (follow_up), or came late as its own message (late), the exact question, and the owner's words
             "answers": d.get("answers", []),
             # what those answers say, as lists to match and to ask from next time (None when the model could not be asked)
-            "learned": d.get("learned"), "follow_up_points": d.get("fu_pts", 0), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
+            "learned": d.get("learned"), "private_all": bool(d.get("private_all")), "follow_up_points": d.get("fu_pts", 0), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "saw_count": p.get("saw_count", True), "source": p.get("source"),
                         "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}

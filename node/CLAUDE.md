@@ -205,14 +205,17 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   provider did not say). `aicost.PRICES` has its price (8 / 40 dollars a million); an unknown model is costed at the dearest known.
   This model needs the API account to keep data 30 days; an account set to keep nothing is refused, and the conversation then runs
   with no follow-ups, so look at `ai_calls` after the first real conversation. Reply time on WhatsApp has not been measured.
-  The promise (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may use what you tell me here to look for ways
-  businesses can help each other. I will not tell another business what you said here unless you say yes." It is true of the
-  conversation as built, and `tests/test_talk.py` holds it: nothing said there appears on the front page, the board, the summary, the
-  map, the answers feed or another business's own page. Anything built later that passes one business's words to another (a swap, an
-  introduction, an idea drafted from these answers) must ask that business first. It says "here" on purpose: what a business wrote
-  on the SIGN-UP form (its need) is public under its name on the map, and an AI-written idea on the board says which business's need
-  it came from. The privacy page also says verified businesses can read each other's answers to QUESTIONS/ASKALL, and that numbers
-  may be used to put businesses in touch; both are older than the promise and are not changed here.
+  What owners are told about other businesses (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may tell other
+  businesses what you need or can share, without your name. They may still guess it is you. If you want something kept private, tell
+  me." Finding a swap means asking a second business a question it can answer, so the need or the thing is passed on, never the name.
+  An owner who asks for something to be kept private (the model's reading, `private`: this | earlier | all; plain words when the model
+  is down, `_PRIVATE`) is answered "Okay. I will keep that private."; the answer is marked `private` in `record.answers` (or
+  `record.private_all`), shown "(private)" in the recap, left out of `share_answer`/`twin_answers`, and every `learned` item that came
+  from it is marked too. A request made while answering yes or no on an idea is NOT caught yet. Anything built later that passes one
+  business's words to another must leave out what is marked. `tests/test_talk.py` also checks that nothing said in the conversation
+  appears on the front page, the board, the summary, the map, the answers feed or another business's own page. Older and unchanged:
+  the need from the SIGN-UP form is public under the business's name on the map, and an AI-written idea on the board names the
+  business whose need it came from.
   Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
   A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
   (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed four at a time and joined in order (`stt._long`); over
