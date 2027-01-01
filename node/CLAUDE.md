@@ -186,7 +186,7 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   (`rehearse._follow`, `FOLLOW_SYSTEM`). It is told what the fund is looking for (`PURPOSE`: swaps, lending, a shared person, training,
   buying together) and what is worth knowing (what the business has and when it is free, what it wants, what it pays outsiders for, the
   chore that eats time), and it gets specific: "labour" → what kind of work → the skill → hours and when; roles and skills, never staff
-  names. It never suggests an idea and never names another business. It may answer an owner's question in one line from `_facts` only.
+  names. It never suggests an idea and never names another business. It may answer an owner's question in one or two short sentences from `rehearse.FACTS` only: a list of plain lines, each with the public page or document it was taken from beside it (the front page, the privacy page, the status document, the approved template). Add a fact only with its source; a thing not decided is answered "That is not decided yet.", a thing not covered "I do not know that. Reply FLAG and a person will answer."
   A message that belongs to an earlier question is filed there ("Thank you. I added that.") and the open question asked again, once.
   Follow-ups have a cost: `BUDGET` = 10 points a conversation; the model prices each question 1 (yes/no), 2 (a fact known at once),
   3 (think or estimate), 4 (look up) and this code counts the points and refuses a question the budget cannot pay for; also at most 3 in

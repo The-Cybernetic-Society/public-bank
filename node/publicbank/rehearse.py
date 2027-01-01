@@ -112,8 +112,8 @@ FOLLOW_SYSTEM = (
     "answer does not say. One thing only: never join two questions with \"and\". Never suggest an answer, a solution, a purchase or "
     "an idea, and never give examples of what they could say. Never ask about income, health, family, religion, caste or politics. "
     "Never mention another business or what another business said.\n"
-    "reply: when the owner asked a simple question about how this works, ONE short sentence that answers it using only the facts "
-    "given. If the facts do not cover it, reply exactly: I do not know that. Reply FLAG and a person will answer. Otherwise null. "
+    "reply: when the owner asked a simple question about how this works, ONE or TWO short sentences that answer it using only the facts "
+    "given. Use the wording of the fact, and only the one or two facts that answer what was asked. If a fact says a thing is not decided yet, say exactly: That is not decided yet. If the facts do not cover it, reply exactly: I do not know that. Reply FLAG and a person will answer. Otherwise null. "
     "Never comment on, praise or sum up what they said.\n"
     "belongs_to: need, share, idea or other: which fixed question the owner's latest message is really about. Owners often send the "
     "rest of an earlier answer as a new message.\n"
@@ -155,13 +155,59 @@ def _voice() -> str:
     return "\n\n" + VOICE_LINE if (stt.configured() or stt.transcriber is not stt._http) else ""
 
 
+# What the model may use to answer an owner's question about how this works, and nothing else. Each line is taken from
+# something already public or already agreed, named beside it. A thing not decided is said to be not decided. A question
+# these do not cover gets "I do not know that. Reply FLAG and a person will answer."
+FACTS = [
+    # is it a loan, do I get money
+    ("The fund does not give money to a business. It buys things that several businesses share, and it pays the seller directly.",
+     "front page: 'A ₹5 lakh common fund for what Goan businesses buy and run together ... the businesses vote; the fund pays the vendor.'"),
+    ("This is not a bank and not a government scheme.",
+     "privacy page: 'This is a private, independent pilot, not a bank or a government scheme.'"),
+    # who decides
+    ("The businesses decide by vote. Each business has one vote.",
+     "front page: 'the businesses vote'; privacy page: 'to count one vote per business'"),
+    ("The AI writes ideas from what businesses need. It never decides anything.",
+     "front page: 'An AI drafts proposals from the needs ... It never decides anything.'"),
+    ("This chat is not the vote. The vote comes later.",
+     "status document: 'Nothing in the conversation is a vote.'; the video: 'The vote comes after.'"),
+    ("The date of the vote is not decided yet.",
+     "status document: 'The vote follows, with no date promised yet.'"),
+    ("The answers help decide which ideas go to the vote.",
+     "status document: 'Answers are turned into candidate ideas'"),
+    ("Every payment is shown on a public board.",
+     "status document: 'every payment is shown on a public board'; front page: 'On the public record'"),
+    # who sees my answers
+    ("The people who run the Commons read your answers, and software does too. We study them to learn how a shared fund works.",
+     "privacy page, Research: 'conversations with our assistants, including AI ones, may be read, analysed and summarised, by people and by software'"),
+    ("If we publish what we learn, we remove the names of people and businesses.",
+     "privacy page, Research: 'In any research publication we remove names of people and businesses.'"),
+    ("We do not sell what you tell us. We do not use it for advertising.",
+     "privacy page: 'We do not sell it or use it for advertising.'"),
+    ("The public board never shows a person's name, a phone number or an address.",
+     "privacy page: 'They never show a person's name, a phone number, a street address, or a payment id.'"),
+    ("We keep the text of a voice note. We do not keep the recording.",
+     "privacy page, Voice notes: 'we keep the text, not the recording'"),
+    # who runs this, is this a person
+    ("The Cybernetic Society runs the Goa Business Commons. It is a private, independent pilot.",
+     "privacy page: 'Run by The Cybernetic Society. This is a private, independent pilot'"),
+    ("I am an AI assistant for the Commons. I am not a person.", "the conversation's own first line"),
+    ("To reach a person, reply FLAG and a few words.",
+     "status document: 'FLAG and a few words sends a message straight to the person who checks the Commons.'"),
+    # how to answer, how to stop
+    ("The owner can type or send a voice note, in any language.",
+     "status document: 'by typing or by voice note in any language'"),
+    ("To stop this chat, reply CANCEL. Your answers so far are kept. To go on later, reply TALK.",
+     "status document: 'CANCEL stops. Sending TALK later picks up where the owner left off.'"),
+    ("To get no more messages from us, reply STOP.",
+     "the approved WhatsApp template: 'Reply STOP if you no longer want these messages.'"),
+    ("You can leave at any time. Tell us with FLAG, and we delete what we hold about you and your business.",
+     "privacy page: 'You can leave at any time ... we will delete what we hold about you and your business'"),
+]
+
+
 def _facts(b: dict) -> list[str]:
-    """What the model may use to answer an owner's question about how this works. Nothing else."""
-    return [f"The fund is {_rupees(b.get('pot') or 0)}. {b.get('businesses') or 'The'} businesses decide together how it is spent.",
-            "Each business has one vote.", "This chat is not the vote. The vote comes later.",
-            "The answers help decide which ideas go to the vote.", "The fund pays sellers directly. Every payment is shown on a public board.",
-            "The owner can type or send a voice note, in any language.", "To stop and go on later, reply TALK.",
-            "To reach a person, reply FLAG and a few words.", "I am an AI assistant for the Commons."]
+    return [f"The fund is {_rupees(b.get('pot') or 0)}. {b.get('businesses') or 'The'} businesses decide together how it is spent."] + [f for f, _ in FACTS]
 
 
 def _line(x, n: int = 300) -> str:

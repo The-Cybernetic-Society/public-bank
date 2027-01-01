@@ -362,6 +362,13 @@ assert say(S4, "we borrowed one from a cafe once but it is far") == "Question 2 
 FOLLOW[:] = [{"ask": "When is the drying rack free?", "reply": "This chat is not the vote. The vote comes later.", "belongs_to": "share", "cost": 2}]
 assert say(S4, "a drying rack. is this the vote?") == "This chat is not the vote. The vote comes later.\n\nWhen is the drying rack free?"
 assert any("not the vote" in x for x in FOLLOW_SEEN[-1]["facts"]) and any("₹5,00,000" in x for x in FOLLOW_SEEN[-1]["facts"])
+# the facts cover what owners ask first; each names where it comes from; a thing not decided is said to be not decided; none breaks the plain-words rule
+fx = " ".join(FOLLOW_SEEN[-1]["facts"])
+for must in ("does not give money to a business", "not a bank", "Each business has one vote", "never decides anything", "The date of the vote is not decided yet.",
+             "remove the names of people and businesses", "The Cybernetic Society runs", "I am not a person", "reply CANCEL", "reply STOP", "reply FLAG", "not keep the recording"):
+    assert must in fx, must
+assert all(src.strip() and len(f) < 170 for f, src in rehearse.FACTS) and not any(w in fx for w in ("n't", "node", "pool", "ballot", "twin", "proposal", "loan"))
+assert "That is not decided yet." in rehearse.FOLLOW_SYSTEM and "I do not know that. Reply FLAG and a person will answer." in rehearse.FOLLOW_SYSTEM
 # the model decides when it has enough: nothing more to ask, so the next fixed question comes
 assert say(S4, "evenings") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK + V
 assert FOLLOW_SEEN[-1]["points_left"] == rehearse.BUDGET - 2 - 3 - 2 and FOLLOW_SEEN[-1]["follow_ups_left_at_this_stage"] == 2
