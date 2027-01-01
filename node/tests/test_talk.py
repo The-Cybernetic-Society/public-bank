@@ -114,14 +114,14 @@ assert b["businesses"] == 3 and b["share"] == b["pot"] // 3 and [p["id"] for p i
 vecs = lambda: db.row(con.execute("SELECT COUNT(*) AS c FROM value_vectors").fetchone())["c"]      # noqa: E731
 vecs_before, n = vecs(), len(calls)
 out = say("919000000001", "TALK")
-assert out.startswith("Hello. I am the Commons' AI assistant.") and "I will ask you 2 short questions" in out and "NO QUOTES" not in out and "study" not in out
+assert out.startswith("Hello. I am the Commons' AI assistant.") and "I will ask you 3 short questions" in out and "NO QUOTES" not in out and "study" not in out
 assert "this is what you told us when you registered" in out and "Name: Cafe Bodega" in out and "Needs: a quieter generator" in out
 assert "Owner Asha Naik" not in out and "919000000001" not in out and len(calls) == n
-assert say("919000000001", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+assert say("919000000001", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
 
 # --- picked up where it stopped, with no second introduction; a command mid-conversation leaves it open ---------
 whatsapp.clear_state("919000000001")
-assert say("919000000001", "TALK") == "Question 1 of 2\n\n" + rehearse.OPEN_1
+assert say("919000000001", "TALK") == "Question 1 of 3\n\n" + rehearse.OPEN_1
 assert "We will not quote anything" in say("919000000001", "no quotes") and whatsapp.get_state("919000000001")[0] == "p16"
 say("919000000001", "quotes")
 
@@ -135,18 +135,23 @@ assert [t["role"] for t in interview.turns(con, iv["id"])].count("owner") == 1 a
 # --- move 2: what you need, by text and by voice; the model is told the business, never the person or the sliders
 stt.transcriber = lambda audio, mime: "The power trips every evening"
 out = say("919000000001", media="https://api.twilio.com/2010-04-01/Accounts/ACtest/Messages/MM1/Media/ME1")
-assert out == 'I heard: "The power trips every evening"\n\nQuestion 2 of 2\n\nHow many orders a week does that cost you?'
+assert out == 'I heard: "The power trips every evening"\n\nQuestion 2 of 3\n\nHow many orders a week does that cost you?'
 sent = json.dumps(calls[-1][1:], ensure_ascii=False)
 assert "Cafe Bodega" in sent and "Owner Asha Naik" not in sent and "919000000001" not in sent and '"earn"' not in sent and "horizon" not in sent
 
 # --- move 3: what you think of these. Yes or no and why, in a fixed form, with no rupees of the share in the question
+# every owner is asked for its own idea BEFORE it is shown anyone else's: an answer given after would be shaped by them
 out = say("919000000001", "About ten")
+assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK and "first to answer" not in out and "Delivery scooter" not in out
+assert whatsapp.get_state("919000000001")[1]["idea_when"] == "before_ideas"
+out = say("919000000001", "A generator we can all book")
 assert "Now here is 1 idea from other businesses" in out and "Idea 1 of 1" in out and "*Delivery scooter*" in out and "No business has said yes yet" in out
 assert "Would your business use this? Reply YES or NO. If you can, tell me why." in out and "your share" not in out and "delivers orders" not in out
 assert "Is that a yes or a no for now?" in say("919000000001", "depends who runs it")
 out = say("919000000001", "Yes, if someone local runs it")
 share = b["share"]
 assert "Here is what I wrote for Cafe Bodega" in out and "- The power trips every evening" in out and "- About ten" in out and "Earn more" not in out
+assert "Your idea:\n- A generator we can all book" in out
 assert f"Your share of the fund is {rehearse._rupees(share)}. Here is how your answers would use it:" in out
 assert f'- Delivery scooter: yes. This uses about {rehearse._rupees(60000)} of your share.' in out and 'Your reason: "depends who runs it / Yes, if someone local runs it"' in out
 assert "This is not the vote." in out
@@ -157,6 +162,7 @@ out = say("919000000001", "We are five people now, not three")
 assert out.startswith("Thank you. I added that in your words.") and rehearse.DONE in out and out.endswith("1 of 3 businesses have had their conversation. The vote opens at 3.")
 assert whatsapp.get_state("919000000001")[0] is None and vecs() == vecs_before and interview.done(con, CAFE) and interview.progress(con, POOL) == (1, 3)
 d = interview.dataset(con, POOL)
+assert d[0]["record"]["idea"] == "A generator we can all book" and d[0]["record"]["idea_when"] == "before_ideas"
 assert len(d) == 1 and d[0]["node"] == CAFE and d[0]["status"] == "confirmed" and d[0]["sliders_before"] == MINE and d[0]["voice_turns"] == 1 and d[0]["quotable"]
 rec = d[0]["record"]
 assert rec["kind"] == "three_moves" and rec["open"] == ["The power trips every evening", "About ten"] and rec["changes"] == ["We are five people now, not three"]
@@ -204,9 +210,10 @@ assert "Rehearsal as business 4: all 3 others have answered" in out and "describ
 out = say("919000000200", "Kokum Press in Aldona, we print menus and labels, three of us, we have a spare room")
 assert "Name: Kokum Press" in out and "Needs: not said" in out and "Could share: a spare room" in out and "Reply OK" in out
 assert "Needs: a cutter" in say("919000000200", "we need a cutter")
-assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
-assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 2\n\nHow many orders a week does that cost you?"
-out = say("919000000200", "About ten orders")
+assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
+assert say("919000000200", "Cutting by hand takes all day") == "Question 2 of 3\n\nHow many orders a week does that cost you?"
+assert say("919000000200", "About ten orders") == "Question 3 of 3\n\n" + rehearse.IDEA_ASK
+out = say("919000000200", "A shared cutter")
 assert "Now here are 2 ideas from other businesses" in out and "Idea 1 of 2" in out and "*Shared content creator*" in out and "2 businesses have said yes" in out
 out = say("919000000200", "yes")
 assert "Idea 2 of 2" in out and "*Delivery scooter*" in out
@@ -218,7 +225,7 @@ assert "Rehearsal done. Nothing was saved" in say("919000000200", "yes") and wha
 assert [p["backers"] for p in rehearse.board(con, POOL, "middle")["proposals"]] == [2, 1] and rehearse.board(con, POOL, "first")["proposals"] == []
 say("919000000200", "TRY 16 FIRST"); say("919000000200", "Kokum Press in Aldona"); say("919000000200", "OK")
 say("919000000200", "Paper prices")
-assert say("919000000200", "Every week") == rehearse.FIRST_ASK
+assert say("919000000200", "Every week") == "Question 3 of 3\n\n" + rehearse.FIRST_ASK
 out = say("919000000200", "One paper order for everyone")
 assert "Your idea:\n- One paper order for everyone" in out and "Your share" not in out
 say("919000000200", "yes")
@@ -231,11 +238,45 @@ assert say("919000000200", "TRY anjuna").startswith("Rehearsal as Anjuna Bakes."
 say("919000000200", "cancel")
 out = say("919000000200", "TRY AS mapusa")
 assert out.startswith("Rehearsal as Mapusa Print.") and "Hello. I am the Commons' AI assistant." in out and "Name: Mapusa Print" in out and "Needs: a quieter generator" in out
-assert say("919000000200", "ok") == "Question 1 of 2\n\n" + rehearse.OPEN_1
-say("919000000200", "Paper prices"); out = say("919000000200", "Every week")
+assert say("919000000200", "ok") == "Question 1 of 3\n\n" + rehearse.OPEN_1
+say("919000000200", "Paper prices"); say("919000000200", "Every week"); out = say("919000000200", "A paper order")
 assert "Idea 1 of 2" in out                                               # Mapusa Print backs neither, so both the model chose are asked
 say("919000000200", "cancel")
 assert real() == rows_before and not interview.of_node(con, biz["Mapusa Print"][0])
+
+# --- an owner who was partway through when the question came in for everyone ----------------------------------------
+# (a) already being shown ideas, with a state written by the earlier code (no idea_when): the ideas are finished first,
+#     then the question is asked, and the record says it came after
+say("919000000002", "TALK"); say("919000000002", "ok"); say("919000000002", "Paper prices"); say("919000000002", "Every week")
+out = say("919000000002", "A shared cutter")
+assert "Idea 1 of" in out
+st, dd = whatsapp.get_state("919000000002")
+old = {k: v for k, v in dd.items() if k not in ("idea", "idea_when")}                    # as the code before this change would have left it
+whatsapp.set_state("919000000002", "p16", old)
+out = ""
+for _ in range(len(old["probes"])):
+    out = say("919000000002", "yes")
+assert out == "One more question.\n\n" + rehearse.IDEA_ASK and whatsapp.get_state("919000000002")[1]["idea_when"] == "after_ideas"
+out = say("919000000002", "One paper order for everyone")
+assert "Here is what I wrote for Mapusa Print" in out and "Your idea:\n- One paper order for everyone" in out
+say("919000000002", "yes")
+rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Mapusa Print"][0])["record"]
+assert rec["idea"] == "One paper order for everyone" and rec["idea_when"] == "after_ideas"
+# (b) still on the second question, with a state from the earlier code: asked before any idea is shown
+say("919000000003", "TALK"); say("919000000003", "ok"); say("919000000003", "Flour prices")
+st, dd = whatsapp.get_state("919000000003")
+assert dd["step"] == "open2" and "idea_when" not in dd
+out = say("919000000003", "Every month")
+assert out == "Question 3 of 3\n\n" + rehearse.IDEA_ASK and whatsapp.get_state("919000000003")[1]["idea_when"] == "before_ideas"
+# (c) already at the recap with a state from the earlier code: not asked, and the record says nothing about when
+out = say("919000000003", "A shared oven")
+while "Is this correct? Reply YES" not in out:
+    out = say("919000000003", "yes")
+st, dd = whatsapp.get_state("919000000003")
+whatsapp.set_state("919000000003", "p16", {k: v for k, v in dd.items() if k not in ("idea", "idea_when")})
+assert rehearse.DONE in say("919000000003", "yes")
+rec = next(x for x in interview.dataset(con, POOL) if x["node"] == biz["Anjuna Bakes"][0])["record"]
+assert rec["idea"] is None and rec["idea_when"] is None
 
 # --- which model answered: the one asked for is not always the one that wrote the reply, and the log keeps both -------
 class _R:      # a provider response, as much of it as is read

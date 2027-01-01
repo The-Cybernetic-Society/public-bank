@@ -1443,7 +1443,7 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 # It is not repeated here: the first message is about the business, not about us.
 # Plain words, short sentences, no idioms: many owners do not have English as a first language.
 TALK_INTRO = ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
-              "I will ask you 2 short questions. Then I will show you a few ideas and ask if your business would use them. "
+              "I will ask you 3 short questions. Then I will show you a few ideas and ask if your business would use them. "
               "You can type or send a voice note, in any language.")
 
 

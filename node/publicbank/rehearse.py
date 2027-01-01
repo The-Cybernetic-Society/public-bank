@@ -39,8 +39,11 @@ DONE = ("Thank you. I have saved your answers. They help decide what goes to the
         "everyone votes together. To add something later, reply TALK. If something is wrong, reply FLAG and tell me.")
 FIELDS = (("name", "Name"), ("place", "Where"), ("about", "What it does"), ("team", "People"), ("need", "Needs"), ("offer", "Could share"))
 OPEN_1 = "What costs your business the most time or money right now?"
-FIRST_ASK = ("You are the first to answer, so you start the list. The fund can pay for one thing that you and other businesses "
-             "share. What should it be?")
+IDEA_ASK = "The fund can pay for one thing that you and other businesses share. What should it be?"
+FIRST_ASK = "You are the first to answer, so you start the list. " + IDEA_ASK
+# Every owner is asked IDEA_ASK, and before any idea from another business is shown: an answer given after seeing others'
+# ideas is shaped by them. Only the first to answer used to be asked. `idea_when` in the record says which it was for each
+# owner: "before_ideas", or "after_ideas" for an owner who was already being shown ideas when this came in.
 
 PROFILE_SYSTEM = ("Someone describes a small business in Goa, India, in their own words. Pull out only what they said. "
                   'Answer with one JSON object and nothing else, every string in double quotes: {"name": ..., "place": ..., "about": ..., '
@@ -178,7 +181,7 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
     if step in ("describe", "confirm"):
         if step == "confirm" and text.lower().strip(" .!") in interview.YES | {"ok", "okay"}:
             d["step"] = "open1"
-            return d, "Question 1 of 2\n\n" + OPEN_1
+            return d, "Question 1 of 3\n\n" + OPEN_1
         said = (d.get("described", "") + "\n" + text).strip()
         out = interview._ask(con, "rehearse_profile", who, interview._turn_model(), PROFILE_SYSTEM, [{"role": "user", "content": said}], 500)
         d["described"], d["step"] = said, "confirm"
@@ -189,21 +192,22 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         out = interview._ask(con, "rehearse_follow", who, interview._turn_model(), FOLLOW_SYSTEM,
                              [{"role": "user", "content": json.dumps({"business": d["profile"], "they_said": text}, ensure_ascii=False)}], 300)
         d["step"], d["q2"] = "open2", " ".join(str(out.get("say") or "").split())[:500] or "How often does that happen?"
-        return d, "Question 2 of 2\n\n" + d["q2"]
+        return d, "Question 2 of 3\n\n" + d["q2"]
     if step == "open2":
         d["open"].append(text)
-        if d["pos"] == "first":
-            d["step"] = "idea"
-            return d, FIRST_ASK
+        d["step"], d["idea_when"] = "idea", "before_ideas"
+        return d, "Question 3 of 3\n\n" + (FIRST_ASK if d["pos"] == "first" else IDEA_ASK)
+    if step == "idea":
+        d["idea"] = text
+        if d["pos"] == "first" or d.get("idea_when") == "after_ideas":
+            d["step"] = "recap"
+            return d, _recap(d, b)
         d["probes"], d["i"] = _choose(con, who, d, b), 0
         if not d["probes"]:
             d["step"] = "recap"
             return d, _recap(d, b)
         d["step"] = "probe"
         return d, f"Thank you. Now here {'are' if len(d['probes']) != 1 else 'is'} {len(d['probes'])} idea{'s' if len(d['probes']) != 1 else ''} from other businesses.\n\n" + _probe_text(d, b)
-    if step == "idea":
-        d["idea"], d["step"] = text, "recap"
-        return d, _recap(d, b)
     if step == "probe":
         pr = d["probes"][d["i"]]
         kind = _answer(text)
@@ -214,6 +218,9 @@ def _step(con, who: str, d: dict, text: str) -> tuple[dict | None, str]:
         d["i"] += 1
         if d["i"] < len(d["probes"]):
             return d, _probe_text(d, b)
+        if not d.get("idea_when"):       # was already being shown ideas when the question came in for everyone: asked now, and marked so
+            d["step"], d["idea_when"] = "idea", "after_ideas"
+            return d, "One more question.\n\n" + IDEA_ASK
         d["step"] = "recap"
         return d, _recap(d, b)
     if step == "recap":
@@ -276,7 +283,7 @@ def start_as(con, pool_id: str, node: dict, intro: str) -> tuple[dict, str]:
 def record(d: dict) -> dict:
     """What a finished conversation leaves behind: the profile as corrected, what was said unprompted, and a yes or no with
     the owner's reason for each proposal asked about. No five trade-offs: those stay as the sliders the owner set."""
-    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "changes": d.get("changes", []),
+    return {"kind": "three_moves", "profile": d["profile"], "open": d["open"], "follow_up": d.get("q2"), "idea": d.get("idea"), "idea_when": d.get("idea_when"), "changes": d.get("changes", []),
             "probes": [{"proposal": p["id"], "title": p["title"], "answer": p["answer"], "said": p.get("note"), "share_rupees": p["ask"],
                         "backers_then": p["backers"], "chosen_because": (d.get("why") or {}).get(p["id"])} for p in d["probes"]]}
 

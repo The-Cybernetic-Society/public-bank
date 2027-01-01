@@ -174,7 +174,11 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your
   business use this? YES or NO, and why"; rupees are never in the question. Every turn is kept in full in `interview_turns`; the
   running state is in `interviews.reading` so `TALK` picks up where it stopped; the finished record (JSON, `kind: three_moves`) is
-  in `interviews.confirmed`; `interview.dataset` is the study's view. No vector is written: the five sliders stay as the owner set
+  in `interviews.confirmed`; `interview.dataset` is the study's view. Since 1 Jan every owner is also asked `rehearse.IDEA_ASK` ("The fund can
+  pay for one thing that you and other businesses share. What should it be?") as question 3 of 3, BEFORE any idea from another business
+  is shown (only the first to answer used to be asked): an answer given after seeing others' ideas is shaped by them. The record keeps
+  `idea` and `idea_when` ("before_ideas"; "after_ideas" for an owner who was already being shown ideas when this came in and was asked
+  after them; null for one already at the recap, who is not asked). No vector is written: the five sliders stay as the owner set
   them, as background for analysis and for drafting proposals, and are never shown back as labels. `interview.py` now holds only
   the model call (`_ask`, logged and costed) and the record. The earlier conversation that read an owner against the five
   trade-offs was deleted on 20 Dec; do not bring it back. The first message does not repeat the privacy policy (study, AI, quoting):
