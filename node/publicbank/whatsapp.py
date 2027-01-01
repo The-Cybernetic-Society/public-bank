@@ -470,6 +470,8 @@ def on_audio(phone: str, name: str | None, m: dict | None, msg: dict) -> None:
             sender.text(phone, f"Test: the voice note downloaded ({len(got[0]) // 1024 or 1} KB, {got[1]}), but {stt.last_error or 'no text came back'}."); return
         sender.text(phone, f'Test: I heard: "{text[:900]}"\n\nNothing was saved. Send another, or CANCEL to stop.'); return
     if not text:
+        if stt.too_long:
+            sender.text(phone, f"Sorry, I can only listen to about {stt.MAX_SECONDS // 60} minutes at a time. Please send it again in shorter voice notes, one after another."); return
         sender.text(phone, "Sorry, I could not understand that voice note. Please send it again, or type your answer."); return
     on_reply(phone, name, m, text, via="voice")
 
@@ -500,7 +502,12 @@ def on_text(phone: str, name: str | None, m: dict | None, text: str) -> None:
         with db.tx(con): con.execute("UPDATE members SET wa_opt_in_at=? WHERE id=?", (db.now(), m["id"]))
         sender.text(phone, "Welcome back. I will message you when there is news for your business."); return
     if w == "cancel":
-        clear_state(phone); sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
+        st_c, d_c = get_state(phone)
+        clear_state(phone)
+        if (st_c == "p16" and d_c.get("iv")) or st_c in ("iq", "iq_end"):
+            # a real conversation keeps each answer as it is given, so "Nothing was saved" would not be true here
+            sender.text(phone, "Okay, I stopped. Your answers so far are kept. To go on, reply TALK. If you want them deleted, reply FLAG and tell us."); return
+        sender.text(phone, "Okay, I stopped. Nothing was saved. To start again, reply TALK."); return
     if w in ("hi", "hello", "hey", "namaste", "namaskar") and _invited(m) and not get_state(phone)[0]:
         return start_talk(phone, m)                    # a greeting in answer to the first message starts the conversation
     if w in ("hi", "hello", "hey", "namaste", "namaskar", "start") and _reask(phone):
@@ -1443,8 +1450,8 @@ def _pending(pool_id: str, node_id: str, skip: tuple | list = ()) -> list[dict]:
 # It is not repeated here: the first message is about the business, not about us.
 # Plain words, short sentences, no idioms: many owners do not have English as a first language.
 TALK_INTRO = ("Hello. I am the Commons' AI assistant. I help decide how to spend the Commons fund.\n\n"
-              "I will ask you 2 short questions. Then I will show you a few ideas and ask if your business would use them. "
-              "You can type or send a voice note, in any language.")
+              "I will ask you 3 short questions. Then I will show you a few ideas and ask if your business would use them. "
+              "You can type or send a voice note, in any language.\n\n" + rehearse.PROMISE)
 
 
 def start_talk(phone: str, m: dict | None) -> None:

@@ -303,5 +303,37 @@ assert not wa_twilio.verify_request({"a": "1"}, good, basic)
 long = "word " * 700
 assert all(len(c) <= wa_twilio.BODY_MAX for c in wa_twilio._chunks(long)) and len(wa_twilio._chunks(long)) == 3
 
-print("INTAKE OK · twilio webhook: secret (and signature), API key, dedupe, empty TwiML · numbered choices for buttons · interview by text and voice note · REDO, SKIP · "
+# --- a long voice note: cut into short pieces between pages, each a whole file, heard side by side, joined in order ----
+def _note(seconds, per_page=1.0):      # an Ogg Opus stream of the right shape: two header pages, then one page of sound per second
+    serial, mk = b"\x07\x00\x00\x00", lambda typ, body: {"type": typ, "serial": serial, "table": bytes([1, len(body)]), "body": body}
+    out = stt._page(mk(2, b"OpusHead" + bytes(11)), 0, 0, False) + stt._page(mk(0, b"OpusTags" + bytes(8)), 1, 0, False)
+    n = int(seconds / per_page)
+    for i in range(n):
+        out += stt._page(mk(0, bytes([i % 251]) * 40), 2 + i, int((i + 1) * per_page * 48000), i == n - 1)
+    return out
+note = _note(170)
+assert stt.ogg_opus_seconds(note) == 170.0 and stt.ogg_opus_seconds(b"not ogg") is None and stt.split_ogg_opus(b"OggS") is None
+pieces = stt.split_ogg_opus(note)
+assert len(pieces) == 7 and all(stt.ogg_opus_seconds(x) <= stt.PIECE_SECONDS + 1 for x in pieces) and sum(stt.ogg_opus_seconds(x) for x in pieces) == 170.0
+for x in pieces:      # every piece opens with the note's own two header pages, ends with a last-page mark, and every page's checksum is right
+    pg, i = stt._pages(x), 0
+    assert pg[0]["body"].startswith(b"OpusHead") and pg[1]["body"].startswith(b"OpusTags") and pg[-1]["type"] & 0x04 and not any(q["type"] & 0x04 for q in pg[:-1])
+    while i < len(x):
+        size = 27 + x[i + 26] + sum(x[i + 27:i + 27 + x[i + 26]])
+        assert int.from_bytes(x[i + 22:i + 26], "little") == stt._crc(x[i:i + 22] + bytes(4) + x[i + 26:i + size])
+        i += size
+assert b"".join(q["body"] for x in pieces for q in stt._pages(x)[2:]) == b"".join(q["body"] for q in stt._pages(note)[2:])      # no sound lost or repeated
+order = {x: n for n, x in enumerate(pieces)}
+stt.transcriber, stt.URL = (lambda audio, mime: f"part{order[audio]}"), ""
+assert stt.transcribe(note) == "part0 part1 part2 part3 part4 part5 part6"
+short = _note(20)
+stt.transcriber = lambda audio, mime: "whole" if audio == short else "cut"
+assert stt.transcribe(short) == "whole"                                    # a short note goes as it came
+stt.transcriber = lambda audio, mime: (_ for _ in ()).throw(AssertionError("a note over the limit must not be sent anywhere"))
+assert stt.transcribe(_note(stt.MAX_SECONDS + 30, 5.0)) is None and stt.too_long and "seconds" in stt.last_error
+stt.transcriber = lambda audio, mime: "ok"
+assert stt.transcribe(short) == "ok" and not stt.too_long
+stt.transcriber = stt._http
+
+print("INTAKE OK · a long voice note cut into short pieces and joined · twilio webhook: secret (and signature), API key, dedupe, empty TwiML · numbered choices for buttons · interview by text and voice note · REDO, SKIP · "
       "one-thing → need · ASKALL inside and outside the window · PRESSURE per proposal · named for verified businesses, anonymous and held under three for the public · withdraw · registered numbers and listed treasurers known on first contact")

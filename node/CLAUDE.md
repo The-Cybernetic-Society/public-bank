@@ -174,7 +174,55 @@ members (abstention ≠ approval) → payout queue → a human treasurer pays vi
   proposals it does not already back, then a recap whose only rupee figures are a receipt of its share. Probes ask "Would your
   business use this? YES or NO, and why"; rupees are never in the question. Every turn is kept in full in `interview_turns`; the
   running state is in `interviews.reading` so `TALK` picks up where it stopped; the finished record (JSON, `kind: three_moves`) is
-  in `interviews.confirmed`; `interview.dataset` is the study's view. No vector is written: the five sliders stay as the owner set
+  in `interviews.confirmed`; `interview.dataset` is the study's view. Since 1 Jan every owner is also asked `rehearse.IDEA_ASK` ("The fund can
+  pay for one thing that you and other businesses share. What should it be?") as question 3 of 3, BEFORE any idea from another business
+  is shown (only the first to answer used to be asked): an answer given after seeing others' ideas is shaped by them. The record keeps
+  `idea` and `idea_when` ("before_ideas"; "after_ideas" for an owner who was already being shown ideas when this came in and was asked
+  after them; null for one already at the recap, who is not asked). Also since 1 Jan the first two questions start from what the owner
+  told us when registering, shown back in its own words (`rehearse.need_question`, `share_question`; clipped at a word past 160
+  characters): "You told us you need: … How do you manage without it today?" and "You said you could share equipment and space. What exactly, and when is it free?" (the form
+  asked this as tick boxes, so what is on file is a kind of thing, not a thing), with a plain question for a blank (`NEED_BLANK`, `SHARE_BLANK`). The general first question
+  (`OPEN_1`) is gone. The three main questions are fixed, word for word; after each answer the model may ask a follow-up
+  (`rehearse._follow`, `FOLLOW_SYSTEM`). It is told what the fund is looking for (`PURPOSE`: swaps, lending, a shared person, training,
+  buying together) and what is worth knowing (what the business has and when it is free, what it wants, what it pays outsiders for, the
+  chore that eats time), and it gets specific: "labour" → what kind of work → the skill → hours and when; roles and skills, never staff
+  names. It never suggests an idea and never names another business. It may answer an owner's question in one or two short sentences from `rehearse.FACTS` only: a list of plain lines, each with the public page or document it was taken from beside it (the front page, the privacy page, the status document, the approved template). Add a fact only with its source; a thing not decided is answered "That is not decided yet.", a thing not covered "I do not know that. Reply FLAG and a person will answer."
+  A message that belongs to an earlier question is filed there ("Thank you. I added that.") and the open question asked again, once.
+  Follow-ups have a cost: `BUDGET` = 10 points a conversation; the model prices each question 1 (yes/no), 2 (a fact known at once),
+  3 (think or estimate), 4 (look up) and this code counts the points and refuses a question the budget cannot pay for; also at most 3 in
+  a row at need and share and 1 at idea (`MAX_IN_A_ROW`). The owner never sees points. "skip", "next", "no" and the like move on.
+  With the model down the three questions still run. Every answer is kept in `record.answers` ({q, kind main|follow_up|late, asked, said};
+  a follow-up also keeps cost, want, changes, reply_seconds, reply_words, skipped, for fitting the costs to real owners later), and
+  `record.follow_up_points`. When the idea question is answered, before any other idea is shown, the model writes `record.learned`
+  (`_learned`: haves, wants, pays_outsiders_for, chores, customers, tried, own_idea, open_questions, each item naming the answers it came
+  from); it can be made again from the answers. The recap groups what was said under need, share and idea. The loop that goes back to a
+  business with a new question, and the matching of swaps, are NOT built; `learned.open_questions` and `answers` are what they would start from.
+  The model for every step of the owner conversation (follow-ups, what was learned, reading a correction, choosing ideas) is
+  `interview.TURN_MODEL` = `claude-opus-5-6` since 1 Jan, chosen by the person who runs the fund after a test on made-up groups of
+  businesses in which it found more than `claude-fable-5-2` at the same number of questions; `PB_TALK_MODEL` overrides it. Effort is
+  low, no thinking setting is sent (this model always thinks), no tool choice is forced, a refusal falls back server-side and, if that
+  declines too, the conversation goes on without. Thinking counts against max_tokens, so every call gets at least `interview.ROOM` (4000).
+  A follow-up and the learned note keep which model wrote them and whether it was a fallback (`asked_by`, `learned.by`; null when the
+  provider did not say). `aicost.PRICES` has its price (4 / 20 dollars a million); an unknown model is costed at the dearest known.
+  This model needs the API account to keep data 30 days; an account set to keep nothing is refused, and the conversation then runs
+  with no follow-ups, so look at `ai_calls` after the first real conversation. Reply time on WhatsApp has not been measured.
+  What owners are told about other businesses (1 Jan; `rehearse.PROMISE`, the last line of the first message): "I may tell other
+  businesses what you need or can share, without your name." Finding a swap means asking a second
+  business a question it can answer, so the need or the thing is passed on, never the name. Owners are NOT told they can have something
+  kept private, and no message promises it: a model reads the answers, and what a model keeps back cannot be promised. Behind the
+  scenes an owner who asks anyway (the model's reading, `private`: this | earlier | all; plain words when the model is down,
+  `_PRIVATE`) is answered only "Okay. I have noted that."; the answer is marked `private` in `record.answers` (or `record.private_all`),
+  left out of `share_answer`/`twin_answers`, and every `learned` item that came from it is marked too. A request made while answering
+  yes or no on an idea is NOT caught yet. Anything built later that passes one business's words to another must leave out what is
+  marked. `tests/test_talk.py` also checks that nothing said in the conversation appears on the front page, the board, the summary,
+  the map, the answers feed or another business's own page. Older and unchanged: the need from the SIGN-UP form is public under the
+  business's name on the map, and an AI-written idea on the board names the business whose need it came from.
+  Voice: each main question ends "You can send a voice note. It is faster." only when transcription is configured (`rehearse._voice`).
+  A note longer than the service's thirty seconds is cut between Ogg pages into pieces of about 25 seconds, each a whole Ogg Opus file
+  (`stt.split_ogg_opus`; nothing decoded, nothing stored), transcribed four at a time and joined in order (`stt._long`); over
+  `PB_STT_MAX_SECONDS` (300) the owner is asked to send shorter notes. Checked against made-up files and ffmpeg, not yet against the
+  live service with a real long note. The model is also still called to read a profile correction and to pick which ideas to ask about. The record keeps `questions` (the two as asked; `OPEN_1` for a conversation begun
+  before this) and `share_answer`, which is also written to `twin_answers` (kind `share`, key the business) for finding swaps. No vector is written: the five sliders stay as the owner set
   them, as background for analysis and for drafting proposals, and are never shown back as labels. `interview.py` now holds only
   the model call (`_ask`, logged and costed) and the record. The earlier conversation that read an owner against the five
   trade-offs was deleted on 20 Dec; do not bring it back. The first message does not repeat the privacy policy (study, AI, quoting):
